@@ -327,54 +327,12 @@ except Exception as e:
 
 ### Frontend Code Style
 
-**Core Principles:**
-- JavaScript only (no TypeScript), use JSDoc comments for type hints
-- Vue 3 Composition API with `<script setup>`
-- Split reusable components
-- **Always** implement dark/light mode together using `dark:` classes
-- Mobile responsive design
-- Use `prettier` for code formatting
-- UnoCSS for styling
-
-**Example:**
-```vue
-<script setup>
-// Use composition API
-import { ref, computed, onMounted } from 'vue'
-
-// Reactive state
-const data = ref(null)
-const loading = ref(false)
-
-// Computed properties
-const isReady = computed(() => data.value !== null)
-
-// Async operations
-async function fetchData() {
-  loading.value = true
-  try {
-    const response = await fetch('/api/endpoint')
-    data.value = await response.json()
-  } catch (error) {
-    // Handle error
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(() => {
-  fetchData()
-})
-</script>
-
-<template>
-  <!-- Always support dark mode -->
-  <div class="bg-white dark:bg-gray-900 text-black dark:text-white">
-    <div v-if="loading">Loading...</div>
-    <div v-else-if="isReady">{{ data }}</div>
-  </div>
-</template>
-```
+- React 与 TypeScript；既有业务页面使用 JSX，新增公共逻辑优先使用 TypeScript。
+- 用户页面位于 `src/web/src/hub`，管理页面位于 `src/web/src/admin`。
+- 使用原有 UnoCSS、主题和公共 React 控件，同时支持亮色、暗色与移动端。
+- API 请求继续通过各自的 `utils/api.js`；页面模型使用 MobX 并随组件卸载清理观察与事件。
+- 使用 `pnpm --dir src/web run lint`、`pnpm --dir src/web run test` 和浏览器测试验证变更。
+- 使用 `pnpm --dir src/web run format` 格式化前端。
 
 ## Getting Started
 
@@ -392,18 +350,17 @@ git clone https://github.com/KohakuBlueleaf/KohakuHub.git
 cd KohakuHub
 
 # Backend
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+poetry env use python3.10
+poetry install
 
 # Frontend
-npm install --prefix ./src/kohaku-hub-ui
-npm install --prefix ./src/kohaku-hub-admin
+pnpm --dir src/web install --frozen-lockfile
+pnpm --dir src/web run build
 
 # Start with Docker
 cp docker-compose.example.yml docker-compose.yml
 # IMPORTANT: Edit docker-compose.yml to change default passwords and secrets
-python ./scripts/deploy.py
+poetry run python ./scripts/deploy.py
 ```
 
 **Access:** http://localhost:28080
@@ -421,20 +378,20 @@ python ./scripts/deploy.py
 docker-compose up -d lakefs minio postgres
 
 # Single worker (development with hot reload)
-uvicorn kohakuhub.main:app --reload --port 48888
+poetry run uvicorn kohakuhub.main:app --reload --port 48888
 
 # Multi-worker (production-like testing)
-uvicorn kohakuhub.main:app --host 0.0.0.0 --port 48888 --workers 4
+poetry run uvicorn kohakuhub.main:app --host 0.0.0.0 --port 48888 --workers 4
 
 # API documentation available at:
-# http://localhost:48888/docs
+# http://localhost:48888/api/docs
 ```
 
 ### Frontend Development
 
 ```bash
 # Run frontend dev server (proxies API to localhost:48888)
-npm run dev --prefix ./src/kohaku-hub-ui
+pnpm --dir src/web run dev
 
 # Access at http://localhost:5173
 ```
@@ -443,13 +400,12 @@ npm run dev --prefix ./src/kohaku-hub-ui
 
 ```bash
 # Build frontend and start all services
-npm run build --prefix ./src/kohaku-hub-ui
-npm run build --prefix ./src/kohaku-hub-admin
+pnpm --dir src/web run build
 docker-compose up -d --build
 
 # View logs
 docker-compose logs -f hub-api
-docker-compose logs -f hub-ui
+
 ```
 
 ## How to Contribute
@@ -515,60 +471,11 @@ async def my_endpoint(
 
 ### Adding Frontend Route/Page
 
-1. Create file in `src/kohaku-hub-ui/src/pages/` with route pattern
-2. Use auto-imported composables: `useRoute()`, `useRouter()`
-3. API calls via `utils/api.js` (e.g., `repoAPI.getInfo(type, namespace, name)`)
-4. Components auto-import from `src/components/`
+1. 在 `src/web/src/hub/pages` 或 `src/web/src/admin/pages` 新增 React 页面。
+2. 在对应 `routes.tsx` 中用 `lazy` 导入并声明 React Router 路径。
+3. 使用对应 `utils/api.js` 访问业务接口。
+4. 复用 `src/web/src/shared` 的路由、主题与控件，并在 `e2e` 中验证真实用户操作。
 
-**Example:**
-```vue
-<template>
-  <div>
-    <h1>{{ repo.name }}</h1>
-  </div>
-</template>
-
-<script setup>
-import { repoAPI } from '@/utils/api'
-
-const route = useRoute()
-const { type, namespace, name } = route.params
-
-const repo = ref(null)
-
-onMounted(async () => {
-  const res = await repoAPI.getInfo(type, namespace, name)
-  repo.value = res.data
-})
-</script>
-```
-
-## Pull Request Process
-
-1. **Before submitting:**
-   - Update relevant documentation (API.md, CLI.md, etc.)
-   - Add tests for new functionality
-   - Ensure code follows style guidelines
-   - Test in both development and Docker deployment modes
-   - Run `black` on Python code
-   - Run `prettier` on frontend code
-
-2. **Submitting PR:**
-   - Create a clear, descriptive title
-   - Describe what changes were made and why
-   - Link related issues
-   - Include screenshots for UI changes
-   - List any breaking changes
-   - Request review from maintainers
-
-3. **After submission:**
-   - Address feedback promptly
-   - Keep PR focused (split large changes into multiple PRs)
-   - Rebase on main if needed
-
-## Project Status
-
-*Last Updated: January 2025*
 
 ### ✅ Core Features (Complete)
 
@@ -590,7 +497,7 @@ onMounted(async () => {
 - SSH key management
 
 **Web UI:**
-- Vue 3 interface with dark/light mode
+- React interface with dark/light mode
 - Repository browsing and file viewer
 - Code editor (CodeMirror 6) with syntax highlighting
 - Markdown rendering with Mermaid chart support

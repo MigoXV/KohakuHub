@@ -1,0 +1,393 @@
+/* Strict containment for markdown content */
+.markdown-container[data-v-data-r495adda8] {
+  /* Prevent overflow but don't break layout */
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* GitHub-like markdown styles */
+.markdown-body[data-v-data-r495adda8] {
+  font-size: 14px;
+  line-height: 1.6;
+  word-wrap: break-word;
+}
+@media (min-width: 640px) {
+  .markdown-body[data-v-data-r495adda8] {
+    font-size: 15px;
+  }
+}
+@media (min-width: 768px) {
+  .markdown-body[data-v-data-r495adda8] {
+    font-size: 16px;
+  }
+}
+.markdown-body[data-v-data-r495adda8] h1,
+.markdown-body[data-v-data-r495adda8] h2,
+.markdown-body[data-v-data-r495adda8] h3,
+.markdown-body[data-v-data-r495adda8] h4,
+.markdown-body[data-v-data-r495adda8] h5,
+.markdown-body[data-v-data-r495adda8] h6 {
+  margin-top: 24px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.markdown-body[data-v-data-r495adda8] h1 {
+  font-size: 1.6em;
+  border-bottom: 1px solid #eaecef;
+  padding-bottom: 0.3em;
+}
+@media (min-width: 768px) {
+  .markdown-body[data-v-data-r495adda8] h1 {
+    font-size: 2em;
+  }
+}
+.markdown-body[data-v-data-r495adda8] h2 {
+  font-size: 1.3em;
+  border-bottom: 1px solid #eaecef;
+  padding-bottom: 0.3em;
+}
+@media (min-width: 768px) {
+  .markdown-body[data-v-data-r495adda8] h2 {
+    font-size: 1.5em;
+  }
+}
+.markdown-body[data-v-data-r495adda8] h3 {
+  font-size: 1.15em;
+}
+@media (min-width: 768px) {
+  .markdown-body[data-v-data-r495adda8] h3 {
+    font-size: 1.25em;
+  }
+}
+.markdown-body[data-v-data-r495adda8] p {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+.markdown-body[data-v-data-r495adda8] code {
+  padding: 0.2em 0.4em;
+  margin: 0;
+  font-size: 80%;
+  background-color: rgba(175, 184, 193, 0.2);
+  border-radius: 6px;
+  font-family: ui-monospace, monospace;
+}
+@media (min-width: 768px) {
+  .markdown-body[data-v-data-r495adda8] code {
+    font-size: 85%;
+  }
+}
+.markdown-body[data-v-data-r495adda8] pre {
+  padding: 12px;
+  overflow: auto;
+  font-size: 80%;
+  line-height: 1.45;
+  background-color: #f6f8fa;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+@media (min-width: 768px) {
+  .markdown-body[data-v-data-r495adda8] pre {
+    padding: 16px;
+    font-size: 85%;
+  }
+}
+.markdown-body[data-v-data-r495adda8] pre code {
+  display: inline;
+  max-width: auto;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  line-height: inherit;
+  word-wrap: normal;
+  background-color: transparent;
+  border: 0;
+}
+.markdown-body[data-v-data-r495adda8] a {
+  color: #0969da;
+  text-decoration: none;
+}
+.markdown-body[data-v-data-r495adda8] a:hover {
+  text-decoration: underline;
+}
+.markdown-body[data-v-data-r495adda8] ul,
+.markdown-body[data-v-data-r495adda8] ol {
+  padding-left: 2em;
+  margin-bottom: 16px;
+  list-style: revert;
+}
+.markdown-body[data-v-data-r495adda8] li {
+  margin-bottom: 0.25em;
+}
+.markdown-body[data-v-data-r495adda8] blockquote {
+  padding: 0 1em;
+  color: #57606a;
+  border-left: 0.25em solid #d0d7de;
+  margin-bottom: 16px;
+}
+.markdown-body[data-v-data-r495adda8] table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 16px;
+}
+.markdown-body[data-v-data-r495adda8] table th,
+.markdown-body[data-v-data-r495adda8] table td {
+  padding: 6px 13px;
+  border: 1px solid #d0d7de;
+}
+.markdown-body[data-v-data-r495adda8] table th {
+  font-weight: 600;
+  background-color: #f6f8fa;
+}
+.markdown-body[data-v-data-r495adda8] img {
+  max-width: 100%;
+  height: auto;
+}
+.markdown-body[data-v-data-r495adda8] hr {
+  height: 0.25em;
+  padding: 0;
+  margin: 24px 0;
+  background-color: #d0d7de;
+  border: 0;
+}
+
+/* Ensure all custom content stays within bounds */
+.markdown-body[data-v-data-r495adda8] * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Allow radio inputs for galleries but keep them functional */
+.markdown-body[data-v-data-r495adda8] input[type="radio"] {
+  /* Radio inputs can be visible or hidden based on custom styles */
+  pointer-events: auto;
+}
+
+/* Style task list checkboxes */
+.markdown-body[data-v-data-r495adda8]
+  input[type="checkbox"].task-list-checkbox {
+  margin-right: 0.5em;
+  vertical-align: middle;
+  pointer-events: none; /* Disabled checkboxes */
+}
+
+/* Style list items containing task list checkboxes */
+.markdown-body[data-v-data-r495adda8]
+  li:has(> input[type="checkbox"].task-list-checkbox) {
+  list-style-type: none;
+}
+
+/* For browsers that don't support :has(), use a fallback */
+.markdown-body[data-v-data-r495adda8]
+  ul
+  li
+  input[type="checkbox"].task-list-checkbox {
+  margin-left: -1.5em;
+}
+
+/* Ensure custom containers don't overflow */
+.markdown-body[data-v-data-r495adda8] div,
+.markdown-body[data-v-data-r495adda8] section,
+.markdown-body[data-v-data-r495adda8] article {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Fix for gallery containers that use position: relative */
+.markdown-body[data-v-data-r495adda8] .gallery-container,
+.markdown-body[data-v-data-r495adda8] [class*="gallery"] {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Ensure slides and content areas stay contained */
+.markdown-body[data-v-data-r495adda8] .content-area,
+.markdown-body[data-v-data-r495adda8] .slide {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Dark mode support for markdown elements */
+.markdown-body[data-v-data-r495adda8] h1,
+.markdown-body[data-v-data-r495adda8] h2 {
+  border-bottom-color: #eaecef;
+}
+@media (prefers-color-scheme: dark) {
+  .markdown-body[data-v-data-r495adda8] h1,
+  .markdown-body[data-v-data-r495adda8] h2 {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+  .markdown-body[data-v-data-r495adda8] pre {
+    background-color: rgba(0, 0, 0, 0.2);
+  }
+  .markdown-body[data-v-data-r495adda8] code {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+  .markdown-body[data-v-data-r495adda8] table th {
+    background-color: rgba(0, 0, 0, 0.2);
+  }
+  .markdown-body[data-v-data-r495adda8] table th,
+  .markdown-body[data-v-data-r495adda8] table td {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .markdown-body[data-v-data-r495adda8] blockquote {
+    color: #8b949e;
+    border-left-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* Handle dark mode class from theme store */
+.dark,
+.dark {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+.dark {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+.dark {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.dark {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+.dark,
+.dark {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.dark {
+  color: #8b949e;
+  border-left-color: rgba(255, 255, 255, 0.2);
+}
+.dark {
+  color: #58a6ff;
+}
+
+/* Mermaid wrapper with controls - light mode default */
+.markdown-body[data-v-data-r495adda8] .mermaid-wrapper {
+  position: relative;
+  margin: 24px 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  background-color: #ffffff !important;
+  overflow: hidden;
+}
+
+/* Dark mode wrapper */
+.dark .markdown-body[data-v-data-r495adda8] .mermaid-wrapper {
+  border-color: #374151 !important;
+  background-color: #1f2937 !important;
+}
+
+/* Ensure proper background in SVG */
+.markdown-body[data-v-data-r495adda8] .mermaid-wrapper svg {
+  background: transparent !important;
+}
+
+/* Fullscreen mode - full width */
+.markdown-body[data-v-data-r495adda8] .mermaid-wrapper:fullscreen {
+  background-color: white !important;
+  display: flex;
+  flex-direction: column;
+  width: 100vw !important;
+  height: 100vh !important;
+  padding: 20px !important;
+  align-items: center;
+  justify-content: center;
+}
+.dark .markdown-body[data-v-data-r495adda8] .mermaid-wrapper:fullscreen {
+  background-color: #111827 !important;
+}
+
+/* Zoom controls - light mode */
+.markdown-body[data-v-data-r495adda8] .mermaid-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 4px;
+  z-index: 10;
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Dark mode controls */
+.dark .markdown-body[data-v-data-r495adda8] .mermaid-controls {
+  background-color: rgba(31, 41, 55, 0.95) !important;
+  border-color: #4b5563 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Zoom buttons - light mode */
+.markdown-body[data-v-data-r495adda8] .mermaid-zoom-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: #4b5563 !important;
+  transition: all 0.2s;
+}
+.markdown-body[data-v-data-r495adda8] .mermaid-zoom-btn:hover {
+  background-color: rgba(59, 130, 246, 0.15) !important;
+  color: #3b82f6 !important;
+}
+
+/* Dark mode buttons */
+.dark .markdown-body[data-v-data-r495adda8] .mermaid-zoom-btn {
+  color: #d1d5db !important;
+}
+.dark .markdown-body[data-v-data-r495adda8] .mermaid-zoom-btn:hover {
+  background-color: rgba(59, 130, 246, 0.3) !important;
+  color: #60a5fa !important;
+}
+.markdown-body[data-v-data-r495adda8] .mermaid-zoom-btn div {
+  width: 20px;
+  height: 20px;
+}
+
+/* Mermaid diagram container */
+.markdown-body[data-v-data-r495adda8] .mermaid-diagram {
+  text-align: center;
+  background: transparent;
+  overflow: visible;
+  min-height: 200px;
+  max-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: grab;
+}
+.markdown-body[data-v-data-r495adda8] .mermaid-diagram:active {
+  cursor: grabbing;
+}
+.markdown-body[data-v-data-r495adda8] .mermaid-diagram svg {
+  max-width: 100%;
+  max-height: 600px;
+  width: auto;
+  height: auto;
+}
+
+/* Fullscreen: remove limits and expand */
+.markdown-body[data-v-data-r495adda8]
+  .mermaid-wrapper:fullscreen
+  .mermaid-diagram {
+  max-height: none !important;
+  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  flex: 1;
+}
+
+/* Mermaid error styling */
+.markdown-body[data-v-data-r495adda8] .mermaid-error {
+  margin: 16px 0;
+}

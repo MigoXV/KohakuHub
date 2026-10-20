@@ -1,0 +1,7 @@
+/* Additional styling for markdown pages */
+.card[data-v-data-r5333da74] .markdown-body {
+  max-width: none;
+}
+.card[data-v-data-r5333da74] .markdown-body h1:first-child {
+  margin-top: 0;
+}

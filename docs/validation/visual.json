@@ -1,0 +1,24 @@
+{
+  "home": {
+    "viewport": [
+      1440,
+      1000
+    ],
+    "image_size": [
+      1440,
+      1000
+    ],
+    "difference_bounds": null
+  },
+  "login": {
+    "viewport": [
+      1440,
+      1000
+    ],
+    "image_size": [
+      1440,
+      1059
+    ],
+    "difference_bounds": null
+  }
+}

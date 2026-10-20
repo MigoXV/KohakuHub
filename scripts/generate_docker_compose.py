@@ -13,7 +13,10 @@ import re
 import secrets
 import shutil
 import sys
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
 from datetime import datetime
 from pathlib import Path
 
@@ -324,7 +327,7 @@ def generate_hub_api_service(config: dict) -> str:
     container_name: hub-api
     restart: always
     ports:
-      - "48888:48888" # Internal API port (optional, for debugging)
+      - "28080:48888" # FastAPI serves the UI, admin portal and API
 {depends_on_str}    environment:
       ## ===== CRITICAL: Endpoint Configuration (MUST CHANGE) =====
       ## These determine how users access your KohakuHub instance
@@ -393,29 +396,11 @@ def generate_hub_api_service(config: dict) -> str:
 {networks_str}"""
 
 
-def generate_hub_ui_service() -> str:
-    """Generate hub-ui service configuration."""
-    return """  hub-ui:
-    image: nginx:alpine
-    container_name: hub-ui
-    restart: always
-    ports:
-      - "28080:80" # Public web interface
-    volumes:
-      - ./src/kohaku-hub-ui/dist:/usr/share/nginx/html
-      - ./src/kohaku-hub-admin/dist:/usr/share/nginx/html-admin
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
-    depends_on:
-      - hub-api
-"""
-
-
 def generate_docker_compose(config: dict) -> str:
     """Generate the complete docker-compose.yml content."""
     services = []
 
     # Add services in order
-    services.append(generate_hub_ui_service())
     services.append(generate_hub_api_service(config))
 
     if config["s3_builtin"]:
@@ -1521,9 +1506,7 @@ def generate_and_write_files(config: dict):
     print()
 
     print("For Docker deployment:")
-    print(f"{step_num}. Build frontend: npm run build --prefix ./src/kohaku-hub-ui")
-    step_num += 1
-    print(f"{step_num}. Start services: docker-compose up -d")
+    print(f"{step_num}. Build and start services: docker compose up -d --build")
     print()
     if config["lakefs_use_postgres"]:
         print("   Note: Databases will be created automatically on first startup:")
@@ -1540,8 +1523,10 @@ def generate_and_write_files(config: dict):
     )
     step_num += 1
     print(
-        f"{step_num}. Run dev server: uvicorn kohakuhub.main:app --reload --port 48888"
+        f"{step_num}. Build frontend: pnpm --dir src/web install && pnpm --dir src/web run build"
     )
+    step_num += 1
+    print(f"{step_num}. Run server: poetry run kohaku-hub serve --port 48888")
     step_num += 1
     print(f"{step_num}. Access at: http://localhost:48888")
     print()

@@ -1,0 +1,22 @@
+.page-container[data-v-data-ra57a1f0a] {
+  padding: 24px;
+}
+[data-v-data-ra57a1f0a] .el-card {
+  background-color: var(--bg-card);
+  border-color: var(--border-default);
+  border-radius: 12px;
+}
+[data-v-data-ra57a1f0a] .el-table {
+  background-color: var(--bg-card);
+}
+[data-v-data-ra57a1f0a] .el-table th {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+[data-v-data-ra57a1f0a] .el-table td {
+  color: var(--text-primary);
+}
+[data-v-data-ra57a1f0a] .el-table__body tr:hover > td {
+  background-color: var(--bg-hover) !important;
+}

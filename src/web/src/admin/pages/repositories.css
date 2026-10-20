@@ -1,0 +1,71 @@
+.page-container[data-v-data-r39dba704] {
+  padding: 24px;
+}
+.repo-details[data-v-data-r39dba704] {
+  padding: 12px 0;
+}
+.storage-breakdown[data-v-data-r39dba704] {
+  padding: 12px 0;
+}
+.storage-bar[data-v-data-r39dba704] {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+}
+.storage-bar[data-v-data-r39dba704]:hover {
+  opacity: 0.85;
+  transform: scale(1.02);
+}
+
+/* Card styling */
+[data-v-data-r39dba704] .el-card {
+  background-color: var(--bg-card);
+  border-color: var(--border-default);
+  transition: all 0.2s ease;
+}
+[data-v-data-r39dba704] .el-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Table styling */
+[data-v-data-r39dba704] .el-table {
+  background-color: var(--bg-card);
+}
+[data-v-data-r39dba704] .el-table th {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+[data-v-data-r39dba704] .el-table td {
+  color: var(--text-primary);
+}
+[data-v-data-r39dba704] .el-table__body tr:hover > td {
+  background-color: var(--bg-hover) !important;
+}
+
+/* Tabs styling */
+[data-v-data-r39dba704] .el-tabs__item {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+[data-v-data-r39dba704] .el-tabs__item.is-active {
+  color: var(--color-info);
+  font-weight: 600;
+}
+[data-v-data-r39dba704] .el-tabs__item:hover {
+  color: var(--color-info);
+}
+[data-v-data-r39dba704] .el-descriptions__label {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+[data-v-data-r39dba704] .el-descriptions__content {
+  color: var(--text-primary);
+}

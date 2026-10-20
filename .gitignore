@@ -22,6 +22,11 @@ lint-reports/
 /logs
 data/
 **/public/docs
+src/web/node_modules/
+src/web/dist/
+src/web/public/documentation/
+src/web/playwright-report/
+src/web/test-results/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

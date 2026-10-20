@@ -1,0 +1,195 @@
+{
+  "date": "2026-10-20T18:40:43.397Z",
+  "samples": [
+    {
+      "label": "vue",
+      "round": 0,
+      "fcp_ms": 136,
+      "lcp_ms": 172,
+      "dom_content_loaded_ms": 80,
+      "js_bytes": 472356,
+      "css_bytes": 427087,
+      "asset_requests": 9
+    },
+    {
+      "label": "vue",
+      "round": 1,
+      "fcp_ms": 200,
+      "lcp_ms": 200,
+      "dom_content_loaded_ms": 114.20000076293945,
+      "js_bytes": 472356,
+      "css_bytes": 427087,
+      "asset_requests": 9
+    },
+    {
+      "label": "vue",
+      "round": 2,
+      "fcp_ms": 200,
+      "lcp_ms": 200,
+      "dom_content_loaded_ms": 114.29999923706055,
+      "js_bytes": 472356,
+      "css_bytes": 427087,
+      "asset_requests": 9
+    },
+    {
+      "label": "vue",
+      "round": 3,
+      "fcp_ms": 128,
+      "lcp_ms": 156,
+      "dom_content_loaded_ms": 82.19999980926514,
+      "js_bytes": 472356,
+      "css_bytes": 427087,
+      "asset_requests": 9
+    },
+    {
+      "label": "vue",
+      "round": 4,
+      "fcp_ms": 148,
+      "lcp_ms": 172,
+      "dom_content_loaded_ms": 97.90000057220459,
+      "js_bytes": 472356,
+      "css_bytes": 427087,
+      "asset_requests": 9
+    },
+    {
+      "label": "vue",
+      "round": 5,
+      "fcp_ms": 212,
+      "lcp_ms": 212,
+      "dom_content_loaded_ms": 121.39999961853027,
+      "js_bytes": 472356,
+      "css_bytes": 427087,
+      "asset_requests": 9
+    },
+    {
+      "label": "vue",
+      "round": 6,
+      "fcp_ms": 156,
+      "lcp_ms": 188,
+      "dom_content_loaded_ms": 105.29999923706055,
+      "js_bytes": 472356,
+      "css_bytes": 427087,
+      "asset_requests": 9
+    },
+    {
+      "label": "react",
+      "round": 0,
+      "fcp_ms": 204,
+      "lcp_ms": 204,
+      "dom_content_loaded_ms": 133.29999923706055,
+      "js_bytes": 512663,
+      "css_bytes": 451749,
+      "asset_requests": 5
+    },
+    {
+      "label": "react",
+      "round": 1,
+      "fcp_ms": 220,
+      "lcp_ms": 220,
+      "dom_content_loaded_ms": 150.19999980926514,
+      "js_bytes": 512663,
+      "css_bytes": 451749,
+      "asset_requests": 5
+    },
+    {
+      "label": "react",
+      "round": 2,
+      "fcp_ms": 220,
+      "lcp_ms": 220,
+      "dom_content_loaded_ms": 146.4000005722046,
+      "js_bytes": 512663,
+      "css_bytes": 451749,
+      "asset_requests": 5
+    },
+    {
+      "label": "react",
+      "round": 3,
+      "fcp_ms": 212,
+      "lcp_ms": 212,
+      "dom_content_loaded_ms": 132.9000005722046,
+      "js_bytes": 512663,
+      "css_bytes": 451749,
+      "asset_requests": 5
+    },
+    {
+      "label": "react",
+      "round": 4,
+      "fcp_ms": 212,
+      "lcp_ms": 212,
+      "dom_content_loaded_ms": 134,
+      "js_bytes": 512663,
+      "css_bytes": 451749,
+      "asset_requests": 5
+    },
+    {
+      "label": "react",
+      "round": 5,
+      "fcp_ms": 192,
+      "lcp_ms": 192,
+      "dom_content_loaded_ms": 124.80000019073486,
+      "js_bytes": 512663,
+      "css_bytes": 451749,
+      "asset_requests": 5
+    },
+    {
+      "label": "react",
+      "round": 6,
+      "fcp_ms": 212,
+      "lcp_ms": 212,
+      "dom_content_loaded_ms": 137.60000038146973,
+      "js_bytes": 512663,
+      "css_bytes": 451749,
+      "asset_requests": 5
+    }
+  ],
+  "navigation": {
+    "cycles": 60,
+    "navigations": 180,
+    "before": {
+      "usedSize": 4803964,
+      "totalSize": 6098944,
+      "embedderHeapUsedSize": 2462160,
+      "backingStorageSize": 532065,
+      "documents": 8,
+      "nodes": 256,
+      "jsEventListeners": 178
+    },
+    "middle": {
+      "usedSize": 5522404,
+      "totalSize": 6623232,
+      "embedderHeapUsedSize": 2636200,
+      "backingStorageSize": 532064,
+      "documents": 8,
+      "nodes": 256,
+      "jsEventListeners": 178
+    },
+    "after": {
+      "usedSize": 5739736,
+      "totalSize": 6623232,
+      "embedderHeapUsedSize": 2769432,
+      "backingStorageSize": 532064,
+      "documents": 8,
+      "nodes": 256,
+      "jsEventListeners": 178
+    },
+    "errors": []
+  },
+  "summary": {
+    "vue": {
+      "fcp_ms": 156,
+      "lcp_ms": 188,
+      "dom_content_loaded_ms": 105.29999923706055,
+      "js_bytes": 472356,
+      "css_bytes": 427087,
+      "asset_requests": 9
+    },
+    "react": {
+      "fcp_ms": 212,
+      "lcp_ms": 212,
+      "dom_content_loaded_ms": 134,
+      "js_bytes": 512663,
+      "css_bytes": 451749,
+      "asset_requests": 5
+    }
+  }
+}

@@ -1,0 +1,6 @@
+/* Ensure mobile menu buttons have proper touch targets */
+@media (max-width: 768px) {
+  [data-v-data-rbc3314b2] .el-button {
+    min-height: 44px;
+  }
+}

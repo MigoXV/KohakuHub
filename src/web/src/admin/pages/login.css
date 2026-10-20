@@ -1,0 +1,33 @@
+.login-container[data-v-data-r15ab608f] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+}
+.login-card[data-v-data-r15ab608f] {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  padding: 40px;
+  width: 100%;
+  max-width: 450px;
+}
+html.dark .login-card[data-v-data-r15ab608f] {
+  background: #1f1f1f;
+}
+.login-header[data-v-data-r15ab608f] {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.login-form[data-v-data-r15ab608f] {
+  margin-bottom: 24px;
+}
+.login-footer[data-v-data-r15ab608f] {
+  margin-top: 24px;
+}
+code[data-v-data-r15ab608f] {
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+}

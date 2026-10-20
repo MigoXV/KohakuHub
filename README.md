@@ -1,344 +1,144 @@
-# Kohaku Hub - Self-hosted HuggingFace Alternative
+# KohakuHub
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KohakuBlueleaf/KohakuHub/refs/heads/main/images/logo-banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/KohakuBlueleaf/KohakuHub/refs/heads/main/images/logo-banner.svg">
-    <img alt="kohub library logo" src="https://raw.githubusercontent.com/theblackcat102/KohakuHub/refs/heads/main/images/logo-banner.svg" width="600" height="80" style="max-width: 100%; padding-left: 100px">
-  </picture>
-  <br/>
-  <br/>
-</p> 
+KohakuHub 是可自行部署的模型和数据集托管平台，支持 Hugging Face Hub 兼容 API、Git/LFS、版本管理、组织协作、存储配额和数据集预览。
 
+前端采用 React、TypeScript、Vite 和 pnpm，后端采用 FastAPI 与 Poetry。用户界面与管理界面沿用原有页面布局、主题、图标和品牌资源，在同一工程中构建，由 FastAPI 同源提供页面与 API。
 
+## 工程结构
 
-<p align="center">
-    <a href="https://github.com/KohakuBlueleaf/KohakuHub"><img alt="GitHub" src="https://img.shields.io/github/stars/KohakuBlueleaf/KohakuHub?style=social"></a>
-    <!-- <a href="https://github.com/KohakuBlueleaf/KohakuHub/releases"><img alt="GitHub release" src="https://img.shields.io/github/release/KohakuBlueleaf/KohakuHub.svg"></a>
-    <a href="https://pypi.org/project/kohub-cli"><img alt="PyPI - Python Version" src="https://img.shields.io/pypi/pyversions/kohub-cli.svg"></a> -->
-    <a href="https://github.com/KohakuBlueleaf/KohakuHub/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/KohakuBlueleaf/KohakuHub"></a>
-    <a href="https://deepwiki.com/KohakuBlueleaf/KohakuHub"><img alt="Ask DeepWiki" src="https://deepwiki.com/badge.svg"></a>
-</p>
+```text
+src/
+├── kohakuhub/           # Python 后端
+│   ├── commands/app.py  # Typer 命令行入口
+│   ├── main.py          # 业务 ASGI 应用
+│   ├── web/             # FastAPI 静态托管
+│   ├── api/             # 仓库、Git/LFS、管理接口
+│   ├── auth/            # 认证和权限
+│   └── datasetviewer/   # 数据集解析
+└── web/                 # React 前端
+    ├── src/hub/         # 用户界面
+    ├── src/admin/       # 管理界面
+    ├── src/shared/      # 状态模型、路由、React 控件与原有主题
+    ├── public/          # 品牌资源与文档
+    ├── e2e/             # Playwright 浏览器回归
+    └── dist/            # 构建产物
+```
 
----
+首页和管理登录页直接加载，其他页面按路由延迟加载。文件上传、CodeMirror、Markdown、Mermaid、数据集预览与管理操作继续使用既有业务协议。
 
-**🚀 Active Development - Alpha Release Ready**
+## 安装与启动
 
-DEMO Site (**testing only, no guarantee on data integrity**): https://hub.kohaku-lab.org
-
-Self-hosted HuggingFace alternative with Git-like versioning for AI models and datasets. Compatible* with the official `huggingface_hub` Python client.
-
-> **Status:** Core features are complete and functional. Ready for testing and early adoption. APIs may evolve as we gather feedback.
-
-> *: May not perform exactly same behavior, if you meet any unexpected result, feel free to open issue.
-
-</div>
-
-|![1761148256913](image/README/1761148256913.png)|![1761148225463](image/README/1761148225463.png)|
-|-|-|
-
-**Join our community:** https://discord.gg/xWYrkyvJ2s
-
-## Features
-
-### KohakuHub (Model/Dataset Repository)
-
-- **HuggingFace Compatible** - Drop-in replacement for `huggingface_hub`, `hfutils`, `transformers`, `diffusers`
-- **External Source Fallback** - Browse HuggingFace (or other KohakuHub instances) when repos not found locally
-- **User External Tokens** - Configure your own tokens for external sources (HuggingFace, etc.) with encrypted storage
-- **Native Git Clone** - Standard Git operations (clone) with Git LFS support
-- **Git-Like Versioning** - Branches, commits, tags via LakeFS
-- **S3 Storage** - Works with MinIO, AWS S3, Cloudflare R2, etc.
-- **Large File Support** - Git LFS protocol with automatic LFS pointers (>1MB files)
-- **Organizations** - Multi-user namespaces with role-based access
-- **Quota Management** - Storage quotas for users and organizations
-- **Web UI** - Vue 3 interface with file browser, editor, commit history, Mermaid chart support
-- **Admin Portal** - Comprehensive admin interface for user and repository management
-- **CLI Tool** - Full-featured command-line interface with interactive TUI mode
-- **File Deduplication** - Content-addressed storage by SHA256
-- **Trending & Likes** - Repository popularity tracking
-- **Pure Python Git Server** - No native dependencies, memory-efficient
-
-### KohakuBoard (Experiment Tracking) - Standalone Repository
-
-**Repository:** https://github.com/KohakuBlueleaf/KohakuBoard
-
-- **Non-Blocking Logging** - Background writer process, zero training overhead
-- **Rich Data Types** - Scalars, images, videos, tables, histograms
-- **Hybrid Storage** - Lance (columnar) + SQLite (row-oriented) for optimal performance
-- **Local-First** - View experiments locally with `kobo open`, no server required
-- See the KohakuBoard repository for full documentation
-
-## Quick Start
-
-### Deploy with Docker
+开发依赖为 Python 3.10、Poetry 2.2、Node.js 24 和 pnpm 10。Python 版本范围为 `>=3.10,<3.13`，依赖锁定在 `poetry.lock` 和 `src/web/pnpm-lock.yaml`。
 
 ```bash
-git clone https://github.com/KohakuBlueleaf/KohakuHub.git
-cd KohakuHub
-
-# Option 1: Use interactive generator (recommended)
-python scripts/generate_docker_compose.py
-
-# Option 2: Manual configuration
-# cp docker-compose.example.yml docker-compose.yml
-# Edit docker-compose.yml to change credentials and secrets
-
-# Build frontend and start services
-npm install --prefix ./src/kohaku-hub-ui
-npm install --prefix ./src/kohaku-hub-admin
-npm run build --prefix ./src/kohaku-hub-ui
-npm run build --prefix ./src/kohaku-hub-admin
-docker-compose up -d --build
+poetry env use python3.10
+poetry install
+pnpm --dir src/web install --frozen-lockfile
+pnpm --dir src/web run build
 ```
 
-**Access:**
-- Web UI & API: http://localhost:28080 (all traffic goes here)
-- Web Admin Portal: http://localhost:28080/admin
-    - Use the value of KOHAKU_HUB_ADMIN_SECRET_TOKEN to login the portal
-- API Docs (Swagger): http://localhost:48888/docs (direct access for development)
-- LakeFS UI: http://localhost:28000
-- MinIO Console: http://localhost:29000
-
-**LakeFS credentials:** Auto-generated in `docker/hub-meta/hub-api/credentials.env`
-
-### Use with Python
-
-```python
-import os
-os.environ["HF_ENDPOINT"] = "http://localhost:28080"
-os.environ["HF_TOKEN"] = "your_token_here"
-
-from huggingface_hub import HfApi
-
-api = HfApi()
-
-# Create repo
-api.create_repo("my-org/my-model", repo_type="model")
-
-# Upload file
-api.upload_file(
-    path_or_fileobj="model.safetensors",
-    path_in_repo="model.safetensors",
-    repo_id="my-org/my-model",
-)
-
-# Download file
-api.hf_hub_download(repo_id="my-org/my-model", filename="model.safetensors")
-```
-
-### Use with Transformers/Diffusers
-
-```python
-import os
-os.environ["HF_ENDPOINT"] = "http://localhost:28080"
-os.environ["HF_TOKEN"] = "your_token_here" # needed for private repository
-
-from diffusers import AutoencoderKL
-vae = AutoencoderKL.from_pretrained("my-org/my-model")
-```
-
-### CLI Tool
+复制 `config-example.toml` 为 `config.toml`，配置 S3、lakeFS、数据库和认证参数。数据库迁移和启动均在 Poetry 环境运行：
 
 ```bash
-# Install
-pip install -e .
-
-# Interactive mode
-kohub-cli interactive
-
-# Command mode
-kohub-cli auth login
-kohub-cli repo create my-org/my-model --type model
-kohub-cli repo list --type model
-kohub-cli org create my-org
-kohub-cli org member add my-org alice --role admin
+poetry run python scripts/run_migrations.py
+poetry run kohaku-hub serve --host 127.0.0.1 --port 48888
 ```
 
-See [docs/CLI.md](./docs/CLI.md) for complete CLI documentation.
-
-### Git Clone (Native Git Support)
+也可使用原有 ASGI 入口：
 
 ```bash
-# Clone repository (fast - only metadata and small files)
-git clone http://localhost:28080/namespace/repo-name.git
-
-# For private repositories, use token authentication
-git clone http://username:your-token@localhost:28080/namespace/private-repo.git
-
-# Install Git LFS for large files
-cd repo-name
-git lfs install
-git lfs pull  # Download large files (>1MB)
-
-# (push operations coming soon)
+poetry run uvicorn kohakuhub.main:app --host 127.0.0.1 --port 48888
 ```
 
-**How it works:**
-- Files **<1MB**: Included directly in Git pack (fast clone)
-- Files **>=1MB**: Stored as LFS pointers (download via `git lfs pull`)
-- Pure Python implementation (no pygit2/libgit2 dependencies)
-- Automatic `.gitattributes` and `.lfsconfig` generation
-- Memory-efficient (handles repos of any size)
+| 地址 | 用途 |
+| --- | --- |
+| `/` | 用户界面 |
+| `/admin/` | 管理界面 |
+| `/docs` | 用户文档 |
+| `/api/docs` | Swagger 接口文档 |
+| `/api/redoc` | ReDoc 接口文档 |
+| `/openapi.json` | OpenAPI 描述 |
+| `/health` | 健康检查 |
 
-See [docs/Git.md](./docs/Git.md) for complete Git clone documentation and implementation details.
+标准运行入口是后端。启动前必须存在 `src/web/dist/index.html`；构建缺失时服务会明确提示修复命令。直接刷新仓库、文件和管理页时返回 React 页面；不存在的 API 和静态资源保持 404。
 
-## Architecture
+## 开发与调试
 
-**Stack:**
-- **FastAPI** - HuggingFace-compatible API
-- **LakeFS** - Git-like versioning (branches, commits, diffs) via REST API
-- **MinIO/S3** - Object storage with deduplication
-- **PostgreSQL/SQLite** - Metadata database (synchronous with db.atomic() transactions)
-- **Vue 3** - Modern web interface
+VS Code 中选择 `.venv/bin/python` 为解释器。“KohakuHub 服务”调试配置会先执行 `web: build`，所有调试配置均读取根目录 `.env`。
 
-**Implementation Notes:**
-- **LakeFS:** Uses REST API directly (lakefs_rest_client.py), providing pure async operations
-- **Database:** Synchronous operations with Peewee ORM and `db.atomic()` for transaction safety. Supports multi-worker deployment (4-8 workers) for horizontal scaling.
+需要前端热更新时另行启动 Vite：
 
-**Data Flow:**
-1. Small files (<10MB) → Base64 in commit payload
-2. Large files (>10MB) → Direct S3 upload via presigned URL (LFS protocol)
-3. All files linked to LakeFS commits for version control
-4. Downloads → 302 redirect to S3 presigned URL (no proxy)
-
-See [docs/API.md](./docs/API.md) for detailed API documentation.
-
-## Configuration
-
-**Environment Variables** (in `docker-compose.yml`):
-
-```yaml
-# Application
-KOHAKU_HUB_BASE_URL=http://localhost:28080
-KOHAKU_HUB_LFS_THRESHOLD_BYTES=10000000  # 10MB
-
-# S3 Storage
-KOHAKU_HUB_S3_PUBLIC_ENDPOINT=http://localhost:29001
-KOHAKU_HUB_S3_BUCKET=hub-storage
-
-# Database
-KOHAKU_HUB_DB_BACKEND=postgres
-KOHAKU_HUB_DATABASE_URL=postgresql://hub:pass@postgres:5432/hubdb
-
-# Auth
-KOHAKU_HUB_SESSION_SECRET=change-me-in-production
-KOHAKU_HUB_REQUIRE_EMAIL_VERIFICATION=false
-
-# Admin Portal
-KOHAKU_HUB_ADMIN_ENABLED=true
-KOHAKU_HUB_ADMIN_SECRET_TOKEN=change-me-in-production
-
-# External Tokens (for user-specific fallback tokens)
-KOHAKU_HUB_DATABASE_KEY=$(openssl rand -hex 32)  # Required for encryption
-```
-
-See [config-example.toml](./config-example.toml) for all options.
-
-### External Fallback Tokens
-
-Users can provide their own tokens for external sources (e.g., HuggingFace) to access private repositories:
-
-**Via Web UI:**
-1. Go to Settings → External Tokens
-2. Add your HuggingFace token
-3. Tokens are encrypted and stored securely
-
-**Via CLI:**
 ```bash
-kohub-cli settings user external-tokens add --url https://huggingface.co --token hf_abc123
+pnpm --dir src/web run dev
 ```
 
-**Via Authorization Header (API/programmatic):**
+开发代理将 API、组织接口、Git/LFS 和文件下载转发到 `http://127.0.0.1:48888`。生产和常规后端调试使用构建后的页面。
+
 ```bash
-curl -H "Authorization: Bearer my_token|https://huggingface.co,hf_abc123" \
-  http://localhost:28080/api/models/org/model
+poetry run kohaku-hub --help
+poetry run kohaku-hub build-web
 ```
 
-**How it works:**
-- User tokens override admin-configured tokens
-- Tokens encrypted at rest using AES-256
-- Works with session auth, API tokens, and anonymous requests
-- Automatically used when repos not found locally
+## Docker 部署
 
-## Development
+镜像通过多阶段构建生成 React 前端，使用 Poetry 安装后端，并将 `src/web/dist` 一起打包。应用仅需一个 FastAPI 服务。
 
-**Backend:**
 ```bash
-pip install -e .
-
-# Single worker (development)
-uvicorn kohakuhub.main:app --reload --port 48888
-
-# Multi-worker (production-like testing)
-uvicorn kohakuhub.main:app --host 0.0.0.0 --port 48888 --workers 4
-
-# Note: Database uses db.atomic() for transaction safety in multi-worker setups
-# Note: In production, access via nginx on port 28080
+poetry run python scripts/generate_docker_compose.py
+docker compose up -d --build
 ```
 
-**Frontend:**
+也可复制 `docker-compose.example.yml` 为 `docker-compose.yml` 并修改配置。应用端口 `28080` 映射到容器内的 `48888`，访问 `http://localhost:28080` 与 `http://localhost:28080/admin/`。
+
+容器继续负责等待 lakeFS、初始化凭据和执行数据库迁移。`KOHAKU_HUB_WORKERS` 控制服务进程数，Uvicorn 直接接收容器停止信号。
+
+## 配置
+
+默认读取 `config.toml`，也可通过 `HUB_CONFIG` 指定 TOML 文件。环境变量覆盖文件中的对应设置。
+
+| 环境变量 | 用途 |
+| --- | --- |
+| `KOHAKU_HUB_BASE_URL` | 公开应用地址 |
+| `KOHAKU_HUB_DB_BACKEND` / `KOHAKU_HUB_DATABASE_URL` | SQLite 或 PostgreSQL 配置 |
+| `KOHAKU_HUB_S3_ENDPOINT` / `KOHAKU_HUB_S3_PUBLIC_ENDPOINT` | 后端与客户端访问的 S3 地址 |
+| `KOHAKU_HUB_S3_ACCESS_KEY` / `KOHAKU_HUB_S3_SECRET_KEY` | S3 凭据 |
+| `KOHAKU_HUB_S3_BUCKET` | 对象存储桶 |
+| `KOHAKU_HUB_LAKEFS_ENDPOINT` | lakeFS 地址 |
+| `KOHAKU_HUB_LAKEFS_ACCESS_KEY` / `KOHAKU_HUB_LAKEFS_SECRET_KEY` | lakeFS 凭据 |
+| `KOHAKU_HUB_SESSION_SECRET` | 用户会话密钥 |
+| `KOHAKU_HUB_ADMIN_SECRET_TOKEN` | 管理令牌 |
+| `KOHAKU_HUB_DATABASE_KEY` | 外部访问令牌加密密钥 |
+| `KOHAKU_HUB_INVITATION_ONLY` | 邀请注册模式 |
+| `KOHAKU_HUB_DISABLE_DATASET_VIEWER` | 是否禁用数据集预览 |
+
+完整配置见 [config-example.toml](config-example.toml)。
+
+## 验证
+
 ```bash
-npm install --prefix ./src/kohaku-hub-ui
-npm run dev --prefix ./src/kohaku-hub-ui
+poetry check --lock
+pnpm --dir src/web run lint
+pnpm --dir src/web run build
+poetry run pytest tests -q
+pnpm --dir src/web exec playwright install chromium
 ```
 
-**Testing:**
+启动本地前端后指定实际地址运行浏览器测试：
+
 ```bash
-python scripts/test.py
-python scripts/test_auth.py
+KOHAKU_WEB_TEST_URL=http://127.0.0.1:5173 pnpm --dir src/web run test:e2e
 ```
 
-## Documentation
+浏览器回归使用固定 API 数据验证页面和交互。后端测试使用临时 SQLite，跳过外部 S3 初始化，检查实际认证接口、路由和静态托管。
 
-- [docs/setup.md](./docs/setup.md) - Setup and installation guide
-- [docs/deployment.md](./docs/deployment.md) - Deployment architecture
-- [docs/ports.md](./docs/ports.md) - Port configuration reference
-- [docs/API.md](./docs/API.md) - API endpoints and workflows
-- [docs/CLI.md](./docs/CLI.md) - Command-line tool usage
-- [docs/Admin.md](./docs/Admin.md) - Admin portal & fallback system
-- [docs/Git.md](./docs/Git.md) - Git clone support
-- [CONTRIBUTING.md](./CONTRIBUTING.md) - Contributing guide & roadmap
+对运行中的实例执行只读并发测试：
 
-## Security Notes
+```bash
+poetry run python scripts/benchmark_web.py --url http://127.0.0.1:48888 --concurrency 16 --requests 1000 --seconds 60
+```
 
-⚠️ **Before Production:**
-- Change all default passwords in `docker-compose.yml`
-- Set secure `KOHAKU_HUB_SESSION_SECRET`
-- Set secure `KOHAKU_HUB_ADMIN_SECRET_TOKEN`
-- Set secure `LAKEFS_AUTH_ENCRYPT_SECRET_KEY`
-- Use HTTPS with reverse proxy
-- Only expose port 28080 (Web UI)
+基准记录首页、管理页、资源、健康检查、站点配置和未知 API 的状态码、吞吐量及延迟分位数。它不代表 Git/LFS、对象存储或 lakeFS 的性能。
 
-## Known Limitations
+## 许可证
 
-While core features are stable for alpha release, some advanced features are still in development:
-
-- Repository transfer/squash/delete are experimental/not stable
-- Some HuggingFace API endpoints may be incomplete
-    - Feel free to open issue in this case, but remember to provide full information and minimal reproduction!
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md#project-status) for full roadmap.
-
-## License
-
-AGPL-3.0
-
-**NOTE**: We may release some new features under non-commercial license.
-
-**Commercial Exemption**: If you need any commercial exemption licenses (to not fully open source your system built upon KohakuHub), please contact kohaku@kblueleaf.net
-
-## Support
-
-- **Discord:** https://discord.gg/xWYrkyvJ2s
-- **Issues:** https://github.com/KohakuBlueleaf/KohakuHub/issues
-
-## Acknowledgments
-
-- [HuggingFace](https://huggingface.co/) - API design and client library
-- [LakeFS](https://lakefs.io/) - Data versioning engine (REST API)
-- [MinIO](https://min.io/) - Object storage
-
----
-
-**Ready for Alpha Testing!** Core features are stable, but APIs may evolve based on community feedback. Use in development/testing environments and help us improve.
+核心项目采用 AGPL-3.0。数据集预览部分继续遵循 Kohaku Software License，移植后的前端声明保留在 `src/web/src/hub/components/DatasetViewer/LICENSE`。详见 [LICENSE](LICENSE) 与 [LICENSING.md](LICENSING.md)。

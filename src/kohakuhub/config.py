@@ -1,7 +1,10 @@
 """Configuration management for Kohaku Hub."""
 
 import os
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
 from functools import lru_cache
 
 from pydantic import BaseModel

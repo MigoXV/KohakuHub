@@ -71,6 +71,8 @@ app = FastAPI(
     description="HuggingFace-compatible hub with LakeFS and S3 storage",
     version="0.0.1",
     lifespan=lifespan,
+    docs_url=f"{cfg.app.api_base}/docs",
+    redoc_url=f"{cfg.app.api_base}/redoc",
 )
 
 
@@ -179,7 +181,7 @@ async def public_resolve_get(
     )
 
 
-@app.get("/")
+@app.get(cfg.app.api_base)
 def root():
     """Root endpoint with API information."""
     return {
@@ -189,8 +191,8 @@ def root():
         "endpoints": {
             "api": cfg.app.api_base,
             "auth": f"{cfg.app.api_base}/auth",
-            "docs": "/docs",
-            "redoc": "/redoc",
+            "docs": f"{cfg.app.api_base}/docs",
+            "redoc": f"{cfg.app.api_base}/redoc",
         },
     }
 
@@ -199,3 +201,8 @@ def root():
 def health():
     """Health check endpoint."""
     return {"status": "ok"}
+
+
+from kohakuhub.web.frontend import configure_frontend
+
+configure_frontend(app)
