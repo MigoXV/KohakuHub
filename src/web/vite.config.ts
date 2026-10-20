@@ -1,7 +1,13 @@
 import { fileURLToPath, URL } from "node:url";
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import UnoCSS from "unocss/vite";
+
+const dependencies = Object.keys(
+  JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"))
+    .dependencies,
+);
 
 export default defineConfig({
   plugins: [
@@ -40,6 +46,37 @@ export default defineConfig({
         admin: fileURLToPath(new URL("./admin/index.html", import.meta.url)),
       },
     },
+  },
+  optimizeDeps: {
+    entries: ["index.html", "admin/index.html"],
+    include: [
+      ...dependencies,
+      "react-dom/client",
+      "dayjs/plugin/relativeTime",
+      "highlight.js/lib/core",
+      ...[
+        "javascript",
+        "typescript",
+        "python",
+        "java",
+        "cpp",
+        "csharp",
+        "go",
+        "rust",
+        "php",
+        "ruby",
+        "swift",
+        "kotlin",
+        "shell",
+        "bash",
+        "json",
+        "xml",
+        "yaml",
+        "markdown",
+        "css",
+        "sql",
+      ].map((language) => `highlight.js/lib/languages/${language}`),
+    ],
   },
   server: {
     port: 5173,
