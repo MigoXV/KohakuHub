@@ -1,3 +1,4 @@
+import "@admin/components/StatsCard.css";
 import { view, bindings, cell, derived, classes, display } from "@shared/state";
 import * as UI from "@shared/ui";
 const { ElCard, ElTag, ElTable, ElTableColumn, ElButton, LoadingMask } = UI;
@@ -54,7 +55,7 @@ export default view(function Page_index({
     } catch (error) {
       console.error("Failed to load stats:", error);
       if (error.response?.status === 401 || error.response?.status === 403) {
-        ElMessage.error("Invalid admin token. Please login again.");
+        ElMessage.error("管理员令牌无效，请重新登录。");
         adminStore.logout();
         router.push("/login");
       } else {
@@ -78,8 +79,6 @@ export default view(function Page_index({
         {
           label: "New Users",
           data: values,
-          borderColor: "#409EFF",
-          backgroundColor: "rgba(64, 158, 255, 0.1)",
           fill: true,
           tension: 0.4,
         },
@@ -104,24 +103,18 @@ export default view(function Page_index({
       labels: dates,
       datasets: [
         {
-          label: "Models",
+          label: "模型",
           data: modelData,
-          borderColor: "#409EFF",
-          backgroundColor: "rgba(64, 158, 255, 0.1)",
           fill: true,
         },
         {
-          label: "Datasets",
+          label: "数据集",
           data: datasetData,
-          borderColor: "#67C23A",
-          backgroundColor: "rgba(103, 194, 58, 0.1)",
           fill: true,
         },
         {
-          label: "Spaces",
+          label: "应用空间",
           data: spaceData,
-          borderColor: "#E6A23C",
-          backgroundColor: "rgba(230, 162, 60, 0.1)",
           fill: true,
         },
       ],
@@ -139,10 +132,8 @@ export default view(function Page_index({
       labels: dates,
       datasets: [
         {
-          label: "Commits",
+          label: "提交",
           data: values,
-          borderColor: "#F56C6C",
-          backgroundColor: "rgba(245, 108, 108, 0.1)",
           fill: true,
           tension: 0.4,
         },
@@ -247,331 +238,305 @@ export default view(function Page_index({
     },
   );
   return () => (
-    <>
-      <AdminLayout data-ra151fbd2={""}>
-        <div data-ra151fbd2={""} className={classes("page-container")}>
-          <h1
-            data-ra151fbd2={""}
-            className={classes(
-              "text-3xl font-bold mb-6 text-gray-900 dark:text-gray-100",
-            )}
-          >
-            {" Dashboard "}
-          </h1>
-          <div
-            data-ra151fbd2={""}
-            data-loading={_ctx.loading}
-            className={classes("stats-grid")}
-          >
-            <StatsCard
-              data-ra151fbd2={""}
-              title={"Total Users"}
-              value={_ctx.stats?.users?.total || 0}
-              subtitle={`Active: ${_ctx.stats?.users?.active || 0} | Verified: ${_ctx.stats?.users?.verified || 0}`}
-              icon={"i-carbon-user-multiple"}
-              color={"blue"}
-            ></StatsCard>
-            <StatsCard
-              data-ra151fbd2={""}
-              title={"Organizations"}
-              value={_ctx.stats?.organizations?.total || 0}
-              icon={"i-carbon-enterprise"}
-              color={"purple"}
-            ></StatsCard>
-            <StatsCard
-              data-ra151fbd2={""}
-              title={"Total Repositories"}
-              value={_ctx.stats?.repositories?.total || 0}
-              subtitle={`Models: ${_ctx.stats?.repositories?.by_type?.model || 0} | Datasets: ${_ctx.stats?.repositories?.by_type?.dataset || 0}`}
-              icon={"i-carbon-data-base"}
-              color={"green"}
-            ></StatsCard>
-            <StatsCard
-              data-ra151fbd2={""}
-              title={"Total Commits"}
-              value={_ctx.stats?.commits?.total || 0}
-              icon={"i-carbon-version"}
-              color={"orange"}
-            ></StatsCard>
-            <StatsCard
-              data-ra151fbd2={""}
-              title={"Total Storage"}
-              value={_ctx.formatBytes(_ctx.stats?.storage?.total_used || 0)}
-              subtitle={`Private: ${_ctx.formatBytes(_ctx.stats?.storage?.private_used || 0)} | Public: ${_ctx.formatBytes(_ctx.stats?.storage?.public_used || 0)}`}
-              icon={"i-carbon-data-volume"}
-              color={"cyan"}
-            ></StatsCard>
-            <StatsCard
-              data-ra151fbd2={""}
-              title={"LFS Objects"}
-              value={_ctx.stats?.lfs?.total_objects || 0}
-              subtitle={_ctx.formatBytes(_ctx.stats?.lfs?.total_size || 0)}
-              icon={"i-carbon-document"}
-              color={"pink"}
-            ></StatsCard>
-            {_ctx.loading ? <LoadingMask /> : null}
+    <AdminLayout>
+      <div className="page-container dashboard-page">
+        <div className="admin-page-heading">
+          <div>
+            <h1>总览</h1>
+            <p className="admin-page-description">
+              查看本站用户、仓库与活动概况。
+            </p>
           </div>
-          {_ctx.timeseriesData ? (
-            <div data-ra151fbd2={""} className={classes("charts-grid mb-6")}>
-              {_ctx.userGrowthChart ? (
-                <ChartCard
-                  data-ra151fbd2={""}
-                  title={"User Growth (Last 30 Days)"}
-                  labels={_ctx.userGrowthChart.labels}
-                  datasets={_ctx.userGrowthChart.datasets}
-                  height={220}
-                ></ChartCard>
-              ) : null}
-              {_ctx.repoGrowthChart ? (
-                <ChartCard
-                  data-ra151fbd2={""}
-                  title={"Repository Creation (Last 30 Days)"}
-                  labels={_ctx.repoGrowthChart.labels}
-                  datasets={_ctx.repoGrowthChart.datasets}
-                  height={220}
-                ></ChartCard>
-              ) : null}
-              {_ctx.commitActivityChart ? (
-                <ChartCard
-                  data-ra151fbd2={""}
-                  title={"Commit Activity (Last 30 Days)"}
-                  labels={_ctx.commitActivityChart.labels}
-                  datasets={_ctx.commitActivityChart.datasets}
-                  height={220}
-                ></ChartCard>
-              ) : null}
-            </div>
-          ) : null}
-          {_ctx.quotaOverview &&
-          (_ctx.quotaOverview.users_over_quota.length > 0 ||
-            _ctx.quotaOverview.repos_over_quota.length > 0) ? (
-            <ElCard
-              data-ra151fbd2={""}
-              className={classes("mb-6")}
-              slots={{
-                header: (__slot) => (
-                  <>
+          <ElButton onClick={_ctx.loadStats} loading={_ctx.loading}>
+            刷新统计
+          </ElButton>
+        </div>
+        <div className="stats-grid" data-loading={_ctx.loading}>
+          <StatsCard
+            title="用户总数"
+            value={_ctx.stats?.users?.total || 0}
+            subtitle={
+              (_ctx.stats?.users?.active || 0) +
+              " 位活跃 · " +
+              (_ctx.stats?.users?.verified || 0) +
+              " 位已验证"
+            }
+          />
+          <StatsCard
+            title="组织"
+            value={_ctx.stats?.organizations?.total || 0}
+          />
+          <StatsCard
+            title="仓库"
+            value={_ctx.stats?.repositories?.total || 0}
+            subtitle={
+              "其中：" +
+              (_ctx.stats?.repositories?.by_type?.model || 0) +
+              " 个模型，" +
+              (_ctx.stats?.repositories?.by_type?.dataset || 0) +
+              " 个数据集"
+            }
+          />
+          <StatsCard
+            title="提交总数"
+            value={Number(_ctx.stats?.commits?.total || 0).toLocaleString()}
+          />
+          <StatsCard
+            title="存储总用量"
+            value={_ctx.formatBytes(_ctx.stats?.storage?.total_used || 0)}
+            subtitle={
+              "公开 " +
+              _ctx.formatBytes(_ctx.stats?.storage?.public_used || 0) +
+              " · 私有 " +
+              _ctx.formatBytes(_ctx.stats?.storage?.private_used || 0)
+            }
+          />
+          <StatsCard
+            title="LFS 对象"
+            value={_ctx.stats?.lfs?.total_objects || 0}
+            subtitle={_ctx.formatBytes(_ctx.stats?.lfs?.total_size || 0)}
+          />
+          {_ctx.loading && <LoadingMask />}
+        </div>
+        {_ctx.timeseriesData && (
+          <div className="charts-grid">
+            <ChartCard
+              title="提交活动"
+              labels={_ctx.commitActivityChart.labels}
+              datasets={_ctx.commitActivityChart.datasets}
+            />
+            <ChartCard
+              title="用户增长"
+              labels={_ctx.userGrowthChart.labels}
+              datasets={_ctx.userGrowthChart.datasets}
+            />
+            <ChartCard
+              title="仓库创建"
+              labels={_ctx.repoGrowthChart.labels}
+              datasets={_ctx.repoGrowthChart.datasets}
+            />
+          </div>
+        )}
+        {_ctx.quotaOverview &&
+        (_ctx.quotaOverview.users_over_quota.length > 0 ||
+          _ctx.quotaOverview.repos_over_quota.length > 0) ? (
+          <ElCard
+            data-ra151fbd2={""}
+            className={classes("mb-6")}
+            slots={{
+              header: (__slot) => (
+                <>
+                  <div
+                    data-ra151fbd2={""}
+                    className={classes("flex items-center gap-2")}
+                  >
                     <div
                       data-ra151fbd2={""}
-                      className={classes("flex items-center gap-2")}
-                    >
-                      <div
-                        data-ra151fbd2={""}
-                        className={classes("i-carbon-warning text-orange-600")}
-                      ></div>
-                      <span
-                        data-ra151fbd2={""}
-                        className={classes("font-bold")}
-                      >
-                        {"Quota Warnings"}
-                      </span>
-                      <ElTag
-                        data-ra151fbd2={""}
-                        type={"warning"}
-                        size={"small"}
-                      >
-                        {display(
-                          _ctx.quotaOverview.users_over_quota.length +
-                            _ctx.quotaOverview.repos_over_quota.length,
-                        )}
-                      </ElTag>
-                    </div>
-                  </>
-                ),
-              }}
-            >
-              {_ctx.quotaOverview.users_over_quota.length > 0 ? (
-                <div data-ra151fbd2={""} className={classes("mb-4")}>
-                  <h3
+                      className={classes("i-carbon-warning text-accent")}
+                    ></div>
+                    <span data-ra151fbd2={""} className={classes("font-bold")}>
+                      {"配额提醒"}
+                    </span>
+                    <ElTag data-ra151fbd2={""} type={"warning"} size={"small"}>
+                      {display(
+                        _ctx.quotaOverview.users_over_quota.length +
+                          _ctx.quotaOverview.repos_over_quota.length,
+                      )}
+                    </ElTag>
+                  </div>
+                </>
+              ),
+            }}
+          >
+            {_ctx.quotaOverview.users_over_quota.length > 0 ? (
+              <div data-ra151fbd2={""} className={classes("mb-4")}>
+                <h3
+                  data-ra151fbd2={""}
+                  className={classes("text-sm font-semibold mb-2 text-accent")}
+                >
+                  {" Users Over Quota ("}
+                  {display(_ctx.quotaOverview.users_over_quota.length)}
+                  {") "}
+                </h3>
+                <ElTable
+                  data-ra151fbd2={""}
+                  data={_ctx.quotaOverview.users_over_quota.slice(0, 5)}
+                  size={"small"}
+                  stripe={true}
+                >
+                  <ElTableColumn
                     data-ra151fbd2={""}
-                    className={classes(
-                      "text-sm font-semibold mb-2 text-red-600",
-                    )}
-                  >
-                    {" Users Over Quota ("}
-                    {display(_ctx.quotaOverview.users_over_quota.length)}
-                    {") "}
-                  </h3>
-                  <ElTable
+                    prop={"username"}
+                    label={"用户名"}
+                    width={"150"}
+                  ></ElTableColumn>
+                  <ElTableColumn
                     data-ra151fbd2={""}
-                    data={_ctx.quotaOverview.users_over_quota.slice(0, 5)}
-                    size={"small"}
-                    stripe={true}
-                  >
-                    <ElTableColumn
-                      data-ra151fbd2={""}
-                      prop={"username"}
-                      label={"Username"}
-                      width={"150"}
-                    ></ElTableColumn>
-                    <ElTableColumn
-                      data-ra151fbd2={""}
-                      label={"Private"}
-                      width={"150"}
-                      align={"right"}
-                      slots={{
-                        default: ({ row }) => (
-                          <>
-                            <span
-                              data-ra151fbd2={""}
-                              className={classes({
-                                "text-red-600 font-semibold":
-                                  row.private_percentage > 100,
-                              })}
-                            >
-                              {display(row.private_percentage)}
-                              {"% "}
-                            </span>
-                          </>
-                        ),
-                      }}
-                    ></ElTableColumn>
-                    <ElTableColumn
-                      data-ra151fbd2={""}
-                      label={"Public"}
-                      width={"150"}
-                      align={"right"}
-                      slots={{
-                        default: ({ row }) => (
-                          <>
-                            <span
-                              data-ra151fbd2={""}
-                              className={classes({
-                                "text-red-600 font-semibold":
-                                  row.public_percentage > 100,
-                              })}
-                            >
-                              {display(row.public_percentage)}
-                              {"% "}
-                            </span>
-                          </>
-                        ),
-                      }}
-                    ></ElTableColumn>
-                    <ElTableColumn
-                      data-ra151fbd2={""}
-                      label={"Action"}
-                      width={"150"}
-                      align={"right"}
-                      slots={{
-                        default: ({ row: _row }) => (
-                          <>
-                            <ElButton
-                              data-ra151fbd2={""}
-                              type={"primary"}
-                              size={"small"}
-                              onClick={(_$event) => {
-                                _ctx.$router.push(`/users`);
-                              }}
-                            >
-                              {" Manage "}
-                            </ElButton>
-                          </>
-                        ),
-                      }}
-                    ></ElTableColumn>
-                  </ElTable>
-                </div>
-              ) : null}
-              {_ctx.quotaOverview.repos_over_quota.length > 0 ? (
-                <div data-ra151fbd2={""}>
-                  <h3
+                    label={"私有"}
+                    width={"150"}
+                    align={"right"}
+                    slots={{
+                      default: ({ row }) => (
+                        <>
+                          <span
+                            data-ra151fbd2={""}
+                            className={classes({
+                              "text-accent font-semibold":
+                                row.private_percentage > 100,
+                            })}
+                          >
+                            {display(row.private_percentage)}
+                            {"% "}
+                          </span>
+                        </>
+                      ),
+                    }}
+                  ></ElTableColumn>
+                  <ElTableColumn
                     data-ra151fbd2={""}
-                    className={classes(
-                      "text-sm font-semibold mb-2 text-red-600",
-                    )}
-                  >
-                    {" Repositories Over Quota ("}
-                    {display(_ctx.quotaOverview.repos_over_quota.length)}
-                    {") "}
-                  </h3>
-                  <ElTable
+                    label={"公开"}
+                    width={"150"}
+                    align={"right"}
+                    slots={{
+                      default: ({ row }) => (
+                        <>
+                          <span
+                            data-ra151fbd2={""}
+                            className={classes({
+                              "text-accent font-semibold":
+                                row.public_percentage > 100,
+                            })}
+                          >
+                            {display(row.public_percentage)}
+                            {"% "}
+                          </span>
+                        </>
+                      ),
+                    }}
+                  ></ElTableColumn>
+                  <ElTableColumn
                     data-ra151fbd2={""}
-                    data={_ctx.quotaOverview.repos_over_quota.slice(0, 5)}
-                    size={"small"}
-                    stripe={true}
-                  >
-                    <ElTableColumn
-                      data-ra151fbd2={""}
-                      label={"Repository"}
-                      minWidth={"200"}
-                      slots={{
-                        default: ({ row }) => (
-                          <>
-                            <ElTag
-                              data-ra151fbd2={""}
-                              type={_ctx.getRepoTypeColor(row.repo_type)}
-                              size={"small"}
-                            >
-                              {display(row.repo_type)}
-                            </ElTag>
-                            <span
-                              data-ra151fbd2={""}
-                              className={classes("ml-2 font-mono text-sm")}
-                            >
-                              {display(row.full_id)}
-                            </span>
-                          </>
-                        ),
-                      }}
-                    ></ElTableColumn>
-                    <ElTableColumn
-                      data-ra151fbd2={""}
-                      label={"Usage"}
-                      width={"120"}
-                      align={"right"}
-                      slots={{
-                        default: ({ row }) => (
-                          <>
-                            <span
-                              data-ra151fbd2={""}
-                              className={classes("text-red-600 font-semibold")}
-                            >
-                              {display(row.percentage)}
-                              {"% "}
-                            </span>
-                          </>
-                        ),
-                      }}
-                    ></ElTableColumn>
-                    <ElTableColumn
-                      data-ra151fbd2={""}
-                      label={"Size"}
-                      width={"120"}
-                      align={"right"}
-                      slots={{
-                        default: ({ row }) => (
-                          <>{display(_ctx.formatBytes(row.used_bytes))}</>
-                        ),
-                      }}
-                    ></ElTableColumn>
-                    <ElTableColumn
-                      data-ra151fbd2={""}
-                      label={"Action"}
-                      width={"150"}
-                      align={"right"}
-                      slots={{
-                        default: ({ row: _row }) => (
-                          <>
-                            <ElButton
-                              data-ra151fbd2={""}
-                              type={"primary"}
-                              size={"small"}
-                              onClick={(_$event) => {
-                                _ctx.$router.push(`/repositories`);
-                              }}
-                            >
-                              {" View "}
-                            </ElButton>
-                          </>
-                        ),
-                      }}
-                    ></ElTableColumn>
-                  </ElTable>
-                </div>
-              ) : null}
-            </ElCard>
-          ) : null}
+                    label={"操作"}
+                    width={"150"}
+                    align={"right"}
+                    slots={{
+                      default: ({ row: _row }) => (
+                        <>
+                          <ElButton
+                            data-ra151fbd2={""}
+                            type={"primary"}
+                            size={"small"}
+                            onClick={(_$event) => {
+                              _ctx.$router.push(`/users`);
+                            }}
+                          >
+                            {" Manage "}
+                          </ElButton>
+                        </>
+                      ),
+                    }}
+                  ></ElTableColumn>
+                </ElTable>
+              </div>
+            ) : null}
+            {_ctx.quotaOverview.repos_over_quota.length > 0 ? (
+              <div data-ra151fbd2={""}>
+                <h3
+                  data-ra151fbd2={""}
+                  className={classes("text-sm font-semibold mb-2 text-accent")}
+                >
+                  {" Repositories Over Quota ("}
+                  {display(_ctx.quotaOverview.repos_over_quota.length)}
+                  {") "}
+                </h3>
+                <ElTable
+                  data-ra151fbd2={""}
+                  data={_ctx.quotaOverview.repos_over_quota.slice(0, 5)}
+                  size={"small"}
+                  stripe={true}
+                >
+                  <ElTableColumn
+                    data-ra151fbd2={""}
+                    label={"仓库"}
+                    minWidth={"200"}
+                    slots={{
+                      default: ({ row }) => (
+                        <>
+                          <ElTag
+                            data-ra151fbd2={""}
+                            type={_ctx.getRepoTypeColor(row.repo_type)}
+                            size={"small"}
+                          >
+                            {display(row.repo_type)}
+                          </ElTag>
+                          <span
+                            data-ra151fbd2={""}
+                            className={classes("ml-2 font-mono text-sm")}
+                          >
+                            {display(row.full_id)}
+                          </span>
+                        </>
+                      ),
+                    }}
+                  ></ElTableColumn>
+                  <ElTableColumn
+                    data-ra151fbd2={""}
+                    label={"用量"}
+                    width={"120"}
+                    align={"right"}
+                    slots={{
+                      default: ({ row }) => (
+                        <>
+                          <span
+                            data-ra151fbd2={""}
+                            className={classes("text-accent font-semibold")}
+                          >
+                            {display(row.percentage)}
+                            {"% "}
+                          </span>
+                        </>
+                      ),
+                    }}
+                  ></ElTableColumn>
+                  <ElTableColumn
+                    data-ra151fbd2={""}
+                    label={"大小"}
+                    width={"120"}
+                    align={"right"}
+                    slots={{
+                      default: ({ row }) => (
+                        <>{display(_ctx.formatBytes(row.used_bytes))}</>
+                      ),
+                    }}
+                  ></ElTableColumn>
+                  <ElTableColumn
+                    data-ra151fbd2={""}
+                    label={"操作"}
+                    width={"150"}
+                    align={"right"}
+                    slots={{
+                      default: ({ row: _row }) => (
+                        <>
+                          <ElButton
+                            data-ra151fbd2={""}
+                            type={"primary"}
+                            size={"small"}
+                            onClick={(_$event) => {
+                              _ctx.$router.push(`/repositories`);
+                            }}
+                          >
+                            {" 查看 "}
+                          </ElButton>
+                        </>
+                      ),
+                    }}
+                  ></ElTableColumn>
+                </ElTable>
+              </div>
+            ) : null}
+          </ElCard>
+        ) : null}
+        <div className="dashboard-rankings">
           {_ctx.stats?.commits?.top_contributors?.length > 0 ? (
             <ElCard
               data-ra151fbd2={""}
@@ -580,7 +545,7 @@ export default view(function Page_index({
                 header: (__slot) => (
                   <>
                     <span data-ra151fbd2={""} className={classes("font-bold")}>
-                      {"Top Contributors"}
+                      {"贡献者排行"}
                     </span>
                   </>
                 ),
@@ -594,11 +559,11 @@ export default view(function Page_index({
                 <ElTableColumn
                   data-ra151fbd2={""}
                   prop={"username"}
-                  label={"Username"}
+                  label={"用户名"}
                 ></ElTableColumn>
                 <ElTableColumn
                   data-ra151fbd2={""}
-                  label={"Commits"}
+                  label={"提交"}
                   width={"120"}
                   align={"right"}
                   slots={{
@@ -622,7 +587,7 @@ export default view(function Page_index({
                 header: (__slot) => (
                   <>
                     <span data-ra151fbd2={""} className={classes("font-bold")}>
-                      {"Top Repositories by Commits"}
+                      {"仓库提交次数排行"}
                     </span>
                   </>
                 ),
@@ -631,7 +596,7 @@ export default view(function Page_index({
               <ElTable data-ra151fbd2={""} data={_ctx.topRepos} stripe={true}>
                 <ElTableColumn
                   data-ra151fbd2={""}
-                  label={"Repository"}
+                  label={"仓库"}
                   minWidth={"250"}
                   slots={{
                     default: ({ row }) => (
@@ -660,7 +625,7 @@ export default view(function Page_index({
                               size={"small"}
                               effect={"plain"}
                             >
-                              {" Private "}
+                              {" 私有 "}
                             </ElTag>
                           ) : null}
                         </div>
@@ -670,7 +635,7 @@ export default view(function Page_index({
                 ></ElTableColumn>
                 <ElTableColumn
                   data-ra151fbd2={""}
-                  label={"Commits"}
+                  label={"提交"}
                   width={"120"}
                   align={"right"}
                   slots={{
@@ -686,77 +651,23 @@ export default view(function Page_index({
               </ElTable>
             </ElCard>
           ) : null}
-          <div data-ra151fbd2={""} className={classes("mt-8")}>
-            <h2
-              data-ra151fbd2={""}
-              className={classes(
-                "text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100",
-              )}
-            >
-              {" Quick Actions "}
-            </h2>
-            <div
-              data-ra151fbd2={""}
-              className={classes("flex gap-4 flex-wrap")}
-            >
-              <ElButton
-                data-ra151fbd2={""}
-                type={"primary"}
-                onClick={(_$event) => {
-                  _ctx.$router.push("/users");
-                }}
-                icon={"User"}
-              >
-                {" Manage Users "}
-              </ElButton>
-              <ElButton
-                data-ra151fbd2={""}
-                type={"success"}
-                onClick={(_$event) => {
-                  _ctx.$router.push("/repositories");
-                }}
-                icon={"DataBase"}
-              >
-                {" View Repositories "}
-              </ElButton>
-              <ElButton
-                data-ra151fbd2={""}
-                onClick={(_$event) => {
-                  _ctx.$router.push("/commits");
-                }}
-                icon={"GitCommit"}
-              >
-                {" View Commits "}
-              </ElButton>
-              <ElButton
-                data-ra151fbd2={""}
-                onClick={(_$event) => {
-                  _ctx.$router.push("/storage");
-                }}
-                icon={"Storage"}
-              >
-                {" Browse Storage "}
-              </ElButton>
-              <ElButton
-                data-ra151fbd2={""}
-                onClick={(_$event) => {
-                  _ctx.$router.push("/quotas");
-                }}
-                icon={"DataVolume"}
-              >
-                {" Manage Quotas "}
-              </ElButton>
-              <ElButton
-                data-ra151fbd2={""}
-                onClick={_ctx.loadStats}
-                icon={"Renew"}
-              >
-                {" Refresh Stats "}
-              </ElButton>
-            </div>
-          </div>
         </div>
-      </AdminLayout>
-    </>
+        <nav className="dashboard-quick-actions" aria-label="快捷操作">
+          <span>快捷操作</span>
+          {[
+            ["/users", "管理用户", "i-carbon-user-multiple"],
+            ["/repositories", "查看仓库", "i-carbon-data-table"],
+            ["/commits", "查看提交", "i-carbon-commit"],
+            ["/storage", "浏览存储", "i-carbon-data-base"],
+            ["/quotas", "管理配额", "i-carbon-grid"],
+          ].map(([path, label, icon]) => (
+            <ElButton key={path} text onClick={() => _ctx.router.push(path)}>
+              <span className={icon} />
+              {label}
+            </ElButton>
+          ))}
+        </nav>
+      </div>
+    </AdminLayout>
   );
 });

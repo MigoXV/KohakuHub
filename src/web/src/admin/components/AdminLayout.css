@@ -1,55 +1,41 @@
-.admin-layout[data-v-data-r6f501b64] {
+.admin-layout {
   min-height: 100vh;
-  background-color: var(--bg-base);
+  color: var(--text-primary);
+  background: var(--bg-primary);
 }
-.sidebar[data-v-data-r6f501b64] {
-  background-color: var(--bg-elevated);
-  border-right: 1px solid var(--border-default);
-  box-shadow: var(--shadow-sm);
-  transition: all 0.2s ease;
+.admin-main {
+  min-width: 0;
+  width: 100%;
 }
-.sidebar-header[data-v-data-r6f501b64] {
-  display: flex;
-  align-items: center;
-  padding: 24px 20px;
-  border-bottom: 1px solid var(--border-light);
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+.admin-header {
+  gap: 32px;
 }
-.sidebar-header h2[data-v-data-r6f501b64] {
-  color: white !important;
+.admin-header .paper-brand {
+  width: 148px;
+  gap: 8px;
 }
-.sidebar-menu[data-v-data-r6f501b64] {
-  border-right: none;
-  background-color: var(--bg-elevated) !important;
+.admin-header .paper-brand span {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 400;
 }
-.header[data-v-data-r6f501b64] {
-  background-color: var(--bg-elevated);
-  border-bottom: 1px solid var(--border-default);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.2s ease;
+.admin-header .paper-nav {
+  gap: 16px;
 }
-.header-title[data-v-data-r6f501b64] {
-  flex: 1;
+.admin-header .paper-action {
+  gap: 6px;
 }
-.header-actions[data-v-data-r6f501b64] {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.admin-search-label {
+  font-size: 12px;
 }
-.search-button[data-v-data-r6f501b64] {
-  border-color: var(--border-default);
-  background-color: var(--bg-hover);
-  transition: all 0.2s ease;
-}
-.search-button[data-v-data-r6f501b64]:hover {
-  border-color: var(--color-info);
-  background-color: var(--bg-active);
-}
-.main-content[data-v-data-r6f501b64] {
-  background-color: var(--bg-base);
-  min-height: calc(100vh - 60px);
+@media (max-width: 1023px) {
+  .admin-header .paper-brand {
+    width: auto;
+  }
+  .admin-header .paper-header-actions {
+    gap: 8px;
+  }
+  .admin-search-label {
+    display: none;
+  }
 }

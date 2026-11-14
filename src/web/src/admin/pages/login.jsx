@@ -34,7 +34,7 @@ export default view(function Page_login({
     try {
       const success = await adminStore.login(tokenInput.value);
       if (success) {
-        ElMessage.success("Login successful");
+        ElMessage.success("登录成功");
         router.push("/");
       } else {
         ElMessage.error("Invalid admin token");
@@ -42,7 +42,7 @@ export default view(function Page_login({
       }
     } catch (error) {
       console.error("Login error:", error);
-      ElMessage.error(error.response?.data?.detail?.error || "Login failed");
+      ElMessage.error(error.response?.data?.detail?.error || "登录失败");
       tokenInput.value = "";
     } finally {
       loading.value = false;
@@ -87,22 +87,22 @@ export default view(function Page_login({
             <div
               data-r15ab608f={""}
               className={classes(
-                "i-carbon-security text-4xl text-blue-600 dark:text-blue-400 mb-4",
+                "i-carbon-security text-4xl text-accent dark:text-accent mb-4",
               )}
             ></div>
             <h1
               data-r15ab608f={""}
               className={classes(
-                "text-3xl font-bold mb-2 text-gray-900 dark:text-gray-100",
+                "text-3xl font-bold mb-2 text-ink dark:text-ink",
               )}
             >
-              {" KohakuHub Admin "}
+              {" KohakuHub 管理后台 "}
             </h1>
             <p
               data-r15ab608f={""}
-              className={classes("text-gray-600 dark:text-gray-400")}
+              className={classes("text-muted dark:text-muted")}
             >
-              {" Enter your admin token to continue "}
+              {" 请输入管理员令牌以继续 "}
             </p>
           </div>
           <ElForm
@@ -118,7 +118,7 @@ export default view(function Page_login({
                   _ctx.tokenInput = $event;
                 }}
                 type={"password"}
-                placeholder={"Admin Token"}
+                placeholder={"管理员令牌"}
                 size={"large"}
                 prefixIcon={"Lock"}
                 showPassword={true}
@@ -133,7 +133,7 @@ export default view(function Page_login({
               nativeType={"submit"}
               className={classes("w-full")}
             >
-              {display(_ctx.loading ? "Verifying..." : "Login")}
+              {display(_ctx.loading ? "验证中…" : "登录")}
             </ElButton>
           </ElForm>
           <div data-r15ab608f={""} className={classes("login-footer")}>
@@ -144,13 +144,11 @@ export default view(function Page_login({
               showIcon={true}
             >
               <p data-r15ab608f={""} className={classes("text-sm")}>
-                {
-                  " Admin token can be found in your environment configuration: "
-                }
+                {" 管理员令牌位于环境配置中： "}
                 <code
                   data-r15ab608f={""}
                   className={classes(
-                    "bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded",
+                    "bg-subtle dark:bg-page px-2 py-1 rounded",
                   )}
                 >
                   {" KOHAKU_HUB_ADMIN_SECRET_TOKEN "}

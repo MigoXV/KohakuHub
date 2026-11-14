@@ -1,3 +1,18 @@
-.chart-card[data-v-data-rc48f8abf] {
-  height: 100%;
+.admin-chart {
+  border: 1px solid var(--border);
+  padding: 16px;
+  min-width: 0;
+  min-height: 304px;
+}
+.admin-chart h2 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+.admin-chart-period {
+  color: var(--text-secondary);
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 20px;
 }

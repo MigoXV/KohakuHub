@@ -314,7 +314,7 @@ export default view(function Page_GlobalSearch({
               _ctx.searchQuery = $event;
             }}
             placeholder={
-              "Search users, repositories, commits... (Type to search)"
+              "搜索用户、仓库和提交…"
             }
             size={"large"}
             clearable={true}
@@ -326,7 +326,7 @@ export default view(function Page_GlobalSearch({
                 <>
                   <div
                     data-r0dcaf1dd={""}
-                    className={classes("i-carbon-search text-xl text-gray-400")}
+                    className={classes("i-carbon-search text-xl text-muted")}
                   ></div>
                 </>
               ),
@@ -340,7 +340,7 @@ export default view(function Page_GlobalSearch({
                       <span
                         data-r0dcaf1dd={""}
                         className={classes(
-                          "i-carbon-circle-dash animate-spin text-gray-400",
+                          "i-carbon-circle-dash animate-spin text-muted",
                         )}
                       ></span>
                     ) : null}
@@ -357,7 +357,7 @@ export default view(function Page_GlobalSearch({
               {_ctx.loading ? (
                 <div
                   data-r0dcaf1dd={""}
-                  className={classes("text-center py-8 text-gray-500")}
+                  className={classes("text-center py-8 text-muted")}
                 >
                   <div
                     data-r0dcaf1dd={""}
@@ -365,12 +365,12 @@ export default view(function Page_GlobalSearch({
                       "i-carbon-circle-dash animate-spin text-2xl mb-2",
                     )}
                   ></div>
-                  <p data-r0dcaf1dd={""}>{"Searching..."}</p>
+                  <p data-r0dcaf1dd={""}>{"搜索中…"}</p>
                 </div>
               ) : !_ctx.hasResults ? (
                 <div
                   data-r0dcaf1dd={""}
-                  className={classes("text-center py-8 text-gray-500")}
+                  className={classes("text-center py-8 text-muted")}
                 >
                   <div
                     data-r0dcaf1dd={""}
@@ -396,7 +396,7 @@ export default view(function Page_GlobalSearch({
                       >
                         <div
                           data-r0dcaf1dd={""}
-                          className={classes("i-carbon-user text-blue-600")}
+                          className={classes("i-carbon-user text-accent")}
                         ></div>
                         <span data-r0dcaf1dd={""}>
                           {"Users ("}
@@ -432,9 +432,7 @@ export default view(function Page_GlobalSearch({
                             >
                               <div
                                 data-r0dcaf1dd={""}
-                                className={classes(
-                                  "i-carbon-user text-blue-600",
-                                )}
+                                className={classes("i-carbon-user text-accent")}
                               ></div>
                               <div
                                 data-r0dcaf1dd={""}
@@ -460,7 +458,7 @@ export default view(function Page_GlobalSearch({
                                   size={"small"}
                                   effect={"plain"}
                                 >
-                                  {" Verified "}
+                                  {" 已验证 "}
                                 </ElTag>
                               ) : null}
                             </div>
@@ -482,9 +480,7 @@ export default view(function Page_GlobalSearch({
                       >
                         <div
                           data-r0dcaf1dd={""}
-                          className={classes(
-                            "i-carbon-data-base text-green-600",
-                          )}
+                          className={classes("i-carbon-data-base text-accent")}
                         ></div>
                         <span data-r0dcaf1dd={""}>
                           {"Repositories ("}
@@ -523,7 +519,7 @@ export default view(function Page_GlobalSearch({
                               <div
                                 data-r0dcaf1dd={""}
                                 className={classes(
-                                  "i-carbon-data-base text-green-600",
+                                  "i-carbon-data-base text-accent",
                                 )}
                               ></div>
                               <div
@@ -552,7 +548,7 @@ export default view(function Page_GlobalSearch({
                                   size={"small"}
                                   effect={"plain"}
                                 >
-                                  {" Private "}
+                                  {" 私有 "}
                                 </ElTag>
                               ) : null}
                             </div>
@@ -574,9 +570,7 @@ export default view(function Page_GlobalSearch({
                       >
                         <div
                           data-r0dcaf1dd={""}
-                          className={classes(
-                            "i-carbon-version text-orange-600",
-                          )}
+                          className={classes("i-carbon-version text-accent")}
                         ></div>
                         <span data-r0dcaf1dd={""}>
                           {"Commits ("}
@@ -613,7 +607,7 @@ export default view(function Page_GlobalSearch({
                               <div
                                 data-r0dcaf1dd={""}
                                 className={classes(
-                                  "i-carbon-version text-orange-600",
+                                  "i-carbon-version text-accent",
                                 )}
                               ></div>
                               <div

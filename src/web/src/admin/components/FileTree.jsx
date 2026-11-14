@@ -175,7 +175,7 @@ export default view(function Page_FileTree({
               data-rb952a19a={""}
               className={classes("text-sm font-semibold")}
             >
-              {"Branch/Ref:"}
+              {"分支／版本："}
             </span>
             <ElInput
               data-rb952a19a={""}
@@ -203,12 +203,12 @@ export default view(function Page_FileTree({
               onClick={_ctx.loadFiles}
               icon={"Refresh"}
             >
-              {" Refresh "}
+              {" 刷新 "}
             </ElButton>
           </div>
-          <div data-rb952a19a={""} className={classes("text-sm text-gray-500")}>
+          <div data-rb952a19a={""} className={classes("text-sm text-muted")}>
             {display(_ctx.files.length)}
-            {" files"}
+            {" 文件"}
           </div>
         </div>
         <ElTable
@@ -221,7 +221,7 @@ export default view(function Page_FileTree({
         >
           <ElTableColumn
             data-rb952a19a={""}
-            label={"Path"}
+            label={"路径"}
             minWidth={"300"}
             slots={{
               default: ({ row }) => (
@@ -232,7 +232,7 @@ export default view(function Page_FileTree({
                   >
                     <div
                       data-rb952a19a={""}
-                      className={classes("text-gray-600")}
+                      className={classes("text-muted")}
                     ></div>
                     <span
                       data-rb952a19a={""}
@@ -257,7 +257,7 @@ export default view(function Page_FileTree({
           ></ElTableColumn>
           <ElTableColumn
             data-rb952a19a={""}
-            label={"Size"}
+            label={"大小"}
             width={"120"}
             align={"right"}
             slots={{
@@ -275,7 +275,7 @@ export default view(function Page_FileTree({
           ></ElTableColumn>
           <ElTableColumn
             data-rb952a19a={""}
-            label={"Versions"}
+            label={"版本"}
             width={"100"}
             align={"center"}
             slots={{
@@ -298,17 +298,12 @@ export default view(function Page_FileTree({
                   {row.sha256 ? (
                     <code
                       data-rb952a19a={""}
-                      className={classes(
-                        "text-xs text-gray-600 dark:text-gray-400",
-                      )}
+                      className={classes("text-xs text-muted dark:text-muted")}
                     >
                       {display(_ctx.truncateSHA(row.sha256))}
                     </code>
                   ) : (
-                    <span
-                      data-rb952a19a={""}
-                      className={classes("text-gray-400")}
-                    >
+                    <span data-rb952a19a={""} className={classes("text-muted")}>
                       {"-"}
                     </span>
                   )}
@@ -319,7 +314,7 @@ export default view(function Page_FileTree({
         </ElTable>
         <div
           data-rb952a19a={""}
-          className={classes("mt-4 p-3 bg-gray-50 dark:bg-gray-800 rounded")}
+          className={classes("mt-4 p-3 bg-page dark:bg-page rounded")}
         >
           <div
             data-rb952a19a={""}
@@ -327,9 +322,9 @@ export default view(function Page_FileTree({
           >
             <span
               data-rb952a19a={""}
-              className={classes("text-gray-600 dark:text-gray-400")}
+              className={classes("text-muted dark:text-muted")}
             >
-              {"Total Files:"}
+              {"文件总数："}
             </span>
             <span data-rb952a19a={""} className={classes("font-semibold")}>
               {display(_ctx.files.length)}
@@ -341,9 +336,9 @@ export default view(function Page_FileTree({
           >
             <span
               data-rb952a19a={""}
-              className={classes("text-gray-600 dark:text-gray-400")}
+              className={classes("text-muted dark:text-muted")}
             >
-              {"LFS Files:"}
+              {"LFS 文件："}
             </span>
             <span data-rb952a19a={""} className={classes("font-semibold")}>
               {display(_ctx.files.filter((f) => f.is_lfs).length)}
@@ -355,9 +350,9 @@ export default view(function Page_FileTree({
           >
             <span
               data-rb952a19a={""}
-              className={classes("text-gray-600 dark:text-gray-400")}
+              className={classes("text-muted dark:text-muted")}
             >
-              {"Total Size:"}
+              {"总大小"}
             </span>
             <span data-rb952a19a={""} className={classes("font-semibold")}>
               {display(

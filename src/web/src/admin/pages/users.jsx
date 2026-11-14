@@ -9,6 +9,7 @@ import {
 } from "@shared/state";
 import * as UI from "@shared/ui";
 const {
+  ElCheckbox,
   ElButton,
   ElCard,
   ElInput,
@@ -83,7 +84,7 @@ export default view(function Page_users({
 
   // Format bytes to human-readable (decimal)
   function formatBytesDecimal(bytes) {
-    if (bytes === null || bytes === undefined) return "Unlimited";
+    if (bytes === null || bytes === undefined) return "不限";
     if (bytes === 0) return "0 B";
     const units = ["B", "KB", "MB", "GB", "TB"];
     let size = bytes;
@@ -178,7 +179,7 @@ export default view(function Page_users({
     } catch (error) {
       console.error("Failed to load users:", error);
       if (error.response?.status === 401 || error.response?.status === 403) {
-        ElMessage.error("Invalid admin token. Please login again.");
+        ElMessage.error("管理员令牌无效，请重新登录。");
         adminStore.logout();
         router.push("/login");
       } else {
@@ -243,10 +244,10 @@ This will delete:
 - All organization memberships
 
 Repositories owned by this user will NOT be deleted unless you use force delete.`,
-        "Confirm Delete",
+        "确认删除",
         {
-          confirmButtonText: "Delete",
-          cancelButtonText: "Cancel",
+          confirmButtonText: "删除",
+          cancelButtonText: "取消",
           type: "warning",
           distinguishCancelAndClose: true,
           confirmButtonClass: "el-button--danger",
@@ -272,7 +273,7 @@ This action CANNOT be undone!`,
             "Force Delete Required",
             {
               confirmButtonText: "Force Delete Everything",
-              cancelButtonText: "Cancel",
+              cancelButtonText: "取消",
               type: "error",
               confirmButtonClass: "el-button--danger",
             },
@@ -348,7 +349,7 @@ This action CANNOT be undone!`,
     try {
       await setEmailVerification(adminStore.token, row.username, newStatus);
       ElMessage.success(
-        `Email ${newStatus ? "verified" : "unverified"} successfully`,
+        `Email ${newStatus ? "已验证" : "未验证"} successfully`,
       );
       loadUsers();
     } catch (error) {
@@ -548,18 +549,13 @@ This action CANNOT be undone!`,
     <>
       <AdminLayout data-r28cf7d42={""}>
         <div data-r28cf7d42={""} className={classes("page-container")}>
-          <div
-            data-r28cf7d42={""}
-            className={classes("flex justify-between items-center mb-6")}
-          >
-            <h1
-              data-r28cf7d42={""}
-              className={classes(
-                "text-3xl font-bold text-gray-900 dark:text-gray-100",
-              )}
-            >
-              {" User Management "}
-            </h1>
+          <div data-r28cf7d42={""} className="admin-page-heading">
+            <div className="admin-title">
+              <h1>用户</h1>
+              <p className="admin-page-description">
+                管理账户、验证状态与存储配额。
+              </p>
+            </div>
             <ElButton
               data-r28cf7d42={""}
               type={"primary"}
@@ -568,10 +564,10 @@ This action CANNOT be undone!`,
               }}
               icon={"Plus"}
             >
-              {" Create User "}
+              {" 创建用户 "}
             </ElButton>
           </div>
-          <ElCard data-r28cf7d42={""} className={classes("mb-4")}>
+          <ElCard data-r28cf7d42={""} className="admin-filter-panel">
             <div
               data-r28cf7d42={""}
               className={classes("flex gap-4 items-center flex-wrap")}
@@ -582,22 +578,23 @@ This action CANNOT be undone!`,
                 onUpdateModelValue={($event) => {
                   _ctx.searchQuery = $event;
                 }}
-                placeholder={"Search users by username or email..."}
+                placeholder={"搜索用户名或邮箱…"}
                 clearable={true}
                 onInput={_ctx.handleSearchInput}
                 onClear={_ctx.clearSearch}
-                style={styleObject("max-width: 500px")}
+                style={styleObject("max-width: 400px")}
                 slots={{
                   prefix: (__slot) => (
                     <>
                       <div
                         data-r28cf7d42={""}
-                        className={classes("i-carbon-search text-gray-400")}
+                        className={classes("i-carbon-search text-muted")}
                       ></div>
                     </>
                   ),
                 }}
               ></ElInput>
+              <ElButton onClick={_ctx.loadUsers}>刷新</ElButton>
               <ElSwitch
                 data-r28cf7d42={""}
                 modelValue={_ctx.showOrgs ?? undefined}
@@ -605,13 +602,13 @@ This action CANNOT be undone!`,
                   _ctx.showOrgs = $event;
                 }}
                 onChange={_ctx.loadUsers}
-                activeText={"Show Organizations"}
-                inactiveText={"Users Only"}
+                activeText={"包含组织"}
+                inactiveText={"仅用户"}
               ></ElSwitch>
               {_ctx.searchQuery ? (
                 <span
                   data-r28cf7d42={""}
-                  className={classes("text-sm text-gray-500")}
+                  className={classes("text-sm text-muted")}
                 >
                   {' Searching for: "'}
                   {display(_ctx.searchQuery)}
@@ -622,12 +619,10 @@ This action CANNOT be undone!`,
           </ElCard>
           <ElCard data-r28cf7d42={""}>
             {!_ctx.loading && _ctx.users.length === 0 ? (
-              <ElEmpty
-                data-r28cf7d42={""}
-                description={"No users found"}
-              ></ElEmpty>
+              <ElEmpty data-r28cf7d42={""} description={"暂无用户"}></ElEmpty>
             ) : (
               <ElTable
+                className="admin-users-table"
                 data-r28cf7d42={""}
                 data={_ctx.sortedUsers}
                 loading={_ctx.loading}
@@ -639,236 +634,114 @@ This action CANNOT be undone!`,
                 }}
               >
                 <ElTableColumn
-                  data-r28cf7d42={""}
-                  prop={"id"}
-                  label={"ID"}
-                  width={"80"}
-                  sortable={"custom"}
-                ></ElTableColumn>
-                <ElTableColumn
-                  data-r28cf7d42={""}
-                  prop={"username"}
-                  label={"Username"}
-                  minWidth={"150"}
-                  sortable={"custom"}
+                  prop="username"
+                  label="用户"
+                  sortable="custom"
                   slots={{
                     default: ({ row }) => (
-                      <>
-                        <div
-                          data-r28cf7d42={""}
-                          className={classes("flex items-center gap-2")}
-                        >
-                          <span data-r28cf7d42={""}>
-                            {display(row.username)}
-                          </span>
-                          {row.is_org ? (
-                            <ElTag
-                              data-r28cf7d42={""}
-                              size={"small"}
-                              type={"warning"}
-                            >
-                              {"ORG"}
-                            </ElTag>
-                          ) : null}
-                        </div>
-                      </>
+                      <div className="admin-cell-stack">
+                        <span className="admin-cell-key">{row.username}</span>
+                        <small>{row.email || "—"}</small>
+                        <small>
+                          ID {row.id}
+                          {row.is_org ? " · 组织" : ""}
+                        </small>
+                      </div>
                     ),
                   }}
-                ></ElTableColumn>
+                />
                 <ElTableColumn
-                  data-r28cf7d42={""}
-                  prop={"email"}
-                  label={"Email"}
-                  minWidth={"200"}
-                ></ElTableColumn>
-                <ElTableColumn
-                  data-r28cf7d42={""}
-                  prop={"private_used"}
-                  label={"Private Storage"}
-                  width={"140"}
-                  align={"right"}
-                  sortable={"custom"}
+                  prop="total_used"
+                  label="存储"
+                  width={240}
+                  sortable="custom"
                   slots={{
                     default: ({ row }) => (
-                      <>
-                        <div
-                          data-r28cf7d42={""}
-                          className={classes("storage-cell")}
-                        >
-                          <span
-                            data-r28cf7d42={""}
-                            className={classes({
-                              "text-danger": _ctx.isQuotaExceeded(
-                                row.private_used_bytes,
-                                row.private_quota_bytes,
-                              ),
-                            })}
-                          >
-                            {display(_ctx.formatBytes(row.private_used_bytes))}
-                          </span>
-                          <span
-                            data-r28cf7d42={""}
-                            className={classes("text-gray-400 text-xs")}
-                          >
-                            {" / "}
-                            {display(_ctx.formatBytes(row.private_quota_bytes))}
-                          </span>
-                        </div>
-                      </>
-                    ),
-                  }}
-                ></ElTableColumn>
-                <ElTableColumn
-                  data-r28cf7d42={""}
-                  prop={"public_used"}
-                  label={"Public Storage"}
-                  width={"140"}
-                  align={"right"}
-                  sortable={"custom"}
-                  slots={{
-                    default: ({ row }) => (
-                      <>
-                        <div
-                          data-r28cf7d42={""}
-                          className={classes("storage-cell")}
-                        >
-                          <span
-                            data-r28cf7d42={""}
-                            className={classes({
-                              "text-danger": _ctx.isQuotaExceeded(
-                                row.public_used_bytes,
-                                row.public_quota_bytes,
-                              ),
-                            })}
-                          >
-                            {display(_ctx.formatBytes(row.public_used_bytes))}
-                          </span>
-                          <span
-                            data-r28cf7d42={""}
-                            className={classes("text-gray-400 text-xs")}
-                          >
-                            {" / "}
-                            {display(_ctx.formatBytes(row.public_quota_bytes))}
-                          </span>
-                        </div>
-                      </>
-                    ),
-                  }}
-                ></ElTableColumn>
-                <ElTableColumn
-                  data-r28cf7d42={""}
-                  prop={"total_used"}
-                  label={"Total Storage"}
-                  width={"140"}
-                  align={"right"}
-                  sortable={"custom"}
-                  slots={{
-                    default: ({ row }) => (
-                      <>
-                        {display(
-                          _ctx.formatBytes(
+                      <div className="admin-cell-stack">
+                        <span>
+                          共{" "}
+                          {_ctx.formatBytes(
                             (row.private_used_bytes || 0) +
                               (row.public_used_bytes || 0),
-                          ),
-                        )}
-                      </>
-                    ),
-                  }}
-                ></ElTableColumn>
-                <ElTableColumn
-                  data-r28cf7d42={""}
-                  label={"Email Verified"}
-                  width={"130"}
-                  align={"center"}
-                  slots={{
-                    default: ({ row }) => (
-                      <>
-                        <ElTag
-                          data-r28cf7d42={""}
-                          type={row.email_verified ? "success" : "warning"}
-                          size={"small"}
-                        >
-                          {display(
-                            row.email_verified ? "Verified" : "Unverified",
                           )}
-                        </ElTag>
-                      </>
+                        </span>
+                        <small>
+                          私有：{_ctx.formatBytes(row.private_used_bytes)} /{" "}
+                          {row.private_quota_bytes == null
+                            ? "不限"
+                            : _ctx.formatBytes(row.private_quota_bytes)}
+                        </small>
+                        <small>
+                          公开：{_ctx.formatBytes(row.public_used_bytes)} /{" "}
+                          {row.public_quota_bytes == null
+                            ? "不限"
+                            : _ctx.formatBytes(row.public_quota_bytes)}
+                        </small>
+                      </div>
                     ),
                   }}
-                ></ElTableColumn>
+                />
                 <ElTableColumn
-                  data-r28cf7d42={""}
-                  label={"Active"}
-                  width={"100"}
-                  align={"center"}
+                  label="状态"
+                  width={128}
                   slots={{
                     default: ({ row }) => (
-                      <>
-                        <ElTag
-                          data-r28cf7d42={""}
-                          type={row.is_active ? "success" : "danger"}
-                          size={"small"}
-                        >
-                          {display(row.is_active ? "Active" : "Inactive")}
-                        </ElTag>
-                      </>
+                      <div className="admin-cell-stack">
+                        <span>{row.email_verified ? "已验证" : "未验证"}</span>
+                        <small>{row.is_active ? "活跃" : "非活跃"}</small>
+                      </div>
                     ),
                   }}
-                ></ElTableColumn>
+                />
                 <ElTableColumn
-                  data-r28cf7d42={""}
-                  prop={"created_at"}
-                  label={"Created"}
-                  width={"160"}
+                  prop="created_at"
+                  label="创建时间"
+                  width={192}
+                  sortable="custom"
                   slots={{
                     default: ({ row }) => (
-                      <>{display(_ctx.formatDate(row.created_at))}</>
+                      <span>
+                        {row.created_at
+                          ? _ctx.formatDate(row.created_at).replace(" ", " · ")
+                          : "—"}
+                      </span>
                     ),
                   }}
-                ></ElTableColumn>
+                />
                 <ElTableColumn
-                  data-r28cf7d42={""}
-                  label={"Actions"}
-                  width={"300"}
-                  fixed={"right"}
+                  label="操作"
+                  width={288}
                   slots={{
                     default: ({ row }) => (
-                      <>
+                      <div className="admin-row-actions">
                         <ElButton
-                          data-r28cf7d42={""}
-                          size={"small"}
-                          onClick={(_$event) => {
-                            _ctx.handleViewUser(row);
-                          }}
-                          icon={"View"}
+                          size="small"
+                          text
+                          onClick={() => _ctx.handleViewUser(row)}
                         >
-                          {" View "}
+                          查看
                         </ElButton>
                         <ElButton
-                          data-r28cf7d42={""}
-                          size={"small"}
-                          type={row.email_verified ? "warning" : "success"}
-                          onClick={(_$event) => {
-                            _ctx.handleToggleEmailVerification(row);
-                          }}
+                          size="small"
+                          text
+                          onClick={() =>
+                            _ctx.handleToggleEmailVerification(row)
+                          }
                         >
-                          {display(row.email_verified ? "Unverify" : "Verify")}
+                          {row.email_verified ? "取消验证" : "验证"}
                         </ElButton>
                         <ElButton
-                          data-r28cf7d42={""}
-                          size={"small"}
-                          type={"danger"}
-                          onClick={(_$event) => {
-                            _ctx.handleDeleteUser(row);
-                          }}
-                          icon={"Delete"}
+                          size="small"
+                          type="danger"
+                          text
+                          onClick={() => _ctx.handleDeleteUser(row)}
                         >
-                          {" Delete "}
+                          删除
                         </ElButton>
-                      </>
+                      </div>
                     ),
                   }}
-                ></ElTableColumn>
+                />
               </ElTable>
             )}
           </ElCard>
@@ -878,8 +751,11 @@ This action CANNOT be undone!`,
             onUpdateModelValue={($event) => {
               _ctx.dialogVisible = $event;
             }}
-            title={"Create New User"}
-            width={"600px"}
+            title="创建用户"
+            width="736px"
+            top="112px"
+            showClose={false}
+            className="create-user-dialog"
             onClose={_ctx.resetForm}
             slots={{
               footer: (__slot) => (
@@ -890,118 +766,92 @@ This action CANNOT be undone!`,
                       _ctx.dialogVisible = false;
                     }}
                   >
-                    {"Cancel"}
+                    {"取消"}
                   </ElButton>
                   <ElButton
                     data-r28cf7d42={""}
                     type={"primary"}
                     onClick={_ctx.handleCreateUser}
                   >
-                    {"Create User"}
+                    {"创建用户"}
                   </ElButton>
                 </>
               ),
             }}
           >
             <ElForm
-              data-r28cf7d42={""}
               model={_ctx.createForm}
-              labelWidth={"180px"}
+              labelPosition="top"
+              className="create-user-form"
             >
-              <ElFormItem
-                data-r28cf7d42={""}
-                label={"Username"}
-                required={true}
-              >
+              <div className="create-user-identity">
+                <ElFormItem label="用户名">
+                  <ElInput
+                    modelValue={_ctx.createForm.username}
+                    onUpdateModelValue={(v) => {
+                      _ctx.createForm.username = v;
+                    }}
+                    placeholder="用户名"
+                  />
+                </ElFormItem>
+                <ElFormItem label="邮箱">
+                  <ElInput
+                    type="email"
+                    modelValue={_ctx.createForm.email}
+                    onUpdateModelValue={(v) => {
+                      _ctx.createForm.email = v;
+                    }}
+                    placeholder="user@example.com"
+                  />
+                </ElFormItem>
+              </div>
+              <ElFormItem label="密码">
                 <ElInput
-                  data-r28cf7d42={""}
-                  modelValue={_ctx.createForm.username ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.createForm.username = $event;
+                  type="password"
+                  showPassword
+                  modelValue={_ctx.createForm.password}
+                  onUpdateModelValue={(v) => {
+                    _ctx.createForm.password = v;
                   }}
-                  placeholder={"Enter username"}
-                ></ElInput>
+                  placeholder="请输入密码"
+                />
               </ElFormItem>
-              <ElFormItem data-r28cf7d42={""} label={"Email"} required={true}>
-                <ElInput
-                  data-r28cf7d42={""}
-                  modelValue={_ctx.createForm.email ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.createForm.email = $event;
+              <div className="create-user-verified">
+                <ElCheckbox
+                  modelValue={_ctx.createForm.email_verified}
+                  onUpdateModelValue={(v) => {
+                    _ctx.createForm.email_verified = v;
                   }}
-                  type={"email"}
-                  placeholder={"Enter email"}
-                ></ElInput>
-              </ElFormItem>
-              <ElFormItem
-                data-r28cf7d42={""}
-                label={"Password"}
-                required={true}
-              >
-                <ElInput
-                  data-r28cf7d42={""}
-                  modelValue={_ctx.createForm.password ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.createForm.password = $event;
-                  }}
-                  type={"password"}
-                  placeholder={"Enter password"}
-                  showPassword={true}
-                ></ElInput>
-              </ElFormItem>
-              <ElFormItem data-r28cf7d42={""} label={"Email Verified"}>
-                <ElSwitch
-                  data-r28cf7d42={""}
-                  modelValue={_ctx.createForm.email_verified ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.createForm.email_verified = $event;
-                  }}
-                ></ElSwitch>
-              </ElFormItem>
-              <ElFormItem data-r28cf7d42={""} label={"Private Quota"}>
-                <ElInput
-                  data-r28cf7d42={""}
-                  modelValue={_ctx.createForm.private_quota_bytes ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.createForm.private_quota_bytes = $event;
-                  }}
-                  type={"number"}
-                  placeholder={"Leave empty for unlimited"}
-                  slots={{
-                    append: (__slot) => <>{"bytes"}</>,
-                  }}
-                ></ElInput>
-                <div
-                  data-r28cf7d42={""}
-                  className={classes("text-xs text-gray-500 mt-1")}
                 >
-                  {
-                    " Example: 10GB = 10737418240 bytes (leave empty for unlimited) "
-                  }
-                </div>
-              </ElFormItem>
-              <ElFormItem data-r28cf7d42={""} label={"Public Quota"}>
-                <ElInput
-                  data-r28cf7d42={""}
-                  modelValue={_ctx.createForm.public_quota_bytes ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.createForm.public_quota_bytes = $event;
-                  }}
-                  type={"number"}
-                  placeholder={"Leave empty for unlimited"}
-                  slots={{
-                    append: (__slot) => <>{"bytes"}</>,
-                  }}
-                ></ElInput>
-                <div
-                  data-r28cf7d42={""}
-                  className={classes("text-xs text-gray-500 mt-1")}
-                >
-                  {
-                    " Example: 50GB = 53687091200 bytes (leave empty for unlimited) "
-                  }
-                </div>
-              </ElFormItem>
+                  <span>
+                    邮箱已验证<small>将此邮箱标记为已验证。</small>
+                  </span>
+                </ElCheckbox>
+              </div>
+              <div className="create-user-quotas">
+                <ElFormItem label="私有配额（字节）">
+                  <ElInput
+                    type="number"
+                    modelValue={_ctx.createForm.private_quota_bytes}
+                    onUpdateModelValue={(v) => {
+                      _ctx.createForm.private_quota_bytes = v;
+                    }}
+                    placeholder="选填"
+                  />
+                  <p className="field-help">留空表示不限。</p>
+                </ElFormItem>
+                <ElFormItem label="公开配额（字节）">
+                  <ElInput
+                    type="number"
+                    modelValue={_ctx.createForm.public_quota_bytes}
+                    onUpdateModelValue={(v) => {
+                      _ctx.createForm.public_quota_bytes = v;
+                    }}
+                    placeholder="选填"
+                  />
+                  <p className="field-help">留空表示不限。</p>
+                </ElFormItem>
+              </div>
             </ElForm>
           </ElDialog>
           <ElDialog
@@ -1010,7 +860,7 @@ This action CANNOT be undone!`,
             onUpdateModelValue={($event) => {
               _ctx.userDialogVisible = $event;
             }}
-            title={"User Details"}
+            title={"用户详情"}
             width={"700px"}
             slots={{
               footer: (__slot) => (
@@ -1021,14 +871,14 @@ This action CANNOT be undone!`,
                       _ctx.userDialogVisible = false;
                     }}
                   >
-                    {"Close"}
+                    {"关闭"}
                   </ElButton>
                   <ElButton
                     data-r28cf7d42={""}
                     type={"primary"}
                     onClick={_ctx.openQuotaDialog}
                   >
-                    {" Edit Quota "}
+                    {" 编辑配额 "}
                   </ElButton>
                 </>
               ),
@@ -1040,34 +890,31 @@ This action CANNOT be undone!`,
                   <ElDescriptionsItem data-r28cf7d42={""} label={"ID"}>
                     {display(_ctx.selectedUser.id)}
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r28cf7d42={""} label={"Username"}>
+                  <ElDescriptionsItem data-r28cf7d42={""} label={"用户名"}>
                     {display(_ctx.selectedUser.username)}
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r28cf7d42={""} label={"Email"}>
+                  <ElDescriptionsItem data-r28cf7d42={""} label={"邮箱"}>
                     {display(_ctx.selectedUser.email)}
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem
-                    data-r28cf7d42={""}
-                    label={"Email Verified"}
-                  >
+                  <ElDescriptionsItem data-r28cf7d42={""} label={"邮箱已验证"}>
                     <ElTag
                       data-r28cf7d42={""}
                       type={
                         _ctx.selectedUser.email_verified ? "success" : "warning"
                       }
                     >
-                      {display(_ctx.selectedUser.email_verified ? "Yes" : "No")}
+                      {display(_ctx.selectedUser.email_verified ? "是" : "否")}
                     </ElTag>
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r28cf7d42={""} label={"Active"}>
+                  <ElDescriptionsItem data-r28cf7d42={""} label={"活跃"}>
                     <ElTag
                       data-r28cf7d42={""}
                       type={_ctx.selectedUser.is_active ? "success" : "danger"}
                     >
-                      {display(_ctx.selectedUser.is_active ? "Yes" : "No")}
+                      {display(_ctx.selectedUser.is_active ? "是" : "否")}
                     </ElTag>
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r28cf7d42={""} label={"Created"}>
+                  <ElDescriptionsItem data-r28cf7d42={""} label={"创建时间"}>
                     {display(_ctx.formatDate(_ctx.selectedUser.created_at))}
                   </ElDescriptionsItem>
                 </ElDescriptions>
@@ -1076,34 +923,31 @@ This action CANNOT be undone!`,
                   data-r28cf7d42={""}
                   className={classes("text-lg font-bold mb-3")}
                 >
-                  {"Storage Quotas"}
+                  {"存储配额"}
                 </h3>
                 <ElDescriptions data-r28cf7d42={""} column={2} border={true}>
-                  <ElDescriptionsItem
-                    data-r28cf7d42={""}
-                    label={"Private Quota"}
-                  >
+                  <ElDescriptionsItem data-r28cf7d42={""} label={"私有配额"}>
                     {display(
                       _ctx.formatBytes(_ctx.selectedUser.private_quota_bytes),
                     )}
                   </ElDescriptionsItem>
                   <ElDescriptionsItem
                     data-r28cf7d42={""}
-                    label={"Private Used"}
+                    label={"已用私有存储"}
                   >
                     {display(
                       _ctx.formatBytes(_ctx.selectedUser.private_used_bytes),
                     )}
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem
-                    data-r28cf7d42={""}
-                    label={"Public Quota"}
-                  >
+                  <ElDescriptionsItem data-r28cf7d42={""} label={"公开配额"}>
                     {display(
                       _ctx.formatBytes(_ctx.selectedUser.public_quota_bytes),
                     )}
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r28cf7d42={""} label={"Public Used"}>
+                  <ElDescriptionsItem
+                    data-r28cf7d42={""}
+                    label={"已用公开存储"}
+                  >
                     {display(
                       _ctx.formatBytes(_ctx.selectedUser.public_used_bytes),
                     )}
@@ -1118,7 +962,7 @@ This action CANNOT be undone!`,
             onUpdateModelValue={($event) => {
               _ctx.quotaDialogVisible = $event;
             }}
-            title={"Edit Storage Quota"}
+            title={"编辑存储配额"}
             width={"600px"}
             slots={{
               footer: (__slot) => (
@@ -1129,7 +973,7 @@ This action CANNOT be undone!`,
                       _ctx.quotaDialogVisible = false;
                     }}
                   >
-                    {"Cancel"}
+                    {"取消"}
                   </ElButton>
                   <ElButton
                     data-r28cf7d42={""}
@@ -1137,7 +981,7 @@ This action CANNOT be undone!`,
                     onClick={_ctx.saveQuota}
                     loading={_ctx.loading}
                   >
-                    {" Save "}
+                    {" 保存 "}
                   </ElButton>
                 </>
               ),
@@ -1148,15 +992,15 @@ This action CANNOT be undone!`,
               model={_ctx.quotaForm}
               labelWidth={"150px"}
             >
-              <ElFormItem data-r28cf7d42={""} label={"Username"}>
+              <ElFormItem data-r28cf7d42={""} label={"用户名"}>
                 <span data-r28cf7d42={""}>
                   {display(_ctx.quotaForm.username)}
                 </span>
               </ElFormItem>
               <ElDivider data-r28cf7d42={""} contentPosition={"left"}>
-                {"Public Quota"}
+                {"公开配额"}
               </ElDivider>
-              <ElFormItem data-r28cf7d42={""} label={"Public Quota"}>
+              <ElFormItem data-r28cf7d42={""} label={"公开配额"}>
                 <ElInput
                   data-r28cf7d42={""}
                   modelValue={_ctx.quotaInputPublic ?? undefined}
@@ -1187,14 +1031,14 @@ This action CANNOT be undone!`,
                 ></ElInput>
                 <div
                   data-r28cf7d42={""}
-                  className={classes("text-xs text-gray-500 mt-1")}
+                  className={classes("text-xs text-muted mt-1")}
                 >
                   {
                     ' Enter: 100G, 5TB, 500MB, or "unlimited" (decimal: 1GB = 1,000,000,000 bytes) '
                   }
                 </div>
               </ElFormItem>
-              <ElFormItem data-r28cf7d42={""} label={"Quick Presets"}>
+              <ElFormItem data-r28cf7d42={""} label={"快捷预设"}>
                 <div
                   data-r28cf7d42={""}
                   className={classes("flex gap-2 flex-wrap")}
@@ -1257,14 +1101,14 @@ This action CANNOT be undone!`,
                       };
                     }}
                   >
-                    {"Unlimited"}
+                    {"不限"}
                   </ElButton>
                 </div>
               </ElFormItem>
               <ElDivider data-r28cf7d42={""} contentPosition={"left"}>
-                {"Private Quota"}
+                {"私有配额"}
               </ElDivider>
-              <ElFormItem data-r28cf7d42={""} label={"Private Quota"}>
+              <ElFormItem data-r28cf7d42={""} label={"私有配额"}>
                 <ElInput
                   data-r28cf7d42={""}
                   modelValue={_ctx.quotaInputPrivate ?? undefined}
@@ -1295,12 +1139,12 @@ This action CANNOT be undone!`,
                 ></ElInput>
                 <div
                   data-r28cf7d42={""}
-                  className={classes("text-xs text-gray-500 mt-1")}
+                  className={classes("text-xs text-muted mt-1")}
                 >
                   {' Enter: 100G, 5TB, 500MB, or "unlimited" '}
                 </div>
               </ElFormItem>
-              <ElFormItem data-r28cf7d42={""} label={"Quick Presets"}>
+              <ElFormItem data-r28cf7d42={""} label={"快捷预设"}>
                 <div
                   data-r28cf7d42={""}
                   className={classes("flex gap-2 flex-wrap")}
@@ -1363,7 +1207,7 @@ This action CANNOT be undone!`,
                       };
                     }}
                   >
-                    {"Unlimited"}
+                    {"不限"}
                   </ElButton>
                 </div>
               </ElFormItem>

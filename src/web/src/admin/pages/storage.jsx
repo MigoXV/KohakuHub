@@ -1,25 +1,6 @@
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  classes,
-  display,
-  each,
-  withEvent,
-} from "@shared/state";
+import { view, bindings, cell, derived } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElButton,
-  ElCard,
-  ElBreadcrumb,
-  ElBreadcrumbItem,
-  ElEmpty,
-  ElTable,
-  ElTableColumn,
-  ElTag,
-  LoadingMask,
-} = UI;
+const { ElButton, LoadingMask } = UI;
 import AdminLayout from "@admin/components/AdminLayout.jsx";
 import { useAdminStore } from "@admin/stores/admin";
 import {
@@ -49,6 +30,7 @@ export default view(function Page_storage({
   const loading = cell(false);
   const currentPath = cell("");
   const pathParts = cell([]);
+  const selectedItem = cell(null);
 
   // Computed: Parse objects into folders and files
   const folderStructure = derived(() => {
@@ -100,6 +82,7 @@ export default view(function Page_storage({
     if (!checkAuth()) return;
     loading.value = true;
     currentPath.value = prefix;
+    selectedItem.value = null;
 
     // Update breadcrumb path parts
     if (prefix) {
@@ -176,15 +159,15 @@ export default view(function Page_storage({
   }
   async function confirmDeleteObject(key) {
     try {
-      await ElMessageBox.confirm(`Delete object: ${key}?`, "Confirm Delete", {
+      await ElMessageBox.confirm(`确认删除对象 ${key}？`, "确认删除", {
         type: "warning",
       });
       await deleteS3Object(adminStore.token, key);
-      ElMessage.success("Object deleted");
+      ElMessage.success("对象已删除");
       loadObjects(currentPath.value); // Refresh
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error("Failed to delete object");
+        ElMessage.error("删除对象失败，请重试");
       }
     }
   }
@@ -196,18 +179,18 @@ export default view(function Page_storage({
     try {
       prepareResult = await prepareDeleteS3Prefix(adminStore.token, prefix);
     } catch {
-      ElMessage.error("Failed to prepare deletion");
+      ElMessage.error("无法准备删除，请重试");
       return;
     }
 
     // Step 2: Confirm with count
     try {
       await ElMessageBox.confirm(
-        `Delete ${prepareResult.estimated_objects} objects under ${prefix}? This is IRREVERSIBLE!`,
-        "Confirm Folder Deletion",
+        `确认删除 ${prefix} 下的 ${prepareResult.estimated_objects} 个对象？此操作无法撤销。`,
+        "确认删除文件夹",
         {
           type: "error",
-          confirmButtonText: "Delete All",
+          confirmButtonText: "全部删除",
         },
       );
 
@@ -222,7 +205,7 @@ export default view(function Page_storage({
     } catch (err) {
       if (err !== "cancel") {
         ElMessage.error(
-          err.response?.data?.detail || "Failed to delete folder",
+          err.response?.data?.detail || "删除文件夹失败，请重试",
         );
       }
     }
@@ -237,6 +220,9 @@ export default view(function Page_storage({
       },
       get adminStore() {
         return adminStore;
+      },
+      get selectedItem() {
+        return selectedItem;
       },
       get objects() {
         return objects;
@@ -322,364 +308,134 @@ export default view(function Page_storage({
     },
   );
   return () => (
-    <>
-      <AdminLayout data-r22c0c050={""}>
-        <div data-r22c0c050={""} className={classes("page-container")}>
-          <div
-            data-r22c0c050={""}
-            className={classes("flex justify-between items-center mb-6")}
-          >
-            <h1
-              data-r22c0c050={""}
-              className={classes(
-                "text-3xl font-bold text-gray-900 dark:text-gray-100",
-              )}
-            >
-              {" Storage Browser "}
-            </h1>
-            <ElButton
-              data-r22c0c050={""}
-              onClick={(_$event) => {
-                _ctx.loadObjects("");
-              }}
-              icon={"Refresh"}
-              loading={_ctx.loading}
-            >
-              {" Refresh "}
-            </ElButton>
+    <AdminLayout>
+      <div className="page-container storage-page">
+        <div className="admin-page-heading">
+          <div>
+            <h1>S3 存储</h1>
+            <p className="admin-page-description">浏览已存储的对象与文件夹。</p>
           </div>
-          <ElCard
-            data-r22c0c050={""}
-            slots={{
-              header: (__slot) => (
-                <>
-                  <div
-                    data-r22c0c050={""}
-                    className={classes("flex items-center justify-between")}
-                  >
-                    <div
-                      data-r22c0c050={""}
-                      className={classes("flex items-center gap-2")}
-                    >
-                      <div
-                        data-r22c0c050={""}
-                        className={classes(
-                          "i-carbon-folder-open text-2xl text-blue-600",
-                        )}
-                      ></div>
-                      <span
-                        data-r22c0c050={""}
-                        className={classes("font-bold")}
-                      >
-                        {"Storage Explorer"}
-                      </span>
-                    </div>
-                    <div
-                      data-r22c0c050={""}
-                      className={classes(
-                        "flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400",
-                      )}
-                    >
-                      <span data-r22c0c050={""}>
-                        {display(_ctx.folderStructure.folders.length)}
-                        {" folders"}
-                      </span>
-                      <span data-r22c0c050={""}>{"•"}</span>
-                      <span data-r22c0c050={""}>
-                        {display(_ctx.folderStructure.files.length)}
-                        {" files"}
-                      </span>
-                      <span data-r22c0c050={""}>{"•"}</span>
-                      <span data-r22c0c050={""}>
-                        {display(_ctx.objects.length)}
-                        {" total objects"}
-                      </span>
-                    </div>
-                  </div>
-                </>
-              ),
-            }}
+          <ElButton
+            onClick={() => _ctx.loadObjects(_ctx.currentPath)}
+            loading={_ctx.loading}
           >
-            <div
-              data-r22c0c050={""}
-              className={classes("breadcrumb-container")}
-            >
-              <ElButton
-                data-r22c0c050={""}
-                size={"small"}
-                onClick={_ctx.navigateUp}
-                icon={"ArrowLeft"}
-                className={classes("mr-2")}
-                disabled={_ctx.pathParts.length === 0}
-              >
-                {" Up "}
-              </ElButton>
-              <ElBreadcrumb
-                data-r22c0c050={""}
-                separator={"/"}
-                className={classes("flex-1")}
-              >
-                <ElBreadcrumbItem
-                  data-r22c0c050={""}
-                  onClick={(_$event) => {
-                    _ctx.navigateToBreadcrumb(-1);
-                  }}
-                  className={classes("breadcrumb-item")}
-                >
-                  <div
-                    data-r22c0c050={""}
-                    className={classes("i-carbon-home text-blue-600")}
-                  ></div>
-                  <span data-r22c0c050={""} className={classes("ml-1")}>
-                    {"Root"}
-                  </span>
-                </ElBreadcrumbItem>
-                <>
-                  {each(
-                    _ctx.pathParts,
-                    (part, index) => (
-                      <ElBreadcrumbItem
-                        data-r22c0c050={""}
-                        key={index}
-                        onClick={(_$event) => {
-                          _ctx.navigateToBreadcrumb(index);
-                        }}
-                        className={classes("breadcrumb-item")}
-                      >
-                        <div
-                          data-r22c0c050={""}
-                          className={classes("i-carbon-folder text-orange-600")}
-                        ></div>
-                        <span data-r22c0c050={""} className={classes("ml-1")}>
-                          {display(part)}
-                        </span>
-                      </ElBreadcrumbItem>
-                    ),
-                    undefined,
-                  )}
-                </>
-              </ElBreadcrumb>
-            </div>
-            <div data-r22c0c050={""} data-loading={_ctx.loading}>
-              {!_ctx.loading && _ctx.objects.length === 0 ? (
-                <ElEmpty
-                  data-r22c0c050={""}
-                  description={"Storage is empty"}
-                ></ElEmpty>
-              ) : (
-                <div
-                  data-r22c0c050={""}
-                  className={classes("explorer-container")}
-                >
-                  {_ctx.folderStructure.folders.length > 0 ? (
-                    <div data-r22c0c050={""} className={classes("mb-4")}>
-                      <div
-                        data-r22c0c050={""}
-                        className={classes("section-header")}
-                      >
-                        <div
-                          data-r22c0c050={""}
-                          className={classes("i-carbon-folder text-orange-600")}
-                        ></div>
-                        <span data-r22c0c050={""}>
-                          {"Folders ("}
-                          {display(_ctx.folderStructure.folders.length)}
-                          {")"}
-                        </span>
-                      </div>
-                      <div
-                        data-r22c0c050={""}
-                        className={classes("folder-grid")}
-                      >
-                        <>
-                          {each(
-                            _ctx.folderStructure.folders,
-                            (folder, ___index) => (
-                              <div
-                                data-r22c0c050={""}
-                                key={folder}
-                                className={classes("folder-item")}
-                              >
-                                <div
-                                  data-r22c0c050={""}
-                                  onClick={(_$event) => {
-                                    _ctx.navigateToFolder(folder);
-                                  }}
-                                  className={classes(
-                                    "flex items-center gap-2 flex-1 cursor-pointer",
-                                  )}
-                                >
-                                  <div
-                                    data-r22c0c050={""}
-                                    className={classes(
-                                      "i-carbon-folder text-4xl text-orange-500",
-                                    )}
-                                  ></div>
-                                  <span
-                                    data-r22c0c050={""}
-                                    className={classes("folder-name")}
-                                  >
-                                    {display(folder)}
-                                  </span>
-                                </div>
-                                <ElButton
-                                  data-r22c0c050={""}
-                                  size={"small"}
-                                  type={"danger"}
-                                  text={true}
-                                  onClick={withEvent(
-                                    (_$event) => {
-                                      _ctx.confirmDeleteFolder(folder);
-                                    },
-                                    ["stop"],
-                                  )}
-                                >
-                                  {" Delete "}
-                                </ElButton>
-                              </div>
-                            ),
-                            undefined,
-                          )}
-                        </>
-                      </div>
-                    </div>
-                  ) : null}
-                  {_ctx.folderStructure.files.length > 0 ? (
-                    <div data-r22c0c050={""}>
-                      <div
-                        data-r22c0c050={""}
-                        className={classes("section-header")}
-                      >
-                        <div
-                          data-r22c0c050={""}
-                          className={classes("i-carbon-document text-blue-600")}
-                        ></div>
-                        <span data-r22c0c050={""}>
-                          {"Files ("}
-                          {display(_ctx.folderStructure.files.length)}
-                          {")"}
-                        </span>
-                      </div>
-                      <ElTable
-                        data-r22c0c050={""}
-                        data={_ctx.folderStructure.files}
-                        stripe={true}
-                        maxHeight={"500"}
-                      >
-                        <ElTableColumn
-                          data-r22c0c050={""}
-                          label={"Name"}
-                          minWidth={"300"}
-                          slots={{
-                            default: ({ row }) => (
-                              <>
-                                <div
-                                  data-r22c0c050={""}
-                                  className={classes("flex items-center gap-2")}
-                                >
-                                  <div
-                                    data-r22c0c050={""}
-                                    className={classes(
-                                      "text-lg text-gray-600 dark:text-gray-400",
-                                    )}
-                                  ></div>
-                                  <code
-                                    data-r22c0c050={""}
-                                    className={classes("text-sm font-mono")}
-                                  >
-                                    {display(row.name)}
-                                  </code>
-                                </div>
-                              </>
-                            ),
-                          }}
-                        ></ElTableColumn>
-                        <ElTableColumn
-                          data-r22c0c050={""}
-                          label={"Size"}
-                          width={"120"}
-                          align={"right"}
-                          slots={{
-                            default: ({ row }) => (
-                              <>
-                                <span
-                                  data-r22c0c050={""}
-                                  className={classes("font-mono text-sm")}
-                                >
-                                  {display(_ctx.formatBytes(row.size))}
-                                </span>
-                              </>
-                            ),
-                          }}
-                        ></ElTableColumn>
-                        <ElTableColumn
-                          data-r22c0c050={""}
-                          label={"Storage Class"}
-                          width={"150"}
-                          slots={{
-                            default: ({ row }) => (
-                              <>
-                                <ElTag
-                                  data-r22c0c050={""}
-                                  size={"small"}
-                                  type={"info"}
-                                >
-                                  {display(row.storage_class)}
-                                </ElTag>
-                              </>
-                            ),
-                          }}
-                        ></ElTableColumn>
-                        <ElTableColumn
-                          data-r22c0c050={""}
-                          label={"Last Modified"}
-                          width={"180"}
-                          slots={{
-                            default: ({ row }) => (
-                              <>{display(_ctx.formatDate(row.last_modified))}</>
-                            ),
-                          }}
-                        ></ElTableColumn>
-                        <ElTableColumn
-                          data-r22c0c050={""}
-                          label={"Actions"}
-                          width={"100"}
-                          fixed={"right"}
-                          slots={{
-                            default: ({ row }) => (
-                              <>
-                                <ElButton
-                                  data-r22c0c050={""}
-                                  size={"small"}
-                                  type={"danger"}
-                                  text={true}
-                                  onClick={(_$event) => {
-                                    _ctx.confirmDeleteObject(row.key);
-                                  }}
-                                >
-                                  {" Delete "}
-                                </ElButton>
-                              </>
-                            ),
-                          }}
-                        ></ElTableColumn>
-                      </ElTable>
-                    </div>
-                  ) : null}
-                  {_ctx.folderStructure.folders.length === 0 &&
-                  _ctx.folderStructure.files.length === 0 ? (
-                    <ElEmpty
-                      data-r22c0c050={""}
-                      description={"This folder is empty"}
-                    ></ElEmpty>
-                  ) : null}
-                </div>
-              )}
-              {_ctx.loading ? <LoadingMask /> : null}
-            </div>
-          </ElCard>
+            刷新
+          </ElButton>
         </div>
-      </AdminLayout>
-    </>
+        <div className="storage-toolbar">
+          <ElButton onClick={_ctx.navigateUp} disabled={!_ctx.pathParts.length}>
+            上一级
+          </ElButton>
+          <button
+            className="storage-root"
+            onClick={() => _ctx.navigateToBreadcrumb(-1)}
+          >
+            根目录
+          </button>
+          <nav aria-label="存储路径" className="storage-path">
+            <span>/</span>
+            {_ctx.pathParts.map((part, index) => (
+              <span key={index}>
+                <button onClick={() => _ctx.navigateToBreadcrumb(index)}>
+                  {part}
+                </button>
+                <span>/</span>
+              </span>
+            ))}
+          </nav>
+          <ElButton
+            className="storage-delete"
+            disabled={!_ctx.selectedItem || _ctx.loading}
+            onClick={() =>
+              _ctx.selectedItem.kind === "folder"
+                ? _ctx.confirmDeleteFolder(_ctx.selectedItem.name)
+                : _ctx.confirmDeleteObject(_ctx.selectedItem.key)
+            }
+          >
+            删除
+          </ElButton>
+        </div>
+        <div className="storage-table-wrap" aria-busy={_ctx.loading}>
+          {_ctx.loading && <LoadingMask />}
+          <table className="storage-table">
+            <thead>
+              <tr>
+                <th>名称</th>
+                <th>类型</th>
+                <th>大小</th>
+              </tr>
+            </thead>
+            <tbody>
+              {_ctx.folderStructure.folders.map((folder) => (
+                <tr
+                  key={folder}
+                  className={
+                    _ctx.selectedItem?.name === folder ? "is-selected" : ""
+                  }
+                >
+                  <td>
+                    <div className="storage-name">
+                      <input
+                        type="radio"
+                        name="storage-selection"
+                        aria-label={"选择文件夹 " + folder}
+                        checked={_ctx.selectedItem?.name === folder}
+                        onChange={() => {
+                          _ctx.selectedItem = { kind: "folder", name: folder };
+                        }}
+                      />
+                      <button
+                        className="storage-folder"
+                        onClick={() => _ctx.navigateToFolder(folder)}
+                      >
+                        {folder}/
+                      </button>
+                    </div>
+                  </td>
+                  <td>文件夹</td>
+                  <td>—</td>
+                </tr>
+              ))}
+              {_ctx.folderStructure.files.map((file) => (
+                <tr
+                  key={file.key}
+                  className={
+                    _ctx.selectedItem?.key === file.key ? "is-selected" : ""
+                  }
+                >
+                  <td>
+                    <label className="storage-name">
+                      <input
+                        type="radio"
+                        name="storage-selection"
+                        aria-label={"选择文件 " + file.name}
+                        checked={_ctx.selectedItem?.key === file.key}
+                        onChange={() => {
+                          _ctx.selectedItem = { kind: "file", key: file.key };
+                        }}
+                      />
+                      <span>{file.name}</span>
+                    </label>
+                  </td>
+                  <td>文件</td>
+                  <td>{_ctx.formatBytes(file.size)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!_ctx.loading && !_ctx.objects.length && (
+            <div className="admin-empty-panel">
+              <h3>存储为空</h3>
+              <p>当前目录中没有对象。</p>
+            </div>
+          )}
+        </div>
+        <p className="storage-summary">
+          {_ctx.folderStructure.folders.length} 个文件夹 ·{" "}
+          {_ctx.folderStructure.files.length} 个文件 · {_ctx.objects.length}{" "}
+          个对象
+        </p>
+      </div>
+    </AdminLayout>
   );
 });

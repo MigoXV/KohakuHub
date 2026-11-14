@@ -1,68 +1,13 @@
-.page-container[data-v-data-r261dd907] {
-  padding: 24px;
-}
-.storage-summary[data-v-data-r261dd907] {
-  padding: 12px 0;
-}
-.stat-box[data-v-data-r261dd907] {
-  padding: 20px;
-  background: linear-gradient(135deg, var(--bg-hover) 0%, var(--bg-card) 100%);
-  border-radius: 12px;
-  text-align: center;
-  border: 1px solid var(--border-default);
-  transition: all 0.3s ease;
-}
-.stat-box[data-v-data-r261dd907]:hover {
-  border-color: var(--color-info);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-.stat-label[data-v-data-r261dd907] {
-  font-size: 13px;
-  color: var(--text-secondary);
-  margin-bottom: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.stat-value[data-v-data-r261dd907] {
-  font-size: 28px;
-  font-weight: bold;
-  color: var(--text-primary);
-  font-family: "SF Mono", "Monaco", "Consolas", monospace;
-}
-.total-storage[data-v-data-r261dd907] {
-  padding: 28px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 12px;
-  text-align: center;
-  box-shadow: var(--shadow-lg);
-  margin-top: 16px;
-}
-.total-storage-label[data-v-data-r261dd907] {
-  color: rgba(255, 255, 255, 0.95);
-  font-size: 14px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 12px;
-}
-.total-storage-value[data-v-data-r261dd907] {
-  color: #ffffff !important;
-  font-size: 36px;
-  font-weight: 800;
-  font-family: "SF Mono", "Monaco", "Consolas", monospace;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-.quota-cell[data-v-data-r261dd907] {
+.quota-overview-page .quota-cell {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 4px;
 }
-.quota-cell .text-red-600[data-v-data-r261dd907] {
-  font-weight: 700;
+.quota-overview-page .percentage {
+  font-variant-numeric: tabular-nums;
 }
-.quota-cell .text-orange-600[data-v-data-r261dd907] {
-  font-weight: 600;
+.quota-overview-page .over-quota {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--av-danger);
 }

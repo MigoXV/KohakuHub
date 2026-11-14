@@ -103,7 +103,7 @@ for (const path of [
   });
 }
 
-test("admin login, table cells and sidebar navigation work", async ({
+test("admin login, table cells and top navigation work", async ({
   page,
   errors,
   authenticate,
@@ -112,22 +112,22 @@ test("admin login, table cells and sidebar navigation work", async ({
   void authenticate;
   await page.goto("/admin/users");
   await expect(page).toHaveURL(/\/admin\/login$/);
-  await page.getByPlaceholder("Admin Token").fill("test-admin-token");
+  await page.getByPlaceholder("管理员令牌").fill("test-admin-token");
   await page.getByRole("button", { name: "登录", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/?$/);
-  await page.getByRole("button", { name: "Users", exact: true }).click();
+  await page.getByRole("link", { name: "用户", exact: true }).click();
   await expect(page.getByText("alice", { exact: true }).first()).toBeVisible();
   for (const name of [
-    "Repositories",
-    "Commits",
-    "Storage",
-    "Fallback Sources",
-    "Database",
-    "Quota Overview",
-    "Invitations",
-    "Dashboard",
+    "仓库",
+    "提交",
+    "存储",
+    "回退源",
+    "数据库",
+    "配额",
+    "邀请",
+    "总览",
   ]) {
-    const menu = page.getByRole("button", { name, exact: true });
+    const menu = page.getByRole("navigation", { name: "管理导航" }).getByRole("link", { name, exact: true });
     if (await menu.count()) {
       await menu.first().click();
       await page.waitForTimeout(200);

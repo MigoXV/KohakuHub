@@ -19,7 +19,6 @@ const {
   ElTable,
   ElTableColumn,
   ElTag,
-  ElProgress,
   ElPagination,
   ElDialog,
   ElTabs,
@@ -152,7 +151,7 @@ export default view(function Page_repositories({
     } catch (error) {
       console.error("Failed to load repositories:", error);
       if (error.response?.status === 401 || error.response?.status === 403) {
-        ElMessage.error("Invalid admin token. Please login again.");
+        ElMessage.error("管理员令牌无效，请重新登录。");
         adminStore.logout();
         router.push("/login");
       } else {
@@ -279,7 +278,7 @@ export default view(function Page_repositories({
         {
           type: "warning",
           confirmButtonText: "Recalculate",
-          cancelButtonText: "Cancel",
+          cancelButtonText: "取消",
         },
       );
       recalculating.value = true;
@@ -381,7 +380,7 @@ export default view(function Page_repositories({
     try {
       await ElMessageBox.prompt(
         'Type "DELETE" to confirm permanent deletion',
-        "Confirm Delete",
+        "确认删除",
         {
           inputPattern: /^DELETE$/,
           inputErrorMessage: "Must type DELETE",
@@ -590,18 +589,13 @@ export default view(function Page_repositories({
     <>
       <AdminLayout data-r39dba704={""}>
         <div data-r39dba704={""} className={classes("page-container")}>
-          <div
-            data-r39dba704={""}
-            className={classes("flex justify-between items-center mb-6")}
-          >
-            <h1
-              data-r39dba704={""}
-              className={classes(
-                "text-3xl font-bold text-gray-900 dark:text-gray-100",
-              )}
-            >
-              {" Repository Management "}
-            </h1>
+          <div data-r39dba704={""} className="admin-page-heading">
+            <div className="admin-title">
+              <h1>仓库</h1>
+              <p className="admin-page-description">
+                查看本站仓库及其文件、提交与存储。
+              </p>
+            </div>
             <ElButton
               data-r39dba704={""}
               type={"warning"}
@@ -611,7 +605,7 @@ export default view(function Page_repositories({
               <span data-r39dba704={""} className={classes("mr-2")}>
                 {"🔄"}
               </span>
-              {" Recalculate All Storage "}
+              {" 重新计算全部存储 "}
             </ElButton>
           </div>
           <ElCard data-r39dba704={""} className={classes("mb-4")}>
@@ -635,7 +629,7 @@ export default view(function Page_repositories({
                     <>
                       <div
                         data-r39dba704={""}
-                        className={classes("i-carbon-search text-gray-400")}
+                        className={classes("i-carbon-search text-muted")}
                       ></div>
                     </>
                   ),
@@ -644,7 +638,7 @@ export default view(function Page_repositories({
               {_ctx.searchQuery ? (
                 <span
                   data-r39dba704={""}
-                  className={classes("text-sm text-gray-500")}
+                  className={classes("text-sm text-muted")}
                 >
                   {' Searching for: "'}
                   {display(_ctx.searchQuery)}
@@ -660,7 +654,7 @@ export default view(function Page_repositories({
             >
               <ElFormItem
                 data-r39dba704={""}
-                label={"Repository Type"}
+                label={"仓库类型"}
                 className={classes("mb-0")}
               >
                 <ElSelect
@@ -669,30 +663,30 @@ export default view(function Page_repositories({
                   onUpdateModelValue={($event) => {
                     _ctx.filterRepoType = $event;
                   }}
-                  placeholder={"All Types"}
+                  placeholder={"全部类型"}
                   clearable={true}
                   style={styleObject("width: 150px")}
                 >
                   <ElOption
                     data-r39dba704={""}
-                    label={"Model"}
+                    label={"模型"}
                     value={"model"}
                   ></ElOption>
                   <ElOption
                     data-r39dba704={""}
-                    label={"Dataset"}
+                    label={"数据集"}
                     value={"dataset"}
                   ></ElOption>
                   <ElOption
                     data-r39dba704={""}
-                    label={"Space"}
+                    label={"应用空间"}
                     value={"space"}
                   ></ElOption>
                 </ElSelect>
               </ElFormItem>
               <ElFormItem
                 data-r39dba704={""}
-                label={"Namespace"}
+                label={"命名空间"}
                 className={classes("mb-0")}
               >
                 <ElInput
@@ -701,7 +695,7 @@ export default view(function Page_repositories({
                   onUpdateModelValue={($event) => {
                     _ctx.filterNamespace = $event;
                   }}
-                  placeholder={"Filter by namespace"}
+                  placeholder={"按命名空间筛选"}
                   clearable={true}
                   style={styleObject("width: 200px")}
                 ></ElInput>
@@ -711,21 +705,19 @@ export default view(function Page_repositories({
                 type={"primary"}
                 onClick={_ctx.applyFilters}
               >
-                {"Apply Filters"}
+                {"应用筛选"}
               </ElButton>
               <ElButton data-r39dba704={""} onClick={_ctx.resetFilters}>
-                {"Reset"}
+                {"重置"}
               </ElButton>
             </div>
           </ElCard>
           <ElCard data-r39dba704={""}>
             {!_ctx.loading && _ctx.repositories.length === 0 ? (
-              <ElEmpty
-                data-r39dba704={""}
-                description={"No repositories found"}
-              ></ElEmpty>
+              <ElEmpty data-r39dba704={""} description={"暂无仓库"}></ElEmpty>
             ) : (
               <ElTable
+                className="admin-repositories-table"
                 data-r39dba704={""}
                 data={_ctx.sortedRepos}
                 loading={_ctx.loading}
@@ -737,180 +729,100 @@ export default view(function Page_repositories({
                 }}
               >
                 <ElTableColumn
-                  data-r39dba704={""}
-                  prop={"id"}
-                  label={"ID"}
-                  width={"80"}
-                  sortable={"custom"}
-                ></ElTableColumn>
-                <ElTableColumn
-                  data-r39dba704={""}
-                  label={"Type"}
-                  width={"100"}
+                  prop="full_id"
+                  label="仓库"
+                  sortable="custom"
                   slots={{
                     default: ({ row }) => (
-                      <>
-                        <ElTag
-                          data-r39dba704={""}
-                          type={_ctx.getRepoTypeColor(row.repo_type)}
-                          size={"small"}
-                        >
-                          {display(row.repo_type)}
-                        </ElTag>
-                      </>
-                    ),
-                  }}
-                ></ElTableColumn>
-                <ElTableColumn
-                  data-r39dba704={""}
-                  prop={"full_id"}
-                  label={"Repository"}
-                  minWidth={"250"}
-                  sortable={"custom"}
-                  slots={{
-                    default: ({ row }) => (
-                      <>
-                        <div
-                          data-r39dba704={""}
-                          className={classes("flex items-center gap-2")}
-                        >
-                          <span
-                            data-r39dba704={""}
-                            className={classes("font-mono")}
-                          >
-                            {display(row.full_id)}
-                          </span>
-                          {row.private ? (
-                            <ElTag
-                              data-r39dba704={""}
-                              type={"warning"}
-                              size={"small"}
-                              effect={"plain"}
-                            >
-                              {" Private "}
-                            </ElTag>
-                          ) : null}
-                        </div>
-                      </>
-                    ),
-                  }}
-                ></ElTableColumn>
-                <ElTableColumn
-                  data-r39dba704={""}
-                  prop={"owner_username"}
-                  label={"Owner"}
-                  width={"150"}
-                  sortable={"custom"}
-                ></ElTableColumn>
-                <ElTableColumn
-                  data-r39dba704={""}
-                  label={"Storage Used"}
-                  width={"140"}
-                  sortable={"custom"}
-                  prop={"used_bytes"}
-                  slots={{
-                    default: ({ row }) => (
-                      <>
-                        <span
-                          data-r39dba704={""}
-                          className={classes("font-mono")}
-                        >
-                          {display(_ctx.formatBytes(row.used_bytes))}
+                      <div className="admin-cell-stack">
+                        <span className="admin-cell-key">
+                          {row.full_id ||
+                            (row.namespace && row.name
+                              ? row.namespace + "/" + row.name
+                              : row.id || "—")}
+                          {row.private && <ElTag size="small">私有</ElTag>}
                         </span>
-                      </>
+                        <small>{row.owner_username || "所有者不可用"}</small>
+                      </div>
                     ),
                   }}
-                ></ElTableColumn>
+                />
                 <ElTableColumn
-                  data-r39dba704={""}
-                  label={"Quota"}
-                  width={"120"}
+                  label="类型"
+                  width={96}
                   slots={{
                     default: ({ row }) => (
-                      <>
-                        {row.quota_bytes ? (
-                          <span
-                            data-r39dba704={""}
-                            className={classes("font-mono text-sm")}
-                          >
-                            {display(_ctx.formatBytes(row.quota_bytes))}
-                          </span>
-                        ) : (
-                          <span
-                            data-r39dba704={""}
-                            className={classes("text-gray-400 text-sm")}
-                          >
-                            {"Inherit"}
-                          </span>
+                      <span>
+                        {{
+                          model: "模型",
+                          dataset: "数据集",
+                          space: "应用空间",
+                        }[row.repo_type] || row.repo_type}
+                      </span>
+                    ),
+                  }}
+                />
+                <ElTableColumn
+                  label="存储"
+                  prop="used_bytes"
+                  width={128}
+                  sortable="custom"
+                  slots={{
+                    default: ({ row }) => (
+                      <span>
+                        {_ctx.formatBytes(row.used_bytes || row.size || 0)}
+                      </span>
+                    ),
+                  }}
+                />
+                <ElTableColumn
+                  label="配额"
+                  width={144}
+                  slots={{
+                    default: ({ row }) => (
+                      <div className="admin-cell-stack">
+                        <span>
+                          {row.quota_bytes == null
+                            ? "继承"
+                            : _ctx.formatBytes(row.quota_bytes)}
+                        </span>
+                        {row.percentage_used != null && (
+                          <small>{row.percentage_used.toFixed(1)}%</small>
                         )}
-                      </>
+                      </div>
                     ),
                   }}
-                ></ElTableColumn>
+                />
                 <ElTableColumn
-                  data-r39dba704={""}
-                  label={"% Used"}
-                  width={"140"}
+                  label="创建时间"
+                  prop="created_at"
+                  width={184}
+                  sortable="custom"
                   slots={{
                     default: ({ row }) => (
-                      <>
-                        {row.percentage_used !== null &&
-                        row.percentage_used !== undefined ? (
-                          <div data-r39dba704={""}>
-                            <ElProgress
-                              data-r39dba704={""}
-                              percentage={Math.min(100, row.percentage_used)}
-                              status={_ctx.getProgressColor(
-                                row.percentage_used,
-                              )}
-                              format={(p) => `${p.toFixed(1)}%`}
-                            ></ElProgress>
-                          </div>
-                        ) : (
-                          <span
-                            data-r39dba704={""}
-                            className={classes("text-gray-400")}
-                          >
-                            {"-"}
-                          </span>
-                        )}
-                      </>
+                      <span>
+                        {row.created_at
+                          ? _ctx.formatDate(row.created_at).replace(" ", " · ")
+                          : "—"}
+                      </span>
                     ),
                   }}
-                ></ElTableColumn>
+                />
                 <ElTableColumn
-                  data-r39dba704={""}
-                  prop={"created_at"}
-                  label={"Created"}
-                  width={"160"}
-                  sortable={"custom"}
+                  label="操作"
+                  width={248}
                   slots={{
                     default: ({ row }) => (
-                      <>{display(_ctx.formatDate(row.created_at))}</>
+                      <ElButton
+                        size="small"
+                        text
+                        onClick={() => _ctx.handleViewRepo(row)}
+                      >
+                        查看详情
+                      </ElButton>
                     ),
                   }}
-                ></ElTableColumn>
-                <ElTableColumn
-                  data-r39dba704={""}
-                  label={"Actions"}
-                  width={"120"}
-                  fixed={"right"}
-                  slots={{
-                    default: ({ row }) => (
-                      <>
-                        <ElButton
-                          data-r39dba704={""}
-                          size={"small"}
-                          onClick={(_$event) => {
-                            _ctx.handleViewRepo(row);
-                          }}
-                        >
-                          {" View Details "}
-                        </ElButton>
-                      </>
-                    ),
-                  }}
-                ></ElTableColumn>
+                />
               </ElTable>
             )}
             <div
@@ -942,11 +854,7 @@ export default view(function Page_repositories({
               _ctx.repoDialogVisible = $event;
             }}
             width={"900px"}
-            title={
-              _ctx.selectedRepo
-                ? _ctx.selectedRepo.full_id
-                : "Repository Details"
-            }
+            title={_ctx.selectedRepo ? _ctx.selectedRepo.full_id : "仓库详情"}
             slots={{
               footer: (__slot) => (
                 <>
@@ -956,7 +864,7 @@ export default view(function Page_repositories({
                       _ctx.repoDialogVisible = false;
                     }}
                   >
-                    {"Close"}
+                    {"关闭"}
                   </ElButton>
                 </>
               ),
@@ -973,7 +881,7 @@ export default view(function Page_repositories({
                 >
                   <ElTabPane
                     data-r39dba704={""}
-                    label={"Overview"}
+                    label={"概览"}
                     name={"overview"}
                   >
                     <div data-r39dba704={""} className={classes("mb-4")}>
@@ -991,9 +899,7 @@ export default view(function Page_repositories({
                         type={_ctx.selectedRepo.private ? "warning" : "success"}
                         effect={"plain"}
                       >
-                        {display(
-                          _ctx.selectedRepo.private ? "Private" : "Public",
-                        )}
+                        {display(_ctx.selectedRepo.private ? "私有" : "公开")}
                       </ElTag>
                     </div>
                     <ElDescriptions
@@ -1004,35 +910,35 @@ export default view(function Page_repositories({
                       <ElDescriptionsItem data-r39dba704={""} label={"ID"}>
                         {display(_ctx.selectedRepo.id)}
                       </ElDescriptionsItem>
-                      <ElDescriptionsItem data-r39dba704={""} label={"Owner"}>
+                      <ElDescriptionsItem data-r39dba704={""} label={"所有者"}>
                         {display(_ctx.selectedRepo.owner_username)}
                       </ElDescriptionsItem>
                       <ElDescriptionsItem
                         data-r39dba704={""}
-                        label={"Namespace"}
+                        label={"命名空间"}
                       >
                         {display(_ctx.selectedRepo.namespace)}
                       </ElDescriptionsItem>
-                      <ElDescriptionsItem data-r39dba704={""} label={"Name"}>
+                      <ElDescriptionsItem data-r39dba704={""} label={"名称"}>
                         {display(_ctx.selectedRepo.name)}
                       </ElDescriptionsItem>
-                      <ElDescriptionsItem data-r39dba704={""} label={"Created"}>
+                      <ElDescriptionsItem
+                        data-r39dba704={""}
+                        label={"创建时间"}
+                      >
                         {display(_ctx.formatDate(_ctx.selectedRepo.created_at))}
                       </ElDescriptionsItem>
-                      <ElDescriptionsItem data-r39dba704={""} label={"Files"}>
+                      <ElDescriptionsItem data-r39dba704={""} label={"文件"}>
                         <strong data-r39dba704={""}>
                           {display(_ctx.selectedRepo.file_count)}
                         </strong>
                       </ElDescriptionsItem>
-                      <ElDescriptionsItem data-r39dba704={""} label={"Commits"}>
+                      <ElDescriptionsItem data-r39dba704={""} label={"提交"}>
                         <strong data-r39dba704={""}>
                           {display(_ctx.selectedRepo.commit_count)}
                         </strong>
                       </ElDescriptionsItem>
-                      <ElDescriptionsItem
-                        data-r39dba704={""}
-                        label={"Total Size"}
-                      >
+                      <ElDescriptionsItem data-r39dba704={""} label={"总大小"}>
                         <strong data-r39dba704={""}>
                           {display(
                             _ctx.formatBytes(_ctx.selectedRepo.total_size),
@@ -1041,7 +947,7 @@ export default view(function Page_repositories({
                       </ElDescriptionsItem>
                       <ElDescriptionsItem
                         data-r39dba704={""}
-                        label={"Storage Used"}
+                        label={"已用存储"}
                       >
                         <strong data-r39dba704={""}>
                           {display(
@@ -1051,7 +957,7 @@ export default view(function Page_repositories({
                       </ElDescriptionsItem>
                       <ElDescriptionsItem
                         data-r39dba704={""}
-                        label={"Repository Quota"}
+                        label={"仓库配额"}
                       >
                         {_ctx.selectedRepo.quota_bytes ? (
                           <span data-r39dba704={""}>
@@ -1064,9 +970,9 @@ export default view(function Page_repositories({
                         ) : (
                           <span
                             data-r39dba704={""}
-                            className={classes("text-gray-400")}
+                            className={classes("text-muted")}
                           >
-                            {"Inherit from namespace"}
+                            {"继承命名空间配额"}
                           </span>
                         )}
                       </ElDescriptionsItem>
@@ -1089,7 +995,7 @@ export default view(function Page_repositories({
                       </ElButton>
                     </div>
                   </ElTabPane>
-                  <ElTabPane data-r39dba704={""} label={"Files"} name={"files"}>
+                  <ElTabPane data-r39dba704={""} label={"文件"} name={"files"}>
                     <FileTree
                       data-r39dba704={""}
                       repoType={_ctx.selectedRepo.repo_type}
@@ -1100,7 +1006,7 @@ export default view(function Page_repositories({
                   </ElTabPane>
                   <ElTabPane
                     data-r39dba704={""}
-                    label={"Commits"}
+                    label={"提交"}
                     name={"commits"}
                   >
                     {_ctx.activeTab === "commits" &&
@@ -1146,12 +1052,12 @@ export default view(function Page_repositories({
                         <ElTableColumn
                           data-r39dba704={""}
                           prop={"username"}
-                          label={"Author"}
+                          label={"作者"}
                           width={"120"}
                         ></ElTableColumn>
                         <ElTableColumn
                           data-r39dba704={""}
-                          label={"Message"}
+                          label={"提交信息"}
                           minWidth={"250"}
                           slots={{
                             default: ({ row }) => (
@@ -1169,12 +1075,12 @@ export default view(function Page_repositories({
                         <ElTableColumn
                           data-r39dba704={""}
                           prop={"branch"}
-                          label={"Branch"}
+                          label={"分支"}
                           width={"100"}
                         ></ElTableColumn>
                         <ElTableColumn
                           data-r39dba704={""}
-                          label={"Date"}
+                          label={"日期"}
                           width={"160"}
                           slots={{
                             default: ({ row }) => (
@@ -1201,7 +1107,7 @@ export default view(function Page_repositories({
                   </ElTabPane>
                   <ElTabPane
                     data-r39dba704={""}
-                    label={"Storage"}
+                    label={"存储"}
                     name={"storage"}
                   >
                     {_ctx.loadingStorage ? (
@@ -1224,7 +1130,7 @@ export default view(function Page_repositories({
                           data-r39dba704={""}
                           className={classes("text-lg font-semibold mb-3")}
                         >
-                          {"Storage Breakdown"}
+                          {"存储明细"}
                         </h3>
                         <ElDescriptions
                           data-r39dba704={""}
@@ -1234,7 +1140,7 @@ export default view(function Page_repositories({
                         >
                           <ElDescriptionsItem
                             data-r39dba704={""}
-                            label={"Regular Files"}
+                            label={"普通文件"}
                           >
                             <strong data-r39dba704={""}>
                               {display(
@@ -1245,7 +1151,7 @@ export default view(function Page_repositories({
                             </strong>
                             <span
                               data-r39dba704={""}
-                              className={classes("text-xs text-gray-500 ml-2")}
+                              className={classes("text-xs text-muted ml-2")}
                             >
                               {" ("}
                               {display(
@@ -1260,7 +1166,7 @@ export default view(function Page_repositories({
                           </ElDescriptionsItem>
                           <ElDescriptionsItem
                             data-r39dba704={""}
-                            label={"LFS Files"}
+                            label={"LFS 文件"}
                           >
                             <strong data-r39dba704={""}>
                               {display(
@@ -1271,7 +1177,7 @@ export default view(function Page_repositories({
                             </strong>
                             <span
                               data-r39dba704={""}
-                              className={classes("text-xs text-gray-500 ml-2")}
+                              className={classes("text-xs text-muted ml-2")}
                             >
                               {" ("}
                               {display(
@@ -1286,7 +1192,7 @@ export default view(function Page_repositories({
                           </ElDescriptionsItem>
                           <ElDescriptionsItem
                             data-r39dba704={""}
-                            label={"Total Size"}
+                            label={"总大小"}
                           >
                             <strong data-r39dba704={""}>
                               {display(
@@ -1298,7 +1204,7 @@ export default view(function Page_repositories({
                           </ElDescriptionsItem>
                           <ElDescriptionsItem
                             data-r39dba704={""}
-                            label={"LFS Objects"}
+                            label={"LFS 对象"}
                           >
                             <strong data-r39dba704={""}>
                               {display(_ctx.storageBreakdown.lfs_object_count)}
@@ -1306,7 +1212,7 @@ export default view(function Page_repositories({
                           </ElDescriptionsItem>
                           <ElDescriptionsItem
                             data-r39dba704={""}
-                            label={"Unique LFS Objects"}
+                            label={"独立 LFS 对象"}
                           >
                             <strong data-r39dba704={""}>
                               {display(
@@ -1316,7 +1222,7 @@ export default view(function Page_repositories({
                           </ElDescriptionsItem>
                           <ElDescriptionsItem
                             data-r39dba704={""}
-                            label={"Deduplication Savings"}
+                            label={"去重节省"}
                           >
                             <strong data-r39dba704={""}>
                               {display(
@@ -1347,7 +1253,7 @@ export default view(function Page_repositories({
                                     _ctx.storageBreakdown.total_size) *
                                     100 +
                                   "%",
-                                backgroundColor: "#409EFF",
+                                backgroundColor: "var(--accent-strong)",
                               })}
                             >
                               {_ctx.storageBreakdown.regular_files_size > 0 ? (
@@ -1368,7 +1274,7 @@ export default view(function Page_repositories({
                                     _ctx.storageBreakdown.total_size) *
                                     100 +
                                   "%",
-                                backgroundColor: "#E6A23C",
+                                backgroundColor: "var(--av-warning)",
                               })}
                             >
                               {_ctx.storageBreakdown.lfs_files_size > 0 ? (
@@ -1400,13 +1306,13 @@ export default view(function Page_repositories({
                   </ElTabPane>
                   <ElTabPane
                     data-r39dba704={""}
-                    label={"Actions"}
+                    label={"操作"}
                     name={"actions"}
                   >
                     <div data-r39dba704={""} className={classes("space-y-4")}>
                       <ElCard
                         data-r39dba704={""}
-                        className={classes("bg-white dark:bg-gray-800")}
+                        className={classes("bg-surface dark:bg-page")}
                         slots={{
                           header: (__slot) => (
                             <>
@@ -1414,7 +1320,7 @@ export default view(function Page_repositories({
                                 data-r39dba704={""}
                                 className={classes("font-semibold")}
                               >
-                                {"Move/Rename Repository"}
+                                {"移动或重命名仓库"}
                               </div>
                             </>
                           ),
@@ -1423,7 +1329,7 @@ export default view(function Page_repositories({
                         <ElForm data-r39dba704={""} labelPosition={"top"}>
                           <ElFormItem
                             data-r39dba704={""}
-                            label={"To Namespace"}
+                            label={"目标命名空间"}
                           >
                             <ElInput
                               data-r39dba704={""}
@@ -1436,7 +1342,7 @@ export default view(function Page_repositories({
                               placeholder={"target-org"}
                             ></ElInput>
                           </ElFormItem>
-                          <ElFormItem data-r39dba704={""} label={"To Name"}>
+                          <ElFormItem data-r39dba704={""} label={"目标名称"}>
                             <ElInput
                               data-r39dba704={""}
                               modelValue={_ctx.moveForm.toName ?? undefined}
@@ -1452,13 +1358,13 @@ export default view(function Page_repositories({
                             onClick={_ctx.confirmMoveRepo}
                             loading={_ctx.actionLoading}
                           >
-                            {" Move Repository "}
+                            {" 移动仓库 "}
                           </ElButton>
                         </ElForm>
                       </ElCard>
                       <ElCard
                         data-r39dba704={""}
-                        className={classes("bg-white dark:bg-gray-800")}
+                        className={classes("bg-surface dark:bg-page")}
                         slots={{
                           header: (__slot) => (
                             <>
@@ -1466,7 +1372,7 @@ export default view(function Page_repositories({
                                 data-r39dba704={""}
                                 className={classes("font-semibold")}
                               >
-                                {"Squash Repository"}
+                                {"清除历史"}
                               </div>
                             </>
                           ),
@@ -1488,22 +1394,20 @@ export default view(function Page_repositories({
                           onClick={_ctx.confirmSquashRepo}
                           loading={_ctx.actionLoading}
                         >
-                          {" Squash Repository "}
+                          {" 清除历史 "}
                         </ElButton>
                       </ElCard>
                       <ElCard
                         data-r39dba704={""}
-                        className={classes("bg-white dark:bg-gray-800")}
+                        className={classes("bg-surface dark:bg-page")}
                         slots={{
                           header: (__slot) => (
                             <>
                               <div
                                 data-r39dba704={""}
-                                className={classes(
-                                  "font-semibold text-red-600",
-                                )}
+                                className={classes("font-semibold text-accent")}
                               >
-                                {" Delete Repository "}
+                                {" 删除仓库 "}
                               </div>
                             </>
                           ),
@@ -1525,7 +1429,7 @@ export default view(function Page_repositories({
                           onClick={_ctx.confirmDeleteRepo}
                           loading={_ctx.actionLoading}
                         >
-                          {" Delete Repository "}
+                          {" 删除仓库 "}
                         </ElButton>
                       </ElCard>
                     </div>

@@ -33,7 +33,7 @@ const slot = (props: Props, name: string, args = {}) =>
 const cx = (...values: any[]) => values.map(classes).filter(Boolean).join(" ");
 const content = (props: Props) => props.children ?? slot(props, "default");
 export const LoadingMask = () => (
-  <div className="el-loading-mask" role="status" aria-label="Loading">
+  <div className="el-loading-mask" role="status" aria-label="加载中">
     <div className="el-loading-spinner">
       <span className="i-carbon-circle-dash animate-spin inline-block text-3xl" />
     </div>
@@ -83,7 +83,7 @@ export const ElTag = (p: Props) => (
   >
     <span className="el-tag__content">{content(p)}</span>
     {p.closable && (
-      <button type="button" aria-label="Remove" onClick={p.onClose}>
+      <button type="button" aria-label="移除" onClick={p.onClose}>
         ×
       </button>
     )}
@@ -114,7 +114,7 @@ export const ElEmpty = (p: Props) => (
       <span className="i-carbon-inbox text-6xl opacity-30" />
     </div>
     <div className="el-empty__description">
-      <p>{p.description || "No Data"}</p>
+      <p>{p.description || "暂无数据"}</p>
     </div>
     {p.children}
   </div>
@@ -156,7 +156,7 @@ export const ElAlert = (p: Props) => {
           type="button"
           className="el-alert__close-btn"
           onClick={() => setOpen(false)}
-          aria-label="Close"
+          aria-label="关闭"
         >
           ×
         </button>
@@ -508,7 +508,7 @@ export const ElInput = forwardRef<any, Props>((p, ref) => {
             {p.showPassword && p.modelValue && (
               <button
                 type="button"
-                aria-label={show ? "Hide password" : "Show password"}
+                aria-label={show ? "隐藏密码" : "显示密码"}
                 onClick={() => setShow(!show)}
               >
                 <span className="i-carbon-view" />
@@ -732,7 +732,7 @@ export function ElSelect(p: Props) {
                 {selectedOptions[0]?.props.label ??
                   selectedOptions[0]?.props.value ??
                   p.placeholder ??
-                  "Select"}
+                  "请选择"}
               </span>
             </div>
           )}
@@ -1011,7 +1011,7 @@ export const ElDialog = (p: Props) => {
               <button
                 type="button"
                 className="el-dialog__headerbtn"
-                aria-label="Close"
+                aria-label="关闭"
                 onClick={close}
               >
                 ×
@@ -1298,8 +1298,15 @@ export const ElTable = observer(
                         key={i}
                         className="el-table__cell"
                         style={{
-                          width: c.width,
-                          minWidth: c.minWidth,
+                          width:
+                            typeof c.width === "string" && /^\d+$/.test(c.width)
+                              ? Number(c.width)
+                              : c.width,
+                          minWidth:
+                            typeof c.minWidth === "string" &&
+                            /^\d+$/.test(c.minWidth)
+                              ? Number(c.minWidth)
+                              : c.minWidth,
                           textAlign: c.align || "left",
                         }}
                       >
@@ -1307,7 +1314,7 @@ export const ElTable = observer(
                           {c.type === "selection" ? (
                             <input
                               type="checkbox"
-                              aria-label="Select all"
+                              aria-label="全选"
                               checked={
                                 rows.length > 0 &&
                                 rows.every((r) => selected.includes(r))
@@ -1368,7 +1375,7 @@ export const ElTable = observer(
                             {c.type === "selection" ? (
                               <input
                                 type="checkbox"
-                                aria-label={`Select row ${index + 1}`}
+                                aria-label={`选择第 ${index + 1} 行`}
                                 checked={selected.includes(row)}
                                 onClick={(e) => e.stopPropagation()}
                                 onChange={(e) =>
@@ -1405,7 +1412,7 @@ export const ElTable = observer(
             {!rows.length && (
               <div className="el-table__empty-block">
                 <span className="el-table__empty-text">
-                  {slot(p, "empty") || p.emptyText || "No Data"}
+                  {slot(p, "empty") || p.emptyText || "暂无数据"}
                 </span>
               </div>
             )}
@@ -1589,7 +1596,7 @@ function message(input: any) {
     >
       <span className="el-message__content">{options.message}</span>
       {options.showClose && (
-        <button type="button" onClick={close} aria-label="Close">
+        <button type="button" onClick={close} aria-label="关闭">
           ×
         </button>
       )}
@@ -1671,10 +1678,10 @@ function messageBox(
             footer: () => (
               <>
                 <ElButton onClick={() => finish(false)}>
-                  {options.cancelButtonText || "Cancel"}
+                  {options.cancelButtonText || "取消"}
                 </ElButton>
                 <ElButton type="primary" onClick={submit}>
-                  {options.confirmButtonText || "OK"}
+                  {options.confirmButtonText || "确认"}
                 </ElButton>
               </>
             ),

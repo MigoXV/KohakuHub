@@ -1,33 +1,37 @@
-.login-container[data-v-data-r15ab608f] {
+.login-container {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 20px;
+  padding: 32px 24px;
+  background: var(--bg-primary);
 }
-.login-card[data-v-data-r15ab608f] {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  padding: 40px;
+.login-card {
+  padding: 32px;
   width: 100%;
   max-width: 450px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
-html.dark .login-card[data-v-data-r15ab608f] {
-  background: #1f1f1f;
-}
-.login-header[data-v-data-r15ab608f] {
-  text-align: center;
-  margin-bottom: 32px;
-}
-.login-form[data-v-data-r15ab608f] {
+.login-header {
+  text-align: left;
   margin-bottom: 24px;
 }
-.login-footer[data-v-data-r15ab608f] {
-  margin-top: 24px;
+.login-header h1 {
+  font-size: 28px;
+  line-height: 40px;
+  font-weight: 500;
+  margin-bottom: 8px;
 }
-code[data-v-data-r15ab608f] {
-  font-family: "Courier New", monospace;
+.login-header > div {
+  color: var(--accent-strong);
+}
+.login-form {
+  margin-bottom: 24px;
+}
+.login-footer code {
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: 12px;
 }

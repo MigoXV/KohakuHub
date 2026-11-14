@@ -1,15 +1,9 @@
-import { view, bindings, cell, classes, display, each } from "@shared/state";
+import { NavLink, Link } from "react-router-dom";
+import { DesignIcon } from "@shared/DesignIcon";
+import "@/components/layout/TheHeader.css";
+import { view, bindings, cell } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElContainer,
-  ElAside,
-  ElMenu,
-  ElMenuItem,
-  ElHeader,
-  ElButton,
-  ElTag,
-  ElMain,
-} = UI;
+const { ElDialog } = UI;
 import { useAdminStore } from "@admin/stores/admin";
 import { useThemeStore } from "@admin/stores/theme";
 import { ElMessage } from "@shared/ui";
@@ -30,6 +24,7 @@ export default view(function Page_AdminLayout({
   const adminStore = useAdminStore();
   const themeStore = useThemeStore();
   const globalSearchRef = cell(null);
+  const mobileOpen = cell(false);
   function handleLogout() {
     adminStore.logout();
     ElMessage.success("Logged out successfully");
@@ -41,54 +36,21 @@ export default view(function Page_AdminLayout({
     }
   }
   const menuItems = [
-    {
-      path: "/",
-      label: "Dashboard",
-      icon: "i-carbon-dashboard",
-    },
-    {
-      path: "/users",
-      label: "Users",
-      icon: "i-carbon-user-multiple",
-    },
-    {
-      path: "/invitations",
-      label: "Invitations",
-      icon: "i-carbon-email",
-    },
-    {
-      path: "/repositories",
-      label: "Repositories",
-      icon: "i-carbon-data-base",
-    },
-    {
-      path: "/commits",
-      label: "Commits",
-      icon: "i-carbon-version",
-    },
-    {
-      path: "/storage",
-      label: "Storage",
-      icon: "i-carbon-data-volume",
-    },
-    {
-      path: "/fallback-sources",
-      label: "Fallback Sources",
-      icon: "i-carbon-connect",
-    },
-    {
-      path: "/QuotaOverview",
-      label: "Quota Overview",
-      icon: "i-carbon-meter",
-    },
-    {
-      path: "/DatabaseViewer",
-      label: "Database",
-      icon: "i-carbon-data-table",
-    },
+    { path: "/", label: "总览" },
+    { path: "/users", label: "用户" },
+    { path: "/repositories", label: "仓库" },
+    { path: "/storage", label: "存储" },
+    { path: "/QuotaOverview", label: "配额" },
+    { path: "/invitations", label: "邀请" },
+    { path: "/fallback-sources", label: "回退源" },
+    { path: "/DatabaseViewer", label: "数据库" },
+    { path: "/commits", label: "提交" },
   ];
   const _ctx = bindings(
     {
+      get mobileOpen() {
+        return mobileOpen;
+      },
       get router() {
         return router;
       },
@@ -134,135 +96,87 @@ export default view(function Page_AdminLayout({
     },
   );
   return () => (
-    <>
-      <ElContainer data-r6f501b64={""} className={classes("admin-layout")}>
-        <ElAside
-          data-r6f501b64={""}
-          width={"250px"}
-          className={classes("sidebar")}
-        >
-          <div data-r6f501b64={""} className={classes("sidebar-header")}>
-            <div
-              data-r6f501b64={""}
-              className={classes(
-                "i-carbon-security text-2xl text-blue-600 dark:text-blue-400",
-              )}
-            ></div>
-            <h2
-              data-r6f501b64={""}
-              className={classes(
-                "text-xl font-bold ml-2 text-gray-900 dark:text-gray-100",
-              )}
+    <div className="admin-layout">
+      <header className="paper-header admin-header">
+        <Link to="/" className="paper-brand">
+          KohakuHub <span>管理</span>
+        </Link>
+        <nav className="paper-nav" aria-label="管理导航">
+          {_ctx.menuItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end={item.path === "/"}
+              className="paper-nav-link"
             >
-              {" Admin Portal "}
-            </h2>
-          </div>
-          <ElMenu
-            data-r6f501b64={""}
-            defaultActive={_ctx.route.path}
-            router={true}
-            className={classes("sidebar-menu")}
-            backgroundColor={_ctx.themeStore.isDark ? "#1f1f1f" : "#ffffff"}
-            textColor={_ctx.themeStore.isDark ? "#e0e0e0" : "#303133"}
-            activeTextColor={"#409EFF"}
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="paper-header-actions">
+          <button className="paper-action" onClick={_ctx.openGlobalSearch}>
+            <DesignIcon name="search" />
+            <span className="admin-search-label">搜索</span>
+          </button>
+          <button
+            className="paper-action paper-icon-action"
+            aria-label={
+              _ctx.themeStore.isDark ? "切换白垣浅色主题" : "切换苍渊深色主题"
+            }
+            onClick={() => _ctx.themeStore.toggle()}
           >
-            <>
-              {each(
-                _ctx.menuItems,
-                (item, ___index) => (
-                  <ElMenuItem
-                    data-r6f501b64={""}
-                    key={item.path}
-                    index={item.path}
-                  >
-                    <div data-r6f501b64={""} className={classes("mr-2")}></div>
-                    <span data-r6f501b64={""}>{display(item.label)}</span>
-                  </ElMenuItem>
-                ),
-                undefined,
-              )}
-            </>
-          </ElMenu>
-        </ElAside>
-        <ElContainer data-r6f501b64={""}>
-          <ElHeader data-r6f501b64={""} className={classes("header")}>
-            <div data-r6f501b64={""} className={classes("header-title")}>
-              <h1
-                data-r6f501b64={""}
-                className={classes(
-                  "text-xl font-semibold text-gray-900 dark:text-gray-100",
-                )}
-              >
-                {" KohakuHub Administration "}
-              </h1>
-            </div>
-            <div data-r6f501b64={""} className={classes("header-actions")}>
-              <ElButton
-                data-r6f501b64={""}
-                onClick={_ctx.openGlobalSearch}
-                className={classes("search-button")}
-              >
-                <div
-                  data-r6f501b64={""}
-                  className={classes("i-carbon-search text-lg")}
-                ></div>
-                <span
-                  data-r6f501b64={""}
-                  className={classes("ml-2 hidden sm:inline")}
-                >
-                  {"Search"}
-                </span>
-                <ElTag
-                  data-r6f501b64={""}
-                  size={"small"}
-                  effect={"plain"}
-                  className={classes("ml-2 hidden md:inline")}
-                >
-                  {" Ctrl+K "}
-                </ElTag>
-              </ElButton>
-              <ElButton
-                data-r6f501b64={""}
-                circle={true}
-                onClick={(_$event) => {
-                  _ctx.themeStore.toggle();
-                }}
-                className={classes("mr-2")}
-              >
-                {_ctx.themeStore.isDark ? (
-                  <div
-                    data-r6f501b64={""}
-                    className={classes("i-carbon-moon text-lg")}
-                  ></div>
-                ) : (
-                  <div
-                    data-r6f501b64={""}
-                    className={classes("i-carbon-asleep text-lg")}
-                  ></div>
-                )}
-              </ElButton>
-              <ElButton
-                data-r6f501b64={""}
-                type={"danger"}
-                onClick={_ctx.handleLogout}
-                icon={"SwitchButton"}
-              >
-                {" Logout "}
-              </ElButton>
-            </div>
-          </ElHeader>
-          <ElMain data-r6f501b64={""} className={classes("main-content")}>
-            {__slots.default?.({}) ?? __props.children}
-          </ElMain>
-        </ElContainer>
-        <GlobalSearch
-          data-r6f501b64={""}
-          ref={(node) => {
-            _ctx.$refs["globalSearchRef"] = node;
-            _ctx["globalSearchRef"] = node;
-          }}
-        ></GlobalSearch>
-      </ElContainer>
-    </>
+            <DesignIcon name="theme" />
+          </button>
+          <button
+            className="paper-action desktop-action"
+            onClick={_ctx.handleLogout}
+          >
+            退出
+          </button>
+          <button
+            className="paper-action mobile-menu-trigger"
+            aria-expanded={_ctx.mobileOpen}
+            onClick={() => {
+              _ctx.mobileOpen = true;
+            }}
+          >
+            菜单
+          </button>
+        </div>
+      </header>
+      <main className="admin-main">
+        {__slots.default?.({}) ?? __props.children}
+      </main>
+      <GlobalSearch
+        ref={(node) => {
+          _ctx.globalSearchRef = node;
+        }}
+      />
+      <ElDialog
+        title="管理导航"
+        modelValue={_ctx.mobileOpen}
+        onUpdateModelValue={(v) => {
+          _ctx.mobileOpen = v;
+        }}
+        top="64px"
+        width="calc(100% - 32px)"
+        className="paper-mobile-menu"
+      >
+        <nav className="paper-mobile-links">
+          {_ctx.menuItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              onClick={() => {
+                _ctx.mobileOpen = false;
+              }}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <button onClick={_ctx.handleLogout}>退出登录</button>
+        </nav>
+      </ElDialog>
+    </div>
   );
 });

@@ -1,16 +1,6 @@
-import { view, bindings, cell, classes, display, each } from "@shared/state";
+import { view, bindings, cell } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElAlert,
-  ElCard,
-  ElTag,
-  ElButton,
-  ElInput,
-  ElEmpty,
-  ElTable,
-  ElTableColumn,
-  LoadingMask,
-} = UI;
+const { ElButton, ElInput, ElTable, ElTableColumn, LoadingMask } = UI;
 import AdminLayout from "@admin/components/AdminLayout.jsx";
 import { useAdminStore } from "@admin/stores/admin";
 import {
@@ -84,7 +74,7 @@ export default view(function Page_DatabaseViewer({
   async function executeQuery() {
     if (!checkAuth()) return;
     if (!queryText.value || queryText.value.trim().length === 0) {
-      ElMessage.warning("Please enter a SQL query");
+      ElMessage.warning("请输入 SQL 查询");
       return;
     }
     executing.value = true;
@@ -105,7 +95,7 @@ export default view(function Page_DatabaseViewer({
       });
       if (result.truncated) {
         ElMessage.warning(
-          "Results truncated to 1000 rows. Please add LIMIT to your query.",
+          "结果已截取前 1000 行，请使用 LIMIT 缩小查询范围。",
         );
       } else {
         ElMessage.success(
@@ -135,7 +125,7 @@ export default view(function Page_DatabaseViewer({
   }
   function exportCSV() {
     if (!queryResults.value || !queryResults.value.rows) {
-      ElMessage.warning("No results to export");
+      ElMessage.warning("暂无可导出的结果");
       return;
     }
     const { columns, rows } = queryResults.value;
@@ -159,11 +149,11 @@ export default view(function Page_DatabaseViewer({
     a.download = `query_results_${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    ElMessage.success("Results exported to CSV");
+    ElMessage.success("结果已导出为 CSV");
   }
   function exportJSON() {
     if (!queryResults.value || !queryResults.value.rows) {
-      ElMessage.warning("No results to export");
+      ElMessage.warning("暂无可导出的结果");
       return;
     }
     const json = JSON.stringify(queryResults.value.rows, null, 2);
@@ -178,7 +168,7 @@ export default view(function Page_DatabaseViewer({
     a.download = `query_results_${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    ElMessage.success("Results exported to JSON");
+    ElMessage.success("结果已导出为 JSON");
   }
   __life.onMount(() => {
     loadTables();
@@ -270,486 +260,150 @@ export default view(function Page_DatabaseViewer({
     },
   );
   return () => (
-    <>
-      <AdminLayout data-r5532b7c7={""}>
-        <div data-r5532b7c7={""} className={classes("page-container")}>
-          <div
-            data-r5532b7c7={""}
-            className={classes("flex justify-between items-center mb-6")}
-          >
-            <h1
-              data-r5532b7c7={""}
-              className={classes(
-                "text-3xl font-bold text-gray-900 dark:text-gray-100",
-              )}
-            >
-              {" Database Viewer "}
-            </h1>
-            <ElAlert
-              data-r5532b7c7={""}
-              type={"warning"}
-              closable={false}
-              showIcon={true}
-            >
-              <span data-r5532b7c7={""} className={classes("text-sm")}>
-                {"Read-only mode - Only SELECT queries allowed"}
-              </span>
-            </ElAlert>
-          </div>
-          <div
-            data-r5532b7c7={""}
-            className={classes("database-viewer-container")}
-          >
-            <div data-r5532b7c7={""} className={classes("sidebar-section")}>
-              <ElCard
-                data-r5532b7c7={""}
-                className={classes("mb-4")}
-                slots={{
-                  header: (__slot) => (
-                    <>
-                      <div
-                        data-r5532b7c7={""}
-                        className={classes("flex items-center gap-2")}
-                      >
-                        <div
-                          data-r5532b7c7={""}
-                          className={classes("i-carbon-table text-blue-600")}
-                        ></div>
-                        <span
-                          data-r5532b7c7={""}
-                          className={classes("font-bold")}
-                        >
-                          {"Tables"}
-                        </span>
-                      </div>
-                    </>
-                  ),
-                }}
-              >
-                <div
-                  data-r5532b7c7={""}
-                  data-loading={_ctx.loadingTables}
-                  className={classes("tables-list")}
-                >
-                  <>
-                    {each(
-                      _ctx.tables,
-                      (table, ___index) => (
-                        <div
-                          data-r5532b7c7={""}
-                          key={table.name}
-                          className={classes([
-                            "table-item",
-                            {
-                              selected: _ctx.selectedTable?.name === table.name,
-                            },
-                          ])}
-                          onClick={(_$event) => {
-                            _ctx.selectTable(table);
-                          }}
-                        >
-                          <div
-                            data-r5532b7c7={""}
-                            className={classes("flex items-center gap-2")}
-                          >
-                            <div
-                              data-r5532b7c7={""}
-                              className={classes(
-                                "i-carbon-data-table text-gray-600 dark:text-gray-400",
-                              )}
-                            ></div>
-                            <div
-                              data-r5532b7c7={""}
-                              className={classes("flex-1")}
-                            >
-                              <div
-                                data-r5532b7c7={""}
-                                className={classes("flex items-center gap-2")}
-                              >
-                                <span
-                                  data-r5532b7c7={""}
-                                  className={classes(
-                                    "font-mono text-sm font-semibold",
-                                  )}
-                                >
-                                  {display(table.name)}
-                                </span>
-                                {_ctx.isReservedKeyword(table.name) ? (
-                                  <ElTag
-                                    data-r5532b7c7={""}
-                                    type={"warning"}
-                                    size={"small"}
-                                    effect={"plain"}
-                                  >
-                                    {" use quotes "}
-                                  </ElTag>
-                                ) : null}
-                              </div>
-                              <div
-                                data-r5532b7c7={""}
-                                className={classes(
-                                  "text-xs text-gray-500 dark:text-gray-400",
-                                )}
-                              >
-                                {display(table.column_count)}
-                                {" columns "}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ),
-                      undefined,
-                    )}
-                  </>
-                  {_ctx.loadingTables ? <LoadingMask /> : null}
-                </div>
-              </ElCard>
-              <ElCard
-                data-r5532b7c7={""}
-                slots={{
-                  header: (__slot) => (
-                    <>
-                      <div
-                        data-r5532b7c7={""}
-                        className={classes("flex items-center gap-2")}
-                      >
-                        <div
-                          data-r5532b7c7={""}
-                          className={classes(
-                            "i-carbon-template text-green-600",
-                          )}
-                        ></div>
-                        <span
-                          data-r5532b7c7={""}
-                          className={classes("font-bold")}
-                        >
-                          {"Templates"}
-                        </span>
-                      </div>
-                    </>
-                  ),
-                }}
-              >
-                <div data-r5532b7c7={""} className={classes("templates-list")}>
-                  <>
-                    {each(
-                      _ctx.templates,
-                      (template, ___index) => (
-                        <div
-                          data-r5532b7c7={""}
-                          key={template.name}
-                          className={classes("template-item")}
-                          onClick={(_$event) => {
-                            _ctx.loadTemplate(template);
-                          }}
-                        >
-                          <div
-                            data-r5532b7c7={""}
-                            className={classes("font-semibold text-sm")}
-                          >
-                            {display(template.name)}
-                          </div>
-                          <div
-                            data-r5532b7c7={""}
-                            className={classes("text-xs text-gray-500")}
-                          >
-                            {display(template.description)}
-                          </div>
-                        </div>
-                      ),
-                      undefined,
-                    )}
-                  </>
-                </div>
-              </ElCard>
-            </div>
-            <div data-r5532b7c7={""} className={classes("editor-section")}>
-              <ElCard
-                data-r5532b7c7={""}
-                className={classes("mb-4")}
-                slots={{
-                  header: (__slot) => (
-                    <>
-                      <div
-                        data-r5532b7c7={""}
-                        className={classes("flex justify-between items-center")}
-                      >
-                        <span
-                          data-r5532b7c7={""}
-                          className={classes("font-bold")}
-                        >
-                          {"Query Editor"}
-                        </span>
-                        <div
-                          data-r5532b7c7={""}
-                          className={classes("flex gap-2")}
-                        >
-                          <ElButton
-                            data-r5532b7c7={""}
-                            size={"small"}
-                            onClick={(_$event) => {
-                              _ctx.queryText = "";
-                            }}
-                            icon={"Delete"}
-                          >
-                            {" Clear "}
-                          </ElButton>
-                          <ElButton
-                            data-r5532b7c7={""}
-                            type={"primary"}
-                            size={"small"}
-                            onClick={_ctx.executeQuery}
-                            loading={_ctx.executing}
-                            icon={"Play"}
-                          >
-                            {" Execute Query "}
-                          </ElButton>
-                        </div>
-                      </div>
-                    </>
-                  ),
-                }}
-              >
-                <ElInput
-                  data-r5532b7c7={""}
-                  modelValue={_ctx.queryText ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.queryText = $event;
-                  }}
-                  type={"textarea"}
-                  rows={10}
-                  placeholder={
-                    "Enter your SELECT query here...\n\nExample:\nSELECT * FROM user WHERE is_org = 0 LIMIT 10;"
-                  }
-                  className={classes("sql-editor")}
-                ></ElInput>
-                <div data-r5532b7c7={""} className={classes("mt-2 space-y-1")}>
-                  <div
-                    data-r5532b7c7={""}
-                    className={classes(
-                      "text-xs text-gray-600 dark:text-gray-400",
-                    )}
-                  >
-                    <div
-                      data-r5532b7c7={""}
-                      className={classes(
-                        "i-carbon-information inline-block mr-1",
-                      )}
-                    ></div>
-                    {
-                      " Only SELECT queries allowed. Max 1000 rows. Use LIMIT clause for better performance. "
-                    }
-                  </div>
-                  <div
-                    data-r5532b7c7={""}
-                    className={classes(
-                      "text-xs text-orange-600 dark:text-orange-400",
-                    )}
-                  >
-                    <div
-                      data-r5532b7c7={""}
-                      className={classes("i-carbon-warning inline-block mr-1")}
-                    ></div>
-                    <strong data-r5532b7c7={""}>{"Important:"}</strong>
-                    {
-                      " Use double quotes for table names with reserved keywords: "
-                    }
-                    <code
-                      data-r5532b7c7={""}
-                      className={classes(
-                        "ml-1 px-1 bg-gray-100 dark:bg-gray-800 rounded",
-                      )}
-                    >
-                      {'SELECT * FROM "user"'}
-                    </code>
-                  </div>
-                </div>
-              </ElCard>
-              {_ctx.queryResults ? (
-                <ElCard
-                  data-r5532b7c7={""}
-                  slots={{
-                    header: (__slot) => (
-                      <>
-                        <div
-                          data-r5532b7c7={""}
-                          className={classes(
-                            "flex justify-between items-center",
-                          )}
-                        >
-                          <div data-r5532b7c7={""}>
-                            <span
-                              data-r5532b7c7={""}
-                              className={classes("font-bold")}
-                            >
-                              {"Results"}
-                            </span>
-                            <ElTag
-                              data-r5532b7c7={""}
-                              className={classes("ml-2")}
-                              type={"info"}
-                            >
-                              {display(_ctx.queryResults.columns.length)}
-                              {" columns "}
-                            </ElTag>
-                            <ElTag
-                              data-r5532b7c7={""}
-                              className={classes("ml-2")}
-                              type={"success"}
-                            >
-                              {display(_ctx.queryResults.count)}
-                              {" rows "}
-                            </ElTag>
-                            {_ctx.queryResults.truncated ? (
-                              <ElTag
-                                data-r5532b7c7={""}
-                                className={classes("ml-2")}
-                                type={"warning"}
-                              >
-                                {" Truncated to 1000 "}
-                              </ElTag>
-                            ) : null}
-                          </div>
-                          <div
-                            data-r5532b7c7={""}
-                            className={classes("flex gap-2")}
-                          >
-                            <ElButton
-                              data-r5532b7c7={""}
-                              size={"small"}
-                              onClick={_ctx.exportCSV}
-                              icon={"Download"}
-                            >
-                              {" Export CSV "}
-                            </ElButton>
-                            <ElButton
-                              data-r5532b7c7={""}
-                              size={"small"}
-                              onClick={_ctx.exportJSON}
-                              icon={"Download"}
-                            >
-                              {" Export JSON "}
-                            </ElButton>
-                          </div>
-                        </div>
-                      </>
-                    ),
-                  }}
-                >
-                  {_ctx.queryResults.count === 0 ? (
-                    <div
-                      data-r5532b7c7={""}
-                      className={classes("text-center py-8")}
-                    >
-                      <ElEmpty
-                        data-r5532b7c7={""}
-                        description={"Query returned no results"}
-                      ></ElEmpty>
-                    </div>
-                  ) : (
-                    <div data-r5532b7c7={""}>
-                      <div
-                        data-r5532b7c7={""}
-                        className={classes("column-info")}
-                      >
-                        <div data-r5532b7c7={""}>
-                          <strong data-r5532b7c7={""}>{"Columns:"}</strong>
-                          <span data-r5532b7c7={""}>
-                            {display(_ctx.queryResults.columns.join(", "))}
-                          </span>
-                        </div>
-                      </div>
-                      <div
-                        data-r5532b7c7={""}
-                        className={classes("results-table-wrapper")}
-                      >
-                        <div
-                          data-r5532b7c7={""}
-                          className={classes("results-table-container")}
-                        >
-                          <ElTable
-                            data-r5532b7c7={""}
-                            key={_ctx.queryResults.columns.join(",")}
-                            data={_ctx.queryResults.rows}
-                            stripe={true}
-                            border={true}
-                            maxHeight={"500"}
-                            fit={true}
-                          >
-                            <>
-                              {each(
-                                _ctx.queryResults.columns,
-                                (column, ___index) => (
-                                  <ElTableColumn
-                                    data-r5532b7c7={""}
-                                    key={column}
-                                    prop={column}
-                                    label={column}
-                                    minWidth={"120"}
-                                    showOverflowTooltip={true}
-                                    slots={{
-                                      default: ({ row }) => (
-                                        <>
-                                          <div
-                                            data-r5532b7c7={""}
-                                            className={classes([
-                                              "cell-content",
-                                              {
-                                                "cell-null":
-                                                  row[column] === null,
-                                              },
-                                            ])}
-                                          >
-                                            {display(
-                                              row[column] !== null
-                                                ? row[column]
-                                                : "NULL",
-                                            )}
-                                          </div>
-                                        </>
-                                      ),
-                                    }}
-                                  ></ElTableColumn>
-                                ),
-                                undefined,
-                              )}
-                            </>
-                          </ElTable>
-                        </div>
-                        {_ctx.queryResults.columns.length > 5 ? (
-                          <div
-                            data-r5532b7c7={""}
-                            className={classes("scroll-hint")}
-                          >
-                            <div
-                              data-r5532b7c7={""}
-                              className={classes("i-carbon-arrow-right")}
-                            ></div>
-                            <span
-                              data-r5532b7c7={""}
-                              className={classes("text-xs")}
-                            >
-                              {"Scroll horizontally to see more columns ("}
-                              {display(_ctx.queryResults.columns.length)}
-                              {" total)"}
-                            </span>
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  )}
-                </ElCard>
-              ) : (
-                <ElEmpty
-                  data-r5532b7c7={""}
-                  description={"Execute a query to see results"}
-                  imageSize={120}
-                ></ElEmpty>
-              )}
-            </div>
+    <AdminLayout>
+      <div className="page-container database-page">
+        <div className="admin-page-heading">
+          <div>
+            <h1>数据库查询</h1>
+            <p className="admin-page-description">
+              只读 SQL 查询，仅支持 SELECT，最多返回 1,000 行。
+            </p>
           </div>
         </div>
-      </AdminLayout>
-    </>
+        <div className="database-workspace">
+          <section className="database-main" aria-label="查询编辑器">
+            <label className="database-query-label" htmlFor="sql-query">
+              SQL 查询
+            </label>
+            <ElInput
+              id="sql-query"
+              aria-label="SQL 查询"
+              type="textarea"
+              rows={7}
+              placeholder={'SELECT * FROM "user" LIMIT 100;'}
+              modelValue={_ctx.queryText}
+              onUpdateModelValue={(value) => {
+                _ctx.queryText = value;
+              }}
+            />
+            <div className="database-query-actions">
+              <ElButton
+                type="primary"
+                onClick={_ctx.executeQuery}
+                loading={_ctx.executing}
+              >
+                执行查询
+              </ElButton>
+              <ElButton
+                onClick={() => {
+                  _ctx.queryText = "";
+                  _ctx.queryResults = null;
+                }}
+              >
+                清空
+              </ElButton>
+            </div>
+            <p className="database-query-help">
+              保留字表名请使用双引号，例如 <code>{'SELECT * FROM "user"'}</code>
+              。
+            </p>
+            {_ctx.queryResults ? (
+              <section className="database-results" aria-label="查询结果">
+                <div className="database-result-heading">
+                  <h2>
+                    查询结果{" "}
+                    <small>
+                      {_ctx.queryResults.count} 行 ·{" "}
+                      {_ctx.queryResults.columns.length} 列
+                      {_ctx.queryResults.truncated ? " · 已截取前 1000 行" : ""}
+                    </small>
+                  </h2>
+                  <div>
+                    <ElButton onClick={_ctx.exportCSV}>导出 CSV</ElButton>
+                    <ElButton onClick={_ctx.exportJSON}>导出 JSON</ElButton>
+                  </div>
+                </div>
+                {_ctx.queryResults.count ? (
+                  <ElTable data={_ctx.queryResults.rows} maxHeight={500}>
+                    {_ctx.queryResults.columns.map((column) => (
+                      <ElTableColumn
+                        key={column}
+                        prop={column}
+                        label={column}
+                        minWidth={120}
+                        slots={{
+                          default: ({ row }) => (
+                            <code>
+                              {row[column] === null
+                                ? "NULL"
+                                : typeof row[column] === "object"
+                                  ? JSON.stringify(row[column])
+                                  : String(row[column] ?? "")}
+                            </code>
+                          ),
+                        }}
+                      />
+                    ))}
+                  </ElTable>
+                ) : (
+                  <div className="admin-empty-panel">
+                    <h3>查询没有返回结果</h3>
+                    <p>调整查询条件后重试。</p>
+                  </div>
+                )}
+              </section>
+            ) : (
+              <div className="admin-empty-panel database-empty">
+                <h3>运行查询以查看结果</h3>
+                <p>选择模板，或输入只读 SQL 查询。</p>
+              </div>
+            )}
+          </section>
+          <aside className="database-assist" aria-label="数据库参考">
+            <section>
+              <h2>数据表</h2>
+              {_ctx.loadingTables && <LoadingMask />}
+              {_ctx.tables.length ? (
+                <ul>
+                  {_ctx.tables.map((table) => (
+                    <li key={table.name}>
+                      <button
+                        className={
+                          _ctx.selectedTable?.name === table.name
+                            ? "is-selected"
+                            : ""
+                        }
+                        onClick={() => _ctx.selectTable(table)}
+                      >
+                        <span>{table.name}</span>
+                        <small>{table.row_count ?? table.count ?? ""}</small>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="database-helper-empty">暂无数据表</p>
+              )}
+            </section>
+            <section>
+              <h2>模板</h2>
+              {_ctx.templates.length ? (
+                <ul>
+                  {_ctx.templates.map((template) => (
+                    <li key={template.name}>
+                      <button onClick={() => _ctx.loadTemplate(template)}>
+                        <span>{template.name}{template.description && <small className="database-template-description">{template.description}</small>}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="database-helper-empty">暂无查询模板</p>
+              )}
+            </section>
+          </aside>
+        </div>
+      </div>
+    </AdminLayout>
   );
 });

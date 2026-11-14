@@ -108,7 +108,7 @@ export default view(function Page_commits({
     } catch (error) {
       console.error("Failed to load commits:", error);
       if (error.response?.status === 401 || error.response?.status === 403) {
-        ElMessage.error("Invalid admin token. Please login again.");
+        ElMessage.error("管理员令牌无效，请重新登录。");
         adminStore.logout();
         router.push("/login");
       } else {
@@ -255,18 +255,11 @@ export default view(function Page_commits({
     <>
       <AdminLayout data-ra57a1f0a={""}>
         <div data-ra57a1f0a={""} className={classes("page-container")}>
-          <div
-            data-ra57a1f0a={""}
-            className={classes("flex justify-between items-center mb-6")}
-          >
-            <h1
-              data-ra57a1f0a={""}
-              className={classes(
-                "text-3xl font-bold text-gray-900 dark:text-gray-100",
-              )}
-            >
-              {" Commit History "}
-            </h1>
+          <div data-ra57a1f0a={""} className="admin-page-heading">
+            <div className="admin-title">
+              <h1>提交</h1>
+              <p className="admin-page-description">查看并筛选仓库提交记录。</p>
+            </div>
           </div>
           <ElCard data-ra57a1f0a={""} className={classes("mb-4")}>
             <div
@@ -275,7 +268,7 @@ export default view(function Page_commits({
             >
               <ElFormItem
                 data-ra57a1f0a={""}
-                label={"Repository ID"}
+                label={"仓库 ID"}
                 className={classes("mb-0")}
               >
                 <ElInput
@@ -291,7 +284,7 @@ export default view(function Page_commits({
               </ElFormItem>
               <ElFormItem
                 data-ra57a1f0a={""}
-                label={"Author"}
+                label={"作者"}
                 className={classes("mb-0")}
               >
                 <ElInput
@@ -300,7 +293,7 @@ export default view(function Page_commits({
                   onUpdateModelValue={($event) => {
                     _ctx.filterUsername = $event;
                   }}
-                  placeholder={"Filter by username"}
+                  placeholder={"按用户名筛选"}
                   clearable={true}
                   style={styleObject("width: 200px")}
                 ></ElInput>
@@ -310,19 +303,16 @@ export default view(function Page_commits({
                 type={"primary"}
                 onClick={_ctx.applyFilters}
               >
-                {"Apply Filters"}
+                {"应用筛选"}
               </ElButton>
               <ElButton data-ra57a1f0a={""} onClick={_ctx.resetFilters}>
-                {"Reset"}
+                {"重置"}
               </ElButton>
             </div>
           </ElCard>
           <ElCard data-ra57a1f0a={""}>
             {!_ctx.loading && _ctx.commits.length === 0 ? (
-              <ElEmpty
-                data-ra57a1f0a={""}
-                description={"No commits found"}
-              ></ElEmpty>
+              <ElEmpty data-ra57a1f0a={""} description={"暂无提交"}></ElEmpty>
             ) : (
               <ElTable
                 data-ra57a1f0a={""}
@@ -344,7 +334,7 @@ export default view(function Page_commits({
                 ></ElTableColumn>
                 <ElTableColumn
                   data-ra57a1f0a={""}
-                  label={"Commit SHA"}
+                  label={"提交 SHA"}
                   width={"120"}
                   slots={{
                     default: ({ row }) => (
@@ -352,7 +342,7 @@ export default view(function Page_commits({
                         <code
                           data-ra57a1f0a={""}
                           className={classes(
-                            "text-xs font-mono text-gray-600 dark:text-gray-400",
+                            "text-xs font-mono text-muted dark:text-muted",
                           )}
                         >
                           {display(_ctx.truncateCommitId(row.commit_id))}
@@ -364,7 +354,7 @@ export default view(function Page_commits({
                 <ElTableColumn
                   data-ra57a1f0a={""}
                   prop={"repo_full_id"}
-                  label={"Repository"}
+                  label={"仓库"}
                   minWidth={"200"}
                   sortable={"custom"}
                   slots={{
@@ -395,19 +385,19 @@ export default view(function Page_commits({
                 <ElTableColumn
                   data-ra57a1f0a={""}
                   prop={"branch"}
-                  label={"Branch"}
+                  label={"分支"}
                   width={"120"}
                 ></ElTableColumn>
                 <ElTableColumn
                   data-ra57a1f0a={""}
                   prop={"username"}
-                  label={"Author"}
+                  label={"作者"}
                   width={"150"}
                   sortable={"custom"}
                 ></ElTableColumn>
                 <ElTableColumn
                   data-ra57a1f0a={""}
-                  label={"Message"}
+                  label={"提交信息"}
                   minWidth={"250"}
                   slots={{
                     default: ({ row }) => (
@@ -426,7 +416,7 @@ export default view(function Page_commits({
                 <ElTableColumn
                   data-ra57a1f0a={""}
                   prop={"created_at"}
-                  label={"Created"}
+                  label={"创建时间"}
                   width={"180"}
                   sortable={"custom"}
                   slots={{

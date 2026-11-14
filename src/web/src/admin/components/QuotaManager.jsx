@@ -265,7 +265,7 @@ export default view(function Page_QuotaManager({
                     {" Quota Information - "}
                     {display(_ctx.namespace)}
                     {" ("}
-                    {display(_ctx.isOrg ? "Organization" : "User")}
+                    {display(_ctx.isOrg ? "组织：" : "用户")}
                     {") "}
                   </span>
                   <div data-r1a7d36e3={""} className={classes("flex gap-2")}>
@@ -279,7 +279,7 @@ export default view(function Page_QuotaManager({
                         icon={"Edit"}
                         size={"small"}
                       >
-                        {" Edit Quota "}
+                        {" 编辑配额 "}
                       </ElButton>
                     ) : null}
                     <ElButton
@@ -303,13 +303,13 @@ export default view(function Page_QuotaManager({
                 <h3
                   data-r1a7d36e3={""}
                   className={classes(
-                    "text-lg font-semibold mb-3 flex items-center text-gray-900 dark:text-gray-100",
+                    "text-lg font-semibold mb-3 flex items-center text-ink dark:text-ink",
                   )}
                 >
                   <div
                     data-r1a7d36e3={""}
                     className={classes(
-                      "i-carbon-locked mr-2 text-orange-600 dark:text-orange-400",
+                      "i-carbon-locked mr-2 text-accent dark:text-accent",
                     )}
                   ></div>
                   {" Private Repositories "}
@@ -320,12 +320,12 @@ export default view(function Page_QuotaManager({
                   border={true}
                   className={classes("mb-6")}
                 >
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"Quota"}>
+                  <ElDescriptionsItem data-r1a7d36e3={""} label={"配额"}>
                     {display(
                       _ctx.formatBytes(_ctx.quotaInfo.private_quota_bytes),
                     )}
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"Used"}>
+                  <ElDescriptionsItem data-r1a7d36e3={""} label={"已用"}>
                     {display(
                       _ctx.formatBytes(_ctx.quotaInfo.private_used_bytes),
                     )}
@@ -335,7 +335,7 @@ export default view(function Page_QuotaManager({
                       _ctx.formatBytes(_ctx.quotaInfo.private_available_bytes),
                     )}
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"Usage"}>
+                  <ElDescriptionsItem data-r1a7d36e3={""} label={"用量"}>
                     {display(
                       _ctx.formatPercentage(
                         _ctx.quotaInfo.private_percentage_used,
@@ -365,13 +365,13 @@ export default view(function Page_QuotaManager({
                 <h3
                   data-r1a7d36e3={""}
                   className={classes(
-                    "text-lg font-semibold mb-3 flex items-center text-gray-900 dark:text-gray-100",
+                    "text-lg font-semibold mb-3 flex items-center text-ink dark:text-ink",
                   )}
                 >
                   <div
                     data-r1a7d36e3={""}
                     className={classes(
-                      "i-carbon-unlocked mr-2 text-cyan-600 dark:text-cyan-400",
+                      "i-carbon-unlocked mr-2 text-accent dark:text-accent",
                     )}
                   ></div>
                   {" Public Repositories "}
@@ -382,12 +382,12 @@ export default view(function Page_QuotaManager({
                   border={true}
                   className={classes("mb-6")}
                 >
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"Quota"}>
+                  <ElDescriptionsItem data-r1a7d36e3={""} label={"配额"}>
                     {display(
                       _ctx.formatBytes(_ctx.quotaInfo.public_quota_bytes),
                     )}
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"Used"}>
+                  <ElDescriptionsItem data-r1a7d36e3={""} label={"已用"}>
                     {display(
                       _ctx.formatBytes(_ctx.quotaInfo.public_used_bytes),
                     )}
@@ -397,7 +397,7 @@ export default view(function Page_QuotaManager({
                       _ctx.formatBytes(_ctx.quotaInfo.public_available_bytes),
                     )}
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"Usage"}>
+                  <ElDescriptionsItem data-r1a7d36e3={""} label={"用量"}>
                     {display(
                       _ctx.formatPercentage(
                         _ctx.quotaInfo.public_percentage_used,
@@ -427,20 +427,20 @@ export default view(function Page_QuotaManager({
                 <h3
                   data-r1a7d36e3={""}
                   className={classes(
-                    "text-lg font-semibold mb-3 flex items-center text-gray-900 dark:text-gray-100",
+                    "text-lg font-semibold mb-3 flex items-center text-ink dark:text-ink",
                   )}
                 >
                   <div
                     data-r1a7d36e3={""}
                     className={classes(
-                      "i-carbon-data-volume mr-2 text-blue-600 dark:text-blue-400",
+                      "i-carbon-data-volume mr-2 text-accent dark:text-accent",
                     )}
                   ></div>
-                  {" Total Storage "}
+                  {" 存储总用量 "}
                 </h3>
                 <ElStatistic
                   data-r1a7d36e3={""}
-                  title={"Total Storage Used"}
+                  title={"存储总用量"}
                   value={_ctx.quotaInfo.total_used_bytes}
                   formatter={_ctx.formatBytes}
                 ></ElStatistic>
@@ -468,7 +468,7 @@ export default view(function Page_QuotaManager({
                 model={_ctx.editForm}
                 labelWidth={"150px"}
               >
-                <ElFormItem data-r1a7d36e3={""} label={"Private Quota"}>
+                <ElFormItem data-r1a7d36e3={""} label={"私有配额"}>
                   <ElInput
                     data-r1a7d36e3={""}
                     modelValue={_ctx.editForm.privateQuota ?? undefined}
@@ -490,7 +490,7 @@ export default view(function Page_QuotaManager({
                   <div
                     data-r1a7d36e3={""}
                     className={classes(
-                      "text-xs text-gray-500 dark:text-gray-400 mt-1",
+                      "text-xs text-muted dark:text-muted mt-1",
                     )}
                   >
                     {" Current: "}
@@ -499,7 +499,7 @@ export default view(function Page_QuotaManager({
                     )}
                   </div>
                 </ElFormItem>
-                <ElFormItem data-r1a7d36e3={""} label={"Public Quota"}>
+                <ElFormItem data-r1a7d36e3={""} label={"公开配额"}>
                   <ElInput
                     data-r1a7d36e3={""}
                     modelValue={_ctx.editForm.publicQuota ?? undefined}
@@ -521,7 +521,7 @@ export default view(function Page_QuotaManager({
                   <div
                     data-r1a7d36e3={""}
                     className={classes(
-                      "text-xs text-gray-500 dark:text-gray-400 mt-1",
+                      "text-xs text-muted dark:text-muted mt-1",
                     )}
                   >
                     {" Current: "}
@@ -536,7 +536,7 @@ export default view(function Page_QuotaManager({
                     type={"primary"}
                     onClick={_ctx.handleSaveQuota}
                   >
-                    {"Save Changes"}
+                    {"保存更改"}
                   </ElButton>
                   <ElButton
                     data-r1a7d36e3={""}
@@ -544,7 +544,7 @@ export default view(function Page_QuotaManager({
                       _ctx.editing = false;
                     }}
                   >
-                    {"Cancel"}
+                    {"取消"}
                   </ElButton>
                 </ElFormItem>
               </ElForm>

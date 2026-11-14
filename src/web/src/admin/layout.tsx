@@ -19,7 +19,7 @@ export const AdminGate = observer(function AdminGate({
     <Suspense
       fallback={
         <div role="status" className="page-container">
-          Loading...
+          加载中…
         </div>
       }
     >

@@ -1,15 +1,6 @@
 import { view, bindings, cell, classes, display } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElButton,
-  ElCard,
-  ElAlert,
-  ElTable,
-  ElTableColumn,
-  ElTag,
-  ElResult,
-  LoadingMask,
-} = UI;
+const { ElButton, ElTable, ElTableColumn, ElTag, LoadingMask } = UI;
 import AdminLayout from "@admin/components/AdminLayout.jsx";
 import { useAdminStore } from "@admin/stores/admin";
 import { getQuotaOverview, formatBytes } from "@admin/utils/api";
@@ -44,13 +35,13 @@ export default view(function Page_QuotaOverview({
     } catch (error) {
       console.error("Failed to load quota overview:", error);
       if (error.response?.status === 401 || error.response?.status === 403) {
-        ElMessage.error("Invalid admin token. Please login again.");
+        ElMessage.error("管理员令牌无效，请重新登录。");
         adminStore.logout();
         router.push("/login");
       } else {
         ElMessage.error(
           error.response?.data?.detail?.error ||
-            "Failed to load quota overview",
+            "加载配额失败，请刷新重试。",
         );
       }
     } finally {
@@ -117,484 +108,283 @@ export default view(function Page_QuotaOverview({
     },
   );
   return () => (
-    <>
-      <AdminLayout data-r261dd907={""}>
-        <div data-r261dd907={""} className={classes("page-container")}>
-          <div
-            data-r261dd907={""}
-            className={classes("flex justify-between items-center mb-6")}
-          >
-            <h1
-              data-r261dd907={""}
-              className={classes(
-                "text-3xl font-bold text-gray-900 dark:text-gray-100",
-              )}
-            >
-              {" Quota Overview "}
-            </h1>
-            <ElButton
-              data-r261dd907={""}
-              onClick={_ctx.loadOverview}
-              icon={"Refresh"}
-              loading={_ctx.loading}
-            >
-              {" Refresh "}
-            </ElButton>
+    <AdminLayout>
+      <div className="page-container quota-overview-page">
+        <div className="admin-page-heading">
+          <div>
+            <h1>存储配额</h1>
+            <p className="admin-page-description">查看用户与仓库的存储用量。</p>
           </div>
-          <div data-r261dd907={""} data-loading={_ctx.loading}>
-            <ElCard
-              data-r261dd907={""}
-              className={classes("mb-6")}
-              slots={{
-                header: (__slot) => (
-                  <>
-                    <div
-                      data-r261dd907={""}
-                      className={classes("flex items-center gap-2")}
-                    >
-                      <div
-                        data-r261dd907={""}
-                        className={classes(
-                          "i-carbon-data-volume text-blue-600 text-xl",
-                        )}
-                      ></div>
-                      <span
-                        data-r261dd907={""}
-                        className={classes("font-bold text-lg")}
-                      >
-                        {"System Storage"}
-                      </span>
-                    </div>
-                  </>
-                ),
-              }}
-            >
-              {_ctx.overview ? (
-                <div data-r261dd907={""} className={classes("storage-summary")}>
-                  <div
-                    data-r261dd907={""}
-                    className={classes(
-                      "grid grid-cols-1 md:grid-cols-3 gap-4 mb-4",
-                    )}
-                  >
-                    <div data-r261dd907={""} className={classes("stat-box")}>
-                      <div
-                        data-r261dd907={""}
-                        className={classes("stat-label")}
-                      >
-                        {"Private Storage"}
-                      </div>
-                      <div
-                        data-r261dd907={""}
-                        className={classes("stat-value")}
-                      >
-                        {display(
-                          _ctx.formatBytes(
-                            _ctx.overview.system_storage.private_used,
-                          ),
-                        )}
-                      </div>
-                    </div>
-                    <div data-r261dd907={""} className={classes("stat-box")}>
-                      <div
-                        data-r261dd907={""}
-                        className={classes("stat-label")}
-                      >
-                        {"Public Storage"}
-                      </div>
-                      <div
-                        data-r261dd907={""}
-                        className={classes("stat-value")}
-                      >
-                        {display(
-                          _ctx.formatBytes(
-                            _ctx.overview.system_storage.public_used,
-                          ),
-                        )}
-                      </div>
-                    </div>
-                    <div data-r261dd907={""} className={classes("stat-box")}>
-                      <div
-                        data-r261dd907={""}
-                        className={classes("stat-label")}
-                      >
-                        {"LFS Storage"}
-                      </div>
-                      <div
-                        data-r261dd907={""}
-                        className={classes("stat-value")}
-                      >
-                        {display(
-                          _ctx.formatBytes(
-                            _ctx.overview.system_storage.lfs_used,
-                          ),
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div data-r261dd907={""} className={classes("total-storage")}>
-                    <div
-                      data-r261dd907={""}
-                      className={classes("total-storage-label")}
-                    >
-                      {"Total Storage Used"}
-                    </div>
-                    <div
-                      data-r261dd907={""}
-                      className={classes("total-storage-value")}
-                    >
-                      {display(
-                        _ctx.formatBytes(
-                          _ctx.overview.system_storage.total_used,
-                        ),
-                      )}
-                    </div>
-                  </div>
+          <ElButton onClick={_ctx.loadOverview} loading={_ctx.loading}>
+            刷新
+          </ElButton>
+        </div>
+        {_ctx.loading && <LoadingMask />}
+        {_ctx.overview && (
+          <>
+            <div className="admin-summary-grid">
+              {[
+                ["私有存储", "private_used"],
+                ["公开存储", "public_used"],
+                ["LFS 存储", "lfs_used"],
+                ["总存储", "total_used"],
+              ].map(([label, key]) => (
+                <div className="admin-summary-stat" key={key}>
+                  <span>{label}</span>
+                  <strong>
+                    {_ctx.formatBytes(_ctx.overview.system_storage?.[key] || 0)}
+                  </strong>
                 </div>
-              ) : null}
-            </ElCard>
-            {_ctx.overview &&
-            (_ctx.overview.users_over_quota.length > 0 ||
-              _ctx.overview.repos_over_quota.length > 0) ? (
-              <div data-r261dd907={""} className={classes("mb-6")}>
-                <ElAlert
-                  data-r261dd907={""}
-                  type={"warning"}
-                  closable={false}
-                  showIcon={true}
-                  className={classes("mb-4")}
-                  slots={{
-                    title: (__slot) => (
-                      <>
-                        <span
-                          data-r261dd907={""}
-                          className={classes("font-bold")}
-                        >
-                          {display(
-                            _ctx.overview.users_over_quota.length +
-                              _ctx.overview.repos_over_quota.length,
-                          )}
-                          {" Warning(s) Detected "}
-                        </span>
-                      </>
-                    ),
-                  }}
-                >
-                  {
-                    " Some users or repositories have exceeded their storage quotas. "
-                  }
-                </ElAlert>
-                {_ctx.overview.users_over_quota.length > 0 ? (
-                  <ElCard
-                    data-r261dd907={""}
-                    className={classes("mb-4")}
-                    slots={{
-                      header: (__slot) => (
-                        <>
-                          <div
-                            data-r261dd907={""}
-                            className={classes("flex items-center gap-2")}
-                          >
-                            <div
-                              data-r261dd907={""}
-                              className={classes(
-                                "i-carbon-warning-alt text-red-600 text-xl",
-                              )}
-                            ></div>
-                            <span
-                              data-r261dd907={""}
-                              className={classes("font-bold")}
-                            >
-                              {" Users Over Quota ("}
-                              {display(_ctx.overview.users_over_quota.length)}
-                              {") "}
-                            </span>
-                          </div>
-                        </>
-                      ),
-                    }}
-                  >
-                    <ElTable
-                      data-r261dd907={""}
-                      data={_ctx.overview.users_over_quota}
-                      stripe={true}
-                    >
-                      <ElTableColumn
+              ))}
+            </div>
+            <section className="admin-data-section">
+              <h2>配额状态</h2>
+              {!_ctx.overview.users_over_quota?.length &&
+              !_ctx.overview.repos_over_quota?.length ? (
+                <div className="admin-empty-panel">
+                  <h3>暂无超出配额的项目</h3>
+                  <p>当前没有用户或仓库超出存储配额。</p>
+                </div>
+              ) : (
+                <>
+                  {!!_ctx.overview.users_over_quota?.length && (
+                    <>
+                      <h3>超出配额的用户</h3>
+                      <ElTable
                         data-r261dd907={""}
-                        prop={"username"}
-                        label={"Username"}
-                        width={"180"}
-                        slots={{
-                          default: ({ row }) => (
-                            <>
-                              <ElButton
-                                data-r261dd907={""}
-                                type={"text"}
-                                onClick={(_$event) => {
-                                  _ctx.navigateToUser(row.username);
-                                }}
-                              >
-                                {display(row.username)}
-                              </ElButton>
-                            </>
-                          ),
-                        }}
-                      ></ElTableColumn>
-                      <ElTableColumn
-                        data-r261dd907={""}
-                        label={"Private Usage"}
-                        width={"200"}
-                        slots={{
-                          default: ({ row }) => (
-                            <>
-                              <div
-                                data-r261dd907={""}
-                                className={classes("quota-cell")}
-                              >
-                                <span
-                                  data-r261dd907={""}
-                                  className={classes({
-                                    "text-red-600 font-semibold":
-                                      row.private_percentage > 100,
-                                    "text-orange-600":
-                                      row.private_percentage > 90,
-                                  })}
-                                >
-                                  {display(row.private_percentage)}
-                                  {"% "}
-                                </span>
-                                <div
-                                  data-r261dd907={""}
-                                  className={classes("text-xs text-gray-500")}
-                                >
-                                  {display(_ctx.formatBytes(row.private_used))}
-                                  {" / "}
-                                  {display(_ctx.formatBytes(row.private_quota))}
-                                </div>
-                              </div>
-                            </>
-                          ),
-                        }}
-                      ></ElTableColumn>
-                      <ElTableColumn
-                        data-r261dd907={""}
-                        label={"Public Usage"}
-                        width={"200"}
-                        slots={{
-                          default: ({ row }) => (
-                            <>
-                              <div
-                                data-r261dd907={""}
-                                className={classes("quota-cell")}
-                              >
-                                <span
-                                  data-r261dd907={""}
-                                  className={classes({
-                                    "text-red-600 font-semibold":
-                                      row.public_percentage > 100,
-                                    "text-orange-600":
-                                      row.public_percentage > 90,
-                                  })}
-                                >
-                                  {display(row.public_percentage)}
-                                  {"% "}
-                                </span>
-                                <div
-                                  data-r261dd907={""}
-                                  className={classes("text-xs text-gray-500")}
-                                >
-                                  {display(_ctx.formatBytes(row.public_used))}
-                                  {" / "}
-                                  {display(_ctx.formatBytes(row.public_quota))}
-                                </div>
-                              </div>
-                            </>
-                          ),
-                        }}
-                      ></ElTableColumn>
-                      <ElTableColumn
-                        data-r261dd907={""}
-                        label={"Action"}
-                        width={"150"}
-                        align={"right"}
-                        slots={{
-                          default: ({ row }) => (
-                            <>
-                              <ElButton
-                                data-r261dd907={""}
-                                type={"primary"}
-                                size={"small"}
-                                onClick={(_$event) => {
-                                  _ctx.navigateToUser(row.username);
-                                }}
-                              >
-                                {" Manage "}
-                              </ElButton>
-                            </>
-                          ),
-                        }}
-                      ></ElTableColumn>
-                    </ElTable>
-                  </ElCard>
-                ) : null}
-                {_ctx.overview.repos_over_quota.length > 0 ? (
-                  <ElCard
-                    data-r261dd907={""}
-                    className={classes("mb-4")}
-                    slots={{
-                      header: (__slot) => (
-                        <>
-                          <div
-                            data-r261dd907={""}
-                            className={classes("flex items-center gap-2")}
-                          >
-                            <div
-                              data-r261dd907={""}
-                              className={classes(
-                                "i-carbon-warning-alt text-orange-600 text-xl",
-                              )}
-                            ></div>
-                            <span
-                              data-r261dd907={""}
-                              className={classes("font-bold")}
-                            >
-                              {" Repositories Over Quota ("}
-                              {display(_ctx.overview.repos_over_quota.length)}
-                              {") "}
-                            </span>
-                          </div>
-                        </>
-                      ),
-                    }}
-                  >
-                    <ElTable
-                      data-r261dd907={""}
-                      data={_ctx.overview.repos_over_quota}
-                      stripe={true}
-                    >
-                      <ElTableColumn
-                        data-r261dd907={""}
-                        label={"Repository"}
-                        minWidth={"250"}
-                        slots={{
-                          default: ({ row }) => (
-                            <>
-                              <div
-                                data-r261dd907={""}
-                                className={classes("flex items-center gap-2")}
-                              >
-                                <ElTag
-                                  data-r261dd907={""}
-                                  type={
-                                    row.repo_type === "model"
-                                      ? "primary"
-                                      : row.repo_type === "dataset"
-                                        ? "success"
-                                        : "warning"
-                                  }
-                                  size={"small"}
-                                >
-                                  {display(row.repo_type)}
-                                </ElTag>
-                                <span
-                                  data-r261dd907={""}
-                                  className={classes("font-mono text-sm")}
-                                >
-                                  {display(row.full_id)}
-                                </span>
-                              </div>
-                            </>
-                          ),
-                        }}
-                      ></ElTableColumn>
-                      <ElTableColumn
-                        data-r261dd907={""}
-                        label={"Usage"}
-                        width={"200"}
-                        slots={{
-                          default: ({ row }) => (
-                            <>
-                              <div
-                                data-r261dd907={""}
-                                className={classes("quota-cell")}
-                              >
-                                <span
-                                  data-r261dd907={""}
-                                  className={classes(
-                                    "text-red-600 font-semibold",
-                                  )}
-                                >
-                                  {display(row.percentage)}
-                                  {"% "}
-                                </span>
-                                <div
-                                  data-r261dd907={""}
-                                  className={classes("text-xs text-gray-500")}
-                                >
-                                  {display(_ctx.formatBytes(row.used_bytes))}
-                                  {" / "}
-                                  {display(_ctx.formatBytes(row.quota_bytes))}
-                                </div>
-                              </div>
-                            </>
-                          ),
-                        }}
-                      ></ElTableColumn>
-                      <ElTableColumn
-                        data-r261dd907={""}
-                        label={"Action"}
-                        width={"150"}
-                        align={"right"}
-                        slots={{
-                          default: ({ row: _row }) => (
-                            <>
-                              <ElButton
-                                data-r261dd907={""}
-                                type={"primary"}
-                                size={"small"}
-                                onClick={(_$event) => {
-                                  _ctx.navigateToRepo();
-                                }}
-                              >
-                                {" View "}
-                              </ElButton>
-                            </>
-                          ),
-                        }}
-                      ></ElTableColumn>
-                    </ElTable>
-                  </ElCard>
-                ) : null}
-              </div>
-            ) : null}
-            <ElCard
-              data-r261dd907={""}
-              className={classes("mb-6")}
-              slots={{
-                header: (__slot) => (
-                  <>
-                    <div
-                      data-r261dd907={""}
-                      className={classes("flex items-center gap-2")}
-                    >
-                      <div
-                        data-r261dd907={""}
-                        className={classes(
-                          "i-carbon-chart-bar text-purple-600 text-xl",
-                        )}
-                      ></div>
-                      <span
-                        data-r261dd907={""}
-                        className={classes("font-bold")}
+                        data={_ctx.overview.users_over_quota}
+                        stripe={true}
                       >
-                        {"Top Storage Consumers"}
-                      </span>
-                    </div>
-                  </>
-                ),
-              }}
-            >
-              {_ctx.overview ? (
+                        <ElTableColumn
+                          data-r261dd907={""}
+                          prop={"username"}
+                          label={"用户名"}
+                          width={"180"}
+                          slots={{
+                            default: ({ row }) => (
+                              <>
+                                <ElButton
+                                  data-r261dd907={""}
+                                  type={"text"}
+                                  onClick={(_$event) => {
+                                    _ctx.navigateToUser(row.username);
+                                  }}
+                                >
+                                  {display(row.username)}
+                                </ElButton>
+                              </>
+                            ),
+                          }}
+                        ></ElTableColumn>
+                        <ElTableColumn
+                          data-r261dd907={""}
+                          label={"私有用量"}
+                          width={"200"}
+                          slots={{
+                            default: ({ row }) => (
+                              <>
+                                <div
+                                  data-r261dd907={""}
+                                  className={classes("quota-cell")}
+                                >
+                                  <span
+                                    data-r261dd907={""}
+                                    className={classes({
+                                      "text-accent font-semibold":
+                                        row.private_percentage > 100,
+                                      "text-accent":
+                                        row.private_percentage > 90,
+                                    })}
+                                  >
+                                    {display(row.private_percentage)}
+                                    {"% "}
+                                  </span>
+                                  <div
+                                    data-r261dd907={""}
+                                    className={classes("text-xs text-muted")}
+                                  >
+                                    {display(
+                                      _ctx.formatBytes(row.private_used),
+                                    )}
+                                    {" / "}
+                                    {display(
+                                      _ctx.formatBytes(row.private_quota),
+                                    )}
+                                  </div>
+                                </div>
+                              </>
+                            ),
+                          }}
+                        ></ElTableColumn>
+                        <ElTableColumn
+                          data-r261dd907={""}
+                          label={"公开用量"}
+                          width={"200"}
+                          slots={{
+                            default: ({ row }) => (
+                              <>
+                                <div
+                                  data-r261dd907={""}
+                                  className={classes("quota-cell")}
+                                >
+                                  <span
+                                    data-r261dd907={""}
+                                    className={classes({
+                                      "text-accent font-semibold":
+                                        row.public_percentage > 100,
+                                      "text-accent": row.public_percentage > 90,
+                                    })}
+                                  >
+                                    {display(row.public_percentage)}
+                                    {"% "}
+                                  </span>
+                                  <div
+                                    data-r261dd907={""}
+                                    className={classes("text-xs text-muted")}
+                                  >
+                                    {display(_ctx.formatBytes(row.public_used))}
+                                    {" / "}
+                                    {display(
+                                      _ctx.formatBytes(row.public_quota),
+                                    )}
+                                  </div>
+                                </div>
+                              </>
+                            ),
+                          }}
+                        ></ElTableColumn>
+                        <ElTableColumn
+                          data-r261dd907={""}
+                          label={"操作"}
+                          width={"150"}
+                          align={"right"}
+                          slots={{
+                            default: ({ row }) => (
+                              <>
+                                <ElButton
+                                  data-r261dd907={""}
+                                  type={"primary"}
+                                  size={"small"}
+                                  onClick={(_$event) => {
+                                    _ctx.navigateToUser(row.username);
+                                  }}
+                                >
+                                  {" Manage "}
+                                </ElButton>
+                              </>
+                            ),
+                          }}
+                        ></ElTableColumn>
+                      </ElTable>
+                    </>
+                  )}
+                  {!!_ctx.overview.repos_over_quota?.length && (
+                    <>
+                      <h3>超出配额的仓库</h3>
+                      <ElTable
+                        data-r261dd907={""}
+                        data={_ctx.overview.repos_over_quota}
+                        stripe={true}
+                      >
+                        <ElTableColumn
+                          data-r261dd907={""}
+                          label={"仓库"}
+                          minWidth={"250"}
+                          slots={{
+                            default: ({ row }) => (
+                              <>
+                                <div
+                                  data-r261dd907={""}
+                                  className={classes("flex items-center gap-2")}
+                                >
+                                  <ElTag
+                                    data-r261dd907={""}
+                                    type={
+                                      row.repo_type === "model"
+                                        ? "primary"
+                                        : row.repo_type === "dataset"
+                                          ? "success"
+                                          : "warning"
+                                    }
+                                    size={"small"}
+                                  >
+                                    {display(row.repo_type)}
+                                  </ElTag>
+                                  <span
+                                    data-r261dd907={""}
+                                    className={classes("font-mono text-sm")}
+                                  >
+                                    {display(row.full_id)}
+                                  </span>
+                                </div>
+                              </>
+                            ),
+                          }}
+                        ></ElTableColumn>
+                        <ElTableColumn
+                          data-r261dd907={""}
+                          label={"用量"}
+                          width={"200"}
+                          slots={{
+                            default: ({ row }) => (
+                              <>
+                                <div
+                                  data-r261dd907={""}
+                                  className={classes("quota-cell")}
+                                >
+                                  <span
+                                    data-r261dd907={""}
+                                    className={classes(
+                                      "text-accent font-semibold",
+                                    )}
+                                  >
+                                    {display(row.percentage)}
+                                    {"% "}
+                                  </span>
+                                  <div
+                                    data-r261dd907={""}
+                                    className={classes("text-xs text-muted")}
+                                  >
+                                    {display(_ctx.formatBytes(row.used_bytes))}
+                                    {" / "}
+                                    {display(_ctx.formatBytes(row.quota_bytes))}
+                                  </div>
+                                </div>
+                              </>
+                            ),
+                          }}
+                        ></ElTableColumn>
+                        <ElTableColumn
+                          data-r261dd907={""}
+                          label={"操作"}
+                          width={"150"}
+                          align={"right"}
+                          slots={{
+                            default: ({ row: _row }) => (
+                              <>
+                                <ElButton
+                                  data-r261dd907={""}
+                                  type={"primary"}
+                                  size={"small"}
+                                  onClick={(_$event) => {
+                                    _ctx.navigateToRepo();
+                                  }}
+                                >
+                                  {" 查看 "}
+                                </ElButton>
+                              </>
+                            ),
+                          }}
+                        ></ElTableColumn>
+                      </ElTable>
+                    </>
+                  )}
+                </>
+              )}
+            </section>
+            <section className="admin-data-section">
+              <h2>存储用量排行</h2>
+              {_ctx.overview.top_consumers?.length ? (
                 <ElTable
                   data-r261dd907={""}
                   data={_ctx.overview.top_consumers}
@@ -603,7 +393,7 @@ export default view(function Page_QuotaOverview({
                 >
                   <ElTableColumn
                     data-r261dd907={""}
-                    label={"Rank"}
+                    label={"排名"}
                     width={"80"}
                     align={"center"}
                     slots={{
@@ -629,7 +419,7 @@ export default view(function Page_QuotaOverview({
                   ></ElTableColumn>
                   <ElTableColumn
                     data-r261dd907={""}
-                    label={"Name"}
+                    label={"名称"}
                     minWidth={"200"}
                     slots={{
                       default: ({ row }) => (
@@ -642,8 +432,8 @@ export default view(function Page_QuotaOverview({
                               data-r261dd907={""}
                               className={classes(
                                 row.is_org
-                                  ? "i-carbon-enterprise text-purple-600"
-                                  : "i-carbon-user text-blue-600",
+                                  ? "i-carbon-enterprise text-accent"
+                                  : "i-carbon-user text-accent",
                               )}
                             ></div>
                             <span
@@ -659,7 +449,7 @@ export default view(function Page_QuotaOverview({
                                 size={"small"}
                                 effect={"plain"}
                               >
-                                {" Organization "}
+                                {" 组织： "}
                               </ElTag>
                             ) : null}
                           </div>
@@ -669,7 +459,7 @@ export default view(function Page_QuotaOverview({
                   ></ElTableColumn>
                   <ElTableColumn
                     data-r261dd907={""}
-                    label={"Total Storage"}
+                    label={"存储总用量"}
                     width={"180"}
                     align={"right"}
                     slots={{
@@ -687,7 +477,7 @@ export default view(function Page_QuotaOverview({
                   ></ElTableColumn>
                   <ElTableColumn
                     data-r261dd907={""}
-                    label={"Action"}
+                    label={"操作"}
                     width={"120"}
                     align={"right"}
                     slots={{
@@ -700,32 +490,23 @@ export default view(function Page_QuotaOverview({
                               _ctx.navigateToUser(row.username);
                             }}
                           >
-                            {" View "}
+                            {" 查看 "}
                           </ElButton>
                         </>
                       ),
                     }}
                   ></ElTableColumn>
                 </ElTable>
-              ) : null}
-            </ElCard>
-            {_ctx.overview &&
-            _ctx.overview.users_over_quota.length === 0 &&
-            _ctx.overview.repos_over_quota.length === 0 ? (
-              <ElResult
-                data-r261dd907={""}
-                icon={"success"}
-                title={"All Clear!"}
-                subTitle={
-                  "No users or repositories are over their storage quotas."
-                }
-                className={classes("mb-6")}
-              ></ElResult>
-            ) : null}
-            {_ctx.loading ? <LoadingMask /> : null}
-          </div>
-        </div>
-      </AdminLayout>
-    </>
+              ) : (
+                <div className="admin-empty-panel">
+                  <h3>暂无数据</h3>
+                  <p>存储用量排行数据不可用。</p>
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </div>
+    </AdminLayout>
   );
 });

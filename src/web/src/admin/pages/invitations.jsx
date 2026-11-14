@@ -135,16 +135,16 @@ export default view(function Page_invitations({
   async function handleDeleteInvitation(invitation) {
     try {
       await ElMessageBox.confirm(
-        `Delete this ${invitation.action === "register_account" ? "registration" : "organization"} invitation?
+        `Delete this ${invitation.action === "register_account" ? "注册邀请" : "组织："} invitation?
 
-Usage: ${invitation.usage_count} / ${invitation.max_usage === -1 ? "Unlimited" : invitation.max_usage || 1}
-${invitation.email ? `Email: ${invitation.email}` : "General link"}
+Usage: ${invitation.usage_count} / ${invitation.max_usage === -1 ? "不限" : invitation.max_usage || 1}
+${invitation.email ? `Email: ${invitation.email}` : "通用链接"}
 
 This action cannot be undone.`,
-        "Confirm Delete",
+        "确认删除",
         {
-          confirmButtonText: "Delete",
-          cancelButtonText: "Cancel",
+          confirmButtonText: "删除",
+          cancelButtonText: "取消",
           type: "warning",
         },
       );
@@ -313,18 +313,11 @@ This action cannot be undone.`,
     <>
       <AdminLayout data-r15f3ecf1={""}>
         <div data-r15f3ecf1={""} className={classes("page-container")}>
-          <div
-            data-r15f3ecf1={""}
-            className={classes("flex justify-between items-center mb-6")}
-          >
-            <h1
-              data-r15f3ecf1={""}
-              className={classes(
-                "text-3xl font-bold text-gray-900 dark:text-gray-100",
-              )}
-            >
-              {" Registration Invitations "}
-            </h1>
+          <div data-r15f3ecf1={""} className="admin-page-heading">
+            <div className="admin-title">
+              <h1>邀请</h1>
+              <p className="admin-page-description">创建并管理注册邀请。</p>
+            </div>
             <ElButton
               data-r15f3ecf1={""}
               type={"primary"}
@@ -333,7 +326,7 @@ This action cannot be undone.`,
               }}
               icon={"Plus"}
             >
-              {" Generate Invitation "}
+              {" 生成邀请 "}
             </ElButton>
           </div>
           <ElCard data-r15f3ecf1={""} className={classes("mb-4")}>
@@ -342,7 +335,7 @@ This action cannot be undone.`,
               className={classes("flex items-center gap-4")}
             >
               <span data-r15f3ecf1={""} className={classes("font-semibold")}>
-                {"Filter by Type:"}
+                {"按类型筛选："}
               </span>
               <ElRadioGroup
                 data-r15f3ecf1={""}
@@ -353,13 +346,13 @@ This action cannot be undone.`,
                 onChange={_ctx.loadInvitations}
               >
                 <ElRadioButton data-r15f3ecf1={""} label={"all"}>
-                  {"All Invitations"}
+                  {"全部邀请"}
                 </ElRadioButton>
                 <ElRadioButton data-r15f3ecf1={""} label={"register_account"}>
-                  {"Registration"}
+                  {"注册邀请"}
                 </ElRadioButton>
                 <ElRadioButton data-r15f3ecf1={""} label={"join_org"}>
-                  {"Organization"}
+                  {"组织："}
                 </ElRadioButton>
               </ElRadioGroup>
             </div>
@@ -378,7 +371,7 @@ This action cannot be undone.`,
                       data-r15f3ecf1={""}
                       className={classes("font-semibold")}
                     >
-                      {"All Invitations"}
+                      {"全部邀请"}
                     </span>
                     <ElButton
                       data-r15f3ecf1={""}
@@ -387,7 +380,7 @@ This action cannot be undone.`,
                       icon={"Refresh"}
                       loading={_ctx.loading}
                     >
-                      {" Refresh "}
+                      {" 刷新 "}
                     </ElButton>
                   </div>
                 </>
@@ -404,7 +397,7 @@ This action cannot be undone.`,
               <ElTableColumn
                 data-r15f3ecf1={""}
                 prop={"action"}
-                label={"Type"}
+                label={"类型"}
                 width={"150"}
                 slots={{
                   default: ({ row }) => (
@@ -426,7 +419,7 @@ This action cannot be undone.`,
               ></ElTableColumn>
               <ElTableColumn
                 data-r15f3ecf1={""}
-                label={"Details"}
+                label={"详情"}
                 minWidth={"200"}
                 slots={{
                   default: ({ row }) => (
@@ -452,24 +445,24 @@ This action cannot be undone.`,
                         ) : (
                           <div
                             data-r15f3ecf1={""}
-                            className={classes("text-gray-500")}
+                            className={classes("text-muted")}
                           >
-                            {"General Link"}
+                            {"通用链接"}
                           </div>
                         )}
                         {row.is_reusable ? (
                           <div
                             data-r15f3ecf1={""}
-                            className={classes("text-xs text-gray-500 mt-1")}
+                            className={classes("text-xs text-muted mt-1")}
                           >
                             <ElTag
                               data-r15f3ecf1={""}
                               size={"small"}
                               type={"success"}
                             >
-                              {"Reusable"}
+                              {"可重复使用"}
                             </ElTag>
-                            {" Usage: "}
+                            {" 用量 "}
                             {display(row.usage_count)}
                             {" / "}
                             {display(
@@ -485,13 +478,13 @@ This action cannot be undone.`,
               <ElTableColumn
                 data-r15f3ecf1={""}
                 prop={"creator_username"}
-                label={"Created By"}
+                label={"创建者"}
                 width={"120"}
               ></ElTableColumn>
               <ElTableColumn
                 data-r15f3ecf1={""}
                 prop={"created_at"}
-                label={"Created"}
+                label={"创建时间"}
                 width={"160"}
                 slots={{
                   default: ({ row }) => (
@@ -502,7 +495,7 @@ This action cannot be undone.`,
               <ElTableColumn
                 data-r15f3ecf1={""}
                 prop={"expires_at"}
-                label={"Expires"}
+                label={"到期时间"}
                 width={"160"}
                 slots={{
                   default: ({ row }) => (
@@ -512,7 +505,7 @@ This action cannot be undone.`,
               ></ElTableColumn>
               <ElTableColumn
                 data-r15f3ecf1={""}
-                label={"Status"}
+                label={"状态"}
                 width={"150"}
                 slots={{
                   default: ({ row }) => (
@@ -530,7 +523,7 @@ This action cannot be undone.`,
               ></ElTableColumn>
               <ElTableColumn
                 data-r15f3ecf1={""}
-                label={"Actions"}
+                label={"操作"}
                 width={"200"}
                 fixed={"right"}
                 slots={{
@@ -544,7 +537,7 @@ This action cannot be undone.`,
                         }}
                         icon={"CopyDocument"}
                       >
-                        {" Copy Link "}
+                        {" 复制链接 "}
                       </ElButton>
                       <ElButton
                         data-r15f3ecf1={""}
@@ -555,7 +548,7 @@ This action cannot be undone.`,
                         }}
                         icon={"Delete"}
                       >
-                        {" Delete "}
+                        {" 删除 "}
                       </ElButton>
                     </>
                   ),
@@ -563,10 +556,7 @@ This action cannot be undone.`,
               ></ElTableColumn>
             </ElTable>
             {!_ctx.loading && _ctx.filteredInvitations.length === 0 ? (
-              <ElEmpty
-                data-r15f3ecf1={""}
-                description={"No invitations found"}
-              ></ElEmpty>
+              <ElEmpty data-r15f3ecf1={""} description={"暂无邀请"}></ElEmpty>
             ) : null}
           </ElCard>
           <ElCard
@@ -603,26 +593,26 @@ This action cannot be undone.`,
               <div
                 data-r15f3ecf1={""}
                 className={classes(
-                  "bg-blue-50 dark:bg-blue-900/20 p-3 rounded border border-blue-200 dark:border-blue-800",
+                  "bg-page dark:bg-page p-3 rounded border border-emphasis dark:border-emphasis",
                 )}
               >
                 <div
                   data-r15f3ecf1={""}
                   className={classes(
-                    "font-semibold text-blue-800 dark:text-blue-200 mb-1",
+                    "font-semibold text-accent dark:text-accent mb-1",
                   )}
                 >
                   {" Invitation-Only Mode "}
                 </div>
                 <div
                   data-r15f3ecf1={""}
-                  className={classes("text-blue-700 dark:text-blue-300")}
+                  className={classes("text-accent dark:text-accent")}
                 >
                   {" Set "}
                   <code
                     data-r15f3ecf1={""}
                     className={classes(
-                      "px-1 py-0.5 bg-blue-100 dark:bg-blue-900 rounded",
+                      "px-1 py-0.5 bg-subtle dark:bg-page rounded",
                     )}
                   >
                     {"KOHAKU_HUB_INVITATION_ONLY=true"}
@@ -640,7 +630,7 @@ This action cannot be undone.`,
                 <ul
                   data-r15f3ecf1={""}
                   className={classes(
-                    "list-disc list-inside space-y-1 text-gray-700 dark:text-gray-300",
+                    "list-disc list-inside space-y-1 text-ink dark:text-muted",
                   )}
                 >
                   <li data-r15f3ecf1={""}>
@@ -652,7 +642,7 @@ This action cannot be undone.`,
                     {" Can be used N times (max_usage = 1-100) "}
                   </li>
                   <li data-r15f3ecf1={""}>
-                    <strong data-r15f3ecf1={""}>{"Unlimited:"}</strong>
+                    <strong data-r15f3ecf1={""}>{"不限"}</strong>
                     {" Can be used infinitely (max_usage = -1) "}
                   </li>
                 </ul>
@@ -672,7 +662,7 @@ This action cannot be undone.`,
               footer: (__slot) => (
                 <>
                   <ElButton data-r15f3ecf1={""} onClick={_ctx.closeDialog}>
-                    {display(_ctx.generatedLink ? "Done" : "Cancel")}
+                    {display(_ctx.generatedLink ? "Done" : "取消")}
                   </ElButton>
                   {!_ctx.generatedLink ? (
                     <ElButton
@@ -680,7 +670,7 @@ This action cannot be undone.`,
                       type={"primary"}
                       onClick={_ctx.handleCreateInvitation}
                     >
-                      {" Generate Invitation "}
+                      {" 生成邀请 "}
                     </ElButton>
                   ) : null}
                 </>
@@ -692,7 +682,7 @@ This action cannot be undone.`,
               model={_ctx.createForm}
               labelWidth={"180px"}
             >
-              <ElFormItem data-r15f3ecf1={""} label={"Maximum Usage"}>
+              <ElFormItem data-r15f3ecf1={""} label={"最多使用次数"}>
                 <ElSelect
                   data-r15f3ecf1={""}
                   modelValue={_ctx.createForm.max_usage ?? undefined}
@@ -738,18 +728,18 @@ This action cannot be undone.`,
                   ></ElOption>
                   <ElOption
                     data-r15f3ecf1={""}
-                    label={"Unlimited"}
+                    label={"不限"}
                     value={-1}
                   ></ElOption>
                 </ElSelect>
                 <div
                   data-r15f3ecf1={""}
-                  className={classes("text-xs text-gray-500 mt-1")}
+                  className={classes("text-xs text-muted mt-1")}
                 >
                   {" How many times this invitation can be used "}
                 </div>
               </ElFormItem>
-              <ElFormItem data-r15f3ecf1={""} label={"Expires In"}>
+              <ElFormItem data-r15f3ecf1={""} label={"有效期"}>
                 <ElSelect
                   data-r15f3ecf1={""}
                   modelValue={_ctx.createForm.expires_days ?? undefined}
@@ -796,13 +786,13 @@ This action cannot be undone.`,
                 </ElSelect>
                 <div
                   data-r15f3ecf1={""}
-                  className={classes("text-xs text-gray-500 mt-1")}
+                  className={classes("text-xs text-muted mt-1")}
                 >
                   {" Days until invitation expires "}
                 </div>
               </ElFormItem>
               <ElDivider data-r15f3ecf1={""}></ElDivider>
-              <ElFormItem data-r15f3ecf1={""} label={"Auto-Join Organization"}>
+              <ElFormItem data-r15f3ecf1={""} label={"自动加入组织"}>
                 <ElInput
                   data-r15f3ecf1={""}
                   modelValue={_ctx.createForm.org_id ?? undefined}
@@ -814,13 +804,13 @@ This action cannot be undone.`,
                 ></ElInput>
                 <div
                   data-r15f3ecf1={""}
-                  className={classes("text-xs text-gray-500 mt-1")}
+                  className={classes("text-xs text-muted mt-1")}
                 >
                   {" Optional: Organization ID to join after registration "}
                 </div>
               </ElFormItem>
               {_ctx.createForm.org_id ? (
-                <ElFormItem data-r15f3ecf1={""} label={"Role in Organization"}>
+                <ElFormItem data-r15f3ecf1={""} label={"组织角色"}>
                   <ElSelect
                     data-r15f3ecf1={""}
                     modelValue={_ctx.createForm.role ?? undefined}
@@ -831,30 +821,30 @@ This action cannot be undone.`,
                   >
                     <ElOption
                       data-r15f3ecf1={""}
-                      label={"Visitor (Read-only)"}
+                      label={"访客（只读）"}
                       value={"visitor"}
                     ></ElOption>
                     <ElOption
                       data-r15f3ecf1={""}
-                      label={"Member"}
+                      label={"成员"}
                       value={"member"}
                     ></ElOption>
                     <ElOption
                       data-r15f3ecf1={""}
-                      label={"Admin"}
+                      label={"管理员"}
                       value={"admin"}
                     ></ElOption>
                   </ElSelect>
                   <div
                     data-r15f3ecf1={""}
-                    className={classes("text-xs text-gray-500 mt-1")}
+                    className={classes("text-xs text-muted mt-1")}
                   >
                     {" Role assigned when user joins organization "}
                   </div>
                 </ElFormItem>
               ) : null}
               {_ctx.generatedLink ? (
-                <ElFormItem data-r15f3ecf1={""} label={"Invitation Link"}>
+                <ElFormItem data-r15f3ecf1={""} label={"邀请链接"}>
                   <ElInput
                     data-r15f3ecf1={""}
                     value={_ctx.generatedLink}
@@ -878,7 +868,7 @@ This action cannot be undone.`,
                   ></ElInput>
                   <div
                     data-r15f3ecf1={""}
-                    className={classes("text-xs text-green-600 mt-1")}
+                    className={classes("text-xs text-accent mt-1")}
                   >
                     {" ✓ Invitation created! Share this link with users. "}
                   </div>
