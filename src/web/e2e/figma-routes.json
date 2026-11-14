@@ -1,0 +1,2894 @@
+{
+  "fileKey": "rEf8Cq1VOGDWwBfYflOspn",
+  "source": "https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn",
+  "authority": "审阅总览 38:2 优先；未覆盖的页面采用对应功能页。归档与备份页不属于实施范围。",
+  "coverageNote": "以下记录节点到路由及界面状态的映射，不代表每个节点均有自动截图。自动截图范围见 capture-report.json，交互覆盖见 e2e/ui-states.spec.ts。",
+  "frames": [
+    {
+      "node": "186:12156",
+      "name": "01 · 首页 正式版 · 桌面 · 白垣 · 登录",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1057
+      },
+      "route": "/",
+      "state": "01 · 首页 正式版 · 桌面 · 白垣 · 登录",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:12384",
+      "name": "02 · 首页 正式版 · 桌面 · 苍渊 · 登录",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1057
+      },
+      "route": "/",
+      "state": "02 · 首页 正式版 · 桌面 · 苍渊 · 登录",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:12612",
+      "name": "模型 · 发现 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models",
+      "state": "模型 · 发现",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:12798",
+      "name": "模型 · 发现 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models",
+      "state": "模型 · 发现",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:12984",
+      "name": "用户 · models / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/kohaku/models",
+      "state": "用户 · models",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:13181",
+      "name": "用户 · models / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/kohaku/models",
+      "state": "用户 · models",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:13378",
+      "name": "用户管理 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "用户管理",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:13521",
+      "name": "用户管理 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "用户管理",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:13664",
+      "name": "仓库设置 · 常规 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 821
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "仓库设置 · 常规",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:13770",
+      "name": "仓库设置 · 常规 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 821
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "仓库设置 · 常规",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:13876",
+      "name": "数据集表格与 SQL 预览 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1070
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "数据集表格与 SQL 预览",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:14070",
+      "name": "数据集表格与 SQL 预览 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1070
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "数据集表格与 SQL 预览",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:14264",
+      "name": "新建用户弹窗 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "新建用户弹窗",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:14445",
+      "name": "新建用户弹窗 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "新建用户弹窗",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:14626",
+      "name": "移动端模型发现 / 浅色 / 390",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 1020
+      },
+      "route": "/models",
+      "state": "移动端模型发现",
+      "authority": "review-overview"
+    },
+    {
+      "node": "186:14787",
+      "name": "移动端模型发现 / 深色 / 390",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 1020
+      },
+      "route": "/models",
+      "state": "移动端模型发现",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1254",
+      "name": "登录 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/login",
+      "state": "登录",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1326",
+      "name": "登录 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/login",
+      "state": "登录",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1398",
+      "name": "移动端登录 / 浅色 / 390",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/login",
+      "state": "移动端登录",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1446",
+      "name": "移动端登录 / 深色 / 390",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/login",
+      "state": "移动端登录",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1494",
+      "name": "上传文件 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B/upload/main",
+      "state": "上传文件",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1556",
+      "name": "上传文件 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B/upload/main",
+      "state": "上传文件",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1618",
+      "name": "账户设置 · API Tokens / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/settings",
+      "state": "账户设置 · API Tokens",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1694",
+      "name": "账户设置 · API Tokens / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/settings",
+      "state": "账户设置 · API Tokens",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1770",
+      "name": "API 令牌创建成功 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/settings",
+      "state": "API 令牌创建成功",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1851",
+      "name": "API 令牌创建成功 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/settings",
+      "state": "API 令牌创建成功",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:1932",
+      "name": "组织设置 · 成员 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置 · 成员",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:2019",
+      "name": "组织设置 · 成员 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置 · 成员",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:2106",
+      "name": "仓库管理 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/repositories",
+      "state": "仓库管理",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:2356",
+      "name": "仓库管理 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/repositories",
+      "state": "仓库管理",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:2606",
+      "name": "注册 / 浅色 / 1440",
+      "page": "38:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/register",
+      "state": "注册",
+      "authority": "review-overview"
+    },
+    {
+      "node": "209:2686",
+      "name": "注册 / 深色 / 1440",
+      "page": "38:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/register",
+      "state": "注册",
+      "authority": "review-overview"
+    },
+    {
+      "node": "6:3530",
+      "name": "模型 · 发现 / 浅色 / 1440",
+      "page": "1:3",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models",
+      "state": "模型 · 发现",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:3751",
+      "name": "模型 · 发现 / 深色 / 1440",
+      "page": "1:3",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models",
+      "state": "模型 · 发现",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:3972",
+      "name": "数据集 · 发现 / 浅色 / 1440",
+      "page": "1:3",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets",
+      "state": "数据集 · 发现",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:4196",
+      "name": "数据集 · 发现 / 深色 / 1440",
+      "page": "1:3",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/datasets",
+      "state": "数据集 · 发现",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:4420",
+      "name": "应用空间 · 发现 / 浅色 / 1440",
+      "page": "1:3",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/spaces",
+      "state": "应用空间 · 发现",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:4641",
+      "name": "应用空间 · 发现 / 深色 / 1440",
+      "page": "1:3",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/spaces",
+      "state": "应用空间 · 发现",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:4862",
+      "name": "移动端模型发现 / 浅色 / 390",
+      "page": "1:3",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 1020
+      },
+      "route": "/models",
+      "state": "移动端模型发现",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:5064",
+      "name": "移动端模型发现 / 深色 / 390",
+      "page": "1:3",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 1020
+      },
+      "route": "/models",
+      "state": "移动端模型发现",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:5267",
+      "name": "登录 / 浅色 / 1440",
+      "page": "1:4",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/login",
+      "state": "登录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:5372",
+      "name": "登录 / 深色 / 1440",
+      "page": "1:4",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/login",
+      "state": "登录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:5477",
+      "name": "注册 / 浅色 / 1440",
+      "page": "1:4",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/register",
+      "state": "注册",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:5590",
+      "name": "注册 / 深色 / 1440",
+      "page": "1:4",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/register",
+      "state": "注册",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:5703",
+      "name": "移动端登录 / 浅色 / 390",
+      "page": "1:4",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/login",
+      "state": "移动端登录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:5792",
+      "name": "移动端登录 / 深色 / 390",
+      "page": "1:4",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/login",
+      "state": "移动端登录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:5881",
+      "name": "组织邀请 / 浅色 / 1440",
+      "page": "1:4",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/invite/example-token",
+      "state": "组织邀请",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:6009",
+      "name": "组织邀请 / 深色 / 1440",
+      "page": "1:4",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/invite/example-token",
+      "state": "组织邀请",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:6137",
+      "name": "登录表单校验 / 浅色 / 1440",
+      "page": "1:4",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/login",
+      "state": "登录表单校验",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:6246",
+      "name": "登录表单校验 / 深色 / 1440",
+      "page": "1:4",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/login",
+      "state": "登录表单校验",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:6355",
+      "name": "注册表单校验 / 浅色 / 1440",
+      "page": "1:4",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/register",
+      "state": "注册表单校验",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:6474",
+      "name": "注册表单校验 / 深色 / 1440",
+      "page": "1:4",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/register",
+      "state": "注册表单校验",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:2302",
+      "name": "用户主页 / 浅色 / 1440",
+      "page": "1:5",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 2467
+      },
+      "route": "/kohaku",
+      "state": "用户主页",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:2849",
+      "name": "用户主页 / 深色 / 1440",
+      "page": "1:5",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 2467
+      },
+      "route": "/kohaku",
+      "state": "用户主页",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:3396",
+      "name": "用户 · models / 浅色 / 1440",
+      "page": "1:5",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/kohaku/models",
+      "state": "用户 · models",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:3660",
+      "name": "用户 · models / 深色 / 1440",
+      "page": "1:5",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/kohaku/models",
+      "state": "用户 · models",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:3924",
+      "name": "用户 · datasets / 浅色 / 1440",
+      "page": "1:5",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/kohaku/datasets",
+      "state": "用户 · datasets",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:4192",
+      "name": "用户 · datasets / 深色 / 1440",
+      "page": "1:5",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/kohaku/datasets",
+      "state": "用户 · datasets",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:4460",
+      "name": "用户 · spaces / 浅色 / 1440",
+      "page": "1:5",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/kohaku/spaces",
+      "state": "用户 · spaces",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:4724",
+      "name": "用户 · spaces / 深色 / 1440",
+      "page": "1:5",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/kohaku/spaces",
+      "state": "用户 · spaces",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:4988",
+      "name": "用户存储明细 / 浅色 / 1440",
+      "page": "1:5",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1225
+      },
+      "route": "/kohaku/storage",
+      "state": "用户存储明细",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:5351",
+      "name": "用户存储明细 / 深色 / 1440",
+      "page": "1:5",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1225
+      },
+      "route": "/kohaku/storage",
+      "state": "用户存储明细",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:5714",
+      "name": "移动端用户主页 / 浅色 / 390",
+      "page": "1:5",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 3286
+      },
+      "route": "/kohaku",
+      "state": "移动端用户主页",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:6231",
+      "name": "移动端用户主页 / 深色 / 390",
+      "page": "1:5",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 3286
+      },
+      "route": "/kohaku",
+      "state": "移动端用户主页",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:6749",
+      "name": "组织列表 / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/organizations",
+      "state": "组织列表",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:6892",
+      "name": "组织列表 / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/organizations",
+      "state": "组织列表",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:7035",
+      "name": "创建组织 / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/organizations/new",
+      "state": "创建组织",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:7189",
+      "name": "创建组织 / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/organizations/new",
+      "state": "创建组织",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:7343",
+      "name": "组织主页 / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1365
+      },
+      "route": "/organizations/KohakuLab",
+      "state": "组织主页",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:7933",
+      "name": "组织主页 / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1365
+      },
+      "route": "/organizations/KohakuLab",
+      "state": "组织主页",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:8523",
+      "name": "组织 · models / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/organizations/KohakuLab/models",
+      "state": "组织 · models",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:8805",
+      "name": "组织 · models / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/organizations/KohakuLab/models",
+      "state": "组织 · models",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:9087",
+      "name": "组织 · datasets / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/organizations/KohakuLab/datasets",
+      "state": "组织 · datasets",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:9373",
+      "name": "组织 · datasets / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/organizations/KohakuLab/datasets",
+      "state": "组织 · datasets",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:9659",
+      "name": "组织 · spaces / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/organizations/KohakuLab/spaces",
+      "state": "组织 · spaces",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:9941",
+      "name": "组织 · spaces / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/organizations/KohakuLab/spaces",
+      "state": "组织 · spaces",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:10223",
+      "name": "组织存储明细 / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1169
+      },
+      "route": "/organizations/KohakuLab/storage",
+      "state": "组织存储明细",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:10591",
+      "name": "组织存储明细 / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1169
+      },
+      "route": "/organizations/KohakuLab/storage",
+      "state": "组织存储明细",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:10959",
+      "name": "组织设置 · 常规 / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1004
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置 · 常规",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:11161",
+      "name": "组织设置 · 常规 / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1004
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置 · 常规",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:11363",
+      "name": "组织设置 · 成员 / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置 · 成员",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:11527",
+      "name": "组织设置 · 成员 / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置 · 成员",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:11691",
+      "name": "组织设置新实现 · General / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1004
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置新实现 · General",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:11893",
+      "name": "组织设置新实现 · General / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1004
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置新实现 · General",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:12095",
+      "name": "组织设置新实现 · Members / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置新实现 · Members",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:12260",
+      "name": "组织设置新实现 · Members / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置新实现 · Members",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:12425",
+      "name": "组织设置新实现 · Invitations / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置新实现 · Invitations",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:12560",
+      "name": "组织设置新实现 · Invitations / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置新实现 · Invitations",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:12695",
+      "name": "组织设置新实现 · 邀请成员 / 浅色 / 1440",
+      "page": "1:6",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置新实现 · 邀请成员",
+      "authority": "functional-page"
+    },
+    {
+      "node": "10:12972",
+      "name": "组织设置新实现 · 邀请成员 / 深色 / 1440",
+      "page": "1:6",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/organizations/KohakuLab/settings",
+      "state": "组织设置新实现 · 邀请成员",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:5515",
+      "name": "创建模型仓库 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 936
+      },
+      "route": "/new",
+      "state": "创建模型仓库",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:5712",
+      "name": "创建模型仓库 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 936
+      },
+      "route": "/new",
+      "state": "创建模型仓库",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:5909",
+      "name": "创建数据集仓库 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 936
+      },
+      "route": "/new",
+      "state": "创建数据集仓库",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:6106",
+      "name": "创建数据集仓库 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 936
+      },
+      "route": "/new",
+      "state": "创建数据集仓库",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:6303",
+      "name": "创建应用空间 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 936
+      },
+      "route": "/new",
+      "state": "创建应用空间",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:6500",
+      "name": "创建应用空间 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 936
+      },
+      "route": "/new",
+      "state": "创建应用空间",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:6697",
+      "name": "模型仓库 · 模型卡 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B",
+      "state": "模型仓库 · 模型卡",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:6994",
+      "name": "模型仓库 · 模型卡 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B",
+      "state": "模型仓库 · 模型卡",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:7291",
+      "name": "数据集仓库 · 数据集卡 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus",
+      "state": "数据集仓库 · 数据集卡",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:7582",
+      "name": "数据集仓库 · 数据集卡 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus",
+      "state": "数据集仓库 · 数据集卡",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:7873",
+      "name": "应用仓库 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/spaces/kohaku/Kohaku-Demo",
+      "state": "应用仓库",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:8157",
+      "name": "应用仓库 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/spaces/kohaku/Kohaku-Demo",
+      "state": "应用仓库",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:8441",
+      "name": "克隆仓库弹窗 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B",
+      "state": "克隆仓库弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:8831",
+      "name": "克隆仓库弹窗 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B",
+      "state": "克隆仓库弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:9221",
+      "name": "移动端仓库 / 浅色 / 390",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 1844
+      },
+      "route": "/models/kohaku/Kohaku-7B",
+      "state": "移动端仓库",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:9496",
+      "name": "移动端仓库 / 深色 / 390",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 1844
+      },
+      "route": "/models/kohaku/Kohaku-7B",
+      "state": "移动端仓库",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:9771",
+      "name": "模型元数据 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B?tab=metadata",
+      "state": "模型元数据",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:10010",
+      "name": "模型元数据 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B?tab=metadata",
+      "state": "模型元数据",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:10250",
+      "name": "文件列表 / 浅色 / 1440",
+      "page": "1:8",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B/tree/main",
+      "state": "文件列表",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:10562",
+      "name": "文件列表 / 深色 / 1440",
+      "page": "1:8",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B/tree/main",
+      "state": "文件列表",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:10874",
+      "name": "子目录 / 浅色 / 1440",
+      "page": "1:8",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B/tree/main/assets",
+      "state": "子目录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:11203",
+      "name": "子目录 / 深色 / 1440",
+      "page": "1:8",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B/tree/main/assets",
+      "state": "子目录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:11532",
+      "name": "Markdown 文件 / 浅色 / 1440",
+      "page": "1:8",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1058
+      },
+      "route": "/models/kohaku/Kohaku-7B/blob/main/README.md",
+      "state": "Markdown 文件",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:11752",
+      "name": "Markdown 文件 / 深色 / 1440",
+      "page": "1:8",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1058
+      },
+      "route": "/models/kohaku/Kohaku-7B/blob/main/README.md",
+      "state": "Markdown 文件",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:11972",
+      "name": "代码文件 / 浅色 / 1440",
+      "page": "1:8",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B/blob/main/config.json",
+      "state": "代码文件",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:12187",
+      "name": "代码文件 / 深色 / 1440",
+      "page": "1:8",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B/blob/main/config.json",
+      "state": "代码文件",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:12402",
+      "name": "大文件 / 浅色 / 1440",
+      "page": "1:8",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B/blob/main/model.safetensors",
+      "state": "大文件",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:12579",
+      "name": "大文件 / 深色 / 1440",
+      "page": "1:8",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B/blob/main/model.safetensors",
+      "state": "大文件",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:12756",
+      "name": "文件编辑器 / 浅色 / 1440",
+      "page": "1:8",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1098
+      },
+      "route": "/models/kohaku/Kohaku-7B/edit/main/README.md",
+      "state": "文件编辑器",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:13051",
+      "name": "文件编辑器 / 深色 / 1440",
+      "page": "1:8",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1098
+      },
+      "route": "/models/kohaku/Kohaku-7B/edit/main/README.md",
+      "state": "文件编辑器",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:13346",
+      "name": "上传文件 / 浅色 / 1440",
+      "page": "1:8",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B/upload/main",
+      "state": "上传文件",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:13512",
+      "name": "上传文件 / 深色 / 1440",
+      "page": "1:8",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B/upload/main",
+      "state": "上传文件",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:13678",
+      "name": "提交编辑内容弹窗 / 浅色 / 1440",
+      "page": "1:8",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1098
+      },
+      "route": "/models/kohaku/Kohaku-7B/edit/main/README.md",
+      "state": "提交编辑内容弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:14084",
+      "name": "提交编辑内容弹窗 / 深色 / 1440",
+      "page": "1:8",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1098
+      },
+      "route": "/models/kohaku/Kohaku-7B/edit/main/README.md",
+      "state": "提交编辑内容弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:14491",
+      "name": "提交记录 / 浅色 / 1440",
+      "page": "1:9",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B/commits/main",
+      "state": "提交记录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:14775",
+      "name": "提交记录 / 深色 / 1440",
+      "page": "1:9",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B/commits/main",
+      "state": "提交记录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:15059",
+      "name": "提交详情与差异 / 浅色 / 1440",
+      "page": "1:9",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B/commit/a1b2c3d",
+      "state": "提交详情与差异",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:15254",
+      "name": "提交详情与差异 / 深色 / 1440",
+      "page": "1:9",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B/commit/a1b2c3d",
+      "state": "提交详情与差异",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:15449",
+      "name": "展开文件差异 / 浅色 / 1440",
+      "page": "1:9",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/models/kohaku/Kohaku-7B/commit/a1b2c3d",
+      "state": "展开文件差异",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:15669",
+      "name": "展开文件差异 / 深色 / 1440",
+      "page": "1:9",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/models/kohaku/Kohaku-7B/commit/a1b2c3d",
+      "state": "展开文件差异",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:15888",
+      "name": "仓库设置 · 常规 / 浅色 / 1440",
+      "page": "1:10",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 821
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "仓库设置 · 常规",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:16090",
+      "name": "仓库设置 · 常规 / 深色 / 1440",
+      "page": "1:10",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 821
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "仓库设置 · 常规",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:16292",
+      "name": "仓库设置 · 分支与标签 / 浅色 / 1440",
+      "page": "1:10",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 780
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "仓库设置 · 分支与标签",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:16476",
+      "name": "仓库设置 · 分支与标签 / 深色 / 1440",
+      "page": "1:10",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 780
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "仓库设置 · 分支与标签",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:16660",
+      "name": "仓库设置 · LFS 设置 / 浅色 / 1440",
+      "page": "1:10",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 861
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "仓库设置 · LFS 设置",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:16859",
+      "name": "仓库设置 · LFS 设置 / 深色 / 1440",
+      "page": "1:10",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 861
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "仓库设置 · LFS 设置",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:17058",
+      "name": "仓库设置 · 存储与配额 / 浅色 / 1440",
+      "page": "1:10",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 708
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "仓库设置 · 存储与配额",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:17245",
+      "name": "仓库设置 · 存储与配额 / 深色 / 1440",
+      "page": "1:10",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 708
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "仓库设置 · 存储与配额",
+      "authority": "functional-page"
+    },
+    {
+      "node": "147:9236",
+      "name": "Repository settings / Scoped form components",
+      "page": "1:10",
+      "theme": "vallum",
+      "viewport": {
+        "width": 3200,
+        "height": 1400
+      },
+      "route": "/models/kohaku/Kohaku-7B/settings",
+      "state": "Repository settings",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:17433",
+      "name": "数据集查看器 / 浅色 / 1440",
+      "page": "1:11",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1070
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "数据集查看器",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:17615",
+      "name": "数据集查看器 / 深色 / 1440",
+      "page": "1:11",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1070
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "数据集查看器",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:17797",
+      "name": "数据集表格与 SQL 预览 / 浅色 / 1440",
+      "page": "1:11",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1070
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "数据集表格与 SQL 预览",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:18027",
+      "name": "数据集表格与 SQL 预览 / 深色 / 1440",
+      "page": "1:11",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1070
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "数据集表格与 SQL 预览",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:18258",
+      "name": "账户设置 · Profile / 浅色 / 1440",
+      "page": "1:12",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 904
+      },
+      "route": "/settings",
+      "state": "账户设置 · Profile",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:18485",
+      "name": "账户设置 · Profile / 深色 / 1440",
+      "page": "1:12",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 904
+      },
+      "route": "/settings",
+      "state": "账户设置 · Profile",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:18712",
+      "name": "账户设置 · External Tokens / 浅色 / 1440",
+      "page": "1:12",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/settings",
+      "state": "账户设置 · External Tokens",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:18837",
+      "name": "账户设置 · External Tokens / 深色 / 1440",
+      "page": "1:12",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/settings",
+      "state": "账户设置 · External Tokens",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:18962",
+      "name": "账户设置 · API Tokens / 浅色 / 1440",
+      "page": "1:12",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/settings",
+      "state": "账户设置 · API Tokens",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:19092",
+      "name": "账户设置 · API Tokens / 深色 / 1440",
+      "page": "1:12",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/settings",
+      "state": "账户设置 · API Tokens",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:19222",
+      "name": "添加外部访问令牌 / 浅色 / 1440",
+      "page": "1:12",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/settings",
+      "state": "添加外部访问令牌",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:19371",
+      "name": "添加外部访问令牌 / 深色 / 1440",
+      "page": "1:12",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/settings",
+      "state": "添加外部访问令牌",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:19520",
+      "name": "API 令牌创建成功 / 浅色 / 1440",
+      "page": "1:12",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/settings",
+      "state": "API 令牌创建成功",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:19674",
+      "name": "API 令牌创建成功 / 深色 / 1440",
+      "page": "1:12",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 899
+      },
+      "route": "/settings",
+      "state": "API 令牌创建成功",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:19828",
+      "name": "头像裁剪弹窗 / 浅色 / 1440",
+      "page": "1:12",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 904
+      },
+      "route": "/settings",
+      "state": "头像裁剪弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "11:20159",
+      "name": "头像裁剪弹窗 / 深色 / 1440",
+      "page": "1:12",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 904
+      },
+      "route": "/settings",
+      "state": "头像裁剪弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:12079",
+      "name": "文档首页 / 浅色 / 1440",
+      "page": "1:13",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1438
+      },
+      "route": "/docs",
+      "state": "文档首页",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:12298",
+      "name": "文档首页 / 深色 / 1440",
+      "page": "1:13",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1438
+      },
+      "route": "/docs",
+      "state": "文档首页",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:12517",
+      "name": "入门指南 / 浅色 / 1440",
+      "page": "1:13",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 11690
+      },
+      "route": "/get-started",
+      "state": "入门指南",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:13542",
+      "name": "入门指南 / 深色 / 1440",
+      "page": "1:13",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 11690
+      },
+      "route": "/get-started",
+      "state": "入门指南",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:14567",
+      "name": "自托管指南 / 浅色 / 1440",
+      "page": "1:13",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 16591
+      },
+      "route": "/self-hosted",
+      "state": "自托管指南",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:15661",
+      "name": "API 文档目录 / 浅色 / 1440",
+      "page": "1:13",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1559
+      },
+      "route": "/docs/api",
+      "state": "API 文档目录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:15901",
+      "name": "API 文档目录 / 深色 / 1440",
+      "page": "1:13",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1559
+      },
+      "route": "/docs/api",
+      "state": "API 文档目录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:16141",
+      "name": "API 说明文章 / 浅色 / 1440",
+      "page": "1:13",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 11954
+      },
+      "route": "/docs/api",
+      "state": "API 说明文章",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:16954",
+      "name": "API 说明文章 / 深色 / 1440",
+      "page": "1:13",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 11954
+      },
+      "route": "/docs/api",
+      "state": "API 说明文章",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:17767",
+      "name": "自托管指南 / 深色 / 1440",
+      "page": "1:13",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 16591
+      },
+      "route": "/self-hosted",
+      "state": "自托管指南",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:18862",
+      "name": "关于 / 浅色 / 1440",
+      "page": "1:14",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 5635
+      },
+      "route": "/about",
+      "state": "关于",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:19485",
+      "name": "关于 / 深色 / 1440",
+      "page": "1:14",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 5635
+      },
+      "route": "/about",
+      "state": "关于",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:20108",
+      "name": "贡献指南 / 浅色 / 1440",
+      "page": "1:14",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/contributing",
+      "state": "贡献指南",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:20197",
+      "name": "贡献指南 / 深色 / 1440",
+      "page": "1:14",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/contributing",
+      "state": "贡献指南",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:20286",
+      "name": "服务条款 / 浅色 / 1440",
+      "page": "1:14",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 3644
+      },
+      "route": "/terms",
+      "state": "服务条款",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:20634",
+      "name": "服务条款 / 深色 / 1440",
+      "page": "1:14",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 3644
+      },
+      "route": "/terms",
+      "state": "服务条款",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:20982",
+      "name": "隐私政策 / 浅色 / 1440",
+      "page": "1:14",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 5093
+      },
+      "route": "/privacy",
+      "state": "隐私政策",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:21502",
+      "name": "隐私政策 / 深色 / 1440",
+      "page": "1:14",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 5093
+      },
+      "route": "/privacy",
+      "state": "隐私政策",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:22022",
+      "name": "贡献指南 · 正文（文档路由） / 浅色 / 1440",
+      "page": "1:14",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 18001
+      },
+      "route": "/docs/contributing",
+      "state": "贡献指南 · 正文（文档路由）",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:23452",
+      "name": "贡献指南 · 正文（文档路由） / 深色 / 1440",
+      "page": "1:14",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 18001
+      },
+      "route": "/docs/contributing",
+      "state": "贡献指南 · 正文（文档路由）",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:24883",
+      "name": "后台登录 / 浅色 / 1440",
+      "page": "1:15",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/admin/login",
+      "state": "后台登录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:24915",
+      "name": "后台登录 / 深色 / 1440",
+      "page": "1:15",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "route": "/admin/login",
+      "state": "后台登录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:24947",
+      "name": "后台总览 / 浅色 / 1440",
+      "page": "1:15",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 1014
+      },
+      "route": "/admin",
+      "state": "后台总览",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:25287",
+      "name": "后台总览 / 深色 / 1440",
+      "page": "1:15",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 1014
+      },
+      "route": "/admin",
+      "state": "后台总览",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:25628",
+      "name": "用户管理 / 浅色 / 1440",
+      "page": "1:16",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "用户管理",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:25978",
+      "name": "用户管理 / 深色 / 1440",
+      "page": "1:16",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "用户管理",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:26328",
+      "name": "新建用户弹窗 / 浅色 / 1440",
+      "page": "1:16",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "新建用户弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:26749",
+      "name": "新建用户弹窗 / 深色 / 1440",
+      "page": "1:16",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "新建用户弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:27170",
+      "name": "用户详情弹窗 / 浅色 / 1440",
+      "page": "1:16",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "用户详情弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:27590",
+      "name": "用户详情弹窗 / 深色 / 1440",
+      "page": "1:16",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "用户详情弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:28010",
+      "name": "用户存储配额编辑 / 浅色 / 1440",
+      "page": "1:16",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "用户存储配额编辑",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:28534",
+      "name": "用户存储配额编辑 / 深色 / 1440",
+      "page": "1:16",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "用户存储配额编辑",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:29059",
+      "name": "仓库管理 / 浅色 / 1440",
+      "page": "1:17",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/repositories",
+      "state": "仓库管理",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:29586",
+      "name": "仓库管理 / 深色 / 1440",
+      "page": "1:17",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/repositories",
+      "state": "仓库管理",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:30113",
+      "name": "仓库详情 · Overview / 浅色 / 1440",
+      "page": "1:17",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 985
+      },
+      "route": "/admin/repositories",
+      "state": "仓库详情 · Overview",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:30734",
+      "name": "仓库详情 · Files / 浅色 / 1440",
+      "page": "1:17",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 985
+      },
+      "route": "/admin/repositories",
+      "state": "仓库详情 · Files",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:31421",
+      "name": "仓库详情 · Files / 深色 / 1440",
+      "page": "1:17",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 985
+      },
+      "route": "/admin/repositories",
+      "state": "仓库详情 · Files",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:32108",
+      "name": "仓库详情 · Actions / 浅色 / 1440",
+      "page": "1:17",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 985
+      },
+      "route": "/admin/repositories",
+      "state": "仓库详情 · Actions",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:32720",
+      "name": "仓库详情 · Actions / 深色 / 1440",
+      "page": "1:17",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 985
+      },
+      "route": "/admin/repositories",
+      "state": "仓库详情 · Actions",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:33332",
+      "name": "仓库详情 · Overview / 深色 / 1440",
+      "page": "1:17",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 985
+      },
+      "route": "/admin/repositories",
+      "state": "仓库详情 · Overview",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:33859",
+      "name": "仓库详情 · Commits / 浅色 / 1440",
+      "page": "1:17",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 985
+      },
+      "route": "/admin/repositories",
+      "state": "仓库详情 · Commits",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:34385",
+      "name": "仓库详情 · Commits / 深色 / 1440",
+      "page": "1:17",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 985
+      },
+      "route": "/admin/repositories",
+      "state": "仓库详情 · Commits",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:34911",
+      "name": "仓库详情 · Storage / 浅色 / 1440",
+      "page": "1:17",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 985
+      },
+      "route": "/admin/repositories",
+      "state": "仓库详情 · Storage",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:35438",
+      "name": "仓库详情 · Storage / 深色 / 1440",
+      "page": "1:17",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 985
+      },
+      "route": "/admin/repositories",
+      "state": "仓库详情 · Storage",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:35966",
+      "name": "S3 存储 / 浅色 / 1440",
+      "page": "1:18",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/storage",
+      "state": "S3 存储",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:36147",
+      "name": "S3 存储 / 深色 / 1440",
+      "page": "1:18",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/storage",
+      "state": "S3 存储",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:36328",
+      "name": "配额总览 / 浅色 / 1440",
+      "page": "1:18",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/QuotaOverview",
+      "state": "配额总览",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:36516",
+      "name": "配额总览 / 深色 / 1440",
+      "page": "1:18",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/QuotaOverview",
+      "state": "配额总览",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:36704",
+      "name": "邀请管理 / 浅色 / 1440",
+      "page": "1:19",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/invitations",
+      "state": "邀请管理",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:36950",
+      "name": "邀请管理 / 深色 / 1440",
+      "page": "1:19",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/invitations",
+      "state": "邀请管理",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:37196",
+      "name": "创建注册邀请 / 浅色 / 1440",
+      "page": "1:19",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/invitations",
+      "state": "创建注册邀请",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:37493",
+      "name": "创建注册邀请 / 深色 / 1440",
+      "page": "1:19",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/invitations",
+      "state": "创建注册邀请",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:37790",
+      "name": "回退源管理 / 浅色 / 1440",
+      "page": "1:19",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/fallback-sources",
+      "state": "回退源管理",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:38000",
+      "name": "回退源管理 / 深色 / 1440",
+      "page": "1:19",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/fallback-sources",
+      "state": "回退源管理",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:38210",
+      "name": "添加回退源 / 浅色 / 1440",
+      "page": "1:19",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/fallback-sources",
+      "state": "添加回退源",
+      "authority": "functional-page"
+    },
+    {
+      "node": "12:38508",
+      "name": "添加回退源 / 深色 / 1440",
+      "page": "1:19",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/fallback-sources",
+      "state": "添加回退源",
+      "authority": "functional-page"
+    },
+    {
+      "node": "13:15368",
+      "name": "数据库查看器 / 浅色 / 1440",
+      "page": "1:20",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/DatabaseViewer",
+      "state": "数据库查看器",
+      "authority": "functional-page"
+    },
+    {
+      "node": "13:15595",
+      "name": "数据库查看器 / 深色 / 1440",
+      "page": "1:20",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/DatabaseViewer",
+      "state": "数据库查看器",
+      "authority": "functional-page"
+    },
+    {
+      "node": "13:15822",
+      "name": "后台提交历史 / 浅色 / 1440",
+      "page": "1:20",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/commits",
+      "state": "后台提交历史",
+      "authority": "functional-page"
+    },
+    {
+      "node": "13:16043",
+      "name": "后台提交历史 / 深色 / 1440",
+      "page": "1:20",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/commits",
+      "state": "后台提交历史",
+      "authority": "functional-page"
+    },
+    {
+      "node": "13:16264",
+      "name": "全局搜索弹窗 / 浅色 / 1440",
+      "page": "1:20",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "全局搜索弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "13:16649",
+      "name": "全局搜索弹窗 / 深色 / 1440",
+      "page": "1:20",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "全局搜索弹窗",
+      "authority": "functional-page"
+    },
+    {
+      "node": "13:17034",
+      "name": "全局搜索结果 / 浅色 / 1440",
+      "page": "1:20",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "全局搜索结果",
+      "authority": "functional-page"
+    },
+    {
+      "node": "13:17502",
+      "name": "全局搜索结果 / 深色 / 1440",
+      "page": "1:20",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/users",
+      "state": "全局搜索结果",
+      "authority": "functional-page"
+    },
+    {
+      "node": "13:17970",
+      "name": "SQL 查询结果 / 浅色 / 1440",
+      "page": "1:20",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/DatabaseViewer",
+      "state": "SQL 查询结果",
+      "authority": "functional-page"
+    },
+    {
+      "node": "13:18251",
+      "name": "SQL 查询结果 / 深色 / 1440",
+      "page": "1:20",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/DatabaseViewer",
+      "state": "SQL 查询结果",
+      "authority": "functional-page"
+    },
+    {
+      "node": "75:360",
+      "name": "KohakuHub / Vallum v1.1 / Button",
+      "page": "1:21",
+      "theme": "vallum",
+      "viewport": {
+        "width": 544,
+        "height": 112
+      },
+      "route": "/",
+      "state": "KohakuHub",
+      "authority": "functional-page"
+    }
+  ]
+}

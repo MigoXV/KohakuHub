@@ -225,6 +225,8 @@ export function fixture(
         total: 1,
       },
     };
+  if (path.startsWith("/api/invitations/org/") && path.endsWith("/list"))
+    return { json: { invitations: [] } };
   if (path === "/admin/api/invitations") return { json: { invitations: [] } };
   if (path.includes("/fallback-sources")) return { json: [] };
   if (path.includes("/storage/buckets"))
@@ -275,9 +277,12 @@ export const test = base.extend<{ errors: string[]; authenticate: () => void }>(
       await expect(
         page.getByText("Unexpected Application Error!", { exact: true }),
       ).toHaveCount(0);
-    await expect(
-      page.getByRole('heading', { name: 'Unable to load this page', exact: true }),
-    ).toHaveCount(0);
+      await expect(
+        page.getByRole("heading", {
+          name: "Unable to load this page",
+          exact: true,
+        }),
+      ).toHaveCount(0);
       expect(errors).toEqual([]);
     },
     authenticate: async ({ page }, use) => {

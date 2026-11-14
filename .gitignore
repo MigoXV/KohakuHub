@@ -27,6 +27,7 @@ src/web/dist/
 src/web/public/documentation/
 src/web/playwright-report/
 src/web/test-results/
+/.impeccable/review/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
