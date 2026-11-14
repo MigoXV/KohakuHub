@@ -1,0 +1,84 @@
+.paper-footer {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 64px;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 16px 24px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.paper-footer-brand {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.paper-footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-left: auto;
+}
+.paper-footer-links a {
+  color: var(--text-secondary);
+  line-height: 20px;
+}
+.paper-footer-links a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.paper-footer-home {
+  max-width: none;
+  min-height: 56px;
+  padding: 8px 24px;
+  border-top: 1px solid var(--border);
+}
+.paper-footer-home .paper-footer-brand {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+.paper-footer-home .footer-resource-link {
+  display: none;
+}
+.paper-footer-home .paper-footer-links a {
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 40px;
+}
+@media (max-width: 767px) {
+  .paper-footer {
+    max-width: none;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 20px;
+    min-height: 132px;
+  }
+  .paper-footer-links {
+    margin-left: 0;
+    display: grid;
+    grid-template-columns: auto auto auto;
+    gap: 16px 24px;
+  }
+  .paper-footer-home .paper-footer-brand {
+    font-size: 0;
+  }
+  .paper-footer-home .paper-footer-brand::after {
+    content: "KohakuHub";
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .paper-footer-home .footer-resource-link {
+    display: inline;
+  }
+  .paper-footer-home .paper-footer-links a {
+    color: var(--text-secondary);
+    line-height: 20px;
+    font-size: 13px;
+  }
+}

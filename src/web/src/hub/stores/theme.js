@@ -1,3 +1,4 @@
+import { applyTheme } from "@shared/theme";
 // src/web/src/hub/stores/theme.js
 import { createStore } from "@shared/state";
 export const useThemeStore = createStore("theme", {
@@ -24,14 +25,7 @@ export const useThemeStore = createStore("theme", {
      * Apply theme to document and save to localStorage
      */
     apply() {
-      const html = document.documentElement;
-      if (this.isDark) {
-        html.classList.add("dark");
-        localStorage.setItem("theme", "dark");
-      } else {
-        html.classList.remove("dark");
-        localStorage.setItem("theme", "light");
-      }
+      applyTheme(this.isDark);
     },
     /**
      * Initialize theme on app load

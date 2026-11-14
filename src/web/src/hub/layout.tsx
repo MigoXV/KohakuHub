@@ -5,13 +5,13 @@ import TheFooter from "./components/layout/TheFooter.jsx";
 
 export function HubLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen w-full bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors flex flex-col">
+    <div className="hub-shell">
       <TheHeader />
-      <main className="flex-1">
+      <main className="hub-main">
         <Suspense
           fallback={
             <div role="status" className="container-main py-8">
-              Loading...
+              加载中…
             </div>
           }
         >
