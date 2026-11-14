@@ -1,6 +1,9 @@
 .repo-list {
   width: 100%;
 }
+.repo-id-mobile {
+  display: none;
+}
 .repo-result {
   display: flex;
   align-items: center;
@@ -254,5 +257,129 @@
   }
   .repo-list-compact .repo-task-icon {
     top: 16px;
+  }
+}
+
+.repo-generic-icon,
+.repo-tag-small,
+.repo-stat-mobile {
+  display: none;
+}
+.repo-pipeline-icon,
+.repo-stat-desktop {
+  display: inline-flex;
+}
+.repo-list-compact .repo-generic-icon {
+  display: inline-flex;
+}
+.repo-list-compact .repo-pipeline-icon,
+.repo-list-compact .repo-tag-desktop {
+  display: none;
+}
+.repo-list-compact .repo-tag-small {
+  display: inline;
+}
+.repo-type-tag {
+  font-size: 12px;
+  line-height: 20px;
+  background: var(--selected);
+  padding: 0 6px;
+  border-radius: 3px;
+  color: var(--text-primary);
+}
+.repo-list-dataset .repo-task-icon,
+.repo-list-space .repo-task-icon,
+.repo-list-dataset .repo-result-arrow,
+.repo-list-space .repo-result-arrow,
+.repo-list-dataset .repo-description,
+.repo-list-space .repo-description {
+  display: none;
+}
+.repo-list-dataset .repo-tag,
+.repo-list-space .repo-tag {
+  padding: 0;
+  background: transparent;
+}
+@media (max-width: 767px) {
+  .repo-generic-icon,
+  .repo-stat-mobile {
+    display: inline-flex;
+  }
+  .repo-pipeline-icon,
+  .repo-stat-desktop,
+  .repo-tag-desktop {
+    display: none;
+  }
+  .repo-tag-small {
+    display: inline;
+  }
+  .repo-list-dataset .repo-result h3,
+  .repo-list-space .repo-result h3 {
+    padding-left: 0;
+  }
+  .repo-list-dataset .repo-tag,
+  .repo-list-space .repo-tag {
+    border: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .repo-list-model.repo-list-discovery .repo-tags {
+    min-width: 320px;
+  }
+  .repo-list-model.repo-list-discovery .repo-result-meta {
+    gap: 24px;
+  }
+  .repo-list-model.repo-list-discovery .repo-result-counts {
+    gap: 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .repo-list-discovery .repo-result-content {
+    width: 292px;
+    max-width: 100%;
+  }
+  .repo-list-discovery .repo-result h3,
+  .repo-list-discovery .repo-namespace {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .repo-list-discovery .repo-id-divider {
+    font-size: inherit;
+  }
+  .repo-list-discovery .repo-id-divider::after {
+    content: none;
+  }
+  .repo-list-discovery .repo-id-desktop {
+    display: none;
+  }
+  .repo-list-discovery .repo-id-mobile {
+    display: inline;
+  }
+  .repo-list-discovery .repo-mobile-author {
+    font-size: 12px;
+    line-height: 16px;
+    margin: 8px 0 4px;
+  }
+  .repo-list-discovery .repo-result-meta {
+    margin-top: 0;
+    gap: 8px;
+    line-height: 16px;
+  }
+  .repo-list-discovery .repo-updated,
+  .repo-list-discovery .repo-result-counts {
+    line-height: 16px;
+  }
+  .repo-list-discovery .repo-result-counts {
+    margin-top: 4px;
+  }
+  .repo-list-discovery .repo-stat-mobile .design-icon {
+    width: 14.391px;
+    height: 14.391px;
+  }
+  .repo-list-discovery .repo-task-tag {
+    order: 1;
   }
 }

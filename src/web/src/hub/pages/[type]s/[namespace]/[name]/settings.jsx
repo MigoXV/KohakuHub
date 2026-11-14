@@ -1,28 +1,6 @@
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  classes,
-  display,
-  each,
-} from "@shared/state";
+import { view, bindings, cell, derived, classes, display, each } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElBreadcrumb,
-  ElBreadcrumbItem,
-  ElTabs,
-  ElTabPane,
-  ElForm,
-  ElFormItem,
-  ElButton,
-  ElInput,
-  ElIcon,
-  ElRadioGroup,
-  ElRadio,
-  ElInputNumber,
-  ElProgress,
-} = UI;
+const { ElBreadcrumb, ElBreadcrumbItem, ElTabs, ElTabPane, ElForm, ElFormItem, ElButton, ElInput, ElIcon, ElRadioGroup, ElRadio, ElInputNumber, ElProgress } = UI;
 import { repoAPI, settingsAPI, validationAPI, quotaAPI } from "@/utils/api";
 import { ElMessage, ElMessageBox } from "@shared/ui";
 import { useAuthStore } from "@/stores/auth";
@@ -739,9 +717,9 @@ export default view(function Page_settings({
             }}
           >
             {display(
-              _ctx.repoType === "模型"
+              _ctx.repoType === "model"
                 ? "模型"
-                : _ctx.repoType === "数据集"
+                : _ctx.repoType === "dataset"
                   ? "数据集"
                   : "应用空间",
             )}
@@ -1068,7 +1046,7 @@ export default view(function Page_settings({
                           {" ("}
                           {display(
                             _ctx.lfsSettings.lfs_threshold_bytes_source ===
-                              "仓库"
+                              "repository"
                               ? "custom"
                               : "server default",
                           )}
@@ -1181,7 +1159,8 @@ export default view(function Page_settings({
                           )}
                           {" versions ("}
                           {display(
-                            _ctx.lfsSettings.lfs_keep_versions_source === "仓库"
+                            _ctx.lfsSettings.lfs_keep_versions_source ===
+                              "repository"
                               ? "custom"
                               : "server default",
                           )}

@@ -19,3 +19,43 @@ code[data-r15f3ecf1] {
   color: var(--color-success);
   font-weight: 600;
 }
+
+.invitation-toolbar {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.invitation-toolbar .el-select {
+  width: 200px;
+}
+.invitation-help {
+  margin-top: 32px;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+.invitation-help h2 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+}
+.invitation-help p {
+  margin: 8px 0;
+}
+.registration-invite-dialog.el-dialog {
+  padding: 32px;
+  border-radius: 0;
+}
+.registration-invite-dialog .el-dialog__header {
+  padding: 0 0 24px;
+}
+.registration-invite-dialog .el-dialog__body {
+  padding: 0;
+}
+.registration-invite-dialog .el-dialog__footer {
+  padding: 24px 0 0;
+}

@@ -1,30 +1,7 @@
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  classes,
-  styleObject,
-  display,
-  each,
-} from "@shared/state";
+import { view, bindings, cell, derived, classes, styleObject, display, each } from "@shared/state";
 import { RouterLink } from "@shared/router";
 import * as UI from "@shared/ui";
-const {
-  ElBreadcrumb,
-  ElBreadcrumbItem,
-  ElIcon,
-  ElButton,
-  ElDialog,
-  ElAlert,
-  ElSelect,
-  ElOption,
-  ElCheckbox,
-  ElInput,
-  ElTag,
-  ElCollapse,
-  ElCollapseItem,
-} = UI;
+const { ElBreadcrumb, ElBreadcrumbItem, ElIcon, ElButton, ElDialog, ElAlert, ElSelect, ElOption, ElCheckbox, ElInput, ElTag, ElCollapse, ElCollapseItem } = UI;
 import axios from "axios";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -170,7 +147,7 @@ export default view(function Page__commit_id_({
     }
   }
   function formatDate(timestamp) {
-    if (!timestamp) return "Unknown";
+    if (!timestamp) return "未知";
     return dayjs.unix(timestamp).format("YYYY-MM-DD HH:mm:ss");
   }
   function formatBytes(bytes) {
@@ -500,9 +477,9 @@ export default view(function Page__commit_id_({
             }}
           >
             {display(
-              _ctx.type === "模型"
+              _ctx.type === "model"
                 ? "模型"
-                : _ctx.type === "数据集"
+                : _ctx.type === "dataset"
                   ? "数据集"
                   : "应用空间",
             )}

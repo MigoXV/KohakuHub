@@ -50,3 +50,39 @@
 [data-r39dba704] .el-descriptions__content {
   color: var(--text-primary);
 }
+
+.admin-repo-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.admin-repo-toolbar .admin-repo-search {
+  width: 400px;
+}
+.admin-repo-toolbar .el-select {
+  width: 160px;
+}
+.admin-repo-toolbar .admin-repo-namespace {
+  width: 256px;
+}
+.admin-repo-toolbar .el-button {
+  min-width: 80px;
+}
+.admin-repo-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+  margin-bottom: 24px;
+}
+@media (max-width: 767px) {
+  .admin-repo-toolbar .admin-repo-search,
+  .admin-repo-toolbar .admin-repo-namespace {
+    width: 100%;
+  }
+}

@@ -1,14 +1,6 @@
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  classes,
-  display,
-  each,
-} from "@shared/state";
+import { view, bindings, cell, derived, classes, display, each } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElDialog, ElInput, ElTag } = UI;
+const { ElDialog, ElInput, ElTag, ElButton } = UI;
 import { useAdminStore } from "@admin/stores/admin";
 import { globalSearch } from "@admin/utils/api";
 import { ElMessage } from "@shared/ui";
@@ -302,7 +294,20 @@ export default view(function Page_GlobalSearch({
         onUpdateModelValue={($event) => {
           _ctx.dialogVisible = $event;
         }}
-        width={"600px"}
+        width={"864px"}
+        top="112px"
+        title="全局搜索"
+        slots={{
+          footer: () => (
+            <ElButton
+              onClick={() => {
+                _ctx.dialogVisible = false;
+              }}
+            >
+              关闭
+            </ElButton>
+          ),
+        }}
         showClose={false}
         className={classes("global-search-dialog")}
       >
@@ -313,9 +318,7 @@ export default view(function Page_GlobalSearch({
             onUpdateModelValue={($event) => {
               _ctx.searchQuery = $event;
             }}
-            placeholder={
-              "搜索用户、仓库和提交…"
-            }
+            placeholder={"搜索用户、仓库与提交…"}
             size={"large"}
             clearable={true}
             onInput={_ctx.handleSearchInput}
@@ -377,7 +380,7 @@ export default view(function Page_GlobalSearch({
                     className={classes("i-carbon-search-locate text-3xl mb-2")}
                   ></div>
                   <p data-r0dcaf1dd={""}>
-                    {'No results found for "'}
+                    {"没有找到匹配结果：“"}
                     {display(_ctx.searchQuery)}
                     {'"'}
                   </p>
@@ -399,7 +402,7 @@ export default view(function Page_GlobalSearch({
                           className={classes("i-carbon-user text-accent")}
                         ></div>
                         <span data-r0dcaf1dd={""}>
-                          {"Users ("}
+                          {"用户（"}
                           {display(_ctx.searchResults.results.users.length)}
                           {")"}
                         </span>
@@ -483,7 +486,7 @@ export default view(function Page_GlobalSearch({
                           className={classes("i-carbon-data-base text-accent")}
                         ></div>
                         <span data-r0dcaf1dd={""}>
-                          {"Repositories ("}
+                          {"仓库（"}
                           {display(
                             _ctx.searchResults.results.repositories.length,
                           )}
@@ -573,7 +576,7 @@ export default view(function Page_GlobalSearch({
                           className={classes("i-carbon-version text-accent")}
                         ></div>
                         <span data-r0dcaf1dd={""}>
-                          {"Commits ("}
+                          {"提交（"}
                           {display(_ctx.searchResults.results.commits.length)}
                           {")"}
                         </span>
@@ -643,18 +646,17 @@ export default view(function Page_GlobalSearch({
             </div>
           ) : (
             <div data-r0dcaf1dd={""} className={classes("hint-text")}>
-              <p data-r0dcaf1dd={""}>
-                {"Type at least 2 characters to search"}
-              </p>
+              <h3>搜索 KohakuHub</h3>
+              <p data-r0dcaf1dd={""}>{"输入至少 2 个字符开始搜索。"}</p>
               <p data-r0dcaf1dd={""} className={classes("text-xs mt-2")}>
                 <kbd data-r0dcaf1dd={""}>{"↑"}</kbd>
 
                 <kbd data-r0dcaf1dd={""}>{"↓"}</kbd>
-                {" to navigate • "}
+                {" 切换　"}
                 <kbd data-r0dcaf1dd={""}>{"Enter"}</kbd>
-                {" to select • "}
+                {" 打开　"}
                 <kbd data-r0dcaf1dd={""}>{"Esc"}</kbd>
-                {" to close "}
+                {" 关闭 "}
               </p>
             </div>
           )}

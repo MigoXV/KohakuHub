@@ -73,9 +73,11 @@
 .paper-action:not(:has(.design-icon)) {
   min-width: 56px;
 }
-.paper-action:hover,
-.paper-nav-link:hover {
+.paper-action:hover {
   background: var(--hover);
+}
+.paper-nav-link:hover {
+  color: var(--accent-strong);
 }
 .design-icon {
   display: inline-flex;

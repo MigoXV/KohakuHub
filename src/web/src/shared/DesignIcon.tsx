@@ -9,6 +9,9 @@ const assets = {
   resultDownload: ["62744", "74b36"],
   resultLike: ["4732a", "a20ad"],
   arrow: ["f2e1e", "6540c"],
+  model: ["bc076", "50cef"],
+  mobileDownload: ["f5e7f", "69625"],
+  mobileLike: ["749b7", "62ffe"],
   clone: ["6bb95", "0b6d3"],
 } as const;
 

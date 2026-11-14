@@ -1,12 +1,5 @@
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  afterPaint,
-  withDefaults,
-  classes,
-} from "@shared/state";
+import { view, bindings, cell, derived, afterPaint, withDefaults, classes } from "@shared/state";
+import { copyToClipboard } from "@/utils/clipboard";
 import { renderMarkdown } from "@/utils/markdown";
 import { useThemeStore } from "@/stores/theme";
 import mermaid from "mermaid";
@@ -94,6 +87,8 @@ export default view(function Page_MarkdownViewer({
   async function renderMermaidDiagrams() {
     await afterPaint();
     if (!markdownContainer.value) return;
+
+    addCodeControls();
 
     // Re-initialize with current theme before rendering
     mermaid.initialize(getMermaidConfig(isDark.value));
@@ -255,6 +250,33 @@ export default view(function Page_MarkdownViewer({
     // Assemble and insert
     wrapper.appendChild(controls);
     wrapper.appendChild(container);
+  }
+
+  function addCodeControls() {
+    if (!props.repoType) return;
+    for (const block of markdownContainer.value.querySelectorAll(
+      "pre > code:not(.language-mermaid)",
+    )) {
+      const pre = block.parentElement;
+      if (pre.querySelector(".repo-code-toolbar")) continue;
+      const toolbar = document.createElement("div");
+      toolbar.className = "repo-code-toolbar";
+      const language = document.createElement("span");
+      language.textContent = (
+        block.className.match(/language-([\w-]+)/)?.[1] || "code"
+      ).toUpperCase();
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "复制";
+      button.setAttribute("aria-label", "复制代码");
+      button.addEventListener("click", async () => {
+        button.textContent = (await copyToClipboard(block.textContent))
+          ? "已复制"
+          : "复制失败";
+      });
+      toolbar.append(language, button);
+      pre.prepend(toolbar);
+    }
   }
 
   // Watch for content changes and re-render mermaid

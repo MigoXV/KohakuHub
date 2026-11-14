@@ -2,6 +2,8 @@
 
 /* Adapter between the locked brand tokens and the existing React controls. */
 :root[data-theme] {
+  --font-sans: "Noto Sans", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "Roboto Mono", monospace;
   font-family: "Noto Sans", "Noto Sans SC", system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;

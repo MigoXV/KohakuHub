@@ -1,6 +1,6 @@
-import { view, bindings, derived, classes, display } from "@shared/state";
+import { view, bindings, derived } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElBreadcrumb, ElBreadcrumbItem, ElTag, ElButton, ElAlert } = UI;
+const { ElButton } = UI;
 import { ElMessage } from "@shared/ui";
 import { useAuthStore } from "@/stores/auth";
 import FileUploader from "@/components/repo/FileUploader.jsx";
@@ -124,135 +124,33 @@ export default view(function Page__branch_({
     },
   );
   return () => (
-    <>
-      <div data-rcb5c2cdb={""} className={classes("container-main")}>
-        <ElBreadcrumb
-          data-rcb5c2cdb={""}
-          separator={"/"}
-          className={classes("mb-6 text-ink dark:text-muted")}
-        >
-          <ElBreadcrumbItem
-            data-rcb5c2cdb={""}
-            to={{
-              path: "/",
-            }}
-          >
-            {"首页"}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-rcb5c2cdb={""}
-            to={{
-              path: `/${_ctx.repoType}s`,
-            }}
-          >
-            {display(_ctx.repoTypeLabel)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-rcb5c2cdb={""}
-            to={{
-              path: `/${_ctx.namespace}`,
-            }}
-          >
-            {display(_ctx.namespace)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-rcb5c2cdb={""}
-            to={{
-              path: `/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}`,
-            }}
-          >
-            {display(_ctx.name)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem data-rcb5c2cdb={""}>{"上传文件"}</ElBreadcrumbItem>
-        </ElBreadcrumb>
-        <div data-rcb5c2cdb={""} className={classes("card mb-6")}>
-          <div
-            data-rcb5c2cdb={""}
-            className={classes("flex items-center justify-between")}
-          >
-            <div
-              data-rcb5c2cdb={""}
-              className={classes("flex items-center gap-3")}
-            >
-              <div
-                data-rcb5c2cdb={""}
-                className={classes(
-                  "i-carbon-cloud-upload text-3xl text-accent",
-                )}
-              ></div>
-              <div data-rcb5c2cdb={""}>
-                <h1
-                  data-rcb5c2cdb={""}
-                  className={classes("text-2xl font-bold")}
-                >
-                  {"上传文件"}
-                </h1>
-                <div
-                  data-rcb5c2cdb={""}
-                  className={classes("text-sm text-muted dark:text-muted mt-1")}
-                >
-                  {" Upload files to "}
-                  <strong data-rcb5c2cdb={""}>
-                    {display(_ctx.namespace)}
-                    {"/"}
-                    {display(_ctx.name)}
-                  </strong>
-                  {" on branch "}
-                  <ElTag data-rcb5c2cdb={""} size={"small"}>
-                    {display(_ctx.branch)}
-                  </ElTag>
-                </div>
-              </div>
-            </div>
-            <ElButton data-rcb5c2cdb={""} onClick={_ctx.goBack}>
-              <div
-                data-rcb5c2cdb={""}
-                className={classes("i-carbon-arrow-left inline-block mr-1")}
-              ></div>
-              {" 返回仓库 "}
-            </ElButton>
-          </div>
+    <div className="container-main upload-page">
+      <nav className="upload-location" aria-label="仓库位置">
+        {_ctx.repoTypeLabel} / {_ctx.namespace} / {_ctx.name}
+      </nav>
+      <div className="upload-heading">
+        <div>
+          <h1>上传文件</h1>
+          <p>
+            上传文件至 {_ctx.namespace}/{_ctx.name} 的 {_ctx.branch} 分支。
+          </p>
         </div>
-        <div data-rcb5c2cdb={""} className={classes("card")}>
-          <ElAlert
-            data-rcb5c2cdb={""}
-            type={"info"}
-            closable={false}
-            className={classes("mb-4")}
-            slots={{
-              title: (__slot) => (
-                <>
-                  <div
-                    data-rcb5c2cdb={""}
-                    className={classes("flex items-center gap-2")}
-                  >
-                    <div
-                      data-rcb5c2cdb={""}
-                      className={classes("i-carbon-information")}
-                    ></div>
-                    {" 自动识别 LFS "}
-                  </div>
-                </>
-              ),
-            }}
-          >
-            <div data-rcb5c2cdb={""} className={classes("text-sm")}>
-              {
-                " Large files will be automatically uploaded using Git LFS for efficient storage. LFS files are deduplicated and shared across repositories. "
-              }
-            </div>
-          </ElAlert>
-          <FileUploader
-            data-rcb5c2cdb={""}
-            repoType={_ctx.repoType}
-            namespace={_ctx.namespace}
-            name={_ctx.name}
-            branch={_ctx.branch}
-            onUploadSuccess={_ctx.handleUploadSuccess}
-            onUploadError={_ctx.handleUploadError}
-          ></FileUploader>
-        </div>
+        <ElButton onClick={_ctx.goBack}>返回仓库</ElButton>
       </div>
-    </>
+      <div className="upload-workspace">
+        <FileUploader
+          repoType={_ctx.repoType}
+          namespace={_ctx.namespace}
+          name={_ctx.name}
+          branch={_ctx.branch}
+          onUploadSuccess={_ctx.handleUploadSuccess}
+          onUploadError={_ctx.handleUploadError}
+        />
+        <section className="upload-lfs">
+          <h2>自动识别 LFS</h2>
+          <p>大文件使用 Git LFS 高效存储。LFS 文件会去重，并在仓库间共享。</p>
+        </section>
+      </div>
+    </div>
   );
 });

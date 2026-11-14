@@ -1,20 +1,5 @@
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  withDefaults,
-  classes,
-  display,
-} from "@shared/state";
-import {
-  previewFile,
-  executeSQLQuery,
-  listTARFiles,
-  extractTARFile,
-  detectFormat,
-  formatBytes,
-} from "./api";
+import { view, bindings, cell, derived, withDefaults, classes, display } from "@shared/state";
+import { previewFile, executeSQLQuery, listTARFiles, extractTARFile, detectFormat, formatBytes } from "./api";
 import DataGridEnhanced from "./DataGridEnhanced.jsx";
 import TARFileList from "./TARFileList.jsx";
 import "./DatasetViewer.css";
@@ -310,7 +295,7 @@ export default view(function Page_DatasetViewer({
                       {" rows) "}
                     </span>
                   ) : null}
-                  {_ctx.stats.fileSize !== "未知" ? (
+                  {_ctx.stats.fileSize !== "Unknown" ? (
                     <span data-ra4909b75={""} className={classes("ml-2")}>
                       {" · "}
                       {display(_ctx.stats.fileSize)}

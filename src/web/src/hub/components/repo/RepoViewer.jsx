@@ -1,30 +1,9 @@
 import { DesignIcon } from "@shared/DesignIcon";
 import "./RepoViewer.css";
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  withDefaults,
-  classes,
-  display,
-  each,
-  withEvent,
-} from "@shared/state";
+import { view, bindings, cell, derived, withDefaults, classes, display, each, withEvent } from "@shared/state";
 import { RouterLink } from "@shared/router";
 import * as UI from "@shared/ui";
-const {
-  ElBreadcrumb,
-  ElBreadcrumbItem,
-  ElIcon,
-  ElButton,
-  ElTag,
-  ElSelect,
-  ElOption,
-  ElInput,
-  ElProgress,
-  ElDialog,
-} = UI;
+const { ElBreadcrumb, ElBreadcrumbItem, ElIcon, ElButton, ElTag, ElSelect, ElOption, ElInput, ElProgress, ElDialog } = UI;
 import { ElMessage, ElMessageBox } from "@shared/ui";
 import axios from "axios";
 import dayjs from "dayjs";
@@ -38,6 +17,7 @@ import MarkdownViewer from "@/components/common/MarkdownViewer.jsx";
 import MetadataHeader from "@/components/repo/metadata/MetadataHeader.jsx";
 import DetailedMetadataPanel from "@/components/repo/metadata/DetailedMetadataPanel.jsx";
 import ReferencedDatasetsCard from "@/components/repo/metadata/ReferencedDatasetsCard.jsx";
+import ArticleOutline from "@/components/repo/ArticleOutline";
 import SidebarRelationshipsCard from "@/components/repo/metadata/SidebarRelationshipsCard.jsx";
 import DatasetViewerTab from "@/components/repo/DatasetViewerTab.jsx";
 export default view(function Page_RepoViewer({
@@ -509,7 +489,7 @@ export default view(function Page_RepoViewer({
     ElMessage.info("Download functionality coming soon");
   }
   function formatCommitDate(timestamp) {
-    if (!timestamp) return "Unknown";
+    if (!timestamp) return "未知";
     return dayjs.unix(timestamp).fromNow();
   }
   function getProgressColor(percentage) {
@@ -665,7 +645,10 @@ export default view(function Page_RepoViewer({
     async (newTab) => {
       if (newTab === "files" && fileTree.value.length === 0) {
         await loadFileTree();
-      } else if (newTab === "card" && !readmeContent.value) {
+      } else if (
+        (newTab === "card" || newTab === "metadata") &&
+        !readmeContent.value
+      ) {
         if (fileTree.value.length === 0) {
           await loadFileTree();
         }
@@ -692,7 +675,7 @@ export default view(function Page_RepoViewer({
     await loadRepoInfo();
     if (activeTab.value === "files") {
       await loadFileTree();
-    } else if (activeTab.value === "card") {
+    } else if (activeTab.value === "card" || activeTab.value === "metadata") {
       await loadFileTree();
       await loadReadme();
     } else if (activeTab.value === "viewer") {
@@ -1133,9 +1116,9 @@ export default view(function Page_RepoViewer({
                     }}
                   >
                     {display(
-                      _ctx.repoType === "模型"
+                      _ctx.repoType === "model"
                         ? "模型说明"
-                        : _ctx.repoType === "数据集"
+                        : _ctx.repoType === "dataset"
                           ? "数据集说明"
                           : "应用",
                     )}
@@ -1191,7 +1174,7 @@ export default view(function Page_RepoViewer({
                   >
                     {" 元数据 "}
                   </button>
-                  {_ctx.repoType === "数据集" ? (
+                  {_ctx.repoType === "dataset" ? (
                     <button
                       data-rafe6623f={""}
                       className={classes([
@@ -1297,7 +1280,7 @@ export default view(function Page_RepoViewer({
                     </div>
                   </div>
                 ) : null}
-                {_ctx.activeTab === "元数据" ? (
+                {_ctx.activeTab === "metadata" ? (
                   <div data-rafe6623f={""}>
                     {_ctx.hasDetailedMetadata ? (
                       <DetailedMetadataPanel
@@ -1331,7 +1314,7 @@ export default view(function Page_RepoViewer({
                     )}
                   </div>
                 ) : null}
-                {_ctx.activeTab === "数据预览" && _ctx.repoType === "数据集" ? (
+                {_ctx.activeTab === "viewer" && _ctx.repoType === "dataset" ? (
                   <div data-rafe6623f={""}>
                     <DatasetViewerTab
                       data-rafe6623f={""}
@@ -1343,7 +1326,7 @@ export default view(function Page_RepoViewer({
                     ></DatasetViewerTab>
                   </div>
                 ) : null}
-                {_ctx.activeTab === "文件" ? (
+                {_ctx.activeTab === "files" ? (
                   <div data-rafe6623f={""} className={classes("card")}>
                     <div
                       data-rafe6623f={""}
@@ -1629,7 +1612,7 @@ export default view(function Page_RepoViewer({
                     </div>
                   </div>
                 ) : null}
-                {_ctx.activeTab === "提交" ? (
+                {_ctx.activeTab === "commits" ? (
                   <div data-rafe6623f={""}>
                     {_ctx.isExternalRepo ? (
                       <div
@@ -1849,7 +1832,7 @@ export default view(function Page_RepoViewer({
                   </div>
                 ) : null}
               </main>
-              {_ctx.activeTab !== "数据预览" ? (
+              {_ctx.activeTab !== "viewer" ? (
                 <aside
                   data-rafe6623f={""}
                   className={classes(
@@ -1860,78 +1843,16 @@ export default view(function Page_RepoViewer({
                     data-rafe6623f={""}
                     namespace={_ctx.namespace}
                     namespaceLink={_ctx.namespaceLink}
-                    metadata={_ctx.readmeMetadata}
+                    metadata={{
+                      ...(_ctx.repoInfo?.cardData || {}),
+                      ..._ctx.readmeMetadata,
+                    }}
+                    sha={_ctx.repoInfo?.sha}
                     repoType={_ctx.repoType}
                   ></SidebarRelationshipsCard>
-                  <div data-rafe6623f={""} className={classes("card")}>
-                    <h3
-                      data-rafe6623f={""}
-                      className={classes("font-semibold mb-3")}
-                    >
-                      {"信息"}
-                    </h3>
-                    <div
-                      data-rafe6623f={""}
-                      className={classes("space-y-2 text-sm")}
-                    >
-                      <div data-rafe6623f={""}>
-                        <span
-                          data-rafe6623f={""}
-                          className={classes("text-muted dark:text-muted")}
-                        >
-                          {"类型："}
-                        </span>
-                        <span
-                          data-rafe6623f={""}
-                          className={classes("ml-2 font-medium")}
-                        >
-                          {display(_ctx.repoTypeLabel)}
-                        </span>
-                      </div>
-                      <div data-rafe6623f={""}>
-                        <span
-                          data-rafe6623f={""}
-                          className={classes("text-muted dark:text-muted")}
-                        >
-                          {"创建时间："}
-                        </span>
-                        <span data-rafe6623f={""} className={classes("ml-2")}>
-                          {display(_ctx.formatDate(_ctx.repoInfo?.createdAt))}
-                        </span>
-                      </div>
-                      {_ctx.repoInfo?.lastModified ? (
-                        <div data-rafe6623f={""}>
-                          <span
-                            data-rafe6623f={""}
-                            className={classes("text-muted dark:text-muted")}
-                          >
-                            {"更新时间："}
-                          </span>
-                          <span data-rafe6623f={""} className={classes("ml-2")}>
-                            {display(
-                              _ctx.formatDate(_ctx.repoInfo?.lastModified),
-                            )}
-                          </span>
-                        </div>
-                      ) : null}
-                      {_ctx.repoInfo?.sha ? (
-                        <div data-rafe6623f={""}>
-                          <span
-                            data-rafe6623f={""}
-                            className={classes("text-muted dark:text-muted")}
-                          >
-                            {"提交："}
-                          </span>
-                          <span
-                            data-rafe6623f={""}
-                            className={classes("ml-2 font-mono text-xs")}
-                          >
-                            {display(_ctx.repoInfo.sha.slice(0, 7))}
-                          </span>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
+                  {_ctx.activeTab === "card" && (
+                    <ArticleOutline content={_ctx.readmeContent} />
+                  )}
                   {_ctx.repoInfo?.storage ? (
                     <div data-rafe6623f={""} className={classes("card")}>
                       <h3

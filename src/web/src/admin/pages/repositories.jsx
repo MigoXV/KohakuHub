@@ -593,7 +593,7 @@ export default view(function Page_repositories({
             <div className="admin-title">
               <h1>仓库</h1>
               <p className="admin-page-description">
-                查看本站仓库及其文件、提交与存储。
+                管理仓库存储、所有权与生命周期。
               </p>
             </div>
             <ElButton
@@ -602,116 +602,59 @@ export default view(function Page_repositories({
               onClick={_ctx.handleRecalculateAll}
               loading={_ctx.recalculating}
             >
-              <span data-r39dba704={""} className={classes("mr-2")}>
-                {"🔄"}
-              </span>
               {" 重新计算全部存储 "}
             </ElButton>
           </div>
-          <ElCard data-r39dba704={""} className={classes("mb-4")}>
-            <div
-              data-r39dba704={""}
-              className={classes("flex gap-4 items-center")}
+          <div className="admin-repo-toolbar">
+            <ElInput
+              aria-label="搜索仓库"
+              modelValue={_ctx.searchQuery}
+              onUpdateModelValue={(value) => {
+                _ctx.searchQuery = value;
+              }}
+              onInput={_ctx.handleSearchInput}
+              onClear={_ctx.clearSearch}
+              placeholder="搜索仓库…"
+              clearable
+              className="admin-repo-search"
+            />
+            <ElSelect
+              aria-label="仓库类型"
+              modelValue={_ctx.filterRepoType}
+              onUpdateModelValue={(value) => {
+                _ctx.filterRepoType = value;
+              }}
+              placeholder="全部类型"
+              clearable
             >
-              <ElInput
-                data-r39dba704={""}
-                modelValue={_ctx.searchQuery ?? undefined}
-                onUpdateModelValue={($event) => {
-                  _ctx.searchQuery = $event;
-                }}
-                placeholder={"Search repositories by name or full ID..."}
-                clearable={true}
-                onInput={_ctx.handleSearchInput}
-                onClear={_ctx.clearSearch}
-                style={styleObject("max-width: 500px")}
-                slots={{
-                  prefix: (__slot) => (
-                    <>
-                      <div
-                        data-r39dba704={""}
-                        className={classes("i-carbon-search text-muted")}
-                      ></div>
-                    </>
-                  ),
-                }}
-              ></ElInput>
-              {_ctx.searchQuery ? (
-                <span
-                  data-r39dba704={""}
-                  className={classes("text-sm text-muted")}
-                >
-                  {' Searching for: "'}
-                  {display(_ctx.searchQuery)}
-                  {'" '}
-                </span>
-              ) : null}
-            </div>
-          </ElCard>
-          <ElCard data-r39dba704={""} className={classes("mb-4")}>
-            <div
-              data-r39dba704={""}
-              className={classes("flex gap-4 items-end")}
-            >
-              <ElFormItem
-                data-r39dba704={""}
-                label={"仓库类型"}
-                className={classes("mb-0")}
-              >
-                <ElSelect
-                  data-r39dba704={""}
-                  modelValue={_ctx.filterRepoType ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.filterRepoType = $event;
-                  }}
-                  placeholder={"全部类型"}
-                  clearable={true}
-                  style={styleObject("width: 150px")}
-                >
-                  <ElOption
-                    data-r39dba704={""}
-                    label={"模型"}
-                    value={"model"}
-                  ></ElOption>
-                  <ElOption
-                    data-r39dba704={""}
-                    label={"数据集"}
-                    value={"dataset"}
-                  ></ElOption>
-                  <ElOption
-                    data-r39dba704={""}
-                    label={"应用空间"}
-                    value={"space"}
-                  ></ElOption>
-                </ElSelect>
-              </ElFormItem>
-              <ElFormItem
-                data-r39dba704={""}
-                label={"命名空间"}
-                className={classes("mb-0")}
-              >
-                <ElInput
-                  data-r39dba704={""}
-                  modelValue={_ctx.filterNamespace ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.filterNamespace = $event;
-                  }}
-                  placeholder={"按命名空间筛选"}
-                  clearable={true}
-                  style={styleObject("width: 200px")}
-                ></ElInput>
-              </ElFormItem>
-              <ElButton
-                data-r39dba704={""}
-                type={"primary"}
-                onClick={_ctx.applyFilters}
-              >
-                {"应用筛选"}
-              </ElButton>
-              <ElButton data-r39dba704={""} onClick={_ctx.resetFilters}>
-                {"重置"}
-              </ElButton>
-            </div>
-          </ElCard>
+              <ElOption value="model" label="模型" />
+              <ElOption value="dataset" label="数据集" />
+              <ElOption value="space" label="应用空间" />
+            </ElSelect>
+            <ElInput
+              aria-label="命名空间"
+              modelValue={_ctx.filterNamespace}
+              onUpdateModelValue={(value) => {
+                _ctx.filterNamespace = value;
+              }}
+              placeholder="命名空间"
+              clearable
+              className="admin-repo-namespace"
+            />
+            <ElButton type="primary" onClick={_ctx.applyFilters}>
+              应用
+            </ElButton>
+            <ElButton text onClick={_ctx.resetFilters}>
+              重置
+            </ElButton>
+          </div>
+          <div className="admin-repo-summary">
+            <span>{_ctx.repositories.length} 个仓库</span>
+            {!_ctx.repositories.some((repo) => repo.owner_username) && (
+              <span>所有者详情暂不可用</span>
+            )}
+          </div>
+
           <ElCard data-r39dba704={""}>
             {!_ctx.loading && _ctx.repositories.length === 0 ? (
               <ElEmpty data-r39dba704={""} description={"暂无仓库"}></ElEmpty>

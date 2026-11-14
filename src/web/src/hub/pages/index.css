@@ -149,3 +149,14 @@
     color: var(--text-secondary);
   }
 }
+
+.hub-main .home-intro h1 {
+  font-size: 32px;
+  line-height: 40px;
+}
+@media (max-width: 767px) {
+  .hub-main .home-intro h1 {
+    font-size: 28px;
+    line-height: 36px;
+  }
+}

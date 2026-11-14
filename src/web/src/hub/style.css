@@ -484,3 +484,304 @@
 .account-profile-aside .avatar-upload-container .text-xs {
   max-width: 240px;
 }
+
+.account-settings .account-external-tokens {
+  max-width: 536px;
+}
+.account-settings .account-api-tokens {
+  max-width: 736px;
+}
+.account-settings > .el-tabs > .el-tabs__header .el-tabs__item {
+  flex-shrink: 0;
+  justify-content: flex-start;
+}
+.account-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(1) {
+  width: 56px;
+}
+.account-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(2) {
+  width: 108px;
+}
+.account-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(3) {
+  width: 78px;
+}
+.repo-settings > .el-tabs > .el-tabs__header .el-tabs__item {
+  flex-shrink: 0;
+  justify-content: flex-start;
+}
+.repo-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(1) {
+  width: 57px;
+}
+.repo-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(2) {
+  width: 113px;
+}
+.repo-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(3) {
+  width: 84px;
+}
+.repo-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(4) {
+  width: 114px;
+}
+.account-settings .account-external-tokens h2,
+.account-settings .account-api-tokens h2 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  margin: 0 0 12px;
+}
+.account-token-help {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  margin: 0 0 24px;
+}
+.account-token-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 72px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.account-token-row > div:first-child {
+  min-width: 0;
+}
+.account-token-row strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.account-token-row small {
+  display: block;
+  font-size: 12px;
+  line-height: 20px;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.account-token-row code {
+  display: block;
+  margin-top: 4px;
+}
+.account-token-actions,
+.account-token-create {
+  display: flex;
+  gap: 12px;
+}
+.account-token-create .el-input {
+  flex: 1;
+  min-width: 0;
+}
+.account-active-tokens {
+  margin-top: 32px;
+}
+.account-created-token {
+  border: 1px solid var(--border-strong);
+  padding: 24px;
+  margin-top: 24px;
+}
+.account-created-token h3 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+.account-created-token p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+@media (max-width: 767px) {
+  .account-token-create {
+    flex-wrap: wrap;
+  }
+  .account-token-create .el-input {
+    flex-basis: 100%;
+  }
+}
+
+.organization-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 736px) minmax(0, 1fr);
+  gap: 64px;
+}
+.organization-profile-form h2,
+.organization-avatar h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  margin: 0 0 24px;
+}
+.organization-social-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.organization-avatar .avatar-preview-empty {
+  display: none;
+}
+.organization-avatar .avatar-upload-container > div {
+  align-items: flex-start;
+}
+.organization-avatar > .el-form {
+  margin-top: 24px;
+  max-width: 320px;
+}
+.organization-member-section .profile-section-heading {
+  margin: 0 0 24px;
+}
+.organization-member-section .profile-section-heading p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+.organization-member-table-wrap {
+  overflow-x: auto;
+}
+.organization-member-table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 14px;
+  line-height: 20px;
+  min-width: 480px;
+}
+.organization-member-table th {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  height: 32px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.organization-member-table th:nth-child(2) {
+  width: 200px;
+}
+.organization-member-table th:last-child {
+  width: 120px;
+  text-align: right;
+}
+.organization-member-table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  height: 64px;
+}
+.organization-member-table td:last-child {
+  text-align: right;
+}
+.organization-member-table .el-select {
+  max-width: 160px;
+}
+.organization-no-members {
+  color: var(--text-secondary);
+  padding: 24px;
+  text-align: center;
+}
+@media (max-width: 1023px) {
+  .organization-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+@media (max-width: 767px) {
+  .organization-social-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.upload-page {
+  padding-top: 32px;
+}
+.upload-location {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  margin-bottom: 24px;
+}
+.upload-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.upload-heading h1 {
+  margin: 0;
+}
+.upload-heading p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  margin: 4px 0 0;
+}
+.upload-heading .el-button {
+  min-width: 156px;
+}
+.upload-workspace {
+  max-width: 760px;
+}
+.upload-page .upload-zone[data-r57f3ceea] {
+  border: 1px dashed var(--border);
+  border-radius: 3px;
+  background: var(--bg-secondary);
+}
+.upload-page .upload-zone > div[data-r57f3ceea] {
+  padding: 32px;
+}
+.upload-page .upload-zone .i-carbon-cloud-upload,
+.upload-page .upload-zone .i-carbon-document-add {
+  display: none;
+}
+.upload-page .upload-zone .text-lg {
+  font-size: 18px;
+  line-height: 24px;
+}
+.upload-lfs {
+  margin-top: 24px;
+}
+.upload-lfs h2 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+.upload-lfs p {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .upload-heading {
+    flex-wrap: wrap;
+  }
+  .upload-heading .el-button {
+    min-width: 0;
+  }
+}
+
+.account-token-create {
+  align-items: flex-end;
+  max-width: 536px;
+}
+.account-token-name {
+  flex: 1;
+  min-width: 0;
+}
+.account-token-name label {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  margin-bottom: 8px;
+}
+.account-token-name .el-input {
+  width: 100%;
+}
+.account-token-create > .el-button {
+  min-width: 120px;
+}
+@media (max-width: 767px) {
+  .account-token-name {
+    flex-basis: 100%;
+  }
+}

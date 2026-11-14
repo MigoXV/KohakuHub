@@ -1,7 +1,4 @@
-import {
-  ProfileTabs,
-  StorageSummary,
-} from "@/components/profile/Workspace.jsx";
+import { ProfileTabs, StorageSummary } from "@/components/profile/Workspace.jsx";
 import RepoList from "@/components/repo/RepoList.jsx";
 import { view, bindings, cell, derived } from "@shared/state";
 import { RouterLink } from "@shared/router";
@@ -75,7 +72,7 @@ export default view(function Page_index({
     return date ? dayjs(date).fromNow() : "never";
   }
   function formatBytes(bytes) {
-    if (bytes === null || bytes === undefined) return "Unlimited";
+    if (bytes === null || bytes === undefined) return "不限";
     if (bytes === 0) return "0 B";
     const k = 1000;
     const sizes = ["B", "KB", "MB", "GB", "TB"];

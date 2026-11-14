@@ -1,24 +1,6 @@
-import {
-  view,
-  bindings,
-  cell,
-  state,
-  derived,
-  storeFields,
-  withEvent,
-} from "@shared/state";
+import { view, bindings, cell, state, derived, storeFields, withEvent } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElForm,
-  ElFormItem,
-  ElRadioGroup,
-  ElRadioButton,
-  ElSelect,
-  ElOption,
-  ElInput,
-  ElRadio,
-  ElButton,
-} = UI;
+const { ElForm, ElFormItem, ElRadioGroup, ElRadioButton, ElSelect, ElOption, ElInput, ElRadio, ElButton } = UI;
 import { repoAPI } from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
 import { ElMessage } from "@shared/ui";
@@ -232,9 +214,9 @@ export default view(function Page_new({
             </ElRadioGroup>
           </ElFormItem>
           <p className="creation-description">
-            {_ctx.form.type === "模型"
+            {_ctx.form.type === "model"
               ? "存储机器学习模型，并与社区分享。"
-              : _ctx.form.type === "数据集"
+              : _ctx.form.type === "dataset"
                 ? "存储与分享用于训练和评估的数据集。"
                 : "创建交互式机器学习演示与应用。"}
           </p>

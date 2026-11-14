@@ -42,7 +42,10 @@ export default view(function Page_settings({
 }) {
   const route = $route;
   const router = $router;
-  const activeTab = cell("general");
+  const orgName = derived(() => route.params.org || route.params.orgname);
+  const activeTab = cell(
+    route.path.endsWith("/members") ? "members" : "general",
+  );
   const saving = cell(false);
   const loadingMembers = cell(false);
   const loadingInvitations = cell(false);
@@ -108,7 +111,7 @@ export default view(function Page_settings({
   }
   async function loadOrgProfile() {
     try {
-      const { data } = await settingsAPI.getOrgProfile(route.params.org);
+      const { data } = await settingsAPI.getOrgProfile(orgName.value);
       const profile = {
         description: data.description || "",
         bio: data.bio || "",
@@ -130,7 +133,7 @@ export default view(function Page_settings({
   async function saveGeneralSettings() {
     saving.value = true;
     try {
-      await orgAPI.updateSettings(route.params.org, {
+      await orgAPI.updateSettings(orgName.value, {
         description: generalForm.value.description || null,
         bio: generalForm.value.bio || null,
         website: generalForm.value.website || null,
@@ -148,8 +151,8 @@ export default view(function Page_settings({
   async function loadMembers() {
     loadingMembers.value = true;
     try {
-      const { data } = await orgAPI.listMembers(route.params.org);
-      members.value = data.members;
+      const { data } = await orgAPI.listMembers(orgName.value);
+      members.value = data.members || [];
     } catch (err) {
       console.error("Failed to load members:", err);
       ElMessage.error("Failed to load members");
@@ -159,7 +162,7 @@ export default view(function Page_settings({
   }
   async function updateMemberRole(username, newRole) {
     try {
-      await orgAPI.updateMemberRole(route.params.org, username, {
+      await orgAPI.updateMemberRole(orgName.value, username, {
         role: newRole,
       });
       ElMessage.success(`Updated ${username}'s role to ${newRole}`);
@@ -179,7 +182,7 @@ export default view(function Page_settings({
           type: "warning",
         },
       );
-      await orgAPI.removeMember(route.params.org, username);
+      await orgAPI.removeMember(orgName.value, username);
       ElMessage.success(`${username} removed successfully`);
       await loadMembers();
     } catch (err) {
@@ -233,7 +236,7 @@ export default view(function Page_settings({
         payload.max_usage = inviteForm.value.max_usage;
         payload.expires_days = inviteForm.value.expires_days;
       }
-      const { data } = await invitationAPI.create(route.params.org, payload);
+      const { data } = await invitationAPI.create(orgName.value, payload);
       if (inviteForm.value.type === "reusable") {
         // For reusable links, show in dialog
         generatedLink.value = data.invitation_link;
@@ -256,8 +259,8 @@ export default view(function Page_settings({
   async function loadInvitations() {
     loadingInvitations.value = true;
     try {
-      const { data } = await invitationAPI.list(route.params.org);
-      invitations.value = data.invitations;
+      const { data } = await invitationAPI.list(orgName.value);
+      invitations.value = data.invitations || [];
     } catch (err) {
       console.error("Failed to load invitations:", err);
       ElMessage.error("Failed to load invitations");
@@ -310,6 +313,9 @@ export default view(function Page_settings({
       },
       get router() {
         return router;
+      },
+      get orgName() {
+        return orgName;
       },
       get activeTab() {
         return activeTab;
@@ -432,15 +438,18 @@ export default view(function Page_settings({
   );
   return () => (
     <>
-      <div data-r63093b34={""} className={classes("container-main")}>
+      <div
+        data-r63093b34={""}
+        className={classes("container-main organization-settings")}
+      >
         <div data-r63093b34={""} className={classes("mb-6")}>
           <RouterLink
             data-r63093b34={""}
-            to={`/organizations/${_ctx.$route.params.org}`}
+            to={`/organizations/${_ctx.orgName}`}
             className={classes("text-accent hover:underline")}
           >
-            {" ← Back to "}
-            {display(_ctx.$route.params.org)}
+            {"返回组织："}
+            {display(_ctx.orgName)}
           </RouterLink>
         </div>
         <h1 data-r63093b34={""} className={classes("text-3xl font-bold mb-6")}>
@@ -453,320 +462,194 @@ export default view(function Page_settings({
             _ctx.activeTab = $event;
           }}
         >
-          <ElTabPane data-r63093b34={""} label={"常规"} name={"general"}>
-            <div data-r63093b34={""} className={classes("max-w-2xl")}>
-              <div data-r63093b34={""} className={classes("card mb-4")}>
-                <h2
-                  data-r63093b34={""}
-                  className={classes("text-xl font-semibold mb-4")}
+          <ElTabPane label="常规" name="general">
+            <div className="organization-settings-grid">
+              <ElForm labelPosition="top" className="organization-profile-form">
+                <h2>组织资料</h2>
+                <ElFormItem label="组织名称">
+                  <ElInput modelValue={_ctx.orgName} readonly />
+                  <p className="field-help">组织名称不可更改。</p>
+                </ElFormItem>
+                <ElFormItem label="说明">
+                  <ElInput
+                    modelValue={_ctx.generalForm.description}
+                    onUpdateModelValue={(value) => {
+                      _ctx.generalForm.description = value;
+                    }}
+                    maxlength={500}
+                    placeholder="组织的简短说明"
+                  />
+                  <p className="field-help">
+                    {_ctx.generalForm.description?.length || 0} / 500
+                  </p>
+                </ElFormItem>
+                <ElFormItem label="简介">
+                  <ElInput
+                    type="textarea"
+                    rows={3}
+                    modelValue={_ctx.generalForm.bio}
+                    onUpdateModelValue={(value) => {
+                      _ctx.generalForm.bio = value;
+                    }}
+                    maxlength={500}
+                    placeholder="介绍你的组织"
+                  />
+                  <p className="field-help">
+                    {_ctx.generalForm.bio?.length || 0} / 500
+                  </p>
+                </ElFormItem>
+                <ElFormItem label="网站">
+                  <ElInput
+                    modelValue={_ctx.generalForm.website}
+                    onUpdateModelValue={(value) => {
+                      _ctx.generalForm.website = value;
+                    }}
+                    placeholder="https://example.com"
+                  />
+                </ElFormItem>
+                <div className="organization-social-fields">
+                  {[
+                    ["twitter_x", "Twitter / X"],
+                    ["threads", "Threads"],
+                    ["huggingface", "Hugging Face"],
+                  ].map(([key, label]) => (
+                    <ElFormItem key={key} label={label}>
+                      <ElInput
+                        modelValue={_ctx.generalForm.social_media[key]}
+                        onUpdateModelValue={(value) => {
+                          _ctx.generalForm.social_media[key] = value;
+                        }}
+                        placeholder={label + " 用户名"}
+                      />
+                    </ElFormItem>
+                  ))}
+                </div>
+                <ElButton
+                  type="primary"
+                  disabled={!_ctx.hasGeneralChanges}
+                  loading={_ctx.saving}
+                  onClick={_ctx.saveGeneralSettings}
                 >
-                  {"组织头像"}
-                </h2>
+                  保存更改
+                </ElButton>
+              </ElForm>
+              <aside className="organization-avatar">
+                <h2>组织头像</h2>
                 <AvatarUpload
-                  data-r63093b34={""}
-                  entityType={"org"}
-                  entityName={_ctx.$route.params.org}
+                  entityType="org"
+                  entityName={_ctx.orgName}
                   uploadFunction={_ctx.settingsAPI.uploadOrgAvatar}
                   deleteFunction={_ctx.settingsAPI.deleteOrgAvatar}
-                  onUploaded={(_$event) => {
+                  onUploaded={() => {
                     _ctx.avatarKey++;
                   }}
-                  onDeleted={(_$event) => {
+                  onDeleted={() => {
                     _ctx.avatarKey++;
                   }}
-                ></AvatarUpload>
-              </div>
-              <div data-r63093b34={""} className={classes("card")}>
-                <h2
-                  data-r63093b34={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"Organization Profile"}
-                </h2>
-                <ElForm data-r63093b34={""} labelPosition={"top"}>
-                  <ElFormItem data-r63093b34={""} label={"组织名称"}>
+                />
+                <ElForm labelPosition="top">
+                  <ElFormItem label="GitHub">
                     <ElInput
-                      data-r63093b34={""}
-                      value={_ctx.$route.params.org}
-                      disabled={true}
-                    ></ElInput>
-                    <div
-                      data-r63093b34={""}
-                      className={classes("text-sm text-muted mt-1")}
-                    >
-                      {" 组织名称不可更改。 "}
-                    </div>
-                  </ElFormItem>
-                  <ElFormItem data-r63093b34={""} label={"说明"}>
-                    <ElInput
-                      data-r63093b34={""}
-                      modelValue={_ctx.generalForm.description ?? undefined}
-                      onUpdateModelValue={($event) => {
-                        _ctx.generalForm.description = $event;
+                      modelValue={_ctx.generalForm.social_media.github}
+                      onUpdateModelValue={(value) => {
+                        _ctx.generalForm.social_media.github = value;
                       }}
-                      type={"textarea"}
-                      rows={3}
-                      placeholder={"A short description of your organization"}
-                      maxlength={"500"}
-                      showWordLimit={true}
-                    ></ElInput>
+                      placeholder="GitHub 用户名"
+                    />
                   </ElFormItem>
-                  <ElFormItem data-r63093b34={""} label={"简介"}>
-                    <ElInput
-                      data-r63093b34={""}
-                      modelValue={_ctx.generalForm.bio ?? undefined}
-                      onUpdateModelValue={($event) => {
-                        _ctx.generalForm.bio = $event;
-                      }}
-                      type={"textarea"}
-                      rows={3}
-                      placeholder={"Additional details about your organization"}
-                      maxlength={"500"}
-                      showWordLimit={true}
-                    ></ElInput>
-                  </ElFormItem>
-                  <ElFormItem data-r63093b34={""} label={"网站"}>
-                    <ElInput
-                      data-r63093b34={""}
-                      modelValue={_ctx.generalForm.website ?? undefined}
-                      onUpdateModelValue={($event) => {
-                        _ctx.generalForm.website = $event;
-                      }}
-                      placeholder={"https://example.com"}
-                    ></ElInput>
-                  </ElFormItem>
-                  <ElFormItem data-r63093b34={""} label={"社交账号"}>
-                    <div data-r63093b34={""} className={classes("space-y-2")}>
-                      <ElInput
-                        data-r63093b34={""}
-                        modelValue={
-                          _ctx.generalForm.social_media.twitter_x ?? undefined
-                        }
-                        onUpdateModelValue={($event) => {
-                          _ctx.generalForm.social_media.twitter_x = $event;
-                        }}
-                        placeholder={"Twitter/X 用户名"}
-                        slots={{
-                          prepend: (__slot) => (
-                            <>
-                              <div
-                                data-r63093b34={""}
-                                className={classes("i-carbon-logo-x w-4 h-4")}
-                              ></div>
-                            </>
-                          ),
-                        }}
-                      ></ElInput>
-                      <ElInput
-                        data-r63093b34={""}
-                        modelValue={
-                          _ctx.generalForm.social_media.threads ?? undefined
-                        }
-                        onUpdateModelValue={($event) => {
-                          _ctx.generalForm.social_media.threads = $event;
-                        }}
-                        placeholder={"Threads 用户名"}
-                        slots={{
-                          prepend: (__slot) => <>{"Threads"}</>,
-                        }}
-                      ></ElInput>
-                      <ElInput
-                        data-r63093b34={""}
-                        modelValue={
-                          _ctx.generalForm.social_media.github ?? undefined
-                        }
-                        onUpdateModelValue={($event) => {
-                          _ctx.generalForm.social_media.github = $event;
-                        }}
-                        placeholder={"GitHub 用户名"}
-                        slots={{
-                          prepend: (__slot) => (
-                            <>
-                              <div
-                                data-r63093b34={""}
-                                className={classes(
-                                  "i-carbon-logo-github w-4 h-4",
-                                )}
-                              ></div>
-                            </>
-                          ),
-                        }}
-                      ></ElInput>
-                      <ElInput
-                        data-r63093b34={""}
-                        modelValue={
-                          _ctx.generalForm.social_media.huggingface ?? undefined
-                        }
-                        onUpdateModelValue={($event) => {
-                          _ctx.generalForm.social_media.huggingface = $event;
-                        }}
-                        placeholder={"Hugging Face 用户名"}
-                        slots={{
-                          prepend: (__slot) => <>{"🤗"}</>,
-                        }}
-                      ></ElInput>
-                    </div>
-                  </ElFormItem>
-                  <ElButton
-                    data-r63093b34={""}
-                    type={"primary"}
-                    onClick={_ctx.saveGeneralSettings}
-                    disabled={!_ctx.hasGeneralChanges}
-                    loading={_ctx.saving}
-                  >
-                    {" 保存更改 "}
-                  </ElButton>
                 </ElForm>
-              </div>
+              </aside>
             </div>
           </ElTabPane>
-          <ElTabPane data-r63093b34={""} label={"成员"} name={"members"}>
-            <div data-r63093b34={""} className={classes("max-w-4xl")}>
-              <div data-r63093b34={""} className={classes("card mb-4")}>
-                <div
-                  data-r63093b34={""}
-                  className={classes("flex items-center justify-between mb-4")}
-                >
-                  <h2
-                    data-r63093b34={""}
-                    className={classes("text-xl font-semibold")}
-                  >
-                    {"组织成员"}
-                  </h2>
-                  <ElButton
-                    data-r63093b34={""}
-                    type={"primary"}
-                    onClick={(_$event) => {
-                      _ctx.showInviteDialog = true;
-                    }}
-                  >
-                    <div
-                      data-r63093b34={""}
-                      className={classes("i-carbon-add mr-2")}
-                    ></div>
-                    {" 邀请成员 "}
-                  </ElButton>
+          <ElTabPane label="成员" name="members">
+            <section className="organization-member-section">
+              <div className="profile-section-heading">
+                <div>
+                  <h2>组织成员</h2>
+                  <p>{_ctx.members.length} 位成员</p>
                 </div>
-                {_ctx.loadingMembers ? (
-                  <div
-                    data-r63093b34={""}
-                    className={classes("text-center py-8")}
-                  >
-                    <ElSkeleton
-                      data-r63093b34={""}
-                      rows={3}
-                      animated={true}
-                    ></ElSkeleton>
-                  </div>
-                ) : (
-                  <div data-r63093b34={""} className={classes("space-y-2")}>
-                    <>
-                      {each(
-                        _ctx.members,
-                        (member, ___index) => (
-                          <div
-                            data-r63093b34={""}
-                            key={member.user}
-                            className={classes(
-                              "flex items-center justify-between p-4 border rounded hover:bg-page dark:hover:bg-page",
-                            )}
-                          >
-                            <div
-                              data-r63093b34={""}
-                              className={classes("flex items-center gap-3")}
-                            >
-                              <div
-                                data-r63093b34={""}
-                                className={classes(
-                                  "i-carbon-user-avatar text-2xl text-muted",
-                                )}
-                              ></div>
-                              <div data-r63093b34={""}>
-                                <RouterLink
-                                  data-r63093b34={""}
-                                  to={`/${member.user}`}
-                                  className={classes(
-                                    "font-medium text-accent dark:text-accent hover:underline",
-                                  )}
-                                >
-                                  {display(member.user)}
-                                </RouterLink>
-                                <div data-r63093b34={""}>
-                                  <ElTag
-                                    data-r63093b34={""}
-                                    size={"small"}
-                                    type={_ctx.getRoleType(member.role)}
-                                  >
-                                    {display(member.role)}
-                                  </ElTag>
-                                </div>
-                              </div>
-                            </div>
-                            <div
-                              data-r63093b34={""}
-                              className={classes("flex items-center gap-2")}
-                            >
-                              <ElSelect
-                                data-r63093b34={""}
-                                modelValue={member.role ?? undefined}
-                                onUpdateModelValue={($event) => {
-                                  member.role = $event;
-                                }}
-                                size={"small"}
-                                onChange={(_$event) => {
-                                  _ctx.updateMemberRole(
-                                    member.user,
-                                    member.role,
-                                  );
-                                }}
-                                disabled={member.role === "super-admin"}
-                              >
-                                <ElOption
-                                  data-r63093b34={""}
-                                  label={"Visitor"}
-                                  value={"visitor"}
-                                ></ElOption>
-                                <ElOption
-                                  data-r63093b34={""}
-                                  label={"成员"}
-                                  value={"member"}
-                                ></ElOption>
-                                <ElOption
-                                  data-r63093b34={""}
-                                  label={"Admin"}
-                                  value={"admin"}
-                                ></ElOption>
-                                {member.role === "super-admin" ? (
-                                  <ElOption
-                                    data-r63093b34={""}
-                                    label={"Super Admin"}
-                                    value={"super-admin"}
-                                    disabled={true}
-                                  ></ElOption>
-                                ) : null}
-                              </ElSelect>
-                              <ElButton
-                                data-r63093b34={""}
-                                type={"danger"}
-                                text={true}
-                                size={"small"}
-                                onClick={(_$event) => {
-                                  _ctx.removeMember(member.user);
-                                }}
-                                disabled={member.role === "super-admin"}
-                              >
-                                {" 移除 "}
-                              </ElButton>
-                            </div>
-                          </div>
-                        ),
-                        undefined,
-                      )}
-                    </>
-                  </div>
-                )}
+                <ElButton
+                  type="primary"
+                  onClick={() => {
+                    _ctx.showInviteDialog = true;
+                  }}
+                >
+                  邀请成员
+                </ElButton>
               </div>
-            </div>
+              {_ctx.loadingMembers ? (
+                <ElSkeleton rows={3} animated />
+              ) : (
+                <div className="organization-member-table-wrap">
+                  <table className="organization-member-table">
+                    <thead>
+                      <tr>
+                        <th>成员</th>
+                        <th>角色</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {_ctx.members.map((member) => (
+                        <tr key={member.user}>
+                          <td>
+                            <RouterLink to={"/" + member.user}>
+                              {member.user}
+                            </RouterLink>
+                          </td>
+                          <td>
+                            <ElSelect
+                              aria-label={member.user + " 的角色"}
+                              size="small"
+                              modelValue={member.role}
+                              disabled={member.role === "super-admin"}
+                              onUpdateModelValue={(value) => {
+                                member.role = value;
+                              }}
+                              onChange={() =>
+                                _ctx.updateMemberRole(member.user, member.role)
+                              }
+                            >
+                              {[
+                                ["visitor", "访客"],
+                                ["member", "成员"],
+                                ["admin", "管理员"],
+                                ["super-admin", "超级管理员"],
+                              ]
+                                .filter(
+                                  ([value]) =>
+                                    value !== "super-admin" ||
+                                    member.role === value,
+                                )
+                                .map(([value, label]) => (
+                                  <ElOption
+                                    key={value}
+                                    value={value}
+                                    label={label}
+                                  />
+                                ))}
+                            </ElSelect>
+                          </td>
+                          <td>
+                            <ElButton
+                              text
+                              size="small"
+                              disabled={member.role === "super-admin"}
+                              onClick={() => _ctx.removeMember(member.user)}
+                            >
+                              移除
+                            </ElButton>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {!_ctx.members.length && (
+                    <p className="organization-no-members">暂无成员</p>
+                  )}
+                </div>
+              )}
+            </section>
           </ElTabPane>
           <ElTabPane data-r63093b34={""} label={"邀请"} name={"invitations"}>
             <div data-r63093b34={""} className={classes("max-w-4xl")}>
@@ -1015,7 +898,7 @@ export default view(function Page_settings({
                 ></ElOption>
                 <ElOption
                   data-r63093b34={""}
-                  label={"Admin"}
+                  label={"管理员"}
                   value={"admin"}
                 ></ElOption>
               </ElSelect>
@@ -1115,7 +998,7 @@ export default view(function Page_settings({
                   </ElSelect>
                 </ElFormItem>
                 {_ctx.generatedLink ? (
-                  <ElFormItem data-r63093b34={""} label={"Invitation Link"}>
+                  <ElFormItem data-r63093b34={""} label={"邀请链接"}>
                     <ElInput
                       data-r63093b34={""}
                       value={_ctx.generatedLink}

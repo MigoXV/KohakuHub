@@ -1,13 +1,5 @@
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  withDefaults,
-  classes,
-  display,
-  each,
-} from "@shared/state";
+import { view, bindings, cell, derived, withDefaults } from "@shared/state";
+import { getLicenseName, getLanguageName } from "@/utils/metadata-helpers";
 import { RouterLink } from "@shared/router";
 export default view(function Page_SidebarRelationshipsCard({
   props: __props,
@@ -133,185 +125,97 @@ export default view(function Page_SidebarRelationshipsCard({
     },
   );
   return () => (
-    <>
-      {_ctx.hasContent ? (
-        <div data-r5cbf9ff6={""} className={classes("card")}>
-          <h3
-            data-r5cbf9ff6={""}
-            className={classes("font-semibold mb-3 text-ink dark:text-white")}
-          >
-            {" 关联关系 "}
-          </h3>
-          <div data-r5cbf9ff6={""} className={classes("space-y-3 text-sm")}>
-            <div data-r5cbf9ff6={""}>
-              <div
-                data-r5cbf9ff6={""}
-                className={classes("text-xs text-muted dark:text-muted mb-1")}
-              >
-                {"作者："}
-              </div>
-              <RouterLink
-                data-r5cbf9ff6={""}
-                to={_ctx.namespaceLink}
-                className={classes(
-                  "flex items-center gap-2 p-1.5 hover:bg-subtle dark:hover:bg-page rounded transition-colors",
-                )}
-              >
-                <div
-                  data-r5cbf9ff6={""}
-                  className={classes(
-                    "i-carbon-user-avatar text-base text-muted dark:text-muted flex-shrink-0",
-                  )}
-                ></div>
-                <span
-                  data-r5cbf9ff6={""}
-                  className={classes(
-                    "text-accent dark:text-accent hover:underline truncate",
-                  )}
-                >
-                  {display(_ctx.namespace)}
-                </span>
-              </RouterLink>
-            </div>
-            {_ctx.allBaseModels.length > 0 ? (
-              <div data-r5cbf9ff6={""}>
-                <div
-                  data-r5cbf9ff6={""}
-                  className={classes("text-xs text-muted dark:text-muted mb-1")}
-                >
-                  {" Base Model: "}
-                </div>
-                <div data-r5cbf9ff6={""} className={classes("space-y-1")}>
-                  <>
-                    {each(
-                      _ctx.visibleBaseModels,
-                      (model, ___index) => (
-                        <RouterLink
-                          data-r5cbf9ff6={""}
-                          key={model}
-                          to={`/models/${model}`}
-                          className={classes(
-                            "flex items-center gap-2 p-1.5 hover:bg-subtle dark:hover:bg-page rounded transition-colors group",
-                          )}
-                        >
-                          <div
-                            data-r5cbf9ff6={""}
-                            className={classes(
-                              "i-carbon-model text-base text-accent dark:text-accent flex-shrink-0",
-                            )}
-                          ></div>
-                          <span
-                            data-r5cbf9ff6={""}
-                            className={classes(
-                              "text-xs text-accent dark:text-accent group-hover:underline truncate",
-                            )}
-                          >
-                            {display(model)}
-                          </span>
-                        </RouterLink>
-                      ),
-                      undefined,
-                    )}
-                  </>
-                  {_ctx.hasMoreBaseModels ? (
-                    <button
-                      data-r5cbf9ff6={""}
-                      onClick={(_$event) => {
-                        _ctx.baseModelsExpanded = !_ctx.baseModelsExpanded;
-                      }}
-                      className={classes(
-                        "w-full py-1 text-xs text-muted dark:text-muted hover:text-accent dark:hover:text-accent hover:bg-subtle dark:hover:bg-page rounded transition-colors flex items-center justify-center gap-1",
-                      )}
-                    >
-                      {!_ctx.baseModelsExpanded ? (
-                        <span data-r5cbf9ff6={""}>
-                          {"Show "}
-                          {display(_ctx.remainingBaseModels)}
-                          {" more"}
-                        </span>
-                      ) : (
-                        <span data-r5cbf9ff6={""}>{"Show less"}</span>
-                      )}
-                      <div
-                        data-r5cbf9ff6={""}
-                        className={classes("text-xs")}
-                      ></div>
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
-            {_ctx.allDatasets.length > 0 ? (
-              <div data-r5cbf9ff6={""}>
-                <div
-                  data-r5cbf9ff6={""}
-                  className={classes("text-xs text-muted dark:text-muted mb-1")}
-                >
-                  {" 数据集 "}
-                </div>
-                <div data-r5cbf9ff6={""} className={classes("space-y-1")}>
-                  <>
-                    {each(
-                      _ctx.visibleDatasets,
-                      (dataset, ___index) => (
-                        <RouterLink
-                          data-r5cbf9ff6={""}
-                          key={dataset}
-                          to={`/datasets/${dataset}`}
-                          className={classes(
-                            "flex items-center gap-2 p-1.5 hover:bg-subtle dark:hover:bg-page rounded transition-colors group",
-                          )}
-                        >
-                          <div
-                            data-r5cbf9ff6={""}
-                            className={classes(
-                              "i-carbon-data-set text-base text-accent dark:text-accent flex-shrink-0",
-                            )}
-                          ></div>
-                          <span
-                            data-r5cbf9ff6={""}
-                            className={classes(
-                              "text-xs text-accent dark:text-accent group-hover:underline truncate",
-                            )}
-                          >
-                            {display(dataset)}
-                          </span>
-                        </RouterLink>
-                      ),
-                      undefined,
-                    )}
-                  </>
-                  {_ctx.hasMoreDatasets ? (
-                    <button
-                      data-r5cbf9ff6={""}
-                      onClick={(_$event) => {
-                        _ctx.datasetsExpanded = !_ctx.datasetsExpanded;
-                      }}
-                      className={classes(
-                        "w-full py-1 text-xs text-muted dark:text-muted hover:text-accent dark:hover:text-accent hover:bg-subtle dark:hover:bg-page rounded transition-colors flex items-center justify-center gap-1",
-                      )}
-                    >
-                      {!_ctx.datasetsExpanded ? (
-                        <span data-r5cbf9ff6={""}>
-                          {"Show "}
-                          {display(_ctx.remainingDatasets)}
-                          {" more"}
-                        </span>
-                      ) : (
-                        <span data-r5cbf9ff6={""}>{"Show less"}</span>
-                      )}
-                      <div
-                        data-r5cbf9ff6={""}
-                        className={classes("text-xs")}
-                      ></div>
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
+    <section className="repo-details">
+      <h3>仓库详情</h3>
+      <RouterLink to={_ctx.namespaceLink} className="repo-author">
+        <span className="repo-author-letter">
+          {_ctx.namespace?.slice(0, 1)}
+        </span>
+        <span>
+          <strong>{_ctx.namespace}</strong>
+          <small>作者</small>
+        </span>
+      </RouterLink>
+      <dl>
+        {_ctx.metadata.license && (
+          <div>
+            <dt>许可证</dt>
+            <dd>
+              {_ctx.metadata.license === "apache-2.0"
+                ? "Apache 2.0"
+                : getLicenseName(_ctx.metadata.license)}
+            </dd>
           </div>
-        </div>
-      ) : null}
-    </>
+        )}
+        {_ctx.metadata.library_name && (
+          <div>
+            <dt>框架</dt>
+            <dd>
+              {_ctx.metadata.library_name === "transformers"
+                ? "Transformers"
+                : _ctx.metadata.library_name}
+            </dd>
+          </div>
+        )}
+        {_ctx.metadata.language?.length > 0 && (
+          <div>
+            <dt>语言</dt>
+            <dd>
+              {[..._ctx.metadata.language]
+                .map(
+                  (lang) =>
+                    ({ en: "英语", zh: "中文", ja: "日语" })[lang] ||
+                    getLanguageName(lang),
+                )
+                .join("、")}
+            </dd>
+          </div>
+        )}
+        {_ctx.sha && (
+          <div>
+            <dt>提交</dt>
+            <dd>{_ctx.sha.slice(0, 7)}</dd>
+          </div>
+        )}
+      </dl>
+      {_ctx.allBaseModels.length > 0 && (
+        <section className="repo-relationship-section">
+          <h3>基础模型</h3>
+          {_ctx.visibleBaseModels.map((model) => (
+            <RouterLink key={model} to={"/models/" + model}>
+              {model}
+            </RouterLink>
+          ))}
+          {_ctx.hasMoreBaseModels && (
+            <button
+              onClick={() => {
+                _ctx.baseModelsExpanded = !_ctx.baseModelsExpanded;
+              }}
+            >
+              {_ctx.baseModelsExpanded ? "收起" : "显示更多"}
+            </button>
+          )}
+        </section>
+      )}
+      {_ctx.allDatasets.length > 0 && (
+        <section className="repo-relationship-section">
+          <h3>数据集</h3>
+          {_ctx.visibleDatasets.map((dataset) => (
+            <RouterLink key={dataset} to={"/datasets/" + dataset}>
+              {dataset}
+            </RouterLink>
+          ))}
+          {_ctx.hasMoreDatasets && (
+            <button
+              onClick={() => {
+                _ctx.datasetsExpanded = !_ctx.datasetsExpanded;
+              }}
+            >
+              {_ctx.datasetsExpanded ? "收起" : "显示更多"}
+            </button>
+          )}
+        </section>
+      )}
+    </section>
   );
 });

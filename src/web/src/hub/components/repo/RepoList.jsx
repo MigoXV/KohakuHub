@@ -51,26 +51,34 @@ export default view(function Page_RepoList({ props }) {
               className="repo-result"
             >
               <span className="repo-task-icon">
-                {icon ? (
-                  <DesignIcon name={icon} />
-                ) : (
-                  <span
-                    className={
-                      type === "dataset"
-                        ? "i-carbon-data-table"
-                        : type === "space"
-                          ? "i-carbon-application"
-                          : "i-carbon-model"
-                    }
-                    aria-hidden="true"
-                  />
-                )}
+                <span className="repo-generic-icon">
+                  <DesignIcon name="model" />
+                </span>
+                <span className="repo-pipeline-icon">
+                  {icon ? (
+                    <DesignIcon name={icon} />
+                  ) : (
+                    <span
+                      className={
+                        type === "dataset"
+                          ? "i-carbon-data-table"
+                          : type === "space"
+                            ? "i-carbon-application"
+                            : "i-carbon-model"
+                      }
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
               </span>
               <div className="repo-result-content">
                 <h3>
                   <span className="repo-namespace">
                     {namespace}
-                    <span className="repo-id-divider"> / </span>
+                    <span className="repo-id-divider">
+                      <span className="repo-id-desktop"> / </span>
+                      <span className="repo-id-mobile">/</span>
+                    </span>
                   </span>
                   {name.join("/") || repo.id}
                   {repo.private && (
@@ -87,6 +95,11 @@ export default view(function Page_RepoList({ props }) {
                 )}
                 <div className="repo-result-meta">
                   <span className="repo-tags">
+                    {type !== "model" && (
+                      <span className="repo-type-tag">
+                        {type === "dataset" ? "数据集" : "应用空间"}
+                      </span>
+                    )}
                     {tags.slice(0, 5).map((tag) => (
                       <span
                         className={
@@ -96,17 +109,36 @@ export default view(function Page_RepoList({ props }) {
                         }
                         key={tag}
                       >
-                        {taskLabels[tag] || tag}
+                        {tag in taskLabels ? (
+                          taskLabels[tag]
+                        ) : (
+                          <>
+                            <span className="repo-tag-desktop">{tag}</span>
+                            <span className="repo-tag-small">
+                              {tag.toLowerCase()}
+                            </span>
+                          </>
+                        )}
                       </span>
                     ))}
                   </span>
                   <span className="repo-result-counts">
                     <span>
-                      <DesignIcon name="resultDownload" />
+                      <span className="repo-stat-desktop">
+                        <DesignIcon name="resultDownload" />
+                      </span>
+                      <span className="repo-stat-mobile">
+                        <DesignIcon name="mobileDownload" />
+                      </span>
                       {Number(repo.downloads || 0).toLocaleString()}
                     </span>
                     <span>
-                      <DesignIcon name="resultLike" />
+                      <span className="repo-stat-desktop">
+                        <DesignIcon name="resultLike" />
+                      </span>
+                      <span className="repo-stat-mobile">
+                        <DesignIcon name="mobileLike" />
+                      </span>
                       {Number(repo.likes || 0).toLocaleString()}
                     </span>
                   </span>

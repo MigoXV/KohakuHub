@@ -1,12 +1,4 @@
-import {
-  view,
-  bindings,
-  derived,
-  withDefaults,
-  classes,
-  display,
-  each,
-} from "@shared/state";
+import { view, bindings, derived, withDefaults, classes, display, each } from "@shared/state";
 import { RouterLink } from "@shared/router";
 import * as UI from "@shared/ui";
 const { ElTag } = UI;
@@ -137,14 +129,14 @@ export default view(function Page_DetailedMetadataPanel({
               languages={_ctx.metadata.language}
             ></LanguageCard>
           ) : null}
-          {_ctx.repoType === "模型" &&
+          {_ctx.repoType === "model" &&
           (_ctx.metadata.library_name || _ctx.metadata.pipeline_tag) ? (
             <FrameworkCard
               data-r6f3807f2={""}
               metadata={_ctx.metadata}
             ></FrameworkCard>
           ) : null}
-          {_ctx.repoType === "模型" && _ctx.metadata.base_model ? (
+          {_ctx.repoType === "model" && _ctx.metadata.base_model ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
@@ -191,7 +183,7 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "模型" && _ctx.metadata.datasets ? (
+          {_ctx.repoType === "model" && _ctx.metadata.datasets ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
@@ -238,7 +230,7 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "数据集" && _ctx.metadata.task_categories ? (
+          {_ctx.repoType === "dataset" && _ctx.metadata.task_categories ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
@@ -273,7 +265,7 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "数据集" && _ctx.metadata.size_categories ? (
+          {_ctx.repoType === "dataset" && _ctx.metadata.size_categories ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
@@ -292,7 +284,7 @@ export default view(function Page_DetailedMetadataPanel({
               </ElTag>
             </div>
           ) : null}
-          {_ctx.repoType === "数据集" && _ctx.metadata.multilinguality ? (
+          {_ctx.repoType === "dataset" && _ctx.metadata.multilinguality ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
@@ -310,7 +302,7 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "数据集" && _ctx.metadata.annotations_creators ? (
+          {_ctx.repoType === "dataset" && _ctx.metadata.annotations_creators ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
@@ -340,7 +332,7 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "数据集" && _ctx.metadata.source_datasets ? (
+          {_ctx.repoType === "dataset" && _ctx.metadata.source_datasets ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
@@ -375,7 +367,7 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "模型" && _ctx.metadata.eval_results ? (
+          {_ctx.repoType === "model" && _ctx.metadata.eval_results ? (
             <MetricsCard
               data-r6f3807f2={""}
               results={_ctx.metadata.eval_results}

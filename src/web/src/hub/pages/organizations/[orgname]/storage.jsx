@@ -1,22 +1,6 @@
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  classes,
-  display,
-  each,
-} from "@shared/state";
+import { view, bindings, cell, derived, classes, display, each } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElBreadcrumb,
-  ElBreadcrumbItem,
-  ElButton,
-  ElIcon,
-  ElInput,
-  ElTag,
-  ElProgress,
-} = UI;
+const { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElIcon, ElInput, ElTag, ElProgress } = UI;
 import { quotaAPI } from "@/utils/api";
 import { ElMessage } from "@shared/ui";
 import dayjs from "dayjs";
@@ -74,7 +58,7 @@ export default view(function Page_storage({
     return (bytes / (1000 * 1000 * 1000)).toFixed(2) + " GB";
   }
   function formatDate(dateStr) {
-    if (!dateStr) return "Unknown";
+    if (!dateStr) return "未知";
     return dayjs(dateStr).fromNow();
   }
   function getRepoIcon(type) {

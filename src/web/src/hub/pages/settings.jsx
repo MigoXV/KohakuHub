@@ -5,8 +5,6 @@ import {
   derived,
   storeFields,
   classes,
-  display,
-  each,
 } from "@shared/state";
 import * as UI from "@shared/ui";
 const { ElTabs, ElTabPane, ElForm, ElFormItem, ElInput, ElButton } = UI;
@@ -582,324 +580,135 @@ export default view(function Page_settings({
               </aside>
             </div>
           </ElTabPane>
-          <ElTabPane
-            data-r337ef787={""}
-            label={"外部令牌"}
-            name={"external-tokens"}
-          >
-            <div data-r337ef787={""} className={classes("max-w-2xl")}>
-              <div data-r337ef787={""} className={classes("card mb-4")}>
-                <h2
-                  data-r337ef787={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {" 外部回退源令牌 "}
-                </h2>
-                <p
-                  data-r337ef787={""}
-                  className={classes("text-sm text-muted dark:text-muted mb-4")}
-                >
-                  {
-                    " Configure your own tokens for external fallback sources (e.g., HuggingFace). These tokens allow you to access private repositories from external sources. "
-                  }
-                </p>
-                <div data-r337ef787={""} className={classes("mb-4")}>
-                  <h3
-                    data-r337ef787={""}
-                    className={classes("text-md font-semibold mb-2")}
-                  >
-                    {"Available Sources"}
-                  </h3>
-                  {_ctx.availableSources.length === 0 ? (
-                    <div
-                      data-r337ef787={""}
-                      className={classes("text-sm text-muted")}
-                    >
-                      {" No fallback sources configured "}
-                    </div>
-                  ) : (
-                    <div data-r337ef787={""} className={classes("space-y-2")}>
-                      <>
-                        {each(
-                          _ctx.availableSources,
-                          (source, ___index) => (
-                            <div
-                              data-r337ef787={""}
-                              key={source.url}
-                              className={classes(
-                                "p-3 border border-line dark:border-line rounded",
-                              )}
-                            >
-                              <div
-                                data-r337ef787={""}
-                                className={classes(
-                                  "flex items-center justify-between",
-                                )}
-                              >
-                                <div data-r337ef787={""}>
-                                  <div
-                                    data-r337ef787={""}
-                                    className={classes("font-medium")}
-                                  >
-                                    {display(source.name)}
-                                  </div>
-                                  <div
-                                    data-r337ef787={""}
-                                    className={classes(
-                                      "text-sm text-muted dark:text-muted",
-                                    )}
-                                  >
-                                    {display(source.url)}
-                                  </div>
-                                </div>
-                                {!_ctx.hasTokenForSource(source.url) ? (
-                                  <ElButton
-                                    data-r337ef787={""}
-                                    size={"small"}
-                                    onClick={(_$event) => {
-                                      _ctx.startAddToken(source);
-                                    }}
-                                  >
-                                    {" 添加令牌 "}
-                                  </ElButton>
-                                ) : (
-                                  <ElButton
-                                    data-r337ef787={""}
-                                    size={"small"}
-                                    type={"warning"}
-                                    onClick={(_$event) => {
-                                      _ctx.startEditToken(source);
-                                    }}
-                                  >
-                                    {" Edit Token "}
-                                  </ElButton>
-                                )}
-                              </div>
-                            </div>
-                          ),
-                          undefined,
-                        )}
-                      </>
-                    </div>
-                  )}
-                </div>
-                {_ctx.externalTokens.length > 0 ? (
-                  <div data-r337ef787={""} className={classes("mt-4")}>
-                    <h3
-                      data-r337ef787={""}
-                      className={classes("text-md font-semibold mb-2")}
-                    >
-                      {"Your Configured Tokens"}
-                    </h3>
-                    <div data-r337ef787={""} className={classes("space-y-2")}>
-                      <>
-                        {each(
-                          _ctx.externalTokens,
-                          (token, index) => (
-                            <div
-                              data-r337ef787={""}
-                              key={index}
-                              className={classes(
-                                "flex items-center justify-between p-3 border border-line dark:border-line rounded",
-                              )}
-                            >
-                              <div
-                                data-r337ef787={""}
-                                className={classes("flex-1")}
-                              >
-                                <div
-                                  data-r337ef787={""}
-                                  className={classes("font-medium")}
-                                >
-                                  {display(_ctx.getSourceName(token.url))}
-                                </div>
-                                <div
-                                  data-r337ef787={""}
-                                  className={classes(
-                                    "text-sm text-muted dark:text-muted",
-                                  )}
-                                >
-                                  {display(token.url)}
-                                </div>
-                                <div
-                                  data-r337ef787={""}
-                                  className={classes(
-                                    "text-sm text-muted font-mono mt-1",
-                                  )}
-                                >
-                                  {display(
-                                    token.token
-                                      ? _ctx.maskToken(token.token)
-                                      : "***",
-                                  )}
-                                </div>
-                              </div>
-                              <div
-                                data-r337ef787={""}
-                                className={classes("flex gap-2")}
-                              >
-                                <ElButton
-                                  data-r337ef787={""}
-                                  size={"small"}
-                                  onClick={(_$event) => {
-                                    _ctx.startEditToken({
-                                      url: token.url,
-                                    });
-                                  }}
-                                >
-                                  {" 编辑 "}
-                                </ElButton>
-                                <ElButton
-                                  data-r337ef787={""}
-                                  size={"small"}
-                                  type={"danger"}
-                                  onClick={(_$event) => {
-                                    _ctx.handleDeleteExternalToken(token.url);
-                                  }}
-                                >
-                                  {" 删除 "}
-                                </ElButton>
-                              </div>
-                            </div>
-                          ),
-                          undefined,
-                        )}
-                      </>
-                    </div>
+          <ElTabPane label="外部令牌" name="external-tokens">
+            <section className="account-external-tokens">
+              <h2>外部回退源令牌</h2>
+              <p className="account-token-help">
+                使用你自己的令牌访问外部来源的私有仓库。
+              </p>
+              {!_ctx.availableSources.length && (
+                <p className="account-token-help">暂无可用的回退源。</p>
+              )}
+              {_ctx.availableSources.map((source) => (
+                <div key={source.url} className="account-token-row">
+                  <div>
+                    <strong>{source.name}</strong>
+                    <small>{source.url}</small>
                   </div>
-                ) : null}
-              </div>
-            </div>
-          </ElTabPane>
-          <ElTabPane data-r337ef787={""} label={"API 令牌"} name={"tokens"}>
-            <div data-r337ef787={""} className={classes("max-w-2xl")}>
-              <div data-r337ef787={""} className={classes("card mb-4")}>
-                <h2
-                  data-r337ef787={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"新建令牌"}
-                </h2>
-                <div data-r337ef787={""} className={classes("flex gap-2")}>
-                  <ElInput
-                    data-r337ef787={""}
-                    modelValue={_ctx.newTokenName ?? undefined}
-                    onUpdateModelValue={($event) => {
-                      _ctx.newTokenName = $event;
-                    }}
-                    placeholder={"Token name (e.g., my-laptop)"}
-                  ></ElInput>
                   <ElButton
-                    data-r337ef787={""}
-                    type={"primary"}
-                    onClick={_ctx.handleCreateToken}
+                    onClick={() =>
+                      _ctx.hasTokenForSource(source.url)
+                        ? _ctx.startEditToken(source)
+                        : _ctx.startAddToken(source)
+                    }
                   >
-                    {" 创建令牌 "}
+                    {_ctx.hasTokenForSource(source.url)
+                      ? "编辑令牌"
+                      : "添加令牌"}
                   </ElButton>
                 </div>
-              </div>
-              {_ctx.newToken ? (
-                <div
-                  data-r337ef787={""}
-                  className={classes("card mb-4 bg-page")}
-                >
-                  <h3
-                    data-r337ef787={""}
-                    className={classes("font-semibold mb-2")}
-                  >
-                    {"新令牌已创建"}
-                  </h3>
-                  <p
-                    data-r337ef787={""}
-                    className={classes("text-sm text-muted mb-2")}
-                  >
-                    {
-                      " Make sure to copy your token now. You won't be able to see it again! "
-                    }
-                  </p>
+              ))}
+              {!!_ctx.externalTokens.length && (
+                <section className="account-active-tokens">
+                  <h2>已配置的令牌</h2>
+                  {_ctx.externalTokens.map((token, index) => (
+                    <div key={index} className="account-token-row">
+                      <div>
+                        <strong>{_ctx.getSourceName(token.url)}</strong>
+                        <small>{token.url}</small>
+                        <code>
+                          {token.token ? _ctx.maskToken(token.token) : "***"}
+                        </code>
+                      </div>
+                      <div className="account-token-actions">
+                        <ElButton
+                          text
+                          onClick={() =>
+                            _ctx.startEditToken({ url: token.url })
+                          }
+                        >
+                          编辑
+                        </ElButton>
+                        <ElButton
+                          text
+                          onClick={() =>
+                            _ctx.handleDeleteExternalToken(token.url)
+                          }
+                        >
+                          删除
+                        </ElButton>
+                      </div>
+                    </div>
+                  ))}
+                </section>
+              )}
+            </section>
+          </ElTabPane>
+          <ElTabPane label="API 令牌" name="tokens">
+            <section className="account-api-tokens">
+              <h2>新建令牌</h2>
+              <div className="account-token-create">
+                <div className="account-token-name">
+                  <label htmlFor="api-token-name">令牌名称</label>
                   <ElInput
-                    data-r337ef787={""}
+                    id="api-token-name"
+                    aria-label="令牌名称"
+                    modelValue={_ctx.newTokenName}
+                    onUpdateModelValue={(value) => {
+                      _ctx.newTokenName = value;
+                    }}
+                    placeholder="例如：my-laptop"
+                  />
+                </div>
+                <ElButton type="primary" onClick={_ctx.handleCreateToken}>
+                  创建令牌
+                </ElButton>
+              </div>
+              {_ctx.newToken && (
+                <div className="account-created-token">
+                  <h3>新令牌已创建</h3>
+                  <p>请立即复制并保存令牌，此后将无法再次查看。</p>
+                  <ElInput
+                    aria-label="新 API 令牌"
                     value={_ctx.newToken}
-                    readonly={true}
-                    className={classes("font-mono")}
+                    readonly
                     slots={{
-                      append: (__slot) => (
-                        <>
-                          <ElButton
-                            data-r337ef787={""}
-                            onClick={_ctx.copyToken}
-                          >
-                            <div
-                              data-r337ef787={""}
-                              className={classes("i-carbon-copy")}
-                            ></div>
-                          </ElButton>
-                        </>
+                      append: () => (
+                        <ElButton
+                          aria-label="复制令牌"
+                          onClick={_ctx.copyToken}
+                        >
+                          复制
+                        </ElButton>
                       ),
                     }}
-                  ></ElInput>
+                  />
                 </div>
-              ) : null}
-              <div data-r337ef787={""} className={classes("card")}>
-                <h2
-                  data-r337ef787={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"有效令牌"}
-                </h2>
-                <div data-r337ef787={""} className={classes("space-y-2")}>
-                  <>
-                    {each(
-                      _ctx.tokens,
-                      (token, ___index) => (
-                        <div
-                          data-r337ef787={""}
-                          key={token.id}
-                          className={classes(
-                            "flex items-center justify-between p-3 border border-line rounded",
-                          )}
-                        >
-                          <div data-r337ef787={""}>
-                            <div
-                              data-r337ef787={""}
-                              className={classes("font-medium")}
-                            >
-                              {display(token.name)}
-                            </div>
-                            <div
-                              data-r337ef787={""}
-                              className={classes("text-sm text-muted")}
-                            >
-                              {" 创建时间 "}
-                              {display(_ctx.formatDate(token.created_at))}
-                            </div>
-                          </div>
-                          <ElButton
-                            data-r337ef787={""}
-                            type={"danger"}
-                            text={true}
-                            onClick={(_$event) => {
-                              _ctx.handleRevokeToken(token.id);
-                            }}
-                          >
-                            {" 撤销 "}
-                          </ElButton>
-                        </div>
-                      ),
-                      undefined,
-                    )}
-                  </>
-                  {!_ctx.tokens || _ctx.tokens.length === 0 ? (
-                    <div
-                      data-r337ef787={""}
-                      className={classes("text-center py-8 text-muted")}
-                    >
-                      {" No active tokens "}
+              )}
+              <section className="account-active-tokens">
+                <h2>有效令牌</h2>
+                {_ctx.tokens?.length ? (
+                  _ctx.tokens.map((token) => (
+                    <div key={token.id} className="account-token-row">
+                      <div>
+                        <strong>{token.name}</strong>
+                        <small>
+                          创建于 {_ctx.formatDate(token.created_at)}
+                        </small>
+                      </div>
+                      <ElButton
+                        text
+                        onClick={() => _ctx.handleRevokeToken(token.id)}
+                      >
+                        撤销
+                      </ElButton>
                     </div>
-                  ) : null}
-                </div>
-              </div>
-            </div>
+                  ))
+                ) : (
+                  <p className="account-token-help">暂无有效令牌</p>
+                )}
+              </section>
+            </section>
           </ElTabPane>
         </ElTabs>
       </div>

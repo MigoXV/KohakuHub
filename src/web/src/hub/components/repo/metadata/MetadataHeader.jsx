@@ -1,19 +1,7 @@
-import {
-  view,
-  bindings,
-  derived,
-  withDefaults,
-  classes,
-  display,
-  each,
-} from "@shared/state";
+import { view, bindings, derived, withDefaults, classes, display, each } from "@shared/state";
 import * as UI from "@shared/ui";
 const { ElTag } = UI;
-import {
-  getLicenseName,
-  getPipelineTagName,
-  getLanguageName,
-} from "@/utils/metadata-helpers";
+import { getLicenseName, getPipelineTagName, getLanguageName } from "@/utils/metadata-helpers";
 import "./MetadataHeader.css";
 export default view(function Page_MetadataHeader({
   props: __props,
@@ -188,7 +176,7 @@ export default view(function Page_MetadataHeader({
               {" more "}
             </ElTag>
           ) : null}
-          {_ctx.repoType === "模型" && _ctx.metadata.library_name ? (
+          {_ctx.repoType === "model" && _ctx.metadata.library_name ? (
             <ElTag data-rca03fa7f={""} type={"success"} size={"small"}>
               <div
                 data-rca03fa7f={""}
@@ -198,7 +186,7 @@ export default view(function Page_MetadataHeader({
               {display(_ctx.metadata.library_name)}
             </ElTag>
           ) : null}
-          {_ctx.repoType === "模型" && _ctx.pipelineTag ? (
+          {_ctx.repoType === "model" && _ctx.pipelineTag ? (
             <ElTag data-rca03fa7f={""} type={"warning"} size={"small"}>
               <div
                 data-rca03fa7f={""}
@@ -208,7 +196,7 @@ export default view(function Page_MetadataHeader({
               {display(_ctx.pipelineTag)}
             </ElTag>
           ) : null}
-          {_ctx.repoType === "数据集" && _ctx.sizeCategory ? (
+          {_ctx.repoType === "dataset" && _ctx.sizeCategory ? (
             <ElTag data-rca03fa7f={""} type={"danger"} size={"small"}>
               <div
                 data-rca03fa7f={""}
@@ -218,7 +206,7 @@ export default view(function Page_MetadataHeader({
               {display(_ctx.sizeCategory)}
             </ElTag>
           ) : null}
-          {_ctx.repoType === "数据集" ? (
+          {_ctx.repoType === "dataset" ? (
             <>
               {each(
                 _ctx.taskCategories,

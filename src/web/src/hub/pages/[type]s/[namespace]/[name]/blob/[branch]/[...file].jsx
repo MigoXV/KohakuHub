@@ -1,23 +1,6 @@
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  classes,
-  styleObject,
-  display,
-  each,
-} from "@shared/state";
+import { view, bindings, cell, derived, classes, styleObject, display, each } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElBreadcrumb,
-  ElBreadcrumbItem,
-  ElIcon,
-  ElButton,
-  ElTag,
-  ElRadioGroup,
-  ElRadioButton,
-} = UI;
+const { ElBreadcrumb, ElBreadcrumbItem, ElIcon, ElButton, ElTag, ElRadioGroup, ElRadioButton } = UI;
 import MarkdownViewer from "@/components/common/MarkdownViewer.jsx";
 import CodeViewer from "@/components/common/CodeViewer.jsx";
 import { copyToClipboard } from "@/utils/clipboard";
@@ -966,7 +949,7 @@ export default view(function Page_____file_({
                           {" 编辑 "}
                         </ElButton>
                       ) : null}
-                      {_ctx.markdownView === "源代码" ? (
+                      {_ctx.markdownView === "source" ? (
                         <ElButton
                           data-r31691f21={""}
                           size={"small"}
@@ -984,7 +967,7 @@ export default view(function Page_____file_({
                       ) : null}
                     </div>
                   </div>
-                  {_ctx.markdownView === "预览" ? (
+                  {_ctx.markdownView === "preview" ? (
                     <div data-r31691f21={""}>
                       <MarkdownViewer
                         data-r31691f21={""}
