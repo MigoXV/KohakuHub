@@ -18,23 +18,23 @@ test("real HTTP session survives a protected page reload", async ({
   });
   expect(response.ok()).toBeTruthy();
   await page.goto("/login");
-  await page.getByPlaceholder("Enter your username").fill(username);
-  await page.getByPlaceholder("Enter your password").fill("Testing-React-123");
+  await page.getByPlaceholder("请输入用户名").fill(username);
+  await page.getByPlaceholder("请输入密码").fill("Testing-React-123");
   await page
     .locator("main")
-    .getByRole("button", { name: "Login", exact: true })
+    .getByRole("button", { name: "登录", exact: true })
     .click();
   await expect(
-    page.locator("header").getByText(username, { exact: true }).first(),
+    page.locator("header").getByText("账户", { exact: true }).first(),
   ).toBeVisible();
   await page.goto("/settings");
   await expect(page).toHaveURL(/\/settings$/);
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Settings", exact: true }),
+    page.getByRole("heading", { name: "账户设置", exact: true }),
   ).toBeVisible();
   await expect(
-    page.locator("header").getByText(username, { exact: true }).first(),
+    page.locator("header").getByText("账户", { exact: true }).first(),
   ).toBeVisible();
   const me = await page.request.get("/api/auth/me");
   expect((await me.json()).username).toBe(username);

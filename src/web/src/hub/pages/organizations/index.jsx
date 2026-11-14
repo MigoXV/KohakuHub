@@ -1,13 +1,4 @@
-import {
-  view,
-  bindings,
-  cell,
-  derived,
-  classes,
-  styleObject,
-  display,
-  each,
-} from "@shared/state";
+import { view, bindings, cell, derived } from "@shared/state";
 import * as UI from "@shared/ui";
 const { ElButton, ElInput, ElSkeleton, ElTag } = UI;
 import { useAuthStore } from "@/stores/auth";
@@ -188,217 +179,62 @@ export default view(function Page_index({
     },
   );
   return () => (
-    <>
-      <div data-rec4c02d3={""} className={classes("container-main")}>
-        <div
-          data-rec4c02d3={""}
-          className={classes("flex items-center justify-between mb-6")}
-        >
-          <h1 data-rec4c02d3={""} className={classes("text-3xl font-bold")}>
-            {"Organizations"}
-          </h1>
-          {_ctx.authStore.isAuthenticated ? (
-            <ElButton
-              data-rec4c02d3={""}
-              type={"primary"}
-              onClick={(_$event) => {
-                _ctx.router.push("/organizations/new");
-              }}
-            >
-              <div
-                data-rec4c02d3={""}
-                className={classes("i-carbon-add mr-2")}
-              ></div>
-              {" Create Organization "}
-            </ElButton>
-          ) : null}
+    <div className="container-main organization-directory">
+      <div className="discovery-heading">
+        <div>
+          <h1>组织</h1>
+          <p>协作管理仓库与团队访问权限。</p>
         </div>
-        <div data-rec4c02d3={""} className={classes("card mb-6")}>
-          <ElInput
-            data-rec4c02d3={""}
-            modelValue={_ctx.searchQuery ?? undefined}
-            onUpdateModelValue={($event) => {
-              _ctx.searchQuery = $event;
-            }}
-            placeholder={"Search organizations..."}
-            clearable={true}
-            className={classes("max-w-md")}
-            slots={{
-              prefix: (__slot) => (
-                <>
-                  <div
-                    data-rec4c02d3={""}
-                    className={classes("i-carbon-search")}
-                  ></div>
-                </>
-              ),
-            }}
-          ></ElInput>
-        </div>
-        {_ctx.loading ? (
-          <div data-rec4c02d3={""} className={classes("text-center py-12")}>
-            <ElSkeleton
-              data-rec4c02d3={""}
-              rows={5}
-              animated={true}
-            ></ElSkeleton>
-          </div>
-        ) : _ctx.filteredOrganizations.length > 0 ? (
-          <div data-rec4c02d3={""}>
-            <div
-              data-rec4c02d3={""}
-              className={classes(
-                "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4",
-              )}
-            >
-              <>
-                {each(
-                  _ctx.filteredOrganizations,
-                  (org, ___index) => (
-                    <div
-                      data-rec4c02d3={""}
-                      key={org.name}
-                      className={classes(
-                        "card hover:shadow-lg transition-shadow cursor-pointer",
-                      )}
-                      onClick={(_$event) => {
-                        _ctx.goToOrganization(org.name);
-                      }}
-                    >
-                      <div
-                        data-rec4c02d3={""}
-                        className={classes("flex items-start gap-3 mb-3")}
-                      >
-                        <img
-                          data-rec4c02d3={""}
-                          src={`/api/organizations/${org.name}/avatar?t=${Date.now()}`}
-                          alt={`${org.name} avatar`}
-                          className={classes(
-                            "w-16 h-16 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600 flex-shrink-0",
-                          )}
-                          onError={(_$event) => {
-                            (e) => {
-                              e.target.style.display = "none";
-                              e.target.nextElementSibling.style.display =
-                                "flex";
-                            };
-                          }}
-                        />
-                        <div
-                          data-rec4c02d3={""}
-                          className={classes(
-                            "i-carbon-group text-4xl text-blue-500 flex-shrink-0",
-                          )}
-                          style={styleObject("display: none")}
-                        ></div>
-                        <div
-                          data-rec4c02d3={""}
-                          className={classes("flex-1 min-w-0")}
-                        >
-                          <h3
-                            data-rec4c02d3={""}
-                            className={classes(
-                              "text-lg font-semibold text-blue-600 dark:text-blue-400 truncate",
-                            )}
-                          >
-                            {display(org.name)}
-                          </h3>
-                          <p
-                            data-rec4c02d3={""}
-                            className={classes(
-                              "text-sm text-gray-600 dark:text-gray-400 mt-1",
-                            )}
-                            style={styleObject(
-                              "\n                  display: -webkit-box;\n                  line-clamp: 2;\n                  -webkit-line-clamp: 2;\n                  -webkit-box-orient: vertical;\n                  overflow: hidden;\n                ",
-                            )}
-                          >
-                            {display(org.description || "No description")}
-                          </p>
-                        </div>
-                      </div>
-                      <div
-                        data-rec4c02d3={""}
-                        className={classes(
-                          "flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-3 pt-3 border-t",
-                        )}
-                      >
-                        <div
-                          data-rec4c02d3={""}
-                          className={classes("flex items-center gap-1")}
-                        >
-                          <div
-                            data-rec4c02d3={""}
-                            className={classes("i-carbon-user-multiple")}
-                          ></div>
-                          <span data-rec4c02d3={""}>
-                            {display(org.memberCount || 0)}
-                            {" members"}
-                          </span>
-                        </div>
-                        <div
-                          data-rec4c02d3={""}
-                          className={classes("flex items-center gap-1")}
-                        >
-                          <div
-                            data-rec4c02d3={""}
-                            className={classes("i-carbon-data-base")}
-                          ></div>
-                          <span data-rec4c02d3={""}>
-                            {display(org.repoCount || 0)}
-                            {" repos"}
-                          </span>
-                        </div>
-                      </div>
-                      {org.role ? (
-                        <div data-rec4c02d3={""} className={classes("mt-2")}>
-                          <ElTag
-                            data-rec4c02d3={""}
-                            size={"small"}
-                            type={_ctx.getRoleType(org.role)}
-                          >
-                            {display(org.role)}
-                          </ElTag>
-                        </div>
-                      ) : null}
-                    </div>
-                  ),
-                  undefined,
-                )}
-              </>
-            </div>
-          </div>
-        ) : (
-          <div data-rec4c02d3={""} className={classes("text-center py-12")}>
-            <div
-              data-rec4c02d3={""}
-              className={classes(
-                "i-carbon-group text-6xl text-gray-400 mb-4 inline-block",
-              )}
-            ></div>
-            <p
-              data-rec4c02d3={""}
-              className={classes("text-gray-500 dark:text-gray-400 mb-4")}
-            >
-              {display(
-                _ctx.searchQuery
-                  ? "No organizations found"
-                  : "No organizations yet",
-              )}
-            </p>
-            {_ctx.authStore.isAuthenticated && !_ctx.searchQuery ? (
-              <ElButton
-                data-rec4c02d3={""}
-                type={"primary"}
-                onClick={(_$event) => {
-                  _ctx.router.push("/organizations/new");
-                }}
-              >
-                {" Create Your First Organization "}
-              </ElButton>
-            ) : null}
-          </div>
+        {_ctx.authStore.isAuthenticated && (
+          <ElButton
+            type="primary"
+            onClick={() => _ctx.router.push("/organizations/new")}
+          >
+            创建组织
+          </ElButton>
         )}
       </div>
-    </>
+      <ElInput
+        aria-label="搜索组织"
+        modelValue={_ctx.searchQuery}
+        onUpdateModelValue={(v) => {
+          _ctx.searchQuery = v;
+        }}
+        placeholder="搜索组织…"
+        clearable
+      />
+      <ElSkeleton loading={_ctx.loading} rows={4} animated>
+        {_ctx.filteredOrganizations.length ? (
+          _ctx.filteredOrganizations.map((org) => (
+            <button
+              key={org.name}
+              className="organization-row"
+              onClick={() => _ctx.goToOrganization(org.name)}
+            >
+              <div>
+                <h2>{org.name}</h2>
+                <p>{org.description}</p>
+                <small>
+                  {org.memberCount} 位成员 · {org.repoCount} 个仓库
+                </small>
+              </div>
+              <ElTag>
+                {{
+                  "super-admin": "超级管理员",
+                  admin: "管理员",
+                  member: "成员",
+                }[org.role] || org.role}
+              </ElTag>
+            </button>
+          ))
+        ) : (
+          <p className="directory-empty">
+            {_ctx.authStore.isAuthenticated
+              ? "暂无组织，创建一个组织开始协作。"
+              : "登录后查看你参与的组织。"}
+          </p>
+        )}
+      </ElSkeleton>
+    </div>
   );
 });

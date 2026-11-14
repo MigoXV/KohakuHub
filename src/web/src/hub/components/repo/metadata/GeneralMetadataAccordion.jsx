@@ -93,7 +93,7 @@ export default view(function Page_GeneralMetadataAccordion({
                   <div
                     data-rd1f03e36={""}
                     className={classes(
-                      "flex items-center gap-2 text-gray-900 dark:text-white",
+                      "flex items-center gap-2 text-ink dark:text-white",
                     )}
                   >
                     <div
@@ -127,7 +127,7 @@ export default view(function Page_GeneralMetadataAccordion({
                       <div
                         data-rd1f03e36={""}
                         className={classes(
-                          "text-xs text-gray-600 dark:text-gray-400 mb-1",
+                          "text-xs text-muted dark:text-muted mb-1",
                         )}
                       >
                         {display(_ctx.formatMetadataKey(key))}
@@ -138,14 +138,12 @@ export default view(function Page_GeneralMetadataAccordion({
                           <pre
                             data-rd1f03e36={""}
                             className={classes(
-                              "bg-gray-100 dark:bg-gray-800 p-2 rounded text-xs overflow-x-auto",
+                              "bg-subtle dark:bg-page p-2 rounded text-xs overflow-x-auto",
                             )}
                           >
                             <code
                               data-rd1f03e36={""}
-                              className={classes(
-                                "text-gray-900 dark:text-gray-100",
-                              )}
+                              className={classes("text-ink dark:text-ink")}
                             >
                               {display(_ctx.formatValue(value))}
                             </code>
@@ -154,9 +152,7 @@ export default view(function Page_GeneralMetadataAccordion({
                       ) : (
                         <div
                           data-rd1f03e36={""}
-                          className={classes(
-                            "ml-2 text-gray-900 dark:text-white",
-                          )}
+                          className={classes("ml-2 text-ink dark:text-white")}
                         >
                           {display(_ctx.formatValue(value))}
                         </div>

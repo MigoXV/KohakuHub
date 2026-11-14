@@ -1,3 +1,5 @@
+import { DesignIcon } from "@shared/DesignIcon";
+import "./RepoViewer.css";
 import {
   view,
   bindings,
@@ -114,9 +116,9 @@ export default view(function Page_RepoViewer({
   const activeTab = derived(() => props.tab);
   const repoTypeLabel = derived(() => {
     const labels = {
-      model: "Models",
-      dataset: "Datasets",
-      space: "Spaces",
+      model: "模型",
+      dataset: "数据集",
+      space: "应用空间",
     };
     return labels[props.repoType] || "Models";
   });
@@ -193,9 +195,9 @@ export default view(function Page_RepoViewer({
   // Methods
   function getIconClass(type) {
     const icons = {
-      model: "i-carbon-model text-blue-500",
-      dataset: "i-carbon-data-table text-green-500",
-      space: "i-carbon-application text-purple-500",
+      model: "i-carbon-model text-accent",
+      dataset: "i-carbon-data-table text-accent",
+      space: "i-carbon-application text-accent",
     };
     return icons[type] || icons.model;
   }
@@ -528,7 +530,7 @@ export default view(function Page_RepoViewer({
         props.name,
         currentBranch.value,
         {
-          message: "Create README.md",
+          message: "创建 README.md",
           files: [
             {
               path: "README.md",
@@ -582,10 +584,10 @@ export default view(function Page_RepoViewer({
     try {
       await ElMessageBox.confirm(
         `Are you sure you want to delete the folder "${folderName}" and all its contents? This action cannot be undone.`,
-        "Delete Folder",
+        "删除文件夹",
         {
-          confirmButtonText: "Delete",
-          cancelButtonText: "Cancel",
+          confirmButtonText: "删除",
+          cancelButtonText: "取消",
           type: "warning",
           confirmButtonClass: "el-button--danger",
         },
@@ -972,40 +974,21 @@ export default view(function Page_RepoViewer({
   );
   return () => (
     <>
-      <div data-rafe6623f={""} className={classes("container-main")}>
-        <ElBreadcrumb
-          data-rafe6623f={""}
-          separator={"/"}
-          className={classes("mb-6 text-gray-700 dark:text-gray-300")}
-        >
-          <ElBreadcrumbItem
-            data-rafe6623f={""}
-            to={{
-              path: "/",
-            }}
+      <div data-rafe6623f={""} className={classes("container-main repo-page")}>
+        <nav className="repo-location" aria-label="仓库位置">
+          <RouterLink to={"/" + _ctx.repoType + "s"}>
+            {_ctx.repoTypeLabel}
+          </RouterLink>
+          <span>/</span>
+          <RouterLink to={_ctx.namespaceLink}>{_ctx.namespace}</RouterLink>
+          <button
+            onClick={_ctx.copyRepoId}
+            aria-label="复制仓库 ID"
+            className="repo-copy-id"
           >
-            {"Home"}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-rafe6623f={""}
-            to={{
-              path: `/${_ctx.repoType}s`,
-            }}
-          >
-            {display(_ctx.repoTypeLabel)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-rafe6623f={""}
-            to={{
-              path: _ctx.namespaceLink,
-            }}
-          >
-            {display(_ctx.namespace)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem data-rafe6623f={""}>
-            {display(_ctx.name)}
-          </ElBreadcrumbItem>
-        </ElBreadcrumb>
+            <span className="i-carbon-copy" />
+          </button>
+        </nav>
         {_ctx.loading ? (
           <div data-rafe6623f={""} className={classes("text-center py-20")}>
             <ElIcon
@@ -1023,15 +1006,15 @@ export default view(function Page_RepoViewer({
           <div data-rafe6623f={""} className={classes("text-center py-20")}>
             <div
               data-rafe6623f={""}
-              className={classes("i-carbon-warning text-6xl text-red-500 mb-4")}
+              className={classes("i-carbon-warning text-6xl text-accent mb-4")}
             ></div>
             <h2
               data-rafe6623f={""}
               className={classes("text-2xl font-bold mb-2")}
             >
-              {"Repository Not Found"}
+              {"仓库不存在"}
             </h2>
-            <p data-rafe6623f={""} className={classes("text-gray-600 mb-4")}>
+            <p data-rafe6623f={""} className={classes("text-muted mb-4")}>
               {display(_ctx.error)}
             </p>
             <ElButton
@@ -1040,295 +1023,91 @@ export default view(function Page_RepoViewer({
                 _ctx.$router.back();
               }}
             >
-              {"Go Back"}
+              {"返回"}
             </ElButton>
           </div>
         ) : (
-          <div
-            data-rafe6623f={""}
-            className={classes(
-              _ctx.activeTab === "viewer"
-                ? ""
-                : "grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6",
-            )}
-          >
-            <main data-rafe6623f={""} className={classes("min-w-0")}>
-              {_ctx.activeTab !== "viewer" ? (
-                <div data-rafe6623f={""} className={classes("card mb-6")}>
-                  <div
-                    data-rafe6623f={""}
-                    className={classes(
-                      "flex flex-col sm:flex-row items-start justify-between gap-4 mb-4",
-                    )}
-                  >
-                    <div
-                      data-rafe6623f={""}
-                      className={classes("flex items-start gap-3")}
-                    >
-                      <div
-                        data-rafe6623f={""}
-                        className={classes(
-                          "text-3xl sm:text-4xl flex-shrink-0",
-                        )}
-                      ></div>
-                      <div data-rafe6623f={""} className={classes("min-w-0")}>
-                        <h1
-                          data-rafe6623f={""}
-                          className={classes(
-                            "text-xl sm:text-2xl lg:text-3xl font-bold break-words",
-                          )}
-                        >
-                          {display(_ctx.repoInfo?.id)}
-                        </h1>
-                        <div
-                          data-rafe6623f={""}
-                          className={classes("flex items-center gap-2 mt-1")}
-                        >
-                          <RouterLink
-                            data-rafe6623f={""}
-                            to={_ctx.namespaceLink}
-                            className={classes(
-                              "text-blue-600 dark:text-blue-400 hover:underline",
-                            )}
-                          >
-                            {display(_ctx.namespace)}
-                          </RouterLink>
-                          <span
-                            data-rafe6623f={""}
-                            className={classes(
-                              "text-gray-400 dark:text-gray-500",
-                            )}
-                          >
-                            {"/"}
-                          </span>
-                          <span
-                            data-rafe6623f={""}
-                            className={classes(
-                              "text-gray-700 dark:text-gray-300",
-                            )}
-                          >
-                            {display(_ctx.name)}
-                          </span>
-                          <button
-                            data-rafe6623f={""}
-                            onClick={_ctx.copyRepoId}
-                            className={classes(
-                              "ml-1 p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors",
-                            )}
-                            title={"Copy repository ID"}
-                          >
-                            <div
-                              data-rafe6623f={""}
-                              className={classes(
-                                "i-carbon-copy text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200",
-                              )}
-                            ></div>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      data-rafe6623f={""}
-                      className={classes("flex items-center gap-2 flex-wrap")}
-                    >
-                      {_ctx.repoInfo?.private ? (
-                        <ElTag data-rafe6623f={""} type={"warning"}>
-                          <div
-                            data-rafe6623f={""}
-                            className={classes(
-                              "i-carbon-locked inline-block mr-1",
-                            )}
-                          ></div>
-                          {" Private "}
-                        </ElTag>
-                      ) : (
-                        <ElTag data-rafe6623f={""} type={"success"}>
-                          <div
-                            data-rafe6623f={""}
-                            className={classes(
-                              "i-carbon-unlocked inline-block mr-1",
-                            )}
-                          ></div>
-                          {" Public "}
-                        </ElTag>
-                      )}
-                      {_ctx.isExternalRepo ? (
-                        <ElTag data-rafe6623f={""} type={"info"}>
-                          <div
-                            data-rafe6623f={""}
-                            className={classes(
-                              "i-carbon-cloud inline-block mr-1",
-                            )}
-                          ></div>
-
-                          {display(_ctx.repoInfo._source)}
-                        </ElTag>
-                      ) : null}
-                      {_ctx.isExternalRepo && _ctx.repoInfo._source_url ? (
-                        <ElButton
-                          data-rafe6623f={""}
-                          size={"small"}
-                          type={"primary"}
-                          plain={true}
-                          onClick={_ctx.openExternalRepo}
-                        >
-                          <div
-                            data-rafe6623f={""}
-                            className={classes(
-                              "i-carbon-launch inline-block mr-1",
-                            )}
-                          ></div>
-                          {" View on "}
-                          {display(_ctx.repoInfo._source)}
-                        </ElButton>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div
-                    data-rafe6623f={""}
-                    className={classes(
-                      "flex flex-wrap items-center gap-3 sm:gap-6 text-xs sm:text-sm text-gray-600 dark:text-gray-400",
-                    )}
-                  >
-                    <div
-                      data-rafe6623f={""}
-                      className={classes("flex items-center gap-1")}
-                    >
-                      <div
-                        data-rafe6623f={""}
-                        className={classes("i-carbon-download")}
-                      ></div>
-                      <span data-rafe6623f={""}>
-                        {display(_ctx.repoInfo?.downloads || 0)}
-                        {" downloads"}
-                      </span>
-                    </div>
-                    {_ctx.authStore.isAuthenticated ? (
-                      <button
-                        data-rafe6623f={""}
-                        onClick={_ctx.toggleLike}
-                        className={classes([
-                          "flex items-center gap-1 transition-all hover:scale-105",
-                          _ctx.isLiked
-                            ? "text-red-500 dark:text-red-400"
-                            : "text-gray-600 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400",
-                        ])}
-                        disabled={_ctx.likingInProgress}
-                      >
-                        <div
-                          data-rafe6623f={""}
-                          className={classes(
-                            _ctx.isLiked
-                              ? "i-carbon-favorite-filled"
-                              : "i-carbon-favorite",
-                          )}
-                        ></div>
-                        <span data-rafe6623f={""}>
-                          {display(_ctx.likesCount)}
-                        </span>
-                      </button>
-                    ) : (
-                      <div
-                        data-rafe6623f={""}
-                        className={classes("flex items-center gap-1")}
-                      >
-                        <div
-                          data-rafe6623f={""}
-                          className={classes("i-carbon-favorite")}
-                        ></div>
-                        <span data-rafe6623f={""}>
-                          {display(_ctx.likesCount)}
-                        </span>
-                      </div>
-                    )}
-                    <div
-                      data-rafe6623f={""}
-                      className={classes("flex items-center gap-1")}
-                    >
-                      <div
-                        data-rafe6623f={""}
-                        className={classes("i-carbon-calendar")}
-                      ></div>
-                      <span data-rafe6623f={""}>
-                        {"Updated "}
-                        {display(_ctx.formatDate(_ctx.repoInfo?.lastModified))}
-                      </span>
-                    </div>
-                  </div>
-                  <div
-                    data-rafe6623f={""}
-                    className={classes("flex flex-col sm:flex-row gap-1 mt-4")}
-                  >
-                    <ElButton
-                      data-rafe6623f={""}
-                      type={"primary"}
-                      onClick={(_$event) => {
-                        _ctx.showCloneDialog = true;
-                      }}
-                      size={"small"}
-                      className={classes("w-full sm:w-auto m-0 sm:m-1")}
-                    >
-                      <div
-                        data-rafe6623f={""}
-                        className={classes(
-                          "i-carbon-download inline-block mr-1",
-                        )}
-                      ></div>
-                      {" Clone "}
-                    </ElButton>
-                    <div
-                      data-rafe6623f={""}
-                      className={classes("w-0 h-0 p-0 m-0")}
-                    ></div>
-                    <ElButton
-                      data-rafe6623f={""}
-                      onClick={_ctx.downloadRepo}
-                      size={"small"}
-                      className={classes("w-full sm:w-auto m-0 sm:m-1")}
-                      plain={true}
-                    >
-                      <div
-                        data-rafe6623f={""}
-                        className={classes(
-                          "i-carbon-document-download inline-block mr-1",
-                        )}
-                      ></div>
-                      {" Download "}
-                    </ElButton>
-                    <div
-                      data-rafe6623f={""}
-                      className={classes("w-0 h-0 p-0 m-0")}
-                    ></div>
-                    {_ctx.isOwner ? (
-                      <ElButton
-                        data-rafe6623f={""}
-                        onClick={_ctx.navigateToSettings}
-                        size={"small"}
-                        className={classes("w-full sm:w-auto m-0 sm:m-1")}
-                        plain={true}
-                      >
-                        <div
-                          data-rafe6623f={""}
-                          className={classes(
-                            "i-carbon-settings inline-block mr-1",
-                          )}
-                        ></div>
-                        {" Settings "}
-                      </ElButton>
-                    ) : null}
-                  </div>
+          <div className="repo-workspace">
+            <div className="repo-identity">
+              <div>
+                <div className="repo-name-line">
+                  <h1>{_ctx.name}</h1>
+                  <span className="repo-visibility-label">
+                    {_ctx.repoInfo?.private ? "私有" : "公开"}
+                  </span>
+                  {_ctx.isExternalRepo && (
+                    <ElTag>{_ctx.repoInfo._source}</ElTag>
+                  )}
                 </div>
-              ) : null}
-              {_ctx.hasMetadataHeader && _ctx.activeTab !== "viewer" ? (
-                <MetadataHeader
-                  data-rafe6623f={""}
-                  metadata={_ctx.readmeMetadata}
-                  repoType={_ctx.repoType}
-                  onNavigateToMetadata={(_$event) => {
-                    _ctx.navigateToTab("metadata");
+                <div className="repo-activity">
+                  {_ctx.readmeMetadata?.pipeline_tag && (
+                    <ElTag>
+                      {{
+                        "text-generation": "文本生成",
+                        "feature-extraction": "特征提取",
+                        "image-classification": "图像分类",
+                      }[_ctx.readmeMetadata.pipeline_tag] ||
+                        _ctx.readmeMetadata.pipeline_tag}
+                    </ElTag>
+                  )}
+                  <span>
+                    <DesignIcon name="download" />
+                    {Number(
+                      _ctx.repoInfo?.downloads || 0,
+                    ).toLocaleString()}{" "}
+                    次下载
+                  </span>
+                  <button
+                    disabled={
+                      _ctx.likingInProgress || !_ctx.authStore.isAuthenticated
+                    }
+                    onClick={_ctx.toggleLike}
+                    className="repo-like"
+                    aria-label={_ctx.isLiked ? "取消喜欢" : "喜欢仓库"}
+                    aria-pressed={_ctx.isLiked}
+                  >
+                    <span
+                      className={
+                        _ctx.isLiked
+                          ? "i-carbon-favorite-filled"
+                          : "i-carbon-favorite"
+                      }
+                    />
+                    {_ctx.likesCount}
+                  </button>
+                  <span>
+                    {_ctx.repoInfo?.lastModified
+                      ? _ctx.formatDate(_ctx.repoInfo.lastModified) + "更新"
+                      : ""}
+                  </span>
+                </div>
+              </div>
+              <div className="repo-identity-actions">
+                <ElButton
+                  type="primary"
+                  onClick={() => {
+                    _ctx.showCloneDialog = true;
                   }}
-                ></MetadataHeader>
-              ) : null}
+                >
+                  <DesignIcon name="clone" />
+                  克隆
+                </ElButton>
+                <ElButton onClick={_ctx.downloadRepo}>
+                  <span className="i-carbon-document-download" />
+                  下载
+                </ElButton>
+                {_ctx.isOwner && (
+                  <ElButton onClick={_ctx.navigateToSettings}>
+                    <span className="i-carbon-settings" />
+                    设置
+                  </ElButton>
+                )}
+                {_ctx.isExternalRepo && _ctx.repoInfo._source_url && (
+                  <ElButton onClick={_ctx.openExternalRepo}>查看来源</ElButton>
+                )}
+              </div>
+            </div>
+            <div className="repo-tabs">
               <div
                 data-rafe6623f={""}
                 className={classes(
@@ -1338,7 +1117,7 @@ export default view(function Page_RepoViewer({
                 <div
                   data-rafe6623f={""}
                   className={classes(
-                    "flex gap-1 border-b border-gray-200 dark:border-gray-700 min-w-max sm:min-w-0",
+                    "flex gap-1 border-b border-line dark:border-line min-w-max sm:min-w-0",
                   )}
                 >
                   <button
@@ -1346,19 +1125,19 @@ export default view(function Page_RepoViewer({
                     className={classes([
                       "px-4 py-2 font-medium transition-colors",
                       _ctx.activeTab === "card"
-                        ? "border-b-2 border-blue-500 text-blue-600 dark:text-blue-400"
-                        : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200",
+                        ? "border-b-2 border-emphasis text-accent dark:text-accent"
+                        : "text-muted dark:text-muted hover:text-ink dark:hover:text-ink",
                     ])}
                     onClick={(_$event) => {
                       _ctx.navigateToTab("card");
                     }}
                   >
                     {display(
-                      _ctx.repoType === "model"
-                        ? "Model Card"
-                        : _ctx.repoType === "dataset"
-                          ? "Dataset Card"
-                          : "App",
+                      _ctx.repoType === "模型"
+                        ? "模型说明"
+                        : _ctx.repoType === "数据集"
+                          ? "数据集说明"
+                          : "应用",
                     )}
                   </button>
                   <button
@@ -1366,22 +1145,22 @@ export default view(function Page_RepoViewer({
                     className={classes([
                       "px-4 py-2 font-medium transition-colors",
                       _ctx.activeTab === "files"
-                        ? "border-b-2 border-blue-500 text-blue-600 dark:text-blue-400"
-                        : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200",
+                        ? "border-b-2 border-emphasis text-accent dark:text-accent"
+                        : "text-muted dark:text-muted hover:text-ink dark:hover:text-ink",
                     ])}
                     onClick={(_$event) => {
                       _ctx.navigateToTab("files");
                     }}
                   >
-                    {" Files "}
+                    {" 文件 "}
                   </button>
                   <button
                     data-rafe6623f={""}
                     className={classes([
                       "px-4 py-2 font-medium transition-colors",
                       _ctx.activeTab === "commits"
-                        ? "border-b-2 border-blue-500 text-blue-600 dark:text-blue-400"
-                        : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200",
+                        ? "border-b-2 border-emphasis text-accent dark:text-accent"
+                        : "text-muted dark:text-muted hover:text-ink dark:hover:text-ink",
                       _ctx.isExternalRepo
                         ? "opacity-50 cursor-not-allowed"
                         : "",
@@ -1396,30 +1175,30 @@ export default view(function Page_RepoViewer({
                         : ""
                     }
                   >
-                    {" Commits "}
+                    {" 提交 "}
                   </button>
                   <button
                     data-rafe6623f={""}
                     className={classes([
                       "px-4 py-2 font-medium transition-colors",
                       _ctx.activeTab === "metadata"
-                        ? "border-b-2 border-blue-500 text-blue-600 dark:text-blue-400"
-                        : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200",
+                        ? "border-b-2 border-emphasis text-accent dark:text-accent"
+                        : "text-muted dark:text-muted hover:text-ink dark:hover:text-ink",
                     ])}
                     onClick={(_$event) => {
                       _ctx.navigateToTab("metadata");
                     }}
                   >
-                    {" Metadata "}
+                    {" 元数据 "}
                   </button>
-                  {_ctx.repoType === "dataset" ? (
+                  {_ctx.repoType === "数据集" ? (
                     <button
                       data-rafe6623f={""}
                       className={classes([
                         "px-4 py-2 font-medium transition-colors",
                         _ctx.activeTab === "viewer"
-                          ? "border-b-2 border-blue-500 text-blue-600 dark:text-blue-400"
-                          : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200",
+                          ? "border-b-2 border-emphasis text-accent dark:text-accent"
+                          : "text-muted dark:text-muted hover:text-ink dark:hover:text-ink",
                       ])}
                       onClick={(_$event) => {
                         _ctx.navigateToTab("viewer");
@@ -1431,458 +1210,30 @@ export default view(function Page_RepoViewer({
                           "i-carbon-data-table inline-block mr-1",
                         )}
                       ></div>
-                      {" Viewer "}
+                      {" 数据预览 "}
                     </button>
                   ) : null}
                 </div>
               </div>
-              {_ctx.activeTab === "card" ? (
-                <div
-                  data-rafe6623f={""}
-                  className={classes("card overflow-hidden")}
-                >
+            </div>
+            <div
+              className={
+                _ctx.activeTab === "viewer"
+                  ? "repo-body repo-body-wide"
+                  : "repo-body"
+              }
+            >
+              <main className="repo-reading-surface">
+                {_ctx.activeTab === "card" ? (
                   <div
                     data-rafe6623f={""}
-                    className={classes("max-w-full overflow-x-auto")}
-                  >
-                    {_ctx.readmeLoading ? (
-                      <div
-                        data-rafe6623f={""}
-                        className={classes("text-center py-12")}
-                      >
-                        <ElIcon
-                          data-rafe6623f={""}
-                          className={classes("is-loading")}
-                          size={40}
-                        >
-                          <div
-                            data-rafe6623f={""}
-                            className={classes("i-carbon-loading")}
-                          ></div>
-                        </ElIcon>
-                        <p
-                          data-rafe6623f={""}
-                          className={classes(
-                            "mt-4 text-gray-500 dark:text-gray-400",
-                          )}
-                        >
-                          {" Loading README... "}
-                        </p>
-                      </div>
-                    ) : _ctx.readmeContent ? (
-                      <div data-rafe6623f={""}>
-                        <MarkdownViewer
-                          data-rafe6623f={""}
-                          content={_ctx.readmeContent}
-                          repoType={_ctx.repoType}
-                          namespace={_ctx.namespace}
-                          name={_ctx.name}
-                          branch={_ctx.currentBranch}
-                        ></MarkdownViewer>
-                      </div>
-                    ) : (
-                      <div
-                        data-rafe6623f={""}
-                        className={classes(
-                          "text-center py-12 text-gray-500 dark:text-gray-400",
-                        )}
-                      >
-                        <div
-                          data-rafe6623f={""}
-                          className={classes(
-                            "i-carbon-document-blank text-6xl mb-4 inline-block",
-                          )}
-                        ></div>
-                        <p data-rafe6623f={""}>{"No README.md found"}</p>
-                        {_ctx.isOwner ? (
-                          <ElButton
-                            data-rafe6623f={""}
-                            className={classes("mt-4")}
-                            type={"primary"}
-                            onClick={_ctx.createReadme}
-                          >
-                            {" Create README.md "}
-                          </ElButton>
-                        ) : null}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : null}
-              {_ctx.activeTab === "metadata" ? (
-                <div data-rafe6623f={""}>
-                  {_ctx.hasDetailedMetadata ? (
-                    <DetailedMetadataPanel
-                      data-rafe6623f={""}
-                      metadata={_ctx.readmeMetadata}
-                      repoType={_ctx.repoType}
-                    ></DetailedMetadataPanel>
-                  ) : (
-                    <div
-                      data-rafe6623f={""}
-                      className={classes(
-                        "card text-center py-12 text-gray-500 dark:text-gray-400",
-                      )}
-                    >
-                      <div
-                        data-rafe6623f={""}
-                        className={classes(
-                          "i-carbon-information text-6xl mb-4 inline-block",
-                        )}
-                      ></div>
-                      <p data-rafe6623f={""}>
-                        {"No metadata found in README.md"}
-                      </p>
-                      <p
-                        data-rafe6623f={""}
-                        className={classes("text-sm mt-2")}
-                      >
-                        {
-                          " Add YAML frontmatter to README.md to display metadata "
-                        }
-                      </p>
-                    </div>
-                  )}
-                </div>
-              ) : null}
-              {_ctx.activeTab === "viewer" && _ctx.repoType === "dataset" ? (
-                <div data-rafe6623f={""}>
-                  <DatasetViewerTab
-                    data-rafe6623f={""}
-                    repoType={_ctx.repoType}
-                    namespace={_ctx.namespace}
-                    name={_ctx.name}
-                    branch={_ctx.currentBranch}
-                    files={_ctx.fileTree}
-                  ></DatasetViewerTab>
-                </div>
-              ) : null}
-              {_ctx.activeTab === "files" ? (
-                <div data-rafe6623f={""} className={classes("card")}>
-                  <div
-                    data-rafe6623f={""}
-                    className={classes(
-                      "mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3",
-                    )}
+                    className={classes("card overflow-hidden")}
                   >
                     <div
                       data-rafe6623f={""}
-                      className={classes("flex items-center gap-2")}
+                      className={classes("max-w-full overflow-x-auto")}
                     >
-                      <ElSelect
-                        data-rafe6623f={""}
-                        modelValue={_ctx.currentBranch ?? undefined}
-                        onUpdateModelValue={($event) => {
-                          _ctx.currentBranch = $event;
-                        }}
-                        size={"small"}
-                        className={classes("w-full sm:w-37")}
-                        onChange={_ctx.handleBranchChange}
-                      >
-                        <ElOption
-                          data-rafe6623f={""}
-                          label={"main"}
-                          value={"main"}
-                        ></ElOption>
-                      </ElSelect>
-                      <span
-                        data-rafe6623f={""}
-                        className={classes(
-                          "text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap",
-                        )}
-                      >
-                        {display(_ctx.fileTree.length)}
-
-                        {display(_ctx.fileTree.length === 1 ? "file" : "files")}
-                      </span>
-                    </div>
-                    <div
-                      data-rafe6623f={""}
-                      className={classes(
-                        "flex flex-col sm:flex-row items-stretch sm:items-center gap-2",
-                      )}
-                    >
-                      {_ctx.isOwner ? (
-                        <ElButton
-                          data-rafe6623f={""}
-                          size={"small"}
-                          type={"primary"}
-                          onClick={_ctx.navigateToUpload}
-                          className={classes("w-full sm:w-auto")}
-                        >
-                          <div
-                            data-rafe6623f={""}
-                            className={classes(
-                              "i-carbon-cloud-upload inline-block mr-1",
-                            )}
-                          ></div>
-                          {" Upload Files "}
-                        </ElButton>
-                      ) : null}
-                      <ElInput
-                        data-rafe6623f={""}
-                        modelValue={_ctx.fileSearchQuery ?? undefined}
-                        onUpdateModelValue={($event) => {
-                          _ctx.fileSearchQuery = $event;
-                        }}
-                        placeholder={"Search files..."}
-                        size={"small"}
-                        className={classes("w-full sm:w-50")}
-                        clearable={true}
-                        slots={{
-                          prefix: (__slot) => (
-                            <>
-                              <div
-                                data-rafe6623f={""}
-                                className={classes("i-carbon-search")}
-                              ></div>
-                            </>
-                          ),
-                        }}
-                      ></ElInput>
-                    </div>
-                  </div>
-                  {_ctx.currentPath ? (
-                    <div data-rafe6623f={""} className={classes("mb-3")}>
-                      <div
-                        data-rafe6623f={""}
-                        className={classes("flex items-center justify-between")}
-                      >
-                        <ElBreadcrumb
-                          data-rafe6623f={""}
-                          separator={"/"}
-                          className={classes(
-                            "text-sm text-gray-700 dark:text-gray-300",
-                          )}
-                        >
-                          <ElBreadcrumbItem data-rafe6623f={""}>
-                            <RouterLink
-                              data-rafe6623f={""}
-                              to={`/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}/tree/${_ctx.currentBranch}`}
-                              className={classes(
-                                "text-blue-600 dark:text-blue-400 hover:underline",
-                              )}
-                            >
-                              {" root "}
-                            </RouterLink>
-                          </ElBreadcrumbItem>
-                          <>
-                            {each(
-                              _ctx.pathSegments,
-                              (segment, idx) => (
-                                <ElBreadcrumbItem data-rafe6623f={""} key={idx}>
-                                  <RouterLink
-                                    data-rafe6623f={""}
-                                    to={`/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}/tree/${_ctx.currentBranch}/${_ctx.pathSegments.slice(0, idx + 1).join("/")}`}
-                                    className={classes(
-                                      "text-blue-600 dark:text-blue-400 hover:underline",
-                                    )}
-                                  >
-                                    {display(segment)}
-                                  </RouterLink>
-                                </ElBreadcrumbItem>
-                              ),
-                              undefined,
-                            )}
-                          </>
-                        </ElBreadcrumb>
-                        {_ctx.isOwner ? (
-                          <ElButton
-                            data-rafe6623f={""}
-                            onClick={_ctx.confirmDeleteFolder}
-                            type={"danger"}
-                            size={"small"}
-                            loading={_ctx.deletingFolder}
-                          >
-                            <div
-                              data-rafe6623f={""}
-                              className={classes(
-                                "i-carbon-trash-can inline-block mr-1",
-                              )}
-                            ></div>
-                            {" Delete Folder "}
-                          </ElButton>
-                        ) : null}
-                      </div>
-                    </div>
-                  ) : null}
-                  <div
-                    data-rafe6623f={""}
-                    className={classes(
-                      "divide-y divide-gray-200 dark:divide-gray-700",
-                    )}
-                  >
-                    {_ctx.filesLoading ? (
-                      <div
-                        data-rafe6623f={""}
-                        className={classes("py-12 text-center")}
-                      >
-                        <ElIcon
-                          data-rafe6623f={""}
-                          className={classes("is-loading")}
-                          size={40}
-                        >
-                          <div
-                            data-rafe6623f={""}
-                            className={classes("i-carbon-loading")}
-                          ></div>
-                        </ElIcon>
-                        <p
-                          data-rafe6623f={""}
-                          className={classes(
-                            "mt-4 text-gray-500 dark:text-gray-400",
-                          )}
-                        >
-                          {" Loading files... "}
-                        </p>
-                      </div>
-                    ) : (
-                      <>
-                        <div
-                          data-rafe6623f={""}
-                          className={classes(
-                            "hidden md:grid md:grid-cols-[auto_1fr_120px_150px] gap-3 py-2 px-2 text-sm font-medium text-gray-600 dark:text-gray-400 border-b",
-                          )}
-                        >
-                          <div data-rafe6623f={""}></div>
-                          <div data-rafe6623f={""}>{"Name"}</div>
-                          <div
-                            data-rafe6623f={""}
-                            className={classes("text-right")}
-                          >
-                            {"Size"}
-                          </div>
-                          <div
-                            data-rafe6623f={""}
-                            className={classes("text-right")}
-                          >
-                            {"Last Modified"}
-                          </div>
-                        </div>
-                        <>
-                          {each(
-                            _ctx.filteredFiles,
-                            (file, ___index) => (
-                              <div
-                                data-rafe6623f={""}
-                                key={file.path}
-                                className={classes(
-                                  "py-3 grid grid-cols-[auto_1fr_auto] md:grid-cols-[auto_1fr_120px_150px] gap-3 items-center hover:bg-gray-50 dark:hover:bg-gray-700 px-2 cursor-pointer transition-colors",
-                                )}
-                                onClick={(_$event) => {
-                                  _ctx.handleFileClick(file);
-                                }}
-                              >
-                                <div
-                                  data-rafe6623f={""}
-                                  className={classes("text-xl flex-shrink-0")}
-                                ></div>
-                                <div
-                                  data-rafe6623f={""}
-                                  className={classes("min-w-0")}
-                                >
-                                  <div
-                                    data-rafe6623f={""}
-                                    className={classes("font-medium truncate")}
-                                  >
-                                    {display(_ctx.getFileName(file.path))}
-                                  </div>
-                                </div>
-                                <div
-                                  data-rafe6623f={""}
-                                  className={classes(
-                                    "text-sm text-gray-500 dark:text-gray-400 text-right",
-                                  )}
-                                >
-                                  {display(_ctx.formatSize(file.size))}
-                                </div>
-                                <div
-                                  data-rafe6623f={""}
-                                  className={classes(
-                                    "hidden md:block text-sm text-gray-500 dark:text-gray-400 text-right",
-                                  )}
-                                >
-                                  {display(
-                                    _ctx.formatLastModified(file.lastModified),
-                                  )}
-                                </div>
-                              </div>
-                            ),
-                            undefined,
-                          )}
-                        </>
-                        {_ctx.filteredFiles.length === 0 ? (
-                          <div
-                            data-rafe6623f={""}
-                            className={classes(
-                              "py-12 text-center text-gray-500 dark:text-gray-400",
-                            )}
-                          >
-                            <div
-                              data-rafe6623f={""}
-                              className={classes(
-                                "i-carbon-document-blank text-6xl mb-4 inline-block",
-                              )}
-                            ></div>
-                            <p data-rafe6623f={""}>{"No files found"}</p>
-                          </div>
-                        ) : null}
-                      </>
-                    )}
-                  </div>
-                </div>
-              ) : null}
-              {_ctx.activeTab === "commits" ? (
-                <div data-rafe6623f={""}>
-                  {_ctx.isExternalRepo ? (
-                    <div
-                      data-rafe6623f={""}
-                      className={classes("card text-center py-12")}
-                    >
-                      <div
-                        data-rafe6623f={""}
-                        className={classes(
-                          "i-carbon-warning text-6xl text-yellow-500 dark:text-yellow-400 mb-4 inline-block",
-                        )}
-                      ></div>
-                      <h3
-                        data-rafe6623f={""}
-                        className={classes(
-                          "text-xl font-semibold text-gray-900 dark:text-white mb-2",
-                        )}
-                      >
-                        {" Commits Not Available "}
-                      </h3>
-                      <p
-                        data-rafe6623f={""}
-                        className={classes(
-                          "text-gray-600 dark:text-gray-400 mb-4",
-                        )}
-                      >
-                        {" This repository is from "}
-                        {display(_ctx.externalSourceName)}
-                        {
-                          ". Commit history is not available for external repositories. "
-                        }
-                      </p>
-                      <p
-                        data-rafe6623f={""}
-                        className={classes(
-                          "text-sm text-gray-500 dark:text-gray-500",
-                        )}
-                      >
-                        {" Visit the source repository to view commits. "}
-                      </p>
-                    </div>
-                  ) : (
-                    <div data-rafe6623f={""} className={classes("card")}>
-                      <h2
-                        data-rafe6623f={""}
-                        className={classes("text-xl font-semibold mb-4")}
-                      >
-                        {"Commit History"}
-                      </h2>
-                      {_ctx.commitsLoading && _ctx.commits.length === 0 ? (
+                      {_ctx.readmeLoading ? (
                         <div
                           data-rafe6623f={""}
                           className={classes("text-center py-12")}
@@ -1894,351 +1245,796 @@ export default view(function Page_RepoViewer({
                           >
                             <div
                               data-rafe6623f={""}
-                              className={classes("i-carbon-renew")}
+                              className={classes("i-carbon-loading")}
                             ></div>
                           </ElIcon>
                           <p
                             data-rafe6623f={""}
                             className={classes(
-                              "mt-4 text-gray-500 dark:text-gray-400",
+                              "mt-4 text-muted dark:text-muted",
                             )}
                           >
-                            {" Loading commits... "}
+                            {" Loading README... "}
                           </p>
                         </div>
-                      ) : _ctx.commits.length > 0 ? (
+                      ) : _ctx.readmeContent ? (
+                        <div data-rafe6623f={""}>
+                          <MarkdownViewer
+                            data-rafe6623f={""}
+                            content={_ctx.readmeContent}
+                            repoType={_ctx.repoType}
+                            namespace={_ctx.namespace}
+                            name={_ctx.name}
+                            branch={_ctx.currentBranch}
+                          ></MarkdownViewer>
+                        </div>
+                      ) : (
                         <div
                           data-rafe6623f={""}
-                          className={classes("space-y-3")}
+                          className={classes(
+                            "text-center py-12 text-muted dark:text-muted",
+                          )}
                         >
-                          <>
-                            {each(
-                              _ctx.commits,
-                              (commit, ___index) => (
+                          <div
+                            data-rafe6623f={""}
+                            className={classes(
+                              "i-carbon-document-blank text-6xl mb-4 inline-block",
+                            )}
+                          ></div>
+                          <p data-rafe6623f={""}>{"未找到 README.md"}</p>
+                          {_ctx.isOwner ? (
+                            <ElButton
+                              data-rafe6623f={""}
+                              className={classes("mt-4")}
+                              type={"primary"}
+                              onClick={_ctx.createReadme}
+                            >
+                              {" 创建 README.md "}
+                            </ElButton>
+                          ) : null}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : null}
+                {_ctx.activeTab === "元数据" ? (
+                  <div data-rafe6623f={""}>
+                    {_ctx.hasDetailedMetadata ? (
+                      <DetailedMetadataPanel
+                        data-rafe6623f={""}
+                        metadata={_ctx.readmeMetadata}
+                        repoType={_ctx.repoType}
+                      ></DetailedMetadataPanel>
+                    ) : (
+                      <div
+                        data-rafe6623f={""}
+                        className={classes(
+                          "card text-center py-12 text-muted dark:text-muted",
+                        )}
+                      >
+                        <div
+                          data-rafe6623f={""}
+                          className={classes(
+                            "i-carbon-information text-6xl mb-4 inline-block",
+                          )}
+                        ></div>
+                        <p data-rafe6623f={""}>{"README.md 中未找到元数据"}</p>
+                        <p
+                          data-rafe6623f={""}
+                          className={classes("text-sm mt-2")}
+                        >
+                          {
+                            " 在 README.md 中添加 YAML frontmatter 以展示元数据。 "
+                          }
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+                {_ctx.activeTab === "数据预览" && _ctx.repoType === "数据集" ? (
+                  <div data-rafe6623f={""}>
+                    <DatasetViewerTab
+                      data-rafe6623f={""}
+                      repoType={_ctx.repoType}
+                      namespace={_ctx.namespace}
+                      name={_ctx.name}
+                      branch={_ctx.currentBranch}
+                      files={_ctx.fileTree}
+                    ></DatasetViewerTab>
+                  </div>
+                ) : null}
+                {_ctx.activeTab === "文件" ? (
+                  <div data-rafe6623f={""} className={classes("card")}>
+                    <div
+                      data-rafe6623f={""}
+                      className={classes(
+                        "mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3",
+                      )}
+                    >
+                      <div
+                        data-rafe6623f={""}
+                        className={classes("flex items-center gap-2")}
+                      >
+                        <ElSelect
+                          data-rafe6623f={""}
+                          modelValue={_ctx.currentBranch ?? undefined}
+                          onUpdateModelValue={($event) => {
+                            _ctx.currentBranch = $event;
+                          }}
+                          size={"small"}
+                          className={classes("w-full sm:w-37")}
+                          onChange={_ctx.handleBranchChange}
+                        >
+                          <ElOption
+                            data-rafe6623f={""}
+                            label={"main"}
+                            value={"main"}
+                          ></ElOption>
+                        </ElSelect>
+                        <span
+                          data-rafe6623f={""}
+                          className={classes(
+                            "text-sm text-muted dark:text-muted whitespace-nowrap",
+                          )}
+                        >
+                          {display(_ctx.fileTree.length)}
+
+                          {display(
+                            _ctx.fileTree.length === 1 ? "文件" : "文件",
+                          )}
+                        </span>
+                      </div>
+                      <div
+                        data-rafe6623f={""}
+                        className={classes(
+                          "flex flex-col sm:flex-row items-stretch sm:items-center gap-2",
+                        )}
+                      >
+                        {_ctx.isOwner ? (
+                          <ElButton
+                            data-rafe6623f={""}
+                            size={"small"}
+                            type={"primary"}
+                            onClick={_ctx.navigateToUpload}
+                            className={classes("w-full sm:w-auto")}
+                          >
+                            <div
+                              data-rafe6623f={""}
+                              className={classes(
+                                "i-carbon-cloud-upload inline-block mr-1",
+                              )}
+                            ></div>
+                            {" 上传文件 "}
+                          </ElButton>
+                        ) : null}
+                        <ElInput
+                          data-rafe6623f={""}
+                          modelValue={_ctx.fileSearchQuery ?? undefined}
+                          onUpdateModelValue={($event) => {
+                            _ctx.fileSearchQuery = $event;
+                          }}
+                          placeholder={"Search files..."}
+                          size={"small"}
+                          className={classes("w-full sm:w-50")}
+                          clearable={true}
+                          slots={{
+                            prefix: (__slot) => (
+                              <>
                                 <div
                                   data-rafe6623f={""}
-                                  key={commit.id}
+                                  className={classes("i-carbon-search")}
+                                ></div>
+                              </>
+                            ),
+                          }}
+                        ></ElInput>
+                      </div>
+                    </div>
+                    {_ctx.currentPath ? (
+                      <div data-rafe6623f={""} className={classes("mb-3")}>
+                        <div
+                          data-rafe6623f={""}
+                          className={classes(
+                            "flex items-center justify-between",
+                          )}
+                        >
+                          <ElBreadcrumb
+                            data-rafe6623f={""}
+                            separator={"/"}
+                            className={classes(
+                              "text-sm text-ink dark:text-muted",
+                            )}
+                          >
+                            <ElBreadcrumbItem data-rafe6623f={""}>
+                              <RouterLink
+                                data-rafe6623f={""}
+                                to={`/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}/tree/${_ctx.currentBranch}`}
+                                className={classes(
+                                  "text-accent dark:text-accent hover:underline",
+                                )}
+                              >
+                                {" 根目录 "}
+                              </RouterLink>
+                            </ElBreadcrumbItem>
+                            <>
+                              {each(
+                                _ctx.pathSegments,
+                                (segment, idx) => (
+                                  <ElBreadcrumbItem
+                                    data-rafe6623f={""}
+                                    key={idx}
+                                  >
+                                    <RouterLink
+                                      data-rafe6623f={""}
+                                      to={`/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}/tree/${_ctx.currentBranch}/${_ctx.pathSegments.slice(0, idx + 1).join("/")}`}
+                                      className={classes(
+                                        "text-accent dark:text-accent hover:underline",
+                                      )}
+                                    >
+                                      {display(segment)}
+                                    </RouterLink>
+                                  </ElBreadcrumbItem>
+                                ),
+                                undefined,
+                              )}
+                            </>
+                          </ElBreadcrumb>
+                          {_ctx.isOwner ? (
+                            <ElButton
+                              data-rafe6623f={""}
+                              onClick={_ctx.confirmDeleteFolder}
+                              type={"danger"}
+                              size={"small"}
+                              loading={_ctx.deletingFolder}
+                            >
+                              <div
+                                data-rafe6623f={""}
+                                className={classes(
+                                  "i-carbon-trash-can inline-block mr-1",
+                                )}
+                              ></div>
+                              {" 删除文件夹 "}
+                            </ElButton>
+                          ) : null}
+                        </div>
+                      </div>
+                    ) : null}
+                    <div
+                      data-rafe6623f={""}
+                      className={classes(
+                        "divide-y divide-line dark:divide-line",
+                      )}
+                    >
+                      {_ctx.filesLoading ? (
+                        <div
+                          data-rafe6623f={""}
+                          className={classes("py-12 text-center")}
+                        >
+                          <ElIcon
+                            data-rafe6623f={""}
+                            className={classes("is-loading")}
+                            size={40}
+                          >
+                            <div
+                              data-rafe6623f={""}
+                              className={classes("i-carbon-loading")}
+                            ></div>
+                          </ElIcon>
+                          <p
+                            data-rafe6623f={""}
+                            className={classes(
+                              "mt-4 text-muted dark:text-muted",
+                            )}
+                          >
+                            {" Loading files... "}
+                          </p>
+                        </div>
+                      ) : (
+                        <>
+                          <div
+                            data-rafe6623f={""}
+                            className={classes(
+                              "hidden md:grid md:grid-cols-[auto_1fr_120px_150px] gap-3 py-2 px-2 text-sm font-medium text-muted dark:text-muted border-b",
+                            )}
+                          >
+                            <div data-rafe6623f={""}></div>
+                            <div data-rafe6623f={""}>{"名称"}</div>
+                            <div
+                              data-rafe6623f={""}
+                              className={classes("text-right")}
+                            >
+                              {"大小"}
+                            </div>
+                            <div
+                              data-rafe6623f={""}
+                              className={classes("text-right")}
+                            >
+                              {"最后修改"}
+                            </div>
+                          </div>
+                          <>
+                            {each(
+                              _ctx.filteredFiles,
+                              (file, ___index) => (
+                                <div
+                                  data-rafe6623f={""}
+                                  key={file.path}
                                   className={classes(
-                                    "border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer",
+                                    "py-3 grid grid-cols-[auto_1fr_auto] md:grid-cols-[auto_1fr_120px_150px] gap-3 items-center hover:bg-page dark:hover:bg-page px-2 cursor-pointer transition-colors",
                                   )}
                                   onClick={(_$event) => {
-                                    _ctx.viewCommit(commit.id);
+                                    _ctx.handleFileClick(file);
                                   }}
                                 >
                                   <div
                                     data-rafe6623f={""}
-                                    className={classes(
-                                      "flex items-start gap-3",
-                                    )}
+                                    className={classes("text-xl flex-shrink-0")}
+                                  ></div>
+                                  <div
+                                    data-rafe6623f={""}
+                                    className={classes("min-w-0")}
                                   >
                                     <div
                                       data-rafe6623f={""}
                                       className={classes(
-                                        "i-carbon-commit text-2xl text-blue-500 flex-shrink-0 mt-1",
+                                        "font-medium truncate",
                                       )}
-                                    ></div>
-                                    <div
-                                      data-rafe6623f={""}
-                                      className={classes("flex-1 min-w-0")}
                                     >
-                                      <div
-                                        data-rafe6623f={""}
-                                        className={classes(
-                                          "font-medium text-sm mb-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors",
-                                        )}
-                                      >
-                                        {display(commit.title)}
-                                      </div>
-                                      <div
-                                        data-rafe6623f={""}
-                                        className={classes(
-                                          "flex items-center gap-3 text-xs text-gray-600 dark:text-gray-400",
-                                        )}
-                                      >
-                                        <div
-                                          data-rafe6623f={""}
-                                          className={classes(
-                                            "flex items-center gap-1",
-                                          )}
-                                        >
-                                          <div
-                                            data-rafe6623f={""}
-                                            className={classes(
-                                              "i-carbon-user-avatar",
-                                            )}
-                                          ></div>
-                                          <RouterLink
-                                            data-rafe6623f={""}
-                                            to={`/${commit.author}`}
-                                            className={classes(
-                                              "text-blue-600 dark:text-blue-400 hover:underline",
-                                            )}
-                                            onClick={withEvent(
-                                              (_$event) => {},
-                                              ["stop"],
-                                            )}
-                                          >
-                                            {display(commit.author)}
-                                          </RouterLink>
-                                        </div>
-                                        <div
-                                          data-rafe6623f={""}
-                                          className={classes(
-                                            "flex items-center gap-1",
-                                          )}
-                                        >
-                                          <div
-                                            data-rafe6623f={""}
-                                            className={classes(
-                                              "i-carbon-calendar",
-                                            )}
-                                          ></div>
-                                          <span data-rafe6623f={""}>
-                                            {display(
-                                              _ctx.formatCommitDate(
-                                                commit.date,
-                                              ),
-                                            )}
-                                          </span>
-                                        </div>
-                                        <div
-                                          data-rafe6623f={""}
-                                          className={classes(
-                                            "font-mono text-xs",
-                                          )}
-                                        >
-                                          {display(commit.id.slice(0, 7))}
-                                        </div>
-                                      </div>
+                                      {display(_ctx.getFileName(file.path))}
                                     </div>
+                                  </div>
+                                  <div
+                                    data-rafe6623f={""}
+                                    className={classes(
+                                      "text-sm text-muted dark:text-muted text-right",
+                                    )}
+                                  >
+                                    {display(_ctx.formatSize(file.size))}
+                                  </div>
+                                  <div
+                                    data-rafe6623f={""}
+                                    className={classes(
+                                      "hidden md:block text-sm text-muted dark:text-muted text-right",
+                                    )}
+                                  >
+                                    {display(
+                                      _ctx.formatLastModified(
+                                        file.lastModified,
+                                      ),
+                                    )}
                                   </div>
                                 </div>
                               ),
                               undefined,
                             )}
                           </>
-                          {_ctx.commitsHasMore ? (
+                          {_ctx.filteredFiles.length === 0 ? (
                             <div
                               data-rafe6623f={""}
-                              className={classes("text-center pt-4")}
+                              className={classes(
+                                "py-12 text-center text-muted dark:text-muted",
+                              )}
                             >
-                              <ElButton
+                              <div
                                 data-rafe6623f={""}
-                                onClick={_ctx.loadMoreCommits}
-                                loading={_ctx.commitsLoading}
-                                plain={true}
-                              >
-                                {" Load More Commits "}
-                              </ElButton>
+                                className={classes(
+                                  "i-carbon-document-blank text-6xl mb-4 inline-block",
+                                )}
+                              ></div>
+                              <p data-rafe6623f={""}>{"No files found"}</p>
                             </div>
                           ) : null}
-                        </div>
-                      ) : (
-                        <div
-                          data-rafe6623f={""}
-                          className={classes(
-                            "text-center py-12 text-gray-500 dark:text-gray-400",
-                          )}
-                        >
-                          <div
-                            data-rafe6623f={""}
-                            className={classes(
-                              "i-carbon-branch text-6xl mb-4 inline-block",
-                            )}
-                          ></div>
-                          <p data-rafe6623f={""}>{"No commits yet"}</p>
-                        </div>
+                        </>
                       )}
                     </div>
-                  )}
-                </div>
-              ) : null}
-            </main>
-            {_ctx.activeTab !== "viewer" ? (
-              <aside
-                data-rafe6623f={""}
-                className={classes(
-                  "space-y-4 lg:sticky lg:top-20 lg:self-start",
-                )}
-              >
-                <SidebarRelationshipsCard
-                  data-rafe6623f={""}
-                  namespace={_ctx.namespace}
-                  namespaceLink={_ctx.namespaceLink}
-                  metadata={_ctx.readmeMetadata}
-                  repoType={_ctx.repoType}
-                ></SidebarRelationshipsCard>
-                <div data-rafe6623f={""} className={classes("card")}>
-                  <h3
-                    data-rafe6623f={""}
-                    className={classes("font-semibold mb-3")}
-                  >
-                    {"Info"}
-                  </h3>
-                  <div
-                    data-rafe6623f={""}
-                    className={classes("space-y-2 text-sm")}
-                  >
-                    <div data-rafe6623f={""}>
-                      <span
-                        data-rafe6623f={""}
-                        className={classes("text-gray-600 dark:text-gray-400")}
-                      >
-                        {"Type:"}
-                      </span>
-                      <span
-                        data-rafe6623f={""}
-                        className={classes("ml-2 font-medium")}
-                      >
-                        {display(_ctx.repoTypeLabel)}
-                      </span>
-                    </div>
-                    <div data-rafe6623f={""}>
-                      <span
-                        data-rafe6623f={""}
-                        className={classes("text-gray-600 dark:text-gray-400")}
-                      >
-                        {"Created:"}
-                      </span>
-                      <span data-rafe6623f={""} className={classes("ml-2")}>
-                        {display(_ctx.formatDate(_ctx.repoInfo?.createdAt))}
-                      </span>
-                    </div>
-                    {_ctx.repoInfo?.lastModified ? (
-                      <div data-rafe6623f={""}>
-                        <span
-                          data-rafe6623f={""}
-                          className={classes(
-                            "text-gray-600 dark:text-gray-400",
-                          )}
-                        >
-                          {"Updated:"}
-                        </span>
-                        <span data-rafe6623f={""} className={classes("ml-2")}>
-                          {display(
-                            _ctx.formatDate(_ctx.repoInfo?.lastModified),
-                          )}
-                        </span>
-                      </div>
-                    ) : null}
-                    {_ctx.repoInfo?.sha ? (
-                      <div data-rafe6623f={""}>
-                        <span
-                          data-rafe6623f={""}
-                          className={classes(
-                            "text-gray-600 dark:text-gray-400",
-                          )}
-                        >
-                          {"Commit:"}
-                        </span>
-                        <span
-                          data-rafe6623f={""}
-                          className={classes("ml-2 font-mono text-xs")}
-                        >
-                          {display(_ctx.repoInfo.sha.slice(0, 7))}
-                        </span>
-                      </div>
-                    ) : null}
                   </div>
-                </div>
-                {_ctx.repoInfo?.storage ? (
-                  <div data-rafe6623f={""} className={classes("card")}>
-                    <h3
-                      data-rafe6623f={""}
-                      className={classes("font-semibold mb-3")}
-                    >
-                      {"Storage"}
-                    </h3>
-                    <div
-                      data-rafe6623f={""}
-                      className={classes("space-y-3 text-sm")}
-                    >
-                      <div data-rafe6623f={""}>
+                ) : null}
+                {_ctx.activeTab === "提交" ? (
+                  <div data-rafe6623f={""}>
+                    {_ctx.isExternalRepo ? (
+                      <div
+                        data-rafe6623f={""}
+                        className={classes("card text-center py-12")}
+                      >
                         <div
                           data-rafe6623f={""}
                           className={classes(
-                            "flex items-center justify-between mb-1",
+                            "i-carbon-warning text-6xl text-accent dark:text-accent mb-4 inline-block",
+                          )}
+                        ></div>
+                        <h3
+                          data-rafe6623f={""}
+                          className={classes(
+                            "text-xl font-semibold text-ink dark:text-white mb-2",
                           )}
                         >
-                          <span
-                            data-rafe6623f={""}
-                            className={classes(
-                              "text-gray-600 dark:text-gray-400",
-                            )}
-                          >
-                            {"Usage:"}
-                          </span>
-                          <span
-                            data-rafe6623f={""}
-                            className={classes("font-medium")}
-                          >
-                            {display(
-                              _ctx.formatSize(_ctx.repoInfo.storage.used_bytes),
-                            )}
-                          </span>
-                        </div>
-                        {_ctx.repoInfo.storage.effective_quota_bytes ? (
+                          {" Commits Not Available "}
+                        </h3>
+                        <p
+                          data-rafe6623f={""}
+                          className={classes("text-muted dark:text-muted mb-4")}
+                        >
+                          {" This repository is from "}
+                          {display(_ctx.externalSourceName)}
+                          {
+                            ". Commit history is not available for external repositories. "
+                          }
+                        </p>
+                        <p
+                          data-rafe6623f={""}
+                          className={classes(
+                            "text-sm text-muted dark:text-muted",
+                          )}
+                        >
+                          {" Visit the source repository to view commits. "}
+                        </p>
+                      </div>
+                    ) : (
+                      <div data-rafe6623f={""} className={classes("card")}>
+                        <h2
+                          data-rafe6623f={""}
+                          className={classes("text-xl font-semibold mb-4")}
+                        >
+                          {"提交历史"}
+                        </h2>
+                        {_ctx.commitsLoading && _ctx.commits.length === 0 ? (
                           <div
                             data-rafe6623f={""}
-                            className={classes(
-                              "flex items-center justify-between text-xs text-gray-500 dark:text-gray-400",
-                            )}
+                            className={classes("text-center py-12")}
                           >
-                            <span data-rafe6623f={""}>{"Limit:"}</span>
-                            <span data-rafe6623f={""}>
-                              {display(
-                                _ctx.formatSize(
-                                  _ctx.repoInfo.storage.effective_quota_bytes,
-                                ),
-                              )}
-                            </span>
-                          </div>
-                        ) : null}
-                        {_ctx.repoInfo.storage.percentage_used !== null &&
-                        _ctx.repoInfo.storage.percentage_used !== undefined ? (
-                          <div data-rafe6623f={""} className={classes("mt-2")}>
-                            <ElProgress
+                            <ElIcon
                               data-rafe6623f={""}
-                              percentage={Math.min(
-                                100,
-                                Math.round(
-                                  _ctx.repoInfo.storage.percentage_used * 100,
-                                ) / 100,
+                              className={classes("is-loading")}
+                              size={40}
+                            >
+                              <div
+                                data-rafe6623f={""}
+                                className={classes("i-carbon-renew")}
+                              ></div>
+                            </ElIcon>
+                            <p
+                              data-rafe6623f={""}
+                              className={classes(
+                                "mt-4 text-muted dark:text-muted",
                               )}
-                              color={_ctx.getProgressColor(
-                                _ctx.repoInfo.storage.percentage_used,
-                              )}
-                              strokeWidth={6}
-                              format={(percentage) =>
-                                `${percentage.toFixed(2)}%`
-                              }
-                            ></ElProgress>
+                            >
+                              {" Loading commits... "}
+                            </p>
                           </div>
-                        ) : null}
-                        {_ctx.repoInfo.storage.is_inheriting ? (
+                        ) : _ctx.commits.length > 0 ? (
+                          <div
+                            data-rafe6623f={""}
+                            className={classes("space-y-3")}
+                          >
+                            <>
+                              {each(
+                                _ctx.commits,
+                                (commit, ___index) => (
+                                  <div
+                                    data-rafe6623f={""}
+                                    key={commit.id}
+                                    className={classes(
+                                      "border border-line dark:border-line rounded-lg p-4 hover:bg-page dark:hover:bg-page transition-colors cursor-pointer",
+                                    )}
+                                    onClick={(_$event) => {
+                                      _ctx.viewCommit(commit.id);
+                                    }}
+                                  >
+                                    <div
+                                      data-rafe6623f={""}
+                                      className={classes(
+                                        "flex items-start gap-3",
+                                      )}
+                                    >
+                                      <div
+                                        data-rafe6623f={""}
+                                        className={classes(
+                                          "i-carbon-commit text-2xl text-accent flex-shrink-0 mt-1",
+                                        )}
+                                      ></div>
+                                      <div
+                                        data-rafe6623f={""}
+                                        className={classes("flex-1 min-w-0")}
+                                      >
+                                        <div
+                                          data-rafe6623f={""}
+                                          className={classes(
+                                            "font-medium text-sm mb-1 hover:text-accent dark:hover:text-accent transition-colors",
+                                          )}
+                                        >
+                                          {display(commit.title)}
+                                        </div>
+                                        <div
+                                          data-rafe6623f={""}
+                                          className={classes(
+                                            "flex items-center gap-3 text-xs text-muted dark:text-muted",
+                                          )}
+                                        >
+                                          <div
+                                            data-rafe6623f={""}
+                                            className={classes(
+                                              "flex items-center gap-1",
+                                            )}
+                                          >
+                                            <div
+                                              data-rafe6623f={""}
+                                              className={classes(
+                                                "i-carbon-user-avatar",
+                                              )}
+                                            ></div>
+                                            <RouterLink
+                                              data-rafe6623f={""}
+                                              to={`/${commit.author}`}
+                                              className={classes(
+                                                "text-accent dark:text-accent hover:underline",
+                                              )}
+                                              onClick={withEvent(
+                                                (_$event) => {},
+                                                ["stop"],
+                                              )}
+                                            >
+                                              {display(commit.author)}
+                                            </RouterLink>
+                                          </div>
+                                          <div
+                                            data-rafe6623f={""}
+                                            className={classes(
+                                              "flex items-center gap-1",
+                                            )}
+                                          >
+                                            <div
+                                              data-rafe6623f={""}
+                                              className={classes(
+                                                "i-carbon-calendar",
+                                              )}
+                                            ></div>
+                                            <span data-rafe6623f={""}>
+                                              {display(
+                                                _ctx.formatCommitDate(
+                                                  commit.date,
+                                                ),
+                                              )}
+                                            </span>
+                                          </div>
+                                          <div
+                                            data-rafe6623f={""}
+                                            className={classes(
+                                              "font-mono text-xs",
+                                            )}
+                                          >
+                                            {display(commit.id.slice(0, 7))}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ),
+                                undefined,
+                              )}
+                            </>
+                            {_ctx.commitsHasMore ? (
+                              <div
+                                data-rafe6623f={""}
+                                className={classes("text-center pt-4")}
+                              >
+                                <ElButton
+                                  data-rafe6623f={""}
+                                  onClick={_ctx.loadMoreCommits}
+                                  loading={_ctx.commitsLoading}
+                                  plain={true}
+                                >
+                                  {" 加载更多提交 "}
+                                </ElButton>
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : (
                           <div
                             data-rafe6623f={""}
                             className={classes(
-                              "mt-2 text-xs text-gray-500 dark:text-gray-400",
+                              "text-center py-12 text-muted dark:text-muted",
                             )}
                           >
                             <div
                               data-rafe6623f={""}
                               className={classes(
-                                "i-carbon-information inline-block mr-1",
+                                "i-carbon-branch text-6xl mb-4 inline-block",
                               )}
                             ></div>
-                            {" Inheriting from "}
-                            {display(_ctx.namespace)}
-                            {" quota "}
+                            <p data-rafe6623f={""}>{"暂无提交"}</p>
                           </div>
-                        ) : null}
+                        )}
                       </div>
-                    </div>
+                    )}
                   </div>
                 ) : null}
-              </aside>
-            ) : null}
+              </main>
+              {_ctx.activeTab !== "数据预览" ? (
+                <aside
+                  data-rafe6623f={""}
+                  className={classes(
+                    "space-y-4 lg:sticky lg:top-20 lg:self-start",
+                  )}
+                >
+                  <SidebarRelationshipsCard
+                    data-rafe6623f={""}
+                    namespace={_ctx.namespace}
+                    namespaceLink={_ctx.namespaceLink}
+                    metadata={_ctx.readmeMetadata}
+                    repoType={_ctx.repoType}
+                  ></SidebarRelationshipsCard>
+                  <div data-rafe6623f={""} className={classes("card")}>
+                    <h3
+                      data-rafe6623f={""}
+                      className={classes("font-semibold mb-3")}
+                    >
+                      {"信息"}
+                    </h3>
+                    <div
+                      data-rafe6623f={""}
+                      className={classes("space-y-2 text-sm")}
+                    >
+                      <div data-rafe6623f={""}>
+                        <span
+                          data-rafe6623f={""}
+                          className={classes("text-muted dark:text-muted")}
+                        >
+                          {"类型："}
+                        </span>
+                        <span
+                          data-rafe6623f={""}
+                          className={classes("ml-2 font-medium")}
+                        >
+                          {display(_ctx.repoTypeLabel)}
+                        </span>
+                      </div>
+                      <div data-rafe6623f={""}>
+                        <span
+                          data-rafe6623f={""}
+                          className={classes("text-muted dark:text-muted")}
+                        >
+                          {"创建时间："}
+                        </span>
+                        <span data-rafe6623f={""} className={classes("ml-2")}>
+                          {display(_ctx.formatDate(_ctx.repoInfo?.createdAt))}
+                        </span>
+                      </div>
+                      {_ctx.repoInfo?.lastModified ? (
+                        <div data-rafe6623f={""}>
+                          <span
+                            data-rafe6623f={""}
+                            className={classes("text-muted dark:text-muted")}
+                          >
+                            {"更新时间："}
+                          </span>
+                          <span data-rafe6623f={""} className={classes("ml-2")}>
+                            {display(
+                              _ctx.formatDate(_ctx.repoInfo?.lastModified),
+                            )}
+                          </span>
+                        </div>
+                      ) : null}
+                      {_ctx.repoInfo?.sha ? (
+                        <div data-rafe6623f={""}>
+                          <span
+                            data-rafe6623f={""}
+                            className={classes("text-muted dark:text-muted")}
+                          >
+                            {"提交："}
+                          </span>
+                          <span
+                            data-rafe6623f={""}
+                            className={classes("ml-2 font-mono text-xs")}
+                          >
+                            {display(_ctx.repoInfo.sha.slice(0, 7))}
+                          </span>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                  {_ctx.repoInfo?.storage ? (
+                    <div data-rafe6623f={""} className={classes("card")}>
+                      <h3
+                        data-rafe6623f={""}
+                        className={classes("font-semibold mb-3")}
+                      >
+                        {"存储"}
+                      </h3>
+                      <div
+                        data-rafe6623f={""}
+                        className={classes("space-y-3 text-sm")}
+                      >
+                        <div data-rafe6623f={""}>
+                          <div
+                            data-rafe6623f={""}
+                            className={classes(
+                              "flex items-center justify-between mb-1",
+                            )}
+                          >
+                            <span
+                              data-rafe6623f={""}
+                              className={classes("text-muted dark:text-muted")}
+                            >
+                              {"用量"}
+                            </span>
+                            <span
+                              data-rafe6623f={""}
+                              className={classes("font-medium")}
+                            >
+                              {display(
+                                _ctx.formatSize(
+                                  _ctx.repoInfo.storage.used_bytes,
+                                ),
+                              )}
+                            </span>
+                          </div>
+                          {_ctx.repoInfo.storage.effective_quota_bytes ? (
+                            <div
+                              data-rafe6623f={""}
+                              className={classes(
+                                "flex items-center justify-between text-xs text-muted dark:text-muted",
+                              )}
+                            >
+                              <span data-rafe6623f={""}>{"Limit:"}</span>
+                              <span data-rafe6623f={""}>
+                                {display(
+                                  _ctx.formatSize(
+                                    _ctx.repoInfo.storage.effective_quota_bytes,
+                                  ),
+                                )}
+                              </span>
+                            </div>
+                          ) : null}
+                          {_ctx.repoInfo.storage.percentage_used !== null &&
+                          _ctx.repoInfo.storage.percentage_used !==
+                            undefined ? (
+                            <div
+                              data-rafe6623f={""}
+                              className={classes("mt-2")}
+                            >
+                              <ElProgress
+                                data-rafe6623f={""}
+                                percentage={Math.min(
+                                  100,
+                                  Math.round(
+                                    _ctx.repoInfo.storage.percentage_used * 100,
+                                  ) / 100,
+                                )}
+                                color={_ctx.getProgressColor(
+                                  _ctx.repoInfo.storage.percentage_used,
+                                )}
+                                strokeWidth={6}
+                                format={(percentage) =>
+                                  `${percentage.toFixed(2)}%`
+                                }
+                              ></ElProgress>
+                            </div>
+                          ) : null}
+                          {_ctx.repoInfo.storage.is_inheriting ? (
+                            <div
+                              data-rafe6623f={""}
+                              className={classes(
+                                "mt-2 text-xs text-muted dark:text-muted",
+                              )}
+                            >
+                              <div
+                                data-rafe6623f={""}
+                                className={classes(
+                                  "i-carbon-information inline-block mr-1",
+                                )}
+                              ></div>
+                              {" Inheriting from "}
+                              {display(_ctx.namespace)}
+                              {" 配额 "}
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
+                </aside>
+              ) : null}
+            </div>
           </div>
         )}
         <ElDialog
@@ -2247,7 +2043,7 @@ export default view(function Page_RepoViewer({
           onUpdateModelValue={($event) => {
             _ctx.showCloneDialog = $event;
           }}
-          title={"Clone Repository"}
+          title={"克隆仓库"}
           width={"700px"}
         >
           <div data-rafe6623f={""} className={classes("space-y-4")}>
@@ -2288,34 +2084,34 @@ export default view(function Page_RepoViewer({
               <div
                 data-rafe6623f={""}
                 className={classes(
-                  "bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-4 rounded mt-3 text-sm",
+                  "bg-page dark:bg-page border border-emphasis dark:border-emphasis p-4 rounded mt-3 text-sm",
                 )}
               >
                 <p
                   data-rafe6623f={""}
                   className={classes(
-                    "font-medium text-blue-900 dark:text-blue-100 mb-2",
+                    "font-medium text-accent dark:text-accent mb-2",
                   )}
                 >
                   <span
                     data-rafe6623f={""}
                     className={classes("i-carbon-terminal inline-block mr-1")}
                   ></span>
-                  {" Quick Start: "}
+                  {" 快速开始 "}
                 </p>
                 <pre
                   data-rafe6623f={""}
                   className={classes(
-                    "text-xs overflow-x-auto bg-white dark:bg-gray-800 p-2 rounded mb-2 text-gray-800 dark:text-gray-200",
+                    "text-xs overflow-x-auto bg-surface dark:bg-page p-2 rounded mb-2 text-ink dark:text-ink",
                   )}
                 >
-                  {" git clone "}
+                  {" Git 克隆 "}
                   {display(_ctx.gitCloneUrl)}
                 </pre>
                 <p
                   data-rafe6623f={""}
                   className={classes(
-                    "text-blue-800 dark:text-blue-200 text-xs mt-2",
+                    "text-accent dark:text-accent text-xs mt-2",
                   )}
                 >
                   {
@@ -2328,13 +2124,13 @@ export default view(function Page_RepoViewer({
               <div
                 data-rafe6623f={""}
                 className={classes(
-                  "bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 p-4 rounded text-sm",
+                  "bg-page dark:bg-page border border-emphasis dark:border-emphasis p-4 rounded text-sm",
                 )}
               >
                 <p
                   data-rafe6623f={""}
                   className={classes(
-                    "font-medium text-yellow-900 dark:text-yellow-100 mb-2",
+                    "font-medium text-accent dark:text-accent mb-2",
                   )}
                 >
                   <span
@@ -2346,7 +2142,7 @@ export default view(function Page_RepoViewer({
                 <p
                   data-rafe6623f={""}
                   className={classes(
-                    "text-yellow-800 dark:text-yellow-200 text-xs mb-2",
+                    "text-accent dark:text-accent text-xs mb-2",
                   )}
                 >
                   {" For "}
@@ -2360,7 +2156,7 @@ export default view(function Page_RepoViewer({
                 <ol
                   data-rafe6623f={""}
                   className={classes(
-                    "list-decimal list-inside space-y-1 text-xs text-yellow-900 dark:text-yellow-100 ml-2",
+                    "list-decimal list-inside space-y-1 text-xs text-accent dark:text-accent ml-2",
                   )}
                 >
                   <li data-rafe6623f={""}>
@@ -2370,11 +2166,11 @@ export default view(function Page_RepoViewer({
                     {"Use your username and token when prompted"}
                   </li>
                   <li data-rafe6623f={""}>
-                    {" Username: "}
+                    {" 用户名 "}
                     <code
                       data-rafe6623f={""}
                       className={classes(
-                        "bg-white dark:bg-gray-800 px-1 py-0.5 rounded",
+                        "bg-surface dark:bg-page px-1 py-0.5 rounded",
                       )}
                     >
                       {display(
@@ -2383,11 +2179,11 @@ export default view(function Page_RepoViewer({
                     </code>
                   </li>
                   <li data-rafe6623f={""}>
-                    {" Password: "}
+                    {" 密码 "}
                     <code
                       data-rafe6623f={""}
                       className={classes(
-                        "bg-white dark:bg-gray-800 px-1 py-0.5 rounded",
+                        "bg-surface dark:bg-page px-1 py-0.5 rounded",
                       )}
                     >
                       {"your-access-token"}
@@ -2407,24 +2203,24 @@ export default view(function Page_RepoViewer({
                   data-rafe6623f={""}
                   className={classes("i-carbon-download text-lg")}
                 ></div>
-                {" Alternative: HuggingFace CLI "}
+                {" 其他方式：HuggingFace CLI "}
               </label>
               <div
                 data-rafe6623f={""}
                 className={classes(
-                  "bg-gray-50 dark:bg-gray-900 p-4 rounded text-sm border border-gray-200 dark:border-gray-700",
+                  "bg-page dark:bg-page p-4 rounded text-sm border border-line dark:border-line",
                 )}
               >
                 <p
                   data-rafe6623f={""}
-                  className={classes("mb-2 text-gray-600 dark:text-gray-400")}
+                  className={classes("mb-2 text-muted dark:text-muted")}
                 >
                   {" Set the endpoint: "}
                 </p>
                 <pre
                   data-rafe6623f={""}
                   className={classes(
-                    "text-xs overflow-x-auto bg-white dark:bg-gray-800 p-2 rounded mb-3 text-gray-800 dark:text-gray-200",
+                    "text-xs overflow-x-auto bg-surface dark:bg-page p-2 rounded mb-3 text-ink dark:text-ink",
                   )}
                 >
                   {" export HF_ENDPOINT="}
@@ -2432,13 +2228,13 @@ export default view(function Page_RepoViewer({
                 </pre>
                 <p
                   data-rafe6623f={""}
-                  className={classes("text-gray-600 dark:text-gray-400 mb-1")}
+                  className={classes("text-muted dark:text-muted mb-1")}
                 >
                   {" Download using "}
                   <code
                     data-rafe6623f={""}
                     className={classes(
-                      "bg-white dark:bg-gray-800 px-1 py-0.5 rounded",
+                      "bg-surface dark:bg-page px-1 py-0.5 rounded",
                     )}
                   >
                     {"huggingface-cli"}
@@ -2448,7 +2244,7 @@ export default view(function Page_RepoViewer({
                 <pre
                   data-rafe6623f={""}
                   className={classes(
-                    "text-xs overflow-x-auto bg-white dark:bg-gray-800 p-2 rounded text-gray-800 dark:text-gray-200",
+                    "text-xs overflow-x-auto bg-surface dark:bg-page p-2 rounded text-ink dark:text-ink",
                   )}
                 >
                   {" huggingface-cli download "}

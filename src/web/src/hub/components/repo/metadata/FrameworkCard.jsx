@@ -68,11 +68,9 @@ export default view(function Page_FrameworkCard({
       <div data-rbc951bcf={""} className={classes("card")}>
         <h3
           data-rbc951bcf={""}
-          className={classes(
-            "font-semibold mb-3 text-gray-900 dark:text-white",
-          )}
+          className={classes("font-semibold mb-3 text-ink dark:text-white")}
         >
-          {"Framework"}
+          {"框架"}
         </h3>
         <div data-rbc951bcf={""} className={classes("space-y-3 text-sm")}>
           {_ctx.metadata.library_name ? (
@@ -82,13 +80,11 @@ export default view(function Page_FrameworkCard({
             >
               <div
                 data-rbc951bcf={""}
-                className={classes(
-                  "text-base text-purple-500 dark:text-purple-400",
-                )}
+                className={classes("text-base text-accent dark:text-accent")}
               ></div>
               <span
                 data-rbc951bcf={""}
-                className={classes("font-medium text-gray-900 dark:text-white")}
+                className={classes("font-medium text-ink dark:text-white")}
               >
                 {display(_ctx.metadata.library_name)}
               </span>
@@ -98,9 +94,7 @@ export default view(function Page_FrameworkCard({
             <div data-rbc951bcf={""}>
               <div
                 data-rbc951bcf={""}
-                className={classes(
-                  "text-xs text-gray-600 dark:text-gray-400 mb-1",
-                )}
+                className={classes("text-xs text-muted dark:text-muted mb-1")}
               >
                 {"Task:"}
               </div>

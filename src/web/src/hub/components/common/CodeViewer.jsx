@@ -240,7 +240,7 @@ export default view(function Page_CodeViewer({
         <div
           data-r1c75080d={""}
           className={classes(
-            "flex items-center justify-between mb-3 pb-3 border-b border-gray-200 dark:border-gray-700",
+            "flex items-center justify-between mb-3 pb-3 border-b border-line dark:border-line",
           )}
         >
           <div
@@ -253,7 +253,7 @@ export default view(function Page_CodeViewer({
             <span
               data-r1c75080d={""}
               className={classes(
-                "text-xs sm:text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap",
+                "text-xs sm:text-sm text-muted dark:text-muted whitespace-nowrap",
               )}
             >
               {display(_ctx.lineCount)}
@@ -271,10 +271,10 @@ export default view(function Page_CodeViewer({
               className={classes("i-carbon-copy inline-block mr-1")}
             ></div>
             <span data-r1c75080d={""} className={classes("hidden sm:inline")}>
-              {"Copy"}
+              {"复制"}
             </span>
             <span data-r1c75080d={""} className={classes("sm:hidden")}>
-              {"Copy"}
+              {"复制"}
             </span>
           </ElButton>
         </div>

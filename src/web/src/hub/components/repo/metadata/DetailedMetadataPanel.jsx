@@ -137,19 +137,19 @@ export default view(function Page_DetailedMetadataPanel({
               languages={_ctx.metadata.language}
             ></LanguageCard>
           ) : null}
-          {_ctx.repoType === "model" &&
+          {_ctx.repoType === "模型" &&
           (_ctx.metadata.library_name || _ctx.metadata.pipeline_tag) ? (
             <FrameworkCard
               data-r6f3807f2={""}
               metadata={_ctx.metadata}
             ></FrameworkCard>
           ) : null}
-          {_ctx.repoType === "model" && _ctx.metadata.base_model ? (
+          {_ctx.repoType === "模型" && _ctx.metadata.base_model ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
                 className={classes(
-                  "font-semibold mb-3 text-gray-900 dark:text-white",
+                  "font-semibold mb-3 text-ink dark:text-white",
                 )}
               >
                 {" Base Model "}
@@ -166,19 +166,19 @@ export default view(function Page_DetailedMetadataPanel({
                         key={model}
                         to={`/models/${model}`}
                         className={classes(
-                          "flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors group",
+                          "flex items-center gap-2 p-2 hover:bg-subtle dark:hover:bg-page rounded transition-colors group",
                         )}
                       >
                         <div
                           data-r6f3807f2={""}
                           className={classes(
-                            "i-carbon-model text-base text-blue-500 dark:text-blue-400 flex-shrink-0",
+                            "i-carbon-model text-base text-accent dark:text-accent flex-shrink-0",
                           )}
                         ></div>
                         <span
                           data-r6f3807f2={""}
                           className={classes(
-                            "text-sm text-blue-600 dark:text-blue-400 group-hover:underline truncate",
+                            "text-sm text-accent dark:text-accent group-hover:underline truncate",
                           )}
                         >
                           {display(model)}
@@ -191,12 +191,12 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "model" && _ctx.metadata.datasets ? (
+          {_ctx.repoType === "模型" && _ctx.metadata.datasets ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
                 className={classes(
-                  "font-semibold mb-3 text-gray-900 dark:text-white",
+                  "font-semibold mb-3 text-ink dark:text-white",
                 )}
               >
                 {" Training Datasets "}
@@ -213,19 +213,19 @@ export default view(function Page_DetailedMetadataPanel({
                         key={dataset}
                         to={`/datasets/${dataset}`}
                         className={classes(
-                          "flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors group",
+                          "flex items-center gap-2 p-2 hover:bg-subtle dark:hover:bg-page rounded transition-colors group",
                         )}
                       >
                         <div
                           data-r6f3807f2={""}
                           className={classes(
-                            "i-carbon-data-set text-base text-green-500 dark:text-green-400 flex-shrink-0",
+                            "i-carbon-data-set text-base text-accent dark:text-accent flex-shrink-0",
                           )}
                         ></div>
                         <span
                           data-r6f3807f2={""}
                           className={classes(
-                            "text-sm text-blue-600 dark:text-blue-400 group-hover:underline truncate",
+                            "text-sm text-accent dark:text-accent group-hover:underline truncate",
                           )}
                         >
                           {display(dataset)}
@@ -238,12 +238,12 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "dataset" && _ctx.metadata.task_categories ? (
+          {_ctx.repoType === "数据集" && _ctx.metadata.task_categories ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
                 className={classes(
-                  "font-semibold mb-3 text-gray-900 dark:text-white",
+                  "font-semibold mb-3 text-ink dark:text-white",
                 )}
               >
                 {" Task Categories "}
@@ -273,15 +273,15 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "dataset" && _ctx.metadata.size_categories ? (
+          {_ctx.repoType === "数据集" && _ctx.metadata.size_categories ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
                 className={classes(
-                  "font-semibold mb-3 text-gray-900 dark:text-white",
+                  "font-semibold mb-3 text-ink dark:text-white",
                 )}
               >
-                {"Size"}
+                {"大小"}
               </h3>
               <ElTag data-r6f3807f2={""} size={"large"} type={"info"}>
                 {display(
@@ -292,30 +292,30 @@ export default view(function Page_DetailedMetadataPanel({
               </ElTag>
             </div>
           ) : null}
-          {_ctx.repoType === "dataset" && _ctx.metadata.multilinguality ? (
+          {_ctx.repoType === "数据集" && _ctx.metadata.multilinguality ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
                 className={classes(
-                  "font-semibold mb-3 text-gray-900 dark:text-white",
+                  "font-semibold mb-3 text-ink dark:text-white",
                 )}
               >
                 {" Multilinguality "}
               </h3>
               <div
                 data-r6f3807f2={""}
-                className={classes("text-sm text-gray-900 dark:text-white")}
+                className={classes("text-sm text-ink dark:text-white")}
               >
                 {display(_ctx.metadata.multilinguality)}
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "dataset" && _ctx.metadata.annotations_creators ? (
+          {_ctx.repoType === "数据集" && _ctx.metadata.annotations_creators ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
                 className={classes(
-                  "font-semibold mb-3 text-gray-900 dark:text-white",
+                  "font-semibold mb-3 text-ink dark:text-white",
                 )}
               >
                 {" Annotations "}
@@ -340,15 +340,15 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "dataset" && _ctx.metadata.source_datasets ? (
+          {_ctx.repoType === "数据集" && _ctx.metadata.source_datasets ? (
             <div data-r6f3807f2={""} className={classes("card")}>
               <h3
                 data-r6f3807f2={""}
                 className={classes(
-                  "font-semibold mb-3 text-gray-900 dark:text-white",
+                  "font-semibold mb-3 text-ink dark:text-white",
                 )}
               >
-                {"Source"}
+                {"源代码"}
               </h3>
               <div
                 data-r6f3807f2={""}
@@ -375,7 +375,7 @@ export default view(function Page_DetailedMetadataPanel({
               </div>
             </div>
           ) : null}
-          {_ctx.repoType === "model" && _ctx.metadata.eval_results ? (
+          {_ctx.repoType === "模型" && _ctx.metadata.eval_results ? (
             <MetricsCard
               data-r6f3807f2={""}
               results={_ctx.metadata.eval_results}
@@ -393,7 +393,7 @@ export default view(function Page_DetailedMetadataPanel({
                   <h3
                     data-r6f3807f2={""}
                     className={classes(
-                      "font-semibold mb-3 text-gray-900 dark:text-white",
+                      "font-semibold mb-3 text-ink dark:text-white",
                     )}
                   >
                     {display(_ctx.formatMetadataKey(field.key))}
@@ -402,7 +402,7 @@ export default view(function Page_DetailedMetadataPanel({
                     {typeof field.value === "string" ? (
                       <div
                         data-r6f3807f2={""}
-                        className={classes("text-gray-900 dark:text-white")}
+                        className={classes("text-ink dark:text-white")}
                       >
                         {display(field.value)}
                       </div>
@@ -410,7 +410,7 @@ export default view(function Page_DetailedMetadataPanel({
                       typeof field.value === "boolean" ? (
                       <div
                         data-r6f3807f2={""}
-                        className={classes("text-gray-900 dark:text-white")}
+                        className={classes("text-ink dark:text-white")}
                       >
                         {display(field.value)}
                       </div>
@@ -439,14 +439,12 @@ export default view(function Page_DetailedMetadataPanel({
                       <pre
                         data-r6f3807f2={""}
                         className={classes(
-                          "bg-gray-100 dark:bg-gray-800 p-2 rounded text-xs overflow-x-auto",
+                          "bg-subtle dark:bg-page p-2 rounded text-xs overflow-x-auto",
                         )}
                       >
                         <code
                           data-r6f3807f2={""}
-                          className={classes(
-                            "text-gray-900 dark:text-gray-100",
-                          )}
+                          className={classes("text-ink dark:text-ink")}
                         >
                           {display(JSON.stringify(field.value, null, 2))}
                         </code>

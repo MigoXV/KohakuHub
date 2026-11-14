@@ -2,20 +2,20 @@
 
 /* Light mode syntax highlighting (default) */
 .hljs {
-  color: #24292e;
+  color: var(--text-primary);
   background: transparent;
 }
 
 .hljs-comment,
 .hljs-quote {
-  color: #6a737d;
+  color: var(--text-secondary);
   font-style: italic;
 }
 
 .hljs-keyword,
 .hljs-selector-tag,
 .hljs-subst {
-  color: #cf222e;
+  color: var(--av-danger);
   font-weight: bold;
 }
 
@@ -24,61 +24,61 @@
 .hljs-variable,
 .hljs-template-variable,
 .hljs-tag .hljs-attr {
-  color: #0969da;
+  color: var(--accent-strong);
 }
 
 .hljs-string,
 .hljs-doctag {
-  color: #0a3069;
+  color: var(--accent-strong);
 }
 
 .hljs-title,
 .hljs-section,
 .hljs-selector-id {
-  color: #6f42c1;
+  color: var(--accent-strong);
   font-weight: bold;
 }
 
 .hljs-type,
 .hljs-class .hljs-title {
-  color: #6f42c1;
+  color: var(--accent-strong);
 }
 
 .hljs-tag,
 .hljs-name,
 .hljs-attribute {
-  color: #22863a;
+  color: var(--accent-strong);
   font-weight: normal;
 }
 
 .hljs-regexp,
 .hljs-link {
-  color: #032f62;
+  color: var(--accent-strong);
 }
 
 .hljs-symbol,
 .hljs-bullet {
-  color: #005cc5;
+  color: var(--accent-strong);
 }
 
 .hljs-built_in,
 .hljs-builtin-name {
-  color: #e36209;
+  color: var(--accent-strong);
 }
 
 .hljs-meta {
-  color: #6a737d;
+  color: var(--text-secondary);
   font-weight: normal;
 }
 
 .hljs-deletion {
-  background: #ffeef0;
-  color: #b31d28;
+  background: var(--surface);
+  color: var(--accent-strong);
 }
 
 .hljs-addition {
-  background: #f0fff4;
-  color: #22863a;
+  background: var(--surface);
+  color: var(--accent-strong);
 }
 
 .hljs-emphasis {
@@ -91,20 +91,20 @@
 
 /* Dark mode syntax highlighting (using .dark class) */
 .dark .hljs {
-  color: #c9d1d9;
+  color: var(--accent-strong);
   background: transparent;
 }
 
 .dark .hljs-comment,
 .dark .hljs-quote {
-  color: #8b949e;
+  color: var(--text-secondary);
   font-style: italic;
 }
 
 .dark .hljs-keyword,
 .dark .hljs-selector-tag,
 .dark .hljs-subst {
-  color: #ff7b72;
+  color: var(--accent-strong);
   font-weight: bold;
 }
 
@@ -113,61 +113,61 @@
 .dark .hljs-variable,
 .dark .hljs-template-variable,
 .dark .hljs-tag .hljs-attr {
-  color: #79c0ff;
+  color: var(--accent-strong);
 }
 
 .dark .hljs-string,
 .dark .hljs-doctag {
-  color: #a5d6ff;
+  color: var(--accent-strong);
 }
 
 .dark .hljs-title,
 .dark .hljs-section,
 .dark .hljs-selector-id {
-  color: #d2a8ff;
+  color: var(--accent-strong);
   font-weight: bold;
 }
 
 .dark .hljs-type,
 .dark .hljs-class .hljs-title {
-  color: #d2a8ff;
+  color: var(--accent-strong);
 }
 
 .dark .hljs-tag,
 .dark .hljs-name,
 .dark .hljs-attribute {
-  color: #7ee787;
+  color: var(--accent-strong);
   font-weight: normal;
 }
 
 .dark .hljs-regexp,
 .dark .hljs-link {
-  color: #a5d6ff;
+  color: var(--accent-strong);
 }
 
 .dark .hljs-symbol,
 .dark .hljs-bullet {
-  color: #79c0ff;
+  color: var(--accent-strong);
 }
 
 .dark .hljs-built_in,
 .dark .hljs-builtin-name {
-  color: #ffa657;
+  color: var(--accent-strong);
 }
 
 .dark .hljs-meta {
-  color: #8b949e;
+  color: var(--text-secondary);
   font-weight: normal;
 }
 
 .dark .hljs-deletion {
-  background: #490202;
-  color: #ffdcd7;
+  background: var(--surface);
+  color: var(--accent-strong);
 }
 
 .dark .hljs-addition {
-  background: #0f5323;
-  color: #aff5b4;
+  background: var(--surface);
+  color: var(--accent-strong);
 }
 
 .dark .hljs-emphasis {

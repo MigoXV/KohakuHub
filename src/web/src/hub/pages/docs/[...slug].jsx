@@ -20,41 +20,40 @@ export default view(function Page_____slug_({
   // Main doc sections
   const mainSections = [
     {
-      title: "Getting Started",
-      description:
-        "Installation, first repository, CLI tools, Python libraries",
+      title: "快速入门",
+      description: "安装、首个仓库、CLI 工具与 Python 库",
       path: "getting-started",
       icon: "i-carbon-rocket",
-      color: "text-blue-600 dark:text-blue-400",
+      color: "text-accent dark:text-accent",
     },
     {
-      title: "Features",
+      title: "功能",
       description:
         "LFS, quotas, fallback, metadata, organizations, invitations",
       path: "features",
       icon: "i-carbon-cube",
-      color: "text-purple-600 dark:text-purple-400",
+      color: "text-accent dark:text-accent",
     },
     {
-      title: "Deployment",
+      title: "部署",
       description: "Docker setup, production config, security, scaling",
       path: "deployment",
       icon: "i-carbon-cloud",
-      color: "text-green-600 dark:text-green-400",
+      color: "text-accent dark:text-accent",
     },
     {
-      title: "API Reference",
+      title: "API 参考",
       description: "Authentication, repositories, users/orgs, admin",
       path: "api",
       icon: "i-carbon-api",
-      color: "text-orange-600 dark:text-orange-400",
+      color: "text-accent dark:text-accent",
     },
     {
-      title: "Configuration",
+      title: "配置",
       description: "Ports, environment variables, all settings",
       path: "reference",
       icon: "i-carbon-settings",
-      color: "text-red-600 dark:text-red-400",
+      color: "text-accent dark:text-accent",
     },
   ];
 
@@ -91,7 +90,7 @@ export default view(function Page_____slug_({
       icon: "i-carbon-api",
     },
     {
-      title: "Contributing",
+      title: "参与贡献",
       file: "contributing.md",
       icon: "i-carbon-collaborate",
     },
@@ -293,7 +292,7 @@ export default view(function Page_____slug_({
           <div
             data-r4287d04d={""}
             className={classes(
-              "i-carbon-circle-dash animate-spin text-4xl text-gray-400 mb-4",
+              "i-carbon-circle-dash animate-spin text-4xl text-muted mb-4",
             )}
           ></div>
           <p data-r4287d04d={""}>{"Loading documentation..."}</p>
@@ -305,21 +304,19 @@ export default view(function Page_____slug_({
               data-r4287d04d={""}
               className={classes("text-4xl font-bold mb-4")}
             >
-              {"Documentation"}
+              {"文档"}
             </h1>
             <p
               data-r4287d04d={""}
-              className={classes(
-                "text-xl text-gray-600 dark:text-gray-400 mb-8",
-              )}
+              className={classes("text-xl text-muted dark:text-muted mb-8")}
             >
-              {" Everything you need to know about KohakuHub "}
+              {" 了解 KohakuHub 的使用与部署 "}
             </p>
             <h2
               data-r4287d04d={""}
               className={classes("text-2xl font-bold mb-6")}
             >
-              {"📚 Documentation Sections"}
+              {"文档分类"}
             </h2>
             <div
               data-r4287d04d={""}
@@ -357,7 +354,7 @@ export default view(function Page_____slug_({
                       <p
                         data-r4287d04d={""}
                         className={classes(
-                          "text-sm text-gray-600 dark:text-gray-400",
+                          "text-sm text-muted dark:text-muted",
                         )}
                       >
                         {display(section.description)}
@@ -372,7 +369,7 @@ export default view(function Page_____slug_({
               data-r4287d04d={""}
               className={classes("text-2xl font-bold mb-6")}
             >
-              {"📄 Additional Guides"}
+              {"更多指南"}
             </h2>
             <div
               data-r4287d04d={""}
@@ -400,7 +397,7 @@ export default view(function Page_____slug_({
                         <div
                           data-r4287d04d={""}
                           className={classes(
-                            "text-2xl text-gray-600 dark:text-gray-400",
+                            "text-2xl text-muted dark:text-muted",
                           )}
                         ></div>
                         <span
@@ -466,7 +463,7 @@ export default view(function Page_____slug_({
                             <p
                               data-r4287d04d={""}
                               className={classes(
-                                "text-sm text-gray-600 dark:text-gray-400",
+                                "text-sm text-muted dark:text-muted",
                               )}
                             >
                               {display(doc.description)}
@@ -488,7 +485,7 @@ export default view(function Page_____slug_({
                   "text-primary-600 dark:text-primary-400 hover:underline",
                 )}
               >
-                {" ← Back to Documentation "}
+                {" ← 返回文档 "}
               </RouterLink>
             </div>
           </div>

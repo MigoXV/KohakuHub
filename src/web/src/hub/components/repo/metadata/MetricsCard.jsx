@@ -52,9 +52,7 @@ export default view(function Page_MetricsCard({
       <div data-r41bd32fe={""} className={classes("card")}>
         <h3
           data-r41bd32fe={""}
-          className={classes(
-            "font-semibold mb-3 text-gray-900 dark:text-white",
-          )}
+          className={classes("font-semibold mb-3 text-ink dark:text-white")}
         >
           {"Evaluation"}
         </h3>
@@ -67,13 +65,13 @@ export default view(function Page_MetricsCard({
                   data-r41bd32fe={""}
                   key={idx}
                   className={classes(
-                    "border-b border-gray-200 dark:border-gray-700 last:border-0 pb-3 last:pb-0",
+                    "border-b border-line dark:border-line last:border-0 pb-3 last:pb-0",
                   )}
                 >
                   <div
                     data-r41bd32fe={""}
                     className={classes(
-                      "text-xs text-gray-600 dark:text-gray-400 mb-2",
+                      "text-xs text-muted dark:text-muted mb-2",
                     )}
                   >
                     {display(result.task)}
@@ -99,9 +97,7 @@ export default view(function Page_MetricsCard({
                           >
                             <span
                               data-r41bd32fe={""}
-                              className={classes(
-                                "text-gray-700 dark:text-gray-300",
-                              )}
+                              className={classes("text-ink dark:text-muted")}
                             >
                               {display(metric)}
                               {":"}
@@ -109,7 +105,7 @@ export default view(function Page_MetricsCard({
                             <span
                               data-r41bd32fe={""}
                               className={classes(
-                                "font-semibold text-gray-900 dark:text-white",
+                                "font-semibold text-ink dark:text-white",
                               )}
                             >
                               {display(

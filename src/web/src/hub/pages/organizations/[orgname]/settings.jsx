@@ -61,7 +61,7 @@ export default view(function Page_settings({
       await orgAPI.updateSettings(route.params.orgname, {
         description: orgSettings.value.description,
       });
-      ElMessage.success("Settings updated successfully");
+      ElMessage.success("设置已保存");
     } catch (err) {
       console.error("Failed to update settings:", err);
       ElMessage.error("Failed to update settings");
@@ -110,8 +110,8 @@ export default view(function Page_settings({
         "Remove Member",
         {
           type: "warning",
-          confirmButtonText: "Remove",
-          cancelButtonText: "Cancel",
+          confirmButtonText: "移除",
+          cancelButtonText: "取消",
         },
       );
       await orgAPI.removeMember(route.params.orgname, member.user);
@@ -198,7 +198,7 @@ export default view(function Page_settings({
     <>
       <div data-r71ff8968={""} className={classes("container-main")}>
         <h1 data-r71ff8968={""} className={classes("text-3xl font-bold mb-6")}>
-          {" Organization Settings: "}
+          {" 组织设置： "}
           {display(_ctx.route.params.orgname)}
         </h1>
         <ElTabs
@@ -208,7 +208,7 @@ export default view(function Page_settings({
             _ctx.activeTab = $event;
           }}
         >
-          <ElTabPane data-r71ff8968={""} label={"General"} name={"general"}>
+          <ElTabPane data-r71ff8968={""} label={"常规"} name={"general"}>
             <div data-r71ff8968={""} className={classes("max-w-2xl")}>
               <div data-r71ff8968={""} className={classes("card")}>
                 <h2
@@ -218,14 +218,14 @@ export default view(function Page_settings({
                   {"General Information"}
                 </h2>
                 <ElForm data-r71ff8968={""} labelPosition={"top"}>
-                  <ElFormItem data-r71ff8968={""} label={"Organization Name"}>
+                  <ElFormItem data-r71ff8968={""} label={"组织名称"}>
                     <ElInput
                       data-r71ff8968={""}
                       value={_ctx.route.params.orgname}
                       disabled={true}
                     ></ElInput>
                   </ElFormItem>
-                  <ElFormItem data-r71ff8968={""} label={"Description"}>
+                  <ElFormItem data-r71ff8968={""} label={"说明"}>
                     <ElInput
                       data-r71ff8968={""}
                       modelValue={_ctx.orgSettings.description ?? undefined}
@@ -234,7 +234,7 @@ export default view(function Page_settings({
                       }}
                       type={"textarea"}
                       rows={3}
-                      placeholder={"Describe your organization..."}
+                      placeholder={"介绍一下你的组织…"}
                     ></ElInput>
                   </ElFormItem>
                   <ElButton
@@ -242,13 +242,13 @@ export default view(function Page_settings({
                     type={"primary"}
                     onClick={_ctx.saveGeneralSettings}
                   >
-                    {" Save Changes "}
+                    {" 保存更改 "}
                   </ElButton>
                 </ElForm>
               </div>
             </div>
           </ElTabPane>
-          <ElTabPane data-r71ff8968={""} label={"Members"} name={"members"}>
+          <ElTabPane data-r71ff8968={""} label={"成员"} name={"members"}>
             <div data-r71ff8968={""} className={classes("max-w-2xl")}>
               <div data-r71ff8968={""} className={classes("card mb-4")}>
                 <h2
@@ -258,17 +258,17 @@ export default view(function Page_settings({
                   {"Add Member"}
                 </h2>
                 <ElForm data-r71ff8968={""} inline={true}>
-                  <ElFormItem data-r71ff8968={""} label={"Username"}>
+                  <ElFormItem data-r71ff8968={""} label={"用户名"}>
                     <ElInput
                       data-r71ff8968={""}
                       modelValue={_ctx.newMember.username ?? undefined}
                       onUpdateModelValue={($event) => {
                         _ctx.newMember.username = $event;
                       }}
-                      placeholder={"username"}
+                      placeholder={"用户名"}
                     ></ElInput>
                   </ElFormItem>
-                  <ElFormItem data-r71ff8968={""} label={"Role"}>
+                  <ElFormItem data-r71ff8968={""} label={"角色"}>
                     <ElSelect
                       data-r71ff8968={""}
                       modelValue={_ctx.newMember.role ?? undefined}
@@ -278,7 +278,7 @@ export default view(function Page_settings({
                     >
                       <ElOption
                         data-r71ff8968={""}
-                        label={"Member"}
+                        label={"成员"}
                         value={"member"}
                       ></ElOption>
                       <ElOption
@@ -329,7 +329,7 @@ export default view(function Page_settings({
                               <div
                                 data-r71ff8968={""}
                                 className={classes(
-                                  "i-carbon-user-avatar text-2xl text-gray-500",
+                                  "i-carbon-user-avatar text-2xl text-muted",
                                 )}
                               ></div>
                               <div data-r71ff8968={""}>
@@ -341,7 +341,7 @@ export default view(function Page_settings({
                                 </div>
                                 <div
                                   data-r71ff8968={""}
-                                  className={classes("text-sm text-gray-600")}
+                                  className={classes("text-sm text-muted")}
                                 >
                                   {display(member.role)}
                                 </div>
@@ -364,7 +364,7 @@ export default view(function Page_settings({
                                           data-r71ff8968={""}
                                           command={"member"}
                                         >
-                                          {" Member "}
+                                          {" 成员 "}
                                         </ElDropdownItem>
                                         <ElDropdownItem
                                           data-r71ff8968={""}
@@ -406,7 +406,7 @@ export default view(function Page_settings({
                                   _ctx.handleRemoveMember(member);
                                 }}
                               >
-                                {" Remove "}
+                                {" 移除 "}
                               </ElButton>
                             </div>
                           </div>
@@ -419,7 +419,7 @@ export default view(function Page_settings({
                   <div
                     data-r71ff8968={""}
                     className={classes(
-                      "text-center py-8 text-gray-500 dark:text-gray-400",
+                      "text-center py-8 text-muted dark:text-muted",
                     )}
                   >
                     {" No members yet "}

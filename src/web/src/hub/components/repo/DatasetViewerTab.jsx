@@ -430,7 +430,7 @@ export default view(function Page_DatasetViewerTab({
               <div
                 data-r1543c78d={""}
                 className={classes(
-                  "px-2 py-1.5 border-b border-gray-200 dark:border-gray-700",
+                  "px-2 py-1.5 border-b border-line dark:border-line",
                 )}
               >
                 <div
@@ -443,19 +443,15 @@ export default view(function Page_DatasetViewerTab({
                       className={classes("text-sm font-semibold")}
                     >
                       {display(
-                        _ctx.selectedFolder
-                          ? "Files in Folder"
-                          : "Previewable Files",
+                        _ctx.selectedFolder ? "Files in Folder" : "可预览文件",
                       )}
                     </h3>
                     <p
                       data-r1543c78d={""}
-                      className={classes(
-                        "text-xs text-gray-500 dark:text-gray-400",
-                      )}
+                      className={classes("text-xs text-muted dark:text-muted")}
                     >
                       {display(_ctx.displayFiles.length)}
-                      {" file"}
+                      {" 文件"}
                       {display(_ctx.displayFiles.length !== 1 ? "s" : "")}
                     </p>
                   </div>
@@ -464,7 +460,7 @@ export default view(function Page_DatasetViewerTab({
                       data-r1543c78d={""}
                       onClick={_ctx.backToFolders}
                       className={classes(
-                        "text-xs px-2 py-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded transition-colors",
+                        "text-xs px-2 py-1 bg-selected dark:bg-page hover:bg-selected dark:hover:bg-accent rounded transition-colors",
                       )}
                     >
                       <div
@@ -473,7 +469,7 @@ export default view(function Page_DatasetViewerTab({
                           "i-carbon-arrow-left inline-block mr-1",
                         )}
                       ></div>
-                      {" Back "}
+                      {" 返回 "}
                     </button>
                   ) : null}
                 </div>
@@ -489,7 +485,7 @@ export default view(function Page_DatasetViewerTab({
                   <div
                     data-r1543c78d={""}
                     className={classes(
-                      "text-center py-8 px-3 text-gray-600 dark:text-gray-400",
+                      "text-center py-8 px-3 text-muted dark:text-muted",
                     )}
                   >
                     <div
@@ -509,7 +505,7 @@ export default view(function Page_DatasetViewerTab({
                   <div
                     data-r1543c78d={""}
                     className={classes(
-                      "text-center py-8 px-3 text-gray-600 dark:text-gray-400",
+                      "text-center py-8 px-3 text-muted dark:text-muted",
                     )}
                   >
                     <div
@@ -528,7 +524,7 @@ export default view(function Page_DatasetViewerTab({
                     <div
                       data-r1543c78d={""}
                       className={classes(
-                        "px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400",
+                        "px-3 py-2 text-xs font-semibold text-muted dark:text-muted",
                       )}
                     >
                       {" Folders "}
@@ -541,7 +537,7 @@ export default view(function Page_DatasetViewerTab({
                             data-r1543c78d={""}
                             key={folder.path}
                             className={classes(
-                              "folder-item px-3 py-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-all",
+                              "folder-item px-3 py-2 cursor-pointer hover:bg-subtle dark:hover:bg-page transition-all",
                             )}
                             onClick={(_$event) => {
                               _ctx.loadFolder(folder);
@@ -554,7 +550,7 @@ export default view(function Page_DatasetViewerTab({
                               <div
                                 data-r1543c78d={""}
                                 className={classes(
-                                  "i-carbon-folder text-yellow-600 dark:text-yellow-400",
+                                  "i-carbon-folder text-accent dark:text-accent",
                                 )}
                               ></div>
                               <div
@@ -573,7 +569,7 @@ export default view(function Page_DatasetViewerTab({
                               <div
                                 data-r1543c78d={""}
                                 className={classes(
-                                  "i-carbon-chevron-right text-gray-400",
+                                  "i-carbon-chevron-right text-muted",
                                 )}
                               ></div>
                             </div>
@@ -587,7 +583,7 @@ export default view(function Page_DatasetViewerTab({
                         <div
                           data-r1543c78d={""}
                           className={classes(
-                            "px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400",
+                            "px-3 py-2 text-xs font-semibold text-muted dark:text-muted",
                           )}
                         >
                           {" Root Files "}
@@ -611,7 +607,7 @@ export default view(function Page_DatasetViewerTab({
                               <div
                                 data-r1543c78d={""}
                                 className={classes(
-                                  "text-xs font-semibold text-gray-500 dark:text-gray-400 px-3 py-1",
+                                  "text-xs font-semibold text-muted dark:text-muted px-3 py-1",
                                 )}
                               >
                                 <div
@@ -635,8 +631,8 @@ export default view(function Page_DatasetViewerTab({
                                       "file-item px-3 py-2 cursor-pointer transition-all",
                                       [
                                         _ctx.selectedFile?.path === file.path
-                                          ? "bg-blue-100 dark:bg-blue-900 text-blue-900 dark:text-blue-100"
-                                          : "hover:bg-gray-100 dark:hover:bg-gray-800",
+                                          ? "bg-subtle dark:bg-page text-accent dark:text-accent"
+                                          : "hover:bg-subtle dark:hover:bg-page",
                                       ],
                                     ])}
                                     onClick={(_$event) => {
@@ -664,7 +660,7 @@ export default view(function Page_DatasetViewerTab({
                                         <div
                                           data-r1543c78d={""}
                                           className={classes(
-                                            "text-xs text-gray-500 dark:text-gray-400",
+                                            "text-xs text-muted dark:text-muted",
                                           )}
                                         >
                                           {display(_ctx.formatSize(file.size))}
@@ -673,7 +669,7 @@ export default view(function Page_DatasetViewerTab({
                                       <div
                                         data-r1543c78d={""}
                                         className={classes(
-                                          "px-2 py-0.5 bg-gray-200 dark:bg-gray-700 rounded text-xs font-mono flex-shrink-0",
+                                          "px-2 py-0.5 bg-selected dark:bg-page rounded text-xs font-mono flex-shrink-0",
                                         )}
                                       >
                                         {display(file.format.toUpperCase())}
@@ -703,10 +699,10 @@ export default view(function Page_DatasetViewerTab({
                   <label
                     data-r1543c78d={""}
                     className={classes(
-                      "text-xs font-medium text-gray-700 dark:text-gray-300 block mb-1",
+                      "text-xs font-medium text-ink dark:text-muted block mb-1",
                     )}
                   >
-                    {" SQL Query "}
+                    {" SQL 查询 "}
                   </label>
                   <textarea
                     data-r1543c78d={""}
@@ -717,22 +713,22 @@ export default view(function Page_DatasetViewerTab({
                     placeholder={"SELECT * FROM dataset LIMIT 10"}
                     rows={"8"}
                     className={classes(
-                      "w-full px-2 py-1.5 text-xs font-mono border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-black dark:text-white resize-vertical",
+                      "w-full px-2 py-1.5 text-xs font-mono border border-line dark:border-line rounded bg-surface dark:bg-page text-ink dark:text-white resize-vertical",
                     )}
                   ></textarea>
                   <div
                     data-r1543c78d={""}
                     className={classes(
-                      "text-xs text-gray-500 dark:text-gray-400 mt-0.5",
+                      "text-xs text-muted dark:text-muted mt-0.5",
                     )}
                   >
-                    {" Use 'dataset' as table name "}
+                    {" 使用 dataset 作为表名 "}
                   </div>
                   {_ctx.sqlWarning ? (
                     <div
                       data-r1543c78d={""}
                       className={classes(
-                        "mt-1 p-2 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded text-xs text-yellow-800 dark:text-yellow-200",
+                        "mt-1 p-2 bg-page dark:bg-page border border-emphasis dark:border-emphasis rounded text-xs text-accent dark:text-accent",
                       )}
                     >
                       {" ⚠️ "}
@@ -744,11 +740,11 @@ export default view(function Page_DatasetViewerTab({
                   data-r1543c78d={""}
                   onClick={_ctx.applyQuery}
                   className={classes(
-                    "w-full px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium text-sm transition-colors",
+                    "w-full px-3 py-1.5 bg-accent hover:bg-page text-white rounded font-medium text-sm transition-colors",
                   )}
                   disabled={!_ctx.sqlQuery.trim()}
                 >
-                  {" Run Query "}
+                  {" 运行查询 "}
                 </button>
               </div>
             </div>
@@ -771,7 +767,7 @@ export default view(function Page_DatasetViewerTab({
                 </ElIcon>
                 <p
                   data-r1543c78d={""}
-                  className={classes("mt-4 text-gray-600 dark:text-gray-400")}
+                  className={classes("mt-4 text-muted dark:text-muted")}
                 >
                   {" Loading file URL... "}
                 </p>
@@ -780,7 +776,7 @@ export default view(function Page_DatasetViewerTab({
               <div
                 data-r1543c78d={""}
                 className={classes(
-                  "card text-center py-20 text-gray-600 dark:text-gray-400",
+                  "card text-center py-20 text-muted dark:text-muted",
                 )}
               >
                 <div
@@ -789,7 +785,7 @@ export default view(function Page_DatasetViewerTab({
                     "i-carbon-data-table text-6xl mb-4 inline-block",
                   )}
                 ></div>
-                <p data-r1543c78d={""}>{"Select a file to preview"}</p>
+                <p data-r1543c78d={""}>{"选择一个文件进行预览"}</p>
               </div>
             ) : _ctx.fileUrl ? (
               <DatasetViewer
@@ -821,7 +817,7 @@ export default view(function Page_DatasetViewerTab({
               <h3
                 data-r1543c78d={""}
                 className={classes(
-                  "text-lg font-semibold text-gray-700 dark:text-gray-300",
+                  "text-lg font-semibold text-ink dark:text-muted",
                 )}
               >
                 {" Row "}
@@ -839,7 +835,7 @@ export default view(function Page_DatasetViewerTab({
                   data-r1543c78d={""}
                   className={classes("i-carbon-close inline-block mr-1")}
                 ></div>
-                {" Close "}
+                {" 关闭 "}
               </ElButton>
             </div>
             <div
@@ -859,13 +855,13 @@ export default view(function Page_DatasetViewerTab({
                       data-r1543c78d={""}
                       key={colIndex}
                       className={classes(
-                        "detail-field p-2 bg-gray-50 dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700",
+                        "detail-field p-2 bg-page dark:bg-page rounded border border-line dark:border-line",
                       )}
                     >
                       <div
                         data-r1543c78d={""}
                         className={classes(
-                          "text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 truncate",
+                          "text-xs font-semibold text-muted dark:text-muted mb-1 truncate",
                         )}
                         title={_ctx.currentPreviewData.columns[colIndex]}
                       >
@@ -878,7 +874,7 @@ export default view(function Page_DatasetViewerTab({
                             src={String(value)}
                             alt={"Preview"}
                             className={classes(
-                              "max-w-full h-auto max-h-48 rounded border border-gray-300 dark:border-gray-600 cursor-pointer hover:opacity-80",
+                              "max-w-full h-auto max-h-48 rounded border border-line dark:border-line cursor-pointer hover:opacity-80",
                             )}
                             onClick={(_$event) => {
                               _ctx.openMediaModal(value, "image");
@@ -887,7 +883,7 @@ export default view(function Page_DatasetViewerTab({
                           <div
                             data-r1543c78d={""}
                             className={classes(
-                              "text-xs text-gray-500 dark:text-gray-400 mt-1 truncate",
+                              "text-xs text-muted dark:text-muted mt-1 truncate",
                             )}
                           >
                             {display(_ctx.formatValue(value))}
@@ -899,7 +895,7 @@ export default view(function Page_DatasetViewerTab({
                             data-r1543c78d={""}
                             src={String(value)}
                             className={classes(
-                              "max-w-full h-auto max-h-48 rounded border border-gray-300 dark:border-gray-600 cursor-pointer",
+                              "max-w-full h-auto max-h-48 rounded border border-line dark:border-line cursor-pointer",
                             )}
                             onClick={(_$event) => {
                               _ctx.openMediaModal(value, "video");
@@ -910,7 +906,7 @@ export default view(function Page_DatasetViewerTab({
                           <div
                             data-r1543c78d={""}
                             className={classes(
-                              "text-xs text-gray-500 dark:text-gray-400 mt-1 truncate",
+                              "text-xs text-muted dark:text-muted mt-1 truncate",
                             )}
                           >
                             {display(_ctx.formatValue(value))}
@@ -920,7 +916,7 @@ export default view(function Page_DatasetViewerTab({
                         <div
                           data-r1543c78d={""}
                           className={classes(
-                            "text-sm text-gray-900 dark:text-gray-100 break-words font-mono whitespace-pre-wrap",
+                            "text-sm text-ink dark:text-ink break-words font-mono whitespace-pre-wrap",
                           )}
                         >
                           {display(_ctx.formatValue(value))}
@@ -999,13 +995,13 @@ export default view(function Page_DatasetViewerTab({
           <div
             data-r1543c78d={""}
             className={classes(
-              "mt-3 p-2 bg-gray-50 dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700",
+              "mt-3 p-2 bg-page dark:bg-page rounded border border-line dark:border-line",
             )}
           >
             <div
               data-r1543c78d={""}
               className={classes(
-                "text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1",
+                "text-xs font-semibold text-muted dark:text-muted mb-1",
               )}
             >
               {" URL: "}
@@ -1013,7 +1009,7 @@ export default view(function Page_DatasetViewerTab({
             <div
               data-r1543c78d={""}
               className={classes(
-                "text-xs font-mono text-gray-900 dark:text-gray-100 break-all",
+                "text-xs font-mono text-ink dark:text-ink break-all",
               )}
             >
               {display(_ctx.modalMediaUrl)}
@@ -1023,12 +1019,12 @@ export default view(function Page_DatasetViewerTab({
         <div
           data-r1543c78d={""}
           className={classes(
-            "mt-6 p-3 bg-gray-50 dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700",
+            "mt-6 p-3 bg-page dark:bg-page rounded border border-line dark:border-line",
           )}
         >
           <div
             data-r1543c78d={""}
-            className={classes("text-xs text-gray-600 dark:text-gray-400")}
+            className={classes("text-xs text-muted dark:text-muted")}
           >
             <div
               data-r1543c78d={""}
@@ -1039,7 +1035,7 @@ export default view(function Page_DatasetViewerTab({
                 className={classes("i-carbon-information")}
               ></div>
               <span data-r1543c78d={""} className={classes("font-semibold")}>
-                {"Dataset Viewer"}
+                {"数据集查看器"}
               </span>
             </div>
             <p data-r1543c78d={""} className={classes("text-xs")}>
@@ -1050,7 +1046,7 @@ export default view(function Page_DatasetViewerTab({
                 data-r1543c78d={""}
                 href={"mailto:kohaku@kblueleaf.net"}
                 className={classes(
-                  "text-blue-600 dark:text-blue-400 hover:underline",
+                  "text-accent dark:text-accent hover:underline",
                 )}
               >
                 {" Contact for licensing "}

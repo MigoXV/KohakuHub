@@ -78,15 +78,13 @@ export default view(function Page_ReferencedDatasetsCard({
       <div data-rc49fb6f9={""} className={classes("card")}>
         <h3
           data-rc49fb6f9={""}
-          className={classes(
-            "font-semibold mb-3 text-gray-900 dark:text-white",
-          )}
+          className={classes("font-semibold mb-3 text-ink dark:text-white")}
         >
           {" Referenced Datasets "}
         </h3>
         <div
           data-rc49fb6f9={""}
-          className={classes("text-xs text-gray-600 dark:text-gray-400 mb-2")}
+          className={classes("text-xs text-muted dark:text-muted mb-2")}
         >
           {" Datasets used or referenced: "}
         </div>
@@ -100,19 +98,19 @@ export default view(function Page_ReferencedDatasetsCard({
                   key={dataset}
                   to={`/datasets/${dataset}`}
                   className={classes(
-                    "flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors group",
+                    "flex items-center gap-2 p-2 hover:bg-subtle dark:hover:bg-page rounded transition-colors group",
                   )}
                 >
                   <div
                     data-rc49fb6f9={""}
                     className={classes(
-                      "i-carbon-data-set text-base text-green-500 dark:text-green-400 flex-shrink-0",
+                      "i-carbon-data-set text-base text-accent dark:text-accent flex-shrink-0",
                     )}
                   ></div>
                   <span
                     data-rc49fb6f9={""}
                     className={classes(
-                      "text-sm text-blue-600 dark:text-blue-400 group-hover:underline truncate",
+                      "text-sm text-accent dark:text-accent group-hover:underline truncate",
                     )}
                   >
                     {display(dataset)}
@@ -136,7 +134,7 @@ export default view(function Page_ReferencedDatasetsCard({
               _ctx.expanded = !_ctx.expanded;
             }}
             className={classes(
-              "w-full mt-2 py-1.5 text-xs text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors flex items-center justify-center gap-1",
+              "w-full mt-2 py-1.5 text-xs text-muted dark:text-muted hover:text-accent dark:hover:text-accent hover:bg-subtle dark:hover:bg-page rounded transition-colors flex items-center justify-center gap-1",
             )}
           >
             {!_ctx.expanded ? (

@@ -110,7 +110,7 @@ export default view(function Page_TARFileList({
         <div
           data-reee56658={""}
           className={classes(
-            "header p-4 border-b border-gray-200 dark:border-gray-700",
+            "header p-4 border-b border-line dark:border-line",
           )}
         >
           <h4
@@ -128,7 +128,7 @@ export default view(function Page_TARFileList({
             type={"text"}
             placeholder={"Filter files..."}
             className={classes(
-              "w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-black dark:text-white",
+              "w-full px-3 py-2 border border-line dark:border-line rounded bg-surface dark:bg-page text-ink dark:text-white",
             )}
           />
         </div>
@@ -149,7 +149,7 @@ export default view(function Page_TARFileList({
                   <div
                     data-reee56658={""}
                     className={classes(
-                      "directory-header px-4 py-2 bg-gray-100 dark:bg-gray-800 text-sm font-semibold sticky top-0",
+                      "directory-header px-4 py-2 bg-subtle dark:bg-page text-sm font-semibold sticky top-0",
                     )}
                   >
                     {" 📁 "}
@@ -163,7 +163,7 @@ export default view(function Page_TARFileList({
                           data-reee56658={""}
                           key={file.name}
                           className={classes([
-                            "file-item px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-800",
+                            "file-item px-4 py-3 border-b border-line dark:border-line flex items-center justify-between hover:bg-page dark:hover:bg-page",
                             {
                               "cursor-pointer": _ctx.isPreviewable(file.name),
                               "opacity-50 cursor-not-allowed":
@@ -187,7 +187,7 @@ export default view(function Page_TARFileList({
                             <div
                               data-reee56658={""}
                               className={classes(
-                                "file-size text-sm text-gray-600 dark:text-gray-400",
+                                "file-size text-sm text-muted dark:text-muted",
                               )}
                             >
                               {display(_ctx.formatBytes(file.size))}
@@ -197,7 +197,7 @@ export default view(function Page_TARFileList({
                             <div
                               data-reee56658={""}
                               className={classes(
-                                "preview-badge px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-xs",
+                                "preview-badge px-2 py-1 bg-subtle dark:bg-page text-accent dark:text-accent rounded text-xs",
                               )}
                             >
                               {" Preview → "}
@@ -206,7 +206,7 @@ export default view(function Page_TARFileList({
                             <div
                               data-reee56658={""}
                               className={classes(
-                                "not-previewable text-xs text-gray-500 dark:text-gray-500",
+                                "not-previewable text-xs text-muted dark:text-muted",
                               )}
                             >
                               {" Not previewable "}
@@ -227,7 +227,7 @@ export default view(function Page_TARFileList({
           <div
             data-reee56658={""}
             className={classes(
-              "empty-state p-8 text-center text-gray-600 dark:text-gray-400",
+              "empty-state p-8 text-center text-muted dark:text-muted",
             )}
           >
             {" No files found "}

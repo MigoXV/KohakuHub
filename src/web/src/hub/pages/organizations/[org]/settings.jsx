@@ -437,14 +437,14 @@ export default view(function Page_settings({
           <RouterLink
             data-r63093b34={""}
             to={`/organizations/${_ctx.$route.params.org}`}
-            className={classes("text-blue-600 hover:underline")}
+            className={classes("text-accent hover:underline")}
           >
             {" ← Back to "}
             {display(_ctx.$route.params.org)}
           </RouterLink>
         </div>
         <h1 data-r63093b34={""} className={classes("text-3xl font-bold mb-6")}>
-          {"Organization Settings"}
+          {"组织设置"}
         </h1>
         <ElTabs
           data-r63093b34={""}
@@ -453,14 +453,14 @@ export default view(function Page_settings({
             _ctx.activeTab = $event;
           }}
         >
-          <ElTabPane data-r63093b34={""} label={"General"} name={"general"}>
+          <ElTabPane data-r63093b34={""} label={"常规"} name={"general"}>
             <div data-r63093b34={""} className={classes("max-w-2xl")}>
               <div data-r63093b34={""} className={classes("card mb-4")}>
                 <h2
                   data-r63093b34={""}
                   className={classes("text-xl font-semibold mb-4")}
                 >
-                  {"Organization Avatar"}
+                  {"组织头像"}
                 </h2>
                 <AvatarUpload
                   data-r63093b34={""}
@@ -484,7 +484,7 @@ export default view(function Page_settings({
                   {"Organization Profile"}
                 </h2>
                 <ElForm data-r63093b34={""} labelPosition={"top"}>
-                  <ElFormItem data-r63093b34={""} label={"Organization Name"}>
+                  <ElFormItem data-r63093b34={""} label={"组织名称"}>
                     <ElInput
                       data-r63093b34={""}
                       value={_ctx.$route.params.org}
@@ -492,12 +492,12 @@ export default view(function Page_settings({
                     ></ElInput>
                     <div
                       data-r63093b34={""}
-                      className={classes("text-sm text-gray-500 mt-1")}
+                      className={classes("text-sm text-muted mt-1")}
                     >
-                      {" Organization name cannot be changed "}
+                      {" 组织名称不可更改。 "}
                     </div>
                   </ElFormItem>
-                  <ElFormItem data-r63093b34={""} label={"Description"}>
+                  <ElFormItem data-r63093b34={""} label={"说明"}>
                     <ElInput
                       data-r63093b34={""}
                       modelValue={_ctx.generalForm.description ?? undefined}
@@ -511,7 +511,7 @@ export default view(function Page_settings({
                       showWordLimit={true}
                     ></ElInput>
                   </ElFormItem>
-                  <ElFormItem data-r63093b34={""} label={"Bio"}>
+                  <ElFormItem data-r63093b34={""} label={"简介"}>
                     <ElInput
                       data-r63093b34={""}
                       modelValue={_ctx.generalForm.bio ?? undefined}
@@ -525,7 +525,7 @@ export default view(function Page_settings({
                       showWordLimit={true}
                     ></ElInput>
                   </ElFormItem>
-                  <ElFormItem data-r63093b34={""} label={"Website"}>
+                  <ElFormItem data-r63093b34={""} label={"网站"}>
                     <ElInput
                       data-r63093b34={""}
                       modelValue={_ctx.generalForm.website ?? undefined}
@@ -535,7 +535,7 @@ export default view(function Page_settings({
                       placeholder={"https://example.com"}
                     ></ElInput>
                   </ElFormItem>
-                  <ElFormItem data-r63093b34={""} label={"Social Media"}>
+                  <ElFormItem data-r63093b34={""} label={"社交账号"}>
                     <div data-r63093b34={""} className={classes("space-y-2")}>
                       <ElInput
                         data-r63093b34={""}
@@ -545,7 +545,7 @@ export default view(function Page_settings({
                         onUpdateModelValue={($event) => {
                           _ctx.generalForm.social_media.twitter_x = $event;
                         }}
-                        placeholder={"Twitter/X username"}
+                        placeholder={"Twitter/X 用户名"}
                         slots={{
                           prepend: (__slot) => (
                             <>
@@ -565,7 +565,7 @@ export default view(function Page_settings({
                         onUpdateModelValue={($event) => {
                           _ctx.generalForm.social_media.threads = $event;
                         }}
-                        placeholder={"Threads username"}
+                        placeholder={"Threads 用户名"}
                         slots={{
                           prepend: (__slot) => <>{"Threads"}</>,
                         }}
@@ -578,7 +578,7 @@ export default view(function Page_settings({
                         onUpdateModelValue={($event) => {
                           _ctx.generalForm.social_media.github = $event;
                         }}
-                        placeholder={"GitHub username"}
+                        placeholder={"GitHub 用户名"}
                         slots={{
                           prepend: (__slot) => (
                             <>
@@ -600,7 +600,7 @@ export default view(function Page_settings({
                         onUpdateModelValue={($event) => {
                           _ctx.generalForm.social_media.huggingface = $event;
                         }}
-                        placeholder={"HuggingFace username"}
+                        placeholder={"Hugging Face 用户名"}
                         slots={{
                           prepend: (__slot) => <>{"🤗"}</>,
                         }}
@@ -614,13 +614,13 @@ export default view(function Page_settings({
                     disabled={!_ctx.hasGeneralChanges}
                     loading={_ctx.saving}
                   >
-                    {" Save Changes "}
+                    {" 保存更改 "}
                   </ElButton>
                 </ElForm>
               </div>
             </div>
           </ElTabPane>
-          <ElTabPane data-r63093b34={""} label={"Members"} name={"members"}>
+          <ElTabPane data-r63093b34={""} label={"成员"} name={"members"}>
             <div data-r63093b34={""} className={classes("max-w-4xl")}>
               <div data-r63093b34={""} className={classes("card mb-4")}>
                 <div
@@ -631,7 +631,7 @@ export default view(function Page_settings({
                     data-r63093b34={""}
                     className={classes("text-xl font-semibold")}
                   >
-                    {"Organization Members"}
+                    {"组织成员"}
                   </h2>
                   <ElButton
                     data-r63093b34={""}
@@ -644,7 +644,7 @@ export default view(function Page_settings({
                       data-r63093b34={""}
                       className={classes("i-carbon-add mr-2")}
                     ></div>
-                    {" Invite Member "}
+                    {" 邀请成员 "}
                   </ElButton>
                 </div>
                 {_ctx.loadingMembers ? (
@@ -668,7 +668,7 @@ export default view(function Page_settings({
                             data-r63093b34={""}
                             key={member.user}
                             className={classes(
-                              "flex items-center justify-between p-4 border rounded hover:bg-gray-50 dark:hover:bg-gray-800",
+                              "flex items-center justify-between p-4 border rounded hover:bg-page dark:hover:bg-page",
                             )}
                           >
                             <div
@@ -678,7 +678,7 @@ export default view(function Page_settings({
                               <div
                                 data-r63093b34={""}
                                 className={classes(
-                                  "i-carbon-user-avatar text-2xl text-gray-500",
+                                  "i-carbon-user-avatar text-2xl text-muted",
                                 )}
                               ></div>
                               <div data-r63093b34={""}>
@@ -686,7 +686,7 @@ export default view(function Page_settings({
                                   data-r63093b34={""}
                                   to={`/${member.user}`}
                                   className={classes(
-                                    "font-medium text-blue-600 dark:text-blue-400 hover:underline",
+                                    "font-medium text-accent dark:text-accent hover:underline",
                                   )}
                                 >
                                   {display(member.user)}
@@ -728,7 +728,7 @@ export default view(function Page_settings({
                                 ></ElOption>
                                 <ElOption
                                   data-r63093b34={""}
-                                  label={"Member"}
+                                  label={"成员"}
                                   value={"member"}
                                 ></ElOption>
                                 <ElOption
@@ -755,7 +755,7 @@ export default view(function Page_settings({
                                 }}
                                 disabled={member.role === "super-admin"}
                               >
-                                {" Remove "}
+                                {" 移除 "}
                               </ElButton>
                             </div>
                           </div>
@@ -768,18 +768,14 @@ export default view(function Page_settings({
               </div>
             </div>
           </ElTabPane>
-          <ElTabPane
-            data-r63093b34={""}
-            label={"Invitations"}
-            name={"invitations"}
-          >
+          <ElTabPane data-r63093b34={""} label={"邀请"} name={"invitations"}>
             <div data-r63093b34={""} className={classes("max-w-4xl")}>
               <div data-r63093b34={""} className={classes("card")}>
                 <h2
                   data-r63093b34={""}
                   className={classes("text-xl font-semibold mb-4")}
                 >
-                  {"Pending Invitations"}
+                  {"待处理邀请"}
                 </h2>
                 {_ctx.loadingInvitations ? (
                   <div
@@ -829,34 +825,34 @@ export default view(function Page_settings({
                               <div
                                 data-r63093b34={""}
                                 className={classes(
-                                  "text-sm text-gray-600 dark:text-gray-400",
+                                  "text-sm text-muted dark:text-muted",
                                 )}
                               >
-                                {" Role: "}
+                                {" 角色： "}
                                 {display(invite.role)}
                                 {" • Created by "}
                                 {display(invite.created_by)}
                               </div>
                               <div
                                 data-r63093b34={""}
-                                className={classes("text-sm text-gray-500")}
+                                className={classes("text-sm text-muted")}
                               >
-                                {" Expires: "}
+                                {" 到期时间： "}
                                 {display(_ctx.formatDate(invite.expires_at))}
                               </div>
                               {invite.is_reusable ? (
                                 <div
                                   data-r63093b34={""}
                                   className={classes(
-                                    "text-sm text-gray-600 dark:text-gray-400",
+                                    "text-sm text-muted dark:text-muted",
                                   )}
                                 >
-                                  {" Usage: "}
+                                  {" 用量 "}
                                   {display(invite.usage_count)}
                                   {" / "}
                                   {display(
                                     invite.max_usage === -1
-                                      ? "Unlimited"
+                                      ? "不限"
                                       : invite.max_usage || "1",
                                   )}
                                 </div>
@@ -864,14 +860,14 @@ export default view(function Page_settings({
                               {!invite.is_available ? (
                                 <div
                                   data-r63093b34={""}
-                                  className={classes("text-sm text-red-600")}
+                                  className={classes("text-sm text-accent")}
                                 >
                                   {display(_ctx.getInvitationStatus(invite))}
                                 </div>
                               ) : invite.usage_count > 0 ? (
                                 <div
                                   data-r63093b34={""}
-                                  className={classes("text-sm text-green-600")}
+                                  className={classes("text-sm text-accent")}
                                 >
                                   {" ✓ Used "}
                                   {display(invite.usage_count)}
@@ -895,7 +891,7 @@ export default view(function Page_settings({
                                   data-r63093b34={""}
                                   className={classes("i-carbon-copy mr-1")}
                                 ></div>
-                                {" Copy Link "}
+                                {" 复制链接 "}
                               </ElButton>
                               {invite.is_available || invite.is_reusable ? (
                                 <ElButton
@@ -907,7 +903,7 @@ export default view(function Page_settings({
                                     _ctx.deleteInvitation(invite.token);
                                   }}
                                 >
-                                  {" Delete "}
+                                  {" 删除 "}
                                 </ElButton>
                               ) : null}
                             </div>
@@ -920,7 +916,7 @@ export default view(function Page_settings({
                 ) : (
                   <div
                     data-r63093b34={""}
-                    className={classes("text-center py-8 text-gray-500")}
+                    className={classes("text-center py-8 text-muted")}
                   >
                     {" No pending invitations "}
                   </div>
@@ -938,7 +934,7 @@ export default view(function Page_settings({
           title={
             _ctx.inviteForm.type === "reusable"
               ? "Generate Invitation Link"
-              : "Invite Member"
+              : "邀请成员"
           }
           width={"550px"}
           onClose={_ctx.resetInviteDialog}
@@ -946,7 +942,7 @@ export default view(function Page_settings({
             footer: (__slot) => (
               <>
                 <ElButton data-r63093b34={""} onClick={_ctx.closeInviteDialog}>
-                  {display(_ctx.generatedLink ? "Done" : "Cancel")}
+                  {display(_ctx.generatedLink ? "Done" : "取消")}
                 </ElButton>
                 {!_ctx.generatedLink ? (
                   <ElButton
@@ -979,15 +975,15 @@ export default view(function Page_settings({
                 }}
               >
                 <ElRadioButton data-r63093b34={""} label={"single"}>
-                  {" Single-Use (Email) "}
+                  {" 单次邀请（邮箱） "}
                 </ElRadioButton>
                 <ElRadioButton data-r63093b34={""} label={"reusable"}>
-                  {" Reusable Link "}
+                  {" 可重复使用的链接 "}
                 </ElRadioButton>
               </ElRadioGroup>
             </ElFormItem>
             {_ctx.inviteForm.type === "single" ? (
-              <ElFormItem data-r63093b34={""} label={"Email Address"}>
+              <ElFormItem data-r63093b34={""} label={"邮箱地址"}>
                 <ElInput
                   data-r63093b34={""}
                   modelValue={_ctx.inviteForm.email ?? undefined}
@@ -998,7 +994,7 @@ export default view(function Page_settings({
                 ></ElInput>
               </ElFormItem>
             ) : null}
-            <ElFormItem data-r63093b34={""} label={"Role"}>
+            <ElFormItem data-r63093b34={""} label={"角色"}>
               <ElSelect
                 data-r63093b34={""}
                 modelValue={_ctx.inviteForm.role ?? undefined}
@@ -1014,7 +1010,7 @@ export default view(function Page_settings({
                 ></ElOption>
                 <ElOption
                   data-r63093b34={""}
-                  label={"Member"}
+                  label={"成员"}
                   value={"member"}
                 ></ElOption>
                 <ElOption
@@ -1026,7 +1022,7 @@ export default view(function Page_settings({
             </ElFormItem>
             {_ctx.inviteForm.type === "reusable" ? (
               <div data-r63093b34={""}>
-                <ElFormItem data-r63093b34={""} label={"Maximum Usage"}>
+                <ElFormItem data-r63093b34={""} label={"最多使用次数"}>
                   <ElSelect
                     data-r63093b34={""}
                     modelValue={_ctx.inviteForm.max_usage ?? undefined}
@@ -1037,7 +1033,7 @@ export default view(function Page_settings({
                   >
                     <ElOption
                       data-r63093b34={""}
-                      label={"Unlimited"}
+                      label={"不限"}
                       value={-1}
                     ></ElOption>
                     <ElOption
@@ -1072,7 +1068,7 @@ export default view(function Page_settings({
                     ></ElOption>
                   </ElSelect>
                 </ElFormItem>
-                <ElFormItem data-r63093b34={""} label={"Expires In"}>
+                <ElFormItem data-r63093b34={""} label={"有效期"}>
                   <ElSelect
                     data-r63093b34={""}
                     modelValue={_ctx.inviteForm.expires_days ?? undefined}
@@ -1143,12 +1139,12 @@ export default view(function Page_settings({
                     ></ElInput>
                     <div
                       data-r63093b34={""}
-                      className={classes("text-sm text-gray-500 mt-1")}
+                      className={classes("text-sm text-muted mt-1")}
                     >
                       {" Share this link anywhere. Usage: 0 / "}
                       {display(
                         _ctx.inviteForm.max_usage === -1
-                          ? "Unlimited"
+                          ? "不限"
                           : _ctx.inviteForm.max_usage,
                       )}
                     </div>

@@ -60,20 +60,16 @@ export default view(function Page_RelationshipsCard({
       <div data-r1c71839a={""} className={classes("card")}>
         <h3
           data-r1c71839a={""}
-          className={classes(
-            "font-semibold mb-3 text-gray-900 dark:text-white",
-          )}
+          className={classes("font-semibold mb-3 text-ink dark:text-white")}
         >
-          {" Relationships "}
+          {" 关联关系 "}
         </h3>
         <div data-r1c71839a={""} className={classes("space-y-3")}>
           {_ctx.baseModelList.length > 0 ? (
             <div data-r1c71839a={""}>
               <div
                 data-r1c71839a={""}
-                className={classes(
-                  "text-xs text-gray-600 dark:text-gray-400 mb-2",
-                )}
+                className={classes("text-xs text-muted dark:text-muted mb-2")}
               >
                 {" Based on: "}
               </div>
@@ -87,19 +83,19 @@ export default view(function Page_RelationshipsCard({
                         key={model}
                         to={`/models/${model}`}
                         className={classes(
-                          "flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors group",
+                          "flex items-center gap-2 p-2 hover:bg-subtle dark:hover:bg-page rounded transition-colors group",
                         )}
                       >
                         <div
                           data-r1c71839a={""}
                           className={classes(
-                            "i-carbon-model text-base text-blue-500 dark:text-blue-400 flex-shrink-0",
+                            "i-carbon-model text-base text-accent dark:text-accent flex-shrink-0",
                           )}
                         ></div>
                         <span
                           data-r1c71839a={""}
                           className={classes(
-                            "text-sm text-blue-600 dark:text-blue-400 group-hover:underline truncate",
+                            "text-sm text-accent dark:text-accent group-hover:underline truncate",
                           )}
                         >
                           {display(model)}
@@ -116,9 +112,7 @@ export default view(function Page_RelationshipsCard({
             <div data-r1c71839a={""}>
               <div
                 data-r1c71839a={""}
-                className={classes(
-                  "text-xs text-gray-600 dark:text-gray-400 mb-2",
-                )}
+                className={classes("text-xs text-muted dark:text-muted mb-2")}
               >
                 {" Trained on: "}
               </div>
@@ -132,19 +126,19 @@ export default view(function Page_RelationshipsCard({
                         key={dataset}
                         to={`/datasets/${dataset}`}
                         className={classes(
-                          "flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors group",
+                          "flex items-center gap-2 p-2 hover:bg-subtle dark:hover:bg-page rounded transition-colors group",
                         )}
                       >
                         <div
                           data-r1c71839a={""}
                           className={classes(
-                            "i-carbon-data-set text-base text-green-500 dark:text-green-400 flex-shrink-0",
+                            "i-carbon-data-set text-base text-accent dark:text-accent flex-shrink-0",
                           )}
                         ></div>
                         <span
                           data-r1c71839a={""}
                           className={classes(
-                            "text-sm text-blue-600 dark:text-blue-400 group-hover:underline truncate",
+                            "text-sm text-accent dark:text-accent group-hover:underline truncate",
                           )}
                         >
                           {display(dataset)}

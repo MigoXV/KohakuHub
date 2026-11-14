@@ -54,7 +54,7 @@
     max-width: none;
     align-items: flex-start;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     padding: 24px 20px;
     min-height: 132px;
   }
@@ -62,7 +62,7 @@
     margin-left: 0;
     display: grid;
     grid-template-columns: auto auto auto;
-    gap: 16px 24px;
+    gap: 12px 24px;
   }
   .paper-footer-home .paper-footer-brand {
     font-size: 0;

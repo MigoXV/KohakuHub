@@ -1,56 +1,56 @@
-.upload-zone[data-v-data-r57f3ceea] {
-  border: 2px dashed #d1d5db;
+.upload-zone[data-r57f3ceea] {
+  border: 2px dashed var(--border);
   border-radius: 8px;
-  background-color: #f9fafb;
+  background-color: var(--surface-subtle);
   transition: all 0.3s;
   cursor: pointer;
 }
-.dark .upload-zone[data-v-data-r57f3ceea] {
-  border-color: #374151;
-  background-color: #1f2937;
+.dark .upload-zone[data-r57f3ceea] {
+  border-color: var(--border);
+  background-color: var(--surface);
 }
-.upload-zone[data-v-data-r57f3ceea]:hover {
-  border-color: #3b82f6;
-  background-color: #eff6ff;
+.upload-zone[data-r57f3ceea]:hover {
+  border-color: var(--border);
+  background-color: var(--surface);
 }
-.dark .upload-zone[data-v-data-r57f3ceea]:hover {
-  border-color: #60a5fa;
-  background-color: #1e3a5f;
+.dark .upload-zone[data-r57f3ceea]:hover {
+  border-color: var(--border);
+  background-color: var(--surface);
 }
-.upload-zone.is-dragover[data-v-data-r57f3ceea] {
-  border-color: #3b82f6;
-  background-color: #dbeafe;
+.upload-zone.is-dragover[data-r57f3ceea] {
+  border-color: var(--border);
+  background-color: var(--surface);
 }
-.dark .upload-zone.is-dragover[data-v-data-r57f3ceea] {
-  border-color: #60a5fa;
-  background-color: #1e40af;
+.dark .upload-zone.is-dragover[data-r57f3ceea] {
+  border-color: var(--border);
+  background-color: var(--surface);
 }
-.file-list[data-v-data-r57f3ceea] {
-  border: 1px solid #e5e7eb;
+.file-list[data-r57f3ceea] {
+  border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
 }
-.dark .file-list[data-v-data-r57f3ceea] {
-  border-color: #374151;
+.dark .file-list[data-r57f3ceea] {
+  border-color: var(--border);
 }
-.file-item[data-v-data-r57f3ceea] {
+.file-item[data-r57f3ceea] {
   display: flex;
   align-items: center;
   padding: 12px 16px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border);
   background-color: white;
   transition: background-color 0.2s;
 }
-.dark .file-item[data-v-data-r57f3ceea] {
-  border-bottom-color: #374151;
-  background-color: #1f2937;
+.dark .file-item[data-r57f3ceea] {
+  border-bottom-color: var(--border);
+  background-color: var(--surface);
 }
-.file-item[data-v-data-r57f3ceea]:last-child {
+.file-item[data-r57f3ceea]:last-child {
   border-bottom: none;
 }
-.file-item[data-v-data-r57f3ceea]:hover {
-  background-color: #f9fafb;
+.file-item[data-r57f3ceea]:hover {
+  background-color: var(--surface-subtle);
 }
-.dark .file-item[data-v-data-r57f3ceea]:hover {
-  background-color: #111827;
+.dark .file-item[data-r57f3ceea]:hover {
+  background-color: var(--surface);
 }

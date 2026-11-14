@@ -1,229 +1,129 @@
-import {
-  view,
-  bindings,
-  withDefaults,
-  classes,
-  display,
-  each,
-} from "@shared/state";
-import * as UI from "@shared/ui";
-const { ElTag } = UI;
+import { view } from "@shared/state";
+import { RouterLink } from "@shared/router";
+import { DesignIcon } from "@shared/DesignIcon";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-export default view(function Page_RepoList({
-  props: __props,
-  lifecycle: ___life,
-  router: $router,
-  route: $route,
-  slots: ___slots,
-  emit: ___emit,
-  expose: ___expose,
-  refs: $refs,
-}) {
-  dayjs.extend(relativeTime);
+import "./RepoList.css";
 
-  /**
-   * @typedef {Object} Props
-   * @property {Array} repos - Repository list
-   * @property {'model'|'dataset'|'space'} type - Repository type
-   */
-  const props = withDefaults(__props, {
-    repos: {
-      type: Array,
-      default: () => [],
-    },
-    type: {
-      type: String,
-      default: "model",
-      validator: (v) => ["model", "dataset", "space"].includes(v),
-    },
-  });
-  const router = $router;
-  function getIconClass(type) {
-    const icons = {
-      model: "i-carbon-model text-blue-500",
-      dataset: "i-carbon-data-table text-green-500",
-      space: "i-carbon-application text-purple-500",
-    };
-    return icons[type] || icons.model;
-  }
-  function formatDate(date) {
-    return dayjs(date).fromNow();
-  }
-  function goToRepo(repo) {
-    const [namespace, name] = repo.id.split("/");
-    router.push(`/${props.type}s/${namespace}/${name}`);
-  }
-  const _ctx = bindings(
-    {
-      get props() {
-        return props;
-      },
-      get router() {
-        return router;
-      },
-      get getIconClass() {
-        return getIconClass;
-      },
-      get formatDate() {
-        return formatDate;
-      },
-      get goToRepo() {
-        return goToRepo;
-      },
-      get dayjs() {
-        return dayjs;
-      },
-      get relativeTime() {
-        return relativeTime;
-      },
-    },
-    __props,
-    {
-      $router,
-      $route,
-      $refs,
-    },
-  );
+dayjs.extend(relativeTime);
+const taskLabels = {
+  "text-generation": "文本生成",
+  "feature-extraction": "特征提取",
+  "image-classification": "图像分类",
+  "text-classification": "文本分类",
+  "text-to-image": "文生图",
+  "automatic-speech-recognition": "语音识别",
+};
+function taskIcon(repo) {
+  const task =
+    repo.pipeline_tag ||
+    repo.cardData?.pipeline_tag ||
+    repo.tags?.find((tag) => tag in taskLabels);
+  if (task === "text-generation") return "text";
+  if (task === "feature-extraction") return "embedding";
+  if (task === "image-classification") return "image";
+  return null;
+}
+export default view(function Page_RepoList({ props }) {
   return () => (
-    <>
-      <div data-r993b5e51={""} className={classes("space-y-4")}>
-        <>
-          {each(
-            _ctx.repos,
-            (repo, ___index) => (
-              <div
-                data-r993b5e51={""}
-                key={repo.id}
-                className={classes(
-                  "card hover:shadow-md transition-shadow cursor-pointer",
+    <div
+      className={`repo-list repo-list-${props.type || "model"} repo-list-${props.variant || "discovery"}`}
+    >
+      {!props.repos?.length ? (
+        <p className="repo-list-empty">暂无资源</p>
+      ) : (
+        props.repos.map((repo) => {
+          const [namespace, ...name] = repo.id.split("/");
+          const tags = [
+            ...new Set(
+              [
+                repo.pipeline_tag || repo.cardData?.pipeline_tag,
+                ...(repo.tags || []),
+              ].filter(Boolean),
+            ),
+          ];
+          const icon = taskIcon(repo),
+            type = props.type || "model";
+          return (
+            <RouterLink
+              key={repo.id}
+              to={`/${type}s/${repo.id}`}
+              className="repo-result"
+            >
+              <span className="repo-task-icon">
+                {icon ? (
+                  <DesignIcon name={icon} />
+                ) : (
+                  <span
+                    className={
+                      type === "dataset"
+                        ? "i-carbon-data-table"
+                        : type === "space"
+                          ? "i-carbon-application"
+                          : "i-carbon-model"
+                    }
+                    aria-hidden="true"
+                  />
                 )}
-                onClick={(_$event) => {
-                  _ctx.goToRepo(repo);
-                }}
-              >
-                <div
-                  data-r993b5e51={""}
-                  className={classes(
-                    "flex flex-col sm:flex-row items-start justify-between gap-3",
+              </span>
+              <div className="repo-result-content">
+                <h3>
+                  <span className="repo-namespace">
+                    {namespace}
+                    <span className="repo-id-divider"> / </span>
+                  </span>
+                  {name.join("/") || repo.id}
+                  {repo.private && (
+                    <span className="repo-visibility">私有</span>
                   )}
-                >
-                  <div data-r993b5e51={""} className={classes("flex-1 w-full")}>
-                    <div
-                      data-r993b5e51={""}
-                      className={classes(
-                        "flex items-center gap-2 mb-2 flex-wrap",
-                      )}
-                    >
-                      <div
-                        data-r993b5e51={""}
-                        className={classes(_ctx.getIconClass(_ctx.type))}
-                      ></div>
-                      <h3
-                        data-r993b5e51={""}
-                        className={classes(
-                          "text-base sm:text-lg font-semibold text-blue-600 dark:text-blue-400 hover:underline break-all",
-                        )}
+                </h3>
+                <p className="repo-mobile-author">
+                  作者：{repo.author || namespace}
+                </p>
+                {(repo.description || repo.cardData?.description) && (
+                  <p className="repo-description">
+                    {repo.description || repo.cardData.description}
+                  </p>
+                )}
+                <div className="repo-result-meta">
+                  <span className="repo-tags">
+                    {tags.slice(0, 5).map((tag) => (
+                      <span
+                        className={
+                          tag in taskLabels
+                            ? "repo-tag repo-task-tag"
+                            : "repo-tag"
+                        }
+                        key={tag}
                       >
-                        {display(repo.id)}
-                      </h3>
-                      {repo.private ? (
-                        <ElTag
-                          data-r993b5e51={""}
-                          size={"small"}
-                          type={"warning"}
-                        >
-                          {" Private "}
-                        </ElTag>
-                      ) : null}
-                    </div>
-                    <div
-                      data-r993b5e51={""}
-                      className={classes(
-                        "text-xs sm:text-sm text-gray-600 dark:text-gray-400 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4",
-                      )}
-                    >
-                      <span data-r993b5e51={""}>
-                        {"by "}
-                        {display(repo.author)}
+                        {taskLabels[tag] || tag}
                       </span>
-                      {repo.lastModified ? (
-                        <span data-r993b5e51={""}>
-                          {" Updated "}
-                          {display(_ctx.formatDate(repo.lastModified))}
-                        </span>
-                      ) : null}
-                    </div>
-                    {repo.tags && repo.tags.length ? (
-                      <div
-                        data-r993b5e51={""}
-                        className={classes("mt-2 flex gap-2 flex-wrap")}
-                      >
-                        <>
-                          {each(
-                            repo.tags.slice(0, 3),
-                            (tag, ___index) => (
-                              <ElTag
-                                data-r993b5e51={""}
-                                key={tag}
-                                size={"small"}
-                                effect={"plain"}
-                              >
-                                {display(tag)}
-                              </ElTag>
-                            ),
-                            undefined,
-                          )}
-                        </>
-                      </div>
-                    ) : null}
-                  </div>
-                  <div
-                    data-r993b5e51={""}
-                    className={classes(
-                      "flex items-center gap-4 text-xs sm:text-sm text-gray-500 dark:text-gray-400 w-full sm:w-auto justify-end",
-                    )}
-                  >
-                    <div
-                      data-r993b5e51={""}
-                      className={classes("flex items-center gap-1")}
-                    >
-                      <div
-                        data-r993b5e51={""}
-                        className={classes("i-carbon-download")}
-                      ></div>
-
-                      {display(repo.downloads || 0)}
-                    </div>
-                    <div
-                      data-r993b5e51={""}
-                      className={classes("flex items-center gap-1")}
-                    >
-                      <div
-                        data-r993b5e51={""}
-                        className={classes("i-carbon-favorite")}
-                      ></div>
-
-                      {display(repo.likes || 0)}
-                    </div>
-                  </div>
+                    ))}
+                  </span>
+                  <span className="repo-result-counts">
+                    <span>
+                      <DesignIcon name="resultDownload" />
+                      {Number(repo.downloads || 0).toLocaleString()}
+                    </span>
+                    <span>
+                      <DesignIcon name="resultLike" />
+                      {Number(repo.likes || 0).toLocaleString()}
+                    </span>
+                  </span>
+                  <span className="repo-updated">
+                    {repo.lastModified
+                      ? `${dayjs(repo.lastModified).fromNow()}更新`
+                      : "暂无更新记录"}
+                  </span>
                 </div>
               </div>
-            ),
-            undefined,
-          )}
-        </>
-        {!_ctx.repos || _ctx.repos.length === 0 ? (
-          <div
-            data-r993b5e51={""}
-            className={classes(
-              "text-center py-12 text-gray-500 dark:text-gray-400",
-            )}
-          >
-            {" No repositories found "}
-          </div>
-        ) : null}
-      </div>
-    </>
+              <span className="repo-result-arrow">
+                <DesignIcon name="arrow" />
+              </span>
+            </RouterLink>
+          );
+        })
+      )}
+    </div>
   );
 });

@@ -12,77 +12,76 @@ export default view(function Page_index({
 }) {
   const mainSections = [
     {
-      title: "Getting Started",
-      description:
-        "Installation, first repository, CLI tools, Python libraries",
+      title: "快速入门",
+      description: "安装、首个仓库、CLI 工具与 Python 库",
       path: "/docs/getting-started",
       icon: "i-carbon-rocket",
-      color: "text-blue-600 dark:text-blue-400",
+      color: "text-accent dark:text-accent",
     },
     {
-      title: "Features",
-      description: "Core features, collaboration, LFS, quotas, organizations",
+      title: "功能",
+      description: "核心功能、协作、LFS、配额与组织",
       path: "/docs/features",
       icon: "i-carbon-cube",
-      color: "text-purple-600 dark:text-purple-400",
+      color: "text-accent dark:text-accent",
     },
     {
-      title: "Non-Commercial Features",
-      description: "Dataset Viewer, KohakuBoard (experiment tracking)",
+      title: "非商业功能",
+      description: "数据集查看器、KohakuBoard（实验跟踪）",
       path: "/docs/non-commercial",
       icon: "i-carbon-analytics",
       color: "text-pink-600 dark:text-pink-400",
     },
     {
-      title: "Deployment",
-      description: "Docker, production, security, scaling, backups",
+      title: "部署",
+      description: "Docker、生产环境、安全、扩容与备份",
       path: "/docs/deployment",
       icon: "i-carbon-cloud",
-      color: "text-green-600 dark:text-green-400",
+      color: "text-accent dark:text-accent",
     },
     {
-      title: "API Reference",
-      description: "Authentication, repositories, users/orgs, admin endpoints",
+      title: "API 参考",
+      description: "身份验证、仓库、用户/组织与管理接口",
       path: "/docs/api",
       icon: "i-carbon-api",
-      color: "text-orange-600 dark:text-orange-400",
+      color: "text-accent dark:text-accent",
     },
     {
-      title: "Configuration",
-      description: "Ports, environment variables, all settings reference",
+      title: "配置",
+      description: "端口、环境变量与完整设置参考",
       path: "/docs/reference",
       icon: "i-carbon-settings",
-      color: "text-red-600 dark:text-red-400",
+      color: "text-accent dark:text-accent",
     },
   ];
   const legacyDocs = [
     {
-      title: "Setup Guide",
+      title: "配置指南",
       path: "/docs/setup",
       icon: "i-carbon-document",
     },
     {
-      title: "CLI Tools",
+      title: "CLI 工具",
       path: "/docs/CLI",
       icon: "i-carbon-terminal",
     },
     {
-      title: "Git Clone",
+      title: "Git 克隆",
       path: "/docs/Git",
       icon: "i-carbon-code",
     },
     {
-      title: "Admin Portal",
+      title: "管理后台",
       path: "/docs/Admin",
       icon: "i-carbon-security",
     },
     {
-      title: "Port Reference",
+      title: "端口参考",
       path: "/docs/ports",
       icon: "i-carbon-network-3",
     },
     {
-      title: "Contributing",
+      title: "参与贡献",
       path: "/docs/contributing",
       icon: "i-carbon-collaborate",
     },
@@ -112,20 +111,20 @@ export default view(function Page_index({
               data-rff559340={""}
               className={classes("text-4xl font-bold mb-4")}
             >
-              {"Documentation"}
+              {"文档"}
             </h1>
             <p
               data-rff559340={""}
-              className={classes("text-xl text-gray-600 dark:text-gray-400")}
+              className={classes("text-xl text-muted dark:text-muted")}
             >
-              {" Everything you need to know about KohakuHub "}
+              {" 了解 KohakuHub 的使用与部署 "}
             </p>
           </div>
           <h2
             data-rff559340={""}
             className={classes("text-2xl font-bold mb-6")}
           >
-            {"📚 Documentation Sections"}
+            {"文档分类"}
           </h2>
           <div
             data-rff559340={""}
@@ -162,9 +161,7 @@ export default view(function Page_index({
                     </div>
                     <p
                       data-rff559340={""}
-                      className={classes(
-                        "text-sm text-gray-600 dark:text-gray-400",
-                      )}
+                      className={classes("text-sm text-muted dark:text-muted")}
                     >
                       {display(section.description)}
                     </p>
@@ -178,7 +175,7 @@ export default view(function Page_index({
             data-rff559340={""}
             className={classes("text-2xl font-bold mb-6")}
           >
-            {"📄 Additional Guides"}
+            {"更多指南"}
           </h2>
           <div
             data-rff559340={""}
@@ -200,9 +197,7 @@ export default view(function Page_index({
                   >
                     <div
                       data-rff559340={""}
-                      className={classes(
-                        "text-2xl text-gray-600 dark:text-gray-400",
-                      )}
+                      className={classes("text-2xl text-muted dark:text-muted")}
                     ></div>
                     <span
                       data-rff559340={""}
@@ -221,7 +216,7 @@ export default view(function Page_index({
               data-rff559340={""}
               className={classes("text-2xl font-bold mb-4")}
             >
-              {"Quick Links"}
+              {"快捷链接"}
             </h2>
             <div
               data-rff559340={""}
@@ -239,7 +234,7 @@ export default view(function Page_index({
                   data-rff559340={""}
                   className={classes("i-carbon-logo-discord")}
                 ></div>
-                {" Join Discord "}
+                {" 加入 Discord "}
               </a>
               <a
                 data-rff559340={""}
@@ -266,7 +261,7 @@ export default view(function Page_index({
                   data-rff559340={""}
                   className={classes("i-carbon-rocket")}
                 ></div>
-                {" Get Started "}
+                {" 快速入门 "}
               </RouterLink>
             </div>
           </div>

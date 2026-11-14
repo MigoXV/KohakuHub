@@ -1,16 +1,16 @@
-.dataset-viewer[data-v-data-ra4909b75] {
-  border: 1px solid #e5e7eb;
+.dataset-viewer[data-ra4909b75] {
+  border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
 }
-.dark .dataset-viewer[data-v-data-ra4909b75] {
-  border-color: #374151;
+.dark .dataset-viewer[data-ra4909b75] {
+  border-color: var(--border);
 }
 @keyframes spin-data-ra4909b75 {
   to {
     transform: rotate(360deg);
   }
 }
-.animate-spin[data-v-data-ra4909b75] {
+.animate-spin[data-ra4909b75] {
   animation: spin-data-ra4909b75 1s linear infinite;
 }

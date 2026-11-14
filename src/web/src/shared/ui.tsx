@@ -419,13 +419,16 @@ export const ElInput = forwardRef<any, Props>((p, ref) => {
   };
   const inputProps = {
     id: item.id || p.id,
-    name: item.name,
+    name: item.name || p.name,
+    "aria-label": p["aria-label"],
+    "aria-describedby": p["aria-describedby"],
+    "aria-invalid": p["aria-invalid"],
     disabled: p.disabled,
     placeholder: p.placeholder,
     autoComplete: p.autocomplete,
     maxLength: p.maxlength || p.maxLength,
     readOnly: p.readonly || p.readOnly,
-    value: p.modelValue ?? "",
+    value: p.modelValue ?? p.value ?? "",
     onChange: change,
     onBlur: p.onBlur,
     onKeyDown: p.onKeydown || p.onKeyDown,
@@ -663,7 +666,7 @@ export function ElSelect(p: Props) {
       <div
         id={item.id}
         role="combobox"
-        aria-label={p.placeholder || "Select"}
+        aria-label={p["aria-label"] || p.placeholder || "选择"}
         aria-expanded={open}
         aria-controls={listId}
         aria-disabled={!!p.disabled}

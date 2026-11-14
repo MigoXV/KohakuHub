@@ -271,22 +271,20 @@ export default view(function Page_FileUploader({
             <div
               data-r57f3ceea={""}
               className={classes(
-                "i-carbon-cloud-upload text-6xl text-gray-400 dark:text-gray-500 mb-4 inline-block",
+                "i-carbon-cloud-upload text-6xl text-muted dark:text-muted mb-4 inline-block",
               )}
             ></div>
             <div
               data-r57f3ceea={""}
               className={classes("text-lg font-medium mb-2")}
             >
-              {" Drop files here or click to browse "}
+              {" 拖放文件到此处 "}
             </div>
             <div
               data-r57f3ceea={""}
-              className={classes(
-                "text-sm text-gray-500 dark:text-gray-400 mb-4",
-              )}
+              className={classes("text-sm text-muted dark:text-muted mb-4")}
             >
-              {" You can upload multiple files at once "}
+              {" 支持一次上传多个文件。 "}
             </div>
             <input
               data-r57f3ceea={""}
@@ -313,7 +311,7 @@ export default view(function Page_FileUploader({
                 data-r57f3ceea={""}
                 className={classes("i-carbon-document-add inline-block mr-1")}
               ></div>
-              {" Choose Files "}
+              {" 选择文件 "}
             </ElButton>
           </div>
         </div>
@@ -360,7 +358,7 @@ export default view(function Page_FileUploader({
                         <div
                           data-r57f3ceea={""}
                           className={classes(
-                            "i-carbon-document text-2xl text-blue-500",
+                            "i-carbon-document text-2xl text-accent",
                           )}
                         ></div>
                         <div
@@ -376,7 +374,7 @@ export default view(function Page_FileUploader({
                           <div
                             data-r57f3ceea={""}
                             className={classes(
-                              "text-sm text-gray-500 dark:text-gray-400",
+                              "text-sm text-muted dark:text-muted",
                             )}
                           >
                             {display(_ctx.formatFileSize(fileItem.file.size))}
@@ -427,7 +425,7 @@ export default view(function Page_FileUploader({
           <div
             data-r57f3ceea={""}
             className={classes(
-              "mt-6 pt-6 border-t border-gray-200 dark:border-gray-700",
+              "mt-6 pt-6 border-t border-line dark:border-line",
             )}
           >
             <h3
@@ -443,7 +441,7 @@ export default view(function Page_FileUploader({
             >
               <ElFormItem
                 data-r57f3ceea={""}
-                label={"Commit message"}
+                label={"提交信息"}
                 required={true}
               >
                 <ElInput
@@ -457,10 +455,7 @@ export default view(function Page_FileUploader({
                   showWordLimit={true}
                 ></ElInput>
               </ElFormItem>
-              <ElFormItem
-                data-r57f3ceea={""}
-                label={"Commit description (optional)"}
-              >
+              <ElFormItem data-r57f3ceea={""} label={"提交说明（选填）"}>
                 <ElInput
                   data-r57f3ceea={""}
                   modelValue={_ctx.commitForm.description ?? undefined}
@@ -480,8 +475,8 @@ export default view(function Page_FileUploader({
                   className={classes([
                     "text-sm font-medium mb-2",
                     _ctx.isHashing
-                      ? "text-blue-600 dark:text-blue-400"
-                      : "text-green-600 dark:text-green-400",
+                      ? "text-accent dark:text-accent"
+                      : "text-accent dark:text-accent",
                   ])}
                 >
                   {display(
@@ -522,7 +517,7 @@ export default view(function Page_FileUploader({
                   ></div>
                 ) : null}
 
-                {display(_ctx.uploading ? "Uploading..." : "Upload Files")}
+                {display(_ctx.uploading ? "Uploading..." : "上传文件")}
               </ElButton>
             </div>
           </div>

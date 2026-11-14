@@ -305,7 +305,7 @@ export default view(function Page_____file_({
         <ElBreadcrumb
           data-r1c0225ce={""}
           separator={"/"}
-          className={classes("mb-6 text-gray-700 dark:text-gray-300")}
+          className={classes("mb-6 text-ink dark:text-muted")}
         >
           <ElBreadcrumbItem
             data-r1c0225ce={""}
@@ -313,7 +313,7 @@ export default view(function Page_____file_({
               path: "/",
             }}
           >
-            {"Home"}
+            {"首页"}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem
             data-r1c0225ce={""}
@@ -340,8 +340,8 @@ export default view(function Page_____file_({
             {display(_ctx.name)}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem data-r1c0225ce={""}>
-            <span data-r1c0225ce={""} className={classes("text-gray-500")}>
-              {"Edit:"}
+            <span data-r1c0225ce={""} className={classes("text-muted")}>
+              {"编辑"}
             </span>
 
             {display(_ctx.fileName)}
@@ -364,7 +364,7 @@ export default view(function Page_____file_({
           <div data-r1c0225ce={""} className={classes("text-center py-20")}>
             <div
               data-r1c0225ce={""}
-              className={classes("i-carbon-warning text-6xl text-red-500 mb-4")}
+              className={classes("i-carbon-warning text-6xl text-accent mb-4")}
             ></div>
             <h2
               data-r1c0225ce={""}
@@ -378,7 +378,7 @@ export default view(function Page_____file_({
                 _ctx.$router.back();
               }}
             >
-              {"Go Back"}
+              {"返回"}
             </ElButton>
           </div>
         ) : (
@@ -394,20 +394,20 @@ export default view(function Page_____file_({
                 >
                   <div
                     data-r1c0225ce={""}
-                    className={classes("i-carbon-edit text-3xl text-blue-500")}
+                    className={classes("i-carbon-edit text-3xl text-accent")}
                   ></div>
                   <div data-r1c0225ce={""}>
                     <h1
                       data-r1c0225ce={""}
                       className={classes("text-2xl font-bold")}
                     >
-                      {"Editing: "}
+                      {"编辑： "}
                       {display(_ctx.fileName)}
                     </h1>
                     <div
                       data-r1c0225ce={""}
                       className={classes(
-                        "text-sm text-gray-600 dark:text-gray-400 mt-1",
+                        "text-sm text-muted dark:text-muted mt-1",
                       )}
                     >
                       <ElBreadcrumb
@@ -439,7 +439,7 @@ export default view(function Page_____file_({
                       data-r1c0225ce={""}
                       className={classes("i-carbon-close inline-block mr-1")}
                     ></div>
-                    {" Cancel "}
+                    {" 取消 "}
                   </ElButton>
                 </div>
               </div>
@@ -466,7 +466,7 @@ export default view(function Page_____file_({
               onUpdateModelValue={($event) => {
                 _ctx.showCommitDialog = $event;
               }}
-              title={"Commit Changes"}
+              title={"提交更改"}
               width={"500px"}
               slots={{
                 footer: (__slot) => (
@@ -477,7 +477,7 @@ export default view(function Page_____file_({
                         _ctx.showCommitDialog = false;
                       }}
                     >
-                      {"Cancel"}
+                      {"取消"}
                     </ElButton>
                     <ElButton
                       data-r1c0225ce={""}
@@ -485,7 +485,7 @@ export default view(function Page_____file_({
                       loading={_ctx.committing}
                       onClick={_ctx.submitCommit}
                     >
-                      {" Commit Changes "}
+                      {" 提交更改 "}
                     </ElButton>
                   </>
                 ),
@@ -496,7 +496,7 @@ export default view(function Page_____file_({
                 model={_ctx.commitForm}
                 labelPosition={"top"}
               >
-                <ElFormItem data-r1c0225ce={""} label={"Commit message"}>
+                <ElFormItem data-r1c0225ce={""} label={"提交信息"}>
                   <ElInput
                     data-r1c0225ce={""}
                     modelValue={_ctx.commitForm.message ?? undefined}
@@ -508,10 +508,7 @@ export default view(function Page_____file_({
                     placeholder={"Update file via web editor"}
                   ></ElInput>
                 </ElFormItem>
-                <ElFormItem
-                  data-r1c0225ce={""}
-                  label={"Commit description (optional)"}
-                >
+                <ElFormItem data-r1c0225ce={""} label={"提交说明（选填）"}>
                   <ElInput
                     data-r1c0225ce={""}
                     modelValue={_ctx.commitForm.description ?? undefined}

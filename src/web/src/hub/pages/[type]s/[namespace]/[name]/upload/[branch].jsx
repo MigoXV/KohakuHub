@@ -129,7 +129,7 @@ export default view(function Page__branch_({
         <ElBreadcrumb
           data-rcb5c2cdb={""}
           separator={"/"}
-          className={classes("mb-6 text-gray-700 dark:text-gray-300")}
+          className={classes("mb-6 text-ink dark:text-muted")}
         >
           <ElBreadcrumbItem
             data-rcb5c2cdb={""}
@@ -137,7 +137,7 @@ export default view(function Page__branch_({
               path: "/",
             }}
           >
-            {"Home"}
+            {"首页"}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem
             data-rcb5c2cdb={""}
@@ -163,9 +163,7 @@ export default view(function Page__branch_({
           >
             {display(_ctx.name)}
           </ElBreadcrumbItem>
-          <ElBreadcrumbItem data-rcb5c2cdb={""}>
-            {"Upload Files"}
-          </ElBreadcrumbItem>
+          <ElBreadcrumbItem data-rcb5c2cdb={""}>{"上传文件"}</ElBreadcrumbItem>
         </ElBreadcrumb>
         <div data-rcb5c2cdb={""} className={classes("card mb-6")}>
           <div
@@ -179,7 +177,7 @@ export default view(function Page__branch_({
               <div
                 data-rcb5c2cdb={""}
                 className={classes(
-                  "i-carbon-cloud-upload text-3xl text-blue-500",
+                  "i-carbon-cloud-upload text-3xl text-accent",
                 )}
               ></div>
               <div data-rcb5c2cdb={""}>
@@ -187,13 +185,11 @@ export default view(function Page__branch_({
                   data-rcb5c2cdb={""}
                   className={classes("text-2xl font-bold")}
                 >
-                  {"Upload Files"}
+                  {"上传文件"}
                 </h1>
                 <div
                   data-rcb5c2cdb={""}
-                  className={classes(
-                    "text-sm text-gray-600 dark:text-gray-400 mt-1",
-                  )}
+                  className={classes("text-sm text-muted dark:text-muted mt-1")}
                 >
                   {" Upload files to "}
                   <strong data-rcb5c2cdb={""}>
@@ -213,7 +209,7 @@ export default view(function Page__branch_({
                 data-rcb5c2cdb={""}
                 className={classes("i-carbon-arrow-left inline-block mr-1")}
               ></div>
-              {" Back to Repository "}
+              {" 返回仓库 "}
             </ElButton>
           </div>
         </div>
@@ -234,7 +230,7 @@ export default view(function Page__branch_({
                       data-rcb5c2cdb={""}
                       className={classes("i-carbon-information")}
                     ></div>
-                    {" Automatic LFS Detection "}
+                    {" 自动识别 LFS "}
                   </div>
                 </>
               ),

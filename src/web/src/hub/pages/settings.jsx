@@ -95,7 +95,7 @@ export default view(function Page_settings({
         website: profileForm.value.website || null,
         social_media: profileForm.value.social_media,
       });
-      ElMessage.success("Profile updated successfully");
+      ElMessage.success("资料已保存");
       // Refresh user data
       await authStore.fetchUserInfo();
       // Update form with latest data
@@ -147,7 +147,7 @@ export default view(function Page_settings({
     try {
       await ElMessageBox.confirm(
         "This will permanently delete the token. Continue?",
-        "Warning",
+        "警告",
         {
           type: "warning",
         },
@@ -198,8 +198,8 @@ export default view(function Page_settings({
       `Enter your token for ${source.name}`,
       `Add Token for ${source.name}`,
       {
-        confirmButtonText: "Add",
-        cancelButtonText: "Cancel",
+        confirmButtonText: "添加",
+        cancelButtonText: "取消",
         inputPlaceholder: "Enter token (e.g., hf_xxx)",
         inputType: "password",
       },
@@ -231,8 +231,8 @@ export default view(function Page_settings({
       `Update your token for ${getSourceName(source.url)}`,
       `Edit Token`,
       {
-        confirmButtonText: "Update",
-        cancelButtonText: "Cancel",
+        confirmButtonText: "更新",
+        cancelButtonText: "取消",
         inputPlaceholder: "Enter new token",
         inputType: "password",
         inputValue: existing?.token || "",
@@ -266,8 +266,8 @@ export default view(function Page_settings({
         "Confirm Delete",
         {
           type: "warning",
-          confirmButtonText: "Delete",
-          cancelButtonText: "Cancel",
+          confirmButtonText: "删除",
+          cancelButtonText: "取消",
         },
       );
 
@@ -438,9 +438,12 @@ export default view(function Page_settings({
   );
   return () => (
     <>
-      <div data-r337ef787={""} className={classes("container-main")}>
+      <div
+        data-r337ef787={""}
+        className={classes("container-main account-settings")}
+      >
         <h1 data-r337ef787={""} className={classes("text-3xl font-bold mb-6")}>
-          {"Settings"}
+          {"账户设置"}
         </h1>
         <ElTabs
           data-r337ef787={""}
@@ -449,268 +452,139 @@ export default view(function Page_settings({
             _ctx.activeTab = $event;
           }}
         >
-          <ElTabPane data-r337ef787={""} label={"Profile"} name={"profile"}>
-            <div data-r337ef787={""} className={classes("max-w-2xl")}>
-              <div data-r337ef787={""} className={classes("card mb-4")}>
-                <h2
-                  data-r337ef787={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"Avatar"}
-                </h2>
-                <AvatarUpload
-                  data-r337ef787={""}
-                  entityType={"user"}
-                  entityName={_ctx.user?.username}
-                  uploadFunction={_ctx.settingsAPI.uploadUserAvatar}
-                  deleteFunction={_ctx.settingsAPI.deleteUserAvatar}
-                  onUploaded={(_$event) => {
-                    _ctx.avatarKey++;
-                  }}
-                  onDeleted={(_$event) => {
-                    _ctx.avatarKey++;
-                  }}
-                ></AvatarUpload>
-              </div>
-              <div data-r337ef787={""} className={classes("card")}>
-                <h2
-                  data-r337ef787={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"Profile Information"}
-                </h2>
-                <ElForm data-r337ef787={""} labelPosition={"top"}>
-                  <ElFormItem data-r337ef787={""} label={"Username"}>
-                    <ElInput
-                      data-r337ef787={""}
-                      value={_ctx.user?.username}
-                      disabled={true}
-                    ></ElInput>
+          <ElTabPane data-r337ef787={""} label={"个人资料"} name={"profile"}>
+            <div className="account-profile-grid">
+              <ElForm labelPosition="top" className="account-profile-form">
+                <div className="account-identity-fields">
+                  <ElFormItem label="用户名">
+                    <ElInput modelValue={_ctx.user?.username || ""} readonly />
                   </ElFormItem>
-                  <ElFormItem data-r337ef787={""} label={"Email"}>
-                    <ElInput
-                      data-r337ef787={""}
-                      modelValue={_ctx.profileForm.email ?? undefined}
-                      onUpdateModelValue={($event) => {
-                        _ctx.profileForm.email = $event;
-                      }}
-                    ></ElInput>
-                    {_ctx.user?.email_verified ? (
-                      <div
-                        data-r337ef787={""}
-                        className={classes("text-sm text-green-600 mt-1")}
-                      >
-                        <div
-                          data-r337ef787={""}
-                          className={classes(
-                            "i-carbon-checkmark-filled inline-block",
-                          )}
-                        ></div>
-                        {" Verified "}
-                      </div>
-                    ) : (
-                      <div
-                        data-r337ef787={""}
-                        className={classes("text-sm text-yellow-600 mt-1")}
-                      >
-                        <div
-                          data-r337ef787={""}
-                          className={classes("i-carbon-warning inline-block")}
-                        ></div>
-                        {" Not verified "}
-                      </div>
-                    )}
-                  </ElFormItem>
-                  <ElFormItem data-r337ef787={""} label={"Full Name"}>
-                    <ElInput
-                      data-r337ef787={""}
-                      modelValue={_ctx.profileForm.full_name ?? undefined}
-                      onUpdateModelValue={($event) => {
-                        _ctx.profileForm.full_name = $event;
-                      }}
-                      placeholder={"Your full name"}
-                    ></ElInput>
-                  </ElFormItem>
-                  <ElFormItem data-r337ef787={""} label={"Bio"}>
-                    <ElInput
-                      data-r337ef787={""}
-                      modelValue={_ctx.profileForm.bio ?? undefined}
-                      onUpdateModelValue={($event) => {
-                        _ctx.profileForm.bio = $event;
-                      }}
-                      type={"textarea"}
-                      rows={3}
-                      placeholder={"A short bio about yourself"}
-                      maxlength={"500"}
-                      showWordLimit={true}
-                    ></ElInput>
-                  </ElFormItem>
-                  <ElFormItem data-r337ef787={""} label={"Website"}>
-                    <ElInput
-                      data-r337ef787={""}
-                      modelValue={_ctx.profileForm.website ?? undefined}
-                      onUpdateModelValue={($event) => {
-                        _ctx.profileForm.website = $event;
-                      }}
-                      placeholder={"https://example.com"}
-                    ></ElInput>
-                  </ElFormItem>
-                  <ElFormItem data-r337ef787={""} label={"Social Media"}>
-                    <div data-r337ef787={""} className={classes("space-y-2")}>
-                      <ElInput
-                        data-r337ef787={""}
-                        modelValue={
-                          _ctx.profileForm.social_media.twitter_x ?? undefined
-                        }
-                        onUpdateModelValue={($event) => {
-                          _ctx.profileForm.social_media.twitter_x = $event;
-                        }}
-                        placeholder={"Twitter/X username"}
-                        slots={{
-                          prepend: (__slot) => (
-                            <>
-                              <div
-                                data-r337ef787={""}
-                                className={classes("i-carbon-logo-x w-4 h-4")}
-                              ></div>
-                            </>
-                          ),
-                        }}
-                      ></ElInput>
-                      <ElInput
-                        data-r337ef787={""}
-                        modelValue={
-                          _ctx.profileForm.social_media.threads ?? undefined
-                        }
-                        onUpdateModelValue={($event) => {
-                          _ctx.profileForm.social_media.threads = $event;
-                        }}
-                        placeholder={"Threads username"}
-                        slots={{
-                          prepend: (__slot) => <>{"Threads"}</>,
-                        }}
-                      ></ElInput>
-                      <ElInput
-                        data-r337ef787={""}
-                        modelValue={
-                          _ctx.profileForm.social_media.github ?? undefined
-                        }
-                        onUpdateModelValue={($event) => {
-                          _ctx.profileForm.social_media.github = $event;
-                        }}
-                        placeholder={"GitHub username"}
-                        slots={{
-                          prepend: (__slot) => (
-                            <>
-                              <div
-                                data-r337ef787={""}
-                                className={classes(
-                                  "i-carbon-logo-github w-4 h-4",
-                                )}
-                              ></div>
-                            </>
-                          ),
-                        }}
-                      ></ElInput>
-                      <ElInput
-                        data-r337ef787={""}
-                        modelValue={
-                          _ctx.profileForm.social_media.huggingface ?? undefined
-                        }
-                        onUpdateModelValue={($event) => {
-                          _ctx.profileForm.social_media.huggingface = $event;
-                        }}
-                        placeholder={"HuggingFace username"}
-                        slots={{
-                          prepend: (__slot) => <>{"🤗"}</>,
-                        }}
-                      ></ElInput>
-                    </div>
-                  </ElFormItem>
-                  <ElButton
-                    data-r337ef787={""}
-                    type={"primary"}
-                    onClick={_ctx.updateProfile}
-                    disabled={!_ctx.hasProfileChanges}
+                  <ElFormItem
+                    label={
+                      "邮箱 · " +
+                      (_ctx.user?.email_verified ? "已验证" : "未验证")
+                    }
                   >
-                    {" Save Profile "}
-                  </ElButton>
-                </ElForm>
-              </div>
-              <div data-r337ef787={""} className={classes("card mt-4")}>
-                <h2
-                  data-r337ef787={""}
-                  className={classes("text-xl font-semibold mb-4")}
+                    <ElInput
+                      modelValue={_ctx.profileForm.email}
+                      onUpdateModelValue={(v) => {
+                        _ctx.profileForm.email = v;
+                      }}
+                    />
+                  </ElFormItem>
+                </div>
+                <ElFormItem label="姓名">
+                  <ElInput
+                    modelValue={_ctx.profileForm.full_name}
+                    onUpdateModelValue={(v) => {
+                      _ctx.profileForm.full_name = v;
+                    }}
+                  />
+                </ElFormItem>
+                <ElFormItem label="简介">
+                  <ElInput
+                    type="textarea"
+                    rows={3}
+                    maxlength="500"
+                    modelValue={_ctx.profileForm.bio}
+                    onUpdateModelValue={(v) => {
+                      _ctx.profileForm.bio = v;
+                    }}
+                  />
+                  <p className="field-help">
+                    {_ctx.profileForm.bio?.length || 0} / 500
+                  </p>
+                </ElFormItem>
+                <ElFormItem label="网站">
+                  <ElInput
+                    modelValue={_ctx.profileForm.website}
+                    onUpdateModelValue={(v) => {
+                      _ctx.profileForm.website = v;
+                    }}
+                    placeholder="https://example.com"
+                  />
+                </ElFormItem>
+                <div className="account-social-fields">
+                  {[
+                    ["twitter_x", "Twitter / X"],
+                    ["threads", "Threads"],
+                    ["huggingface", "Hugging Face"],
+                  ].map(([key, label]) => (
+                    <ElFormItem key={key} label={label}>
+                      <ElInput
+                        modelValue={_ctx.profileForm.social_media[key]}
+                        onUpdateModelValue={(v) => {
+                          _ctx.profileForm.social_media[key] = v;
+                        }}
+                        placeholder={label + " 用户名"}
+                      />
+                    </ElFormItem>
+                  ))}
+                </div>
+                <ElButton
+                  type="primary"
+                  onClick={_ctx.updateProfile}
+                  disabled={!_ctx.hasProfileChanges}
                 >
-                  {"Organizations"}
-                </h2>
-                {_ctx.userOrgs.length > 0 ? (
-                  <div data-r337ef787={""} className={classes("space-y-2")}>
-                    <>
-                      {each(
-                        _ctx.userOrgs,
-                        (org, ___index) => (
-                          <div
-                            data-r337ef787={""}
-                            key={org.name}
-                            className={classes(
-                              "flex items-center justify-between p-3 border rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer",
-                            )}
-                            onClick={(_$event) => {
-                              _ctx.goToOrganization(org.name);
-                            }}
-                          >
-                            <div
-                              data-r337ef787={""}
-                              className={classes("flex items-center gap-3")}
-                            >
-                              <div
-                                data-r337ef787={""}
-                                className={classes(
-                                  "i-carbon-group text-2xl text-gray-500",
-                                )}
-                              ></div>
-                              <div data-r337ef787={""}>
-                                <div
-                                  data-r337ef787={""}
-                                  className={classes("font-medium")}
-                                >
-                                  {display(org.name)}
-                                </div>
-                                <div
-                                  data-r337ef787={""}
-                                  className={classes("text-sm text-gray-600")}
-                                >
-                                  {display(org.roleInOrg || org.role)}
-                                </div>
-                              </div>
-                            </div>
-                            <div
-                              data-r337ef787={""}
-                              className={classes("i-carbon-arrow-right")}
-                            ></div>
-                          </div>
-                        ),
-                        undefined,
-                      )}
-                    </>
-                  </div>
-                ) : (
-                  <div
-                    data-r337ef787={""}
-                    className={classes(
-                      "text-center py-8 text-gray-500 dark:text-gray-400",
-                    )}
-                  >
-                    {" You're not a member of any organizations "}
-                  </div>
-                )}
-              </div>
+                  保存资料
+                </ElButton>
+              </ElForm>
+              <aside className="account-profile-aside">
+                <section>
+                  <h2>头像</h2>
+                  <AvatarUpload
+                    entityType="user"
+                    entityName={_ctx.user?.username}
+                    uploadFunction={_ctx.settingsAPI.uploadUserAvatar}
+                    deleteFunction={_ctx.settingsAPI.deleteUserAvatar}
+                    onUploaded={() => {
+                      _ctx.avatarKey++;
+                    }}
+                    onDeleted={() => {
+                      _ctx.avatarKey++;
+                    }}
+                  />
+                </section>
+                <section>
+                  <h2>组织</h2>
+                  {_ctx.userOrgs.length ? (
+                    _ctx.userOrgs.map((org) => (
+                      <div className="account-organization" key={org.name}>
+                        <a href={"/organizations/" + org.name}>{org.name}</a>
+                        <span>
+                          {{
+                            "super-admin": "超级管理员",
+                            admin: "管理员",
+                            member: "成员",
+                          }[org.role || org.roleInOrg] ||
+                            org.role ||
+                            org.roleInOrg}
+                        </span>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="field-help">暂无组织</p>
+                  )}
+                </section>
+                <section className="account-github">
+                  <ElForm labelPosition="top">
+                    <ElFormItem label="GitHub">
+                      <ElInput
+                        modelValue={_ctx.profileForm.social_media.github}
+                        onUpdateModelValue={(v) => {
+                          _ctx.profileForm.social_media.github = v;
+                        }}
+                        placeholder="GitHub 用户名"
+                      />
+                    </ElFormItem>
+                  </ElForm>
+                </section>
+              </aside>
             </div>
           </ElTabPane>
           <ElTabPane
             data-r337ef787={""}
-            label={"External Tokens"}
+            label={"外部令牌"}
             name={"external-tokens"}
           >
             <div data-r337ef787={""} className={classes("max-w-2xl")}>
@@ -719,13 +593,11 @@ export default view(function Page_settings({
                   data-r337ef787={""}
                   className={classes("text-xl font-semibold mb-4")}
                 >
-                  {" External Fallback Source Tokens "}
+                  {" 外部回退源令牌 "}
                 </h2>
                 <p
                   data-r337ef787={""}
-                  className={classes(
-                    "text-sm text-gray-600 dark:text-gray-400 mb-4",
-                  )}
+                  className={classes("text-sm text-muted dark:text-muted mb-4")}
                 >
                   {
                     " Configure your own tokens for external fallback sources (e.g., HuggingFace). These tokens allow you to access private repositories from external sources. "
@@ -741,7 +613,7 @@ export default view(function Page_settings({
                   {_ctx.availableSources.length === 0 ? (
                     <div
                       data-r337ef787={""}
-                      className={classes("text-sm text-gray-500")}
+                      className={classes("text-sm text-muted")}
                     >
                       {" No fallback sources configured "}
                     </div>
@@ -755,7 +627,7 @@ export default view(function Page_settings({
                               data-r337ef787={""}
                               key={source.url}
                               className={classes(
-                                "p-3 border border-gray-200 dark:border-gray-700 rounded",
+                                "p-3 border border-line dark:border-line rounded",
                               )}
                             >
                               <div
@@ -774,7 +646,7 @@ export default view(function Page_settings({
                                   <div
                                     data-r337ef787={""}
                                     className={classes(
-                                      "text-sm text-gray-600 dark:text-gray-400",
+                                      "text-sm text-muted dark:text-muted",
                                     )}
                                   >
                                     {display(source.url)}
@@ -788,7 +660,7 @@ export default view(function Page_settings({
                                       _ctx.startAddToken(source);
                                     }}
                                   >
-                                    {" Add Token "}
+                                    {" 添加令牌 "}
                                   </ElButton>
                                 ) : (
                                   <ElButton
@@ -828,7 +700,7 @@ export default view(function Page_settings({
                               data-r337ef787={""}
                               key={index}
                               className={classes(
-                                "flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded",
+                                "flex items-center justify-between p-3 border border-line dark:border-line rounded",
                               )}
                             >
                               <div
@@ -844,7 +716,7 @@ export default view(function Page_settings({
                                 <div
                                   data-r337ef787={""}
                                   className={classes(
-                                    "text-sm text-gray-600 dark:text-gray-400",
+                                    "text-sm text-muted dark:text-muted",
                                   )}
                                 >
                                   {display(token.url)}
@@ -852,7 +724,7 @@ export default view(function Page_settings({
                                 <div
                                   data-r337ef787={""}
                                   className={classes(
-                                    "text-sm text-gray-500 font-mono mt-1",
+                                    "text-sm text-muted font-mono mt-1",
                                   )}
                                 >
                                   {display(
@@ -875,7 +747,7 @@ export default view(function Page_settings({
                                     });
                                   }}
                                 >
-                                  {" Edit "}
+                                  {" 编辑 "}
                                 </ElButton>
                                 <ElButton
                                   data-r337ef787={""}
@@ -885,7 +757,7 @@ export default view(function Page_settings({
                                     _ctx.handleDeleteExternalToken(token.url);
                                   }}
                                 >
-                                  {" Delete "}
+                                  {" 删除 "}
                                 </ElButton>
                               </div>
                             </div>
@@ -899,14 +771,14 @@ export default view(function Page_settings({
               </div>
             </div>
           </ElTabPane>
-          <ElTabPane data-r337ef787={""} label={"API Tokens"} name={"tokens"}>
+          <ElTabPane data-r337ef787={""} label={"API 令牌"} name={"tokens"}>
             <div data-r337ef787={""} className={classes("max-w-2xl")}>
               <div data-r337ef787={""} className={classes("card mb-4")}>
                 <h2
                   data-r337ef787={""}
                   className={classes("text-xl font-semibold mb-4")}
                 >
-                  {"Create New Token"}
+                  {"新建令牌"}
                 </h2>
                 <div data-r337ef787={""} className={classes("flex gap-2")}>
                   <ElInput
@@ -922,24 +794,24 @@ export default view(function Page_settings({
                     type={"primary"}
                     onClick={_ctx.handleCreateToken}
                   >
-                    {" Create Token "}
+                    {" 创建令牌 "}
                   </ElButton>
                 </div>
               </div>
               {_ctx.newToken ? (
                 <div
                   data-r337ef787={""}
-                  className={classes("card mb-4 bg-yellow-50")}
+                  className={classes("card mb-4 bg-page")}
                 >
                   <h3
                     data-r337ef787={""}
                     className={classes("font-semibold mb-2")}
                   >
-                    {"New Token Created"}
+                    {"新令牌已创建"}
                   </h3>
                   <p
                     data-r337ef787={""}
-                    className={classes("text-sm text-gray-600 mb-2")}
+                    className={classes("text-sm text-muted mb-2")}
                   >
                     {
                       " Make sure to copy your token now. You won't be able to see it again! "
@@ -973,7 +845,7 @@ export default view(function Page_settings({
                   data-r337ef787={""}
                   className={classes("text-xl font-semibold mb-4")}
                 >
-                  {"Active Tokens"}
+                  {"有效令牌"}
                 </h2>
                 <div data-r337ef787={""} className={classes("space-y-2")}>
                   <>
@@ -984,7 +856,7 @@ export default view(function Page_settings({
                           data-r337ef787={""}
                           key={token.id}
                           className={classes(
-                            "flex items-center justify-between p-3 border border-gray-200 rounded",
+                            "flex items-center justify-between p-3 border border-line rounded",
                           )}
                         >
                           <div data-r337ef787={""}>
@@ -996,9 +868,9 @@ export default view(function Page_settings({
                             </div>
                             <div
                               data-r337ef787={""}
-                              className={classes("text-sm text-gray-600")}
+                              className={classes("text-sm text-muted")}
                             >
-                              {" Created "}
+                              {" 创建时间 "}
                               {display(_ctx.formatDate(token.created_at))}
                             </div>
                           </div>
@@ -1010,7 +882,7 @@ export default view(function Page_settings({
                               _ctx.handleRevokeToken(token.id);
                             }}
                           >
-                            {" Revoke "}
+                            {" 撤销 "}
                           </ElButton>
                         </div>
                       ),
@@ -1020,7 +892,7 @@ export default view(function Page_settings({
                   {!_ctx.tokens || _ctx.tokens.length === 0 ? (
                     <div
                       data-r337ef787={""}
-                      className={classes("text-center py-8 text-gray-500")}
+                      className={classes("text-center py-8 text-muted")}
                     >
                       {" No active tokens "}
                     </div>

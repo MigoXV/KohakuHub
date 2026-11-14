@@ -29,14 +29,14 @@ export default view(function Page_login({
     username: [
       {
         required: true,
-        message: "Please enter username",
+        message: "请输入用户名",
         trigger: "blur",
       },
     ],
     password: [
       {
         required: true,
-        message: "Please enter password",
+        message: "请输入密码",
         trigger: "blur",
       },
     ],
@@ -56,7 +56,7 @@ export default view(function Page_login({
       loading.value = true;
       try {
         await authStore.login(form);
-        ElMessage.success("Login successful");
+        ElMessage.success("登录成功");
 
         // Check for return URL query parameter
         const returnUrl = route.query.return;
@@ -66,7 +66,7 @@ export default view(function Page_login({
           router.push("/");
         }
       } catch (err) {
-        ElMessage.error(err.response?.data?.detail || "Login failed");
+        ElMessage.error(err.response?.data?.detail || "登录失败");
       } finally {
         loading.value = false;
       }
@@ -126,18 +126,10 @@ export default view(function Page_login({
   );
   return () => (
     <>
-      <div
-        data-rae0c7793={""}
-        className={classes(
-          "min-h-[calc(100vh-16rem)] flex items-center justify-center",
-        )}
-      >
-        <div data-rae0c7793={""} className={classes("card w-full max-w-md")}>
-          <h1
-            data-rae0c7793={""}
-            className={classes("text-2xl font-bold mb-6 text-center")}
-          >
-            {"Login to KohakuHub"}
+      <div data-rae0c7793={""} className={classes("auth-page")}>
+        <div data-rae0c7793={""} className={classes("auth-panel")}>
+          <h1 data-rae0c7793={""} className={classes("auth-title")}>
+            {"登录 KohakuHub"}
           </h1>
           <ElForm
             data-rae0c7793={""}
@@ -150,26 +142,18 @@ export default view(function Page_login({
             labelPosition={"top"}
             onSubmit={withEvent(_ctx.handleSubmit, ["prevent"])}
           >
-            <ElFormItem
-              data-rae0c7793={""}
-              label={"Username"}
-              prop={"username"}
-            >
+            <ElFormItem data-rae0c7793={""} label={"用户名"} prop={"username"}>
               <ElInput
                 data-rae0c7793={""}
                 modelValue={_ctx.form.username ?? undefined}
                 onUpdateModelValue={($event) => {
                   _ctx.form.username = $event;
                 }}
-                placeholder={"Enter your username"}
+                placeholder={"请输入用户名"}
                 size={"large"}
               ></ElInput>
             </ElFormItem>
-            <ElFormItem
-              data-rae0c7793={""}
-              label={"Password"}
-              prop={"password"}
-            >
+            <ElFormItem data-rae0c7793={""} label={"密码"} prop={"password"}>
               <ElInput
                 data-rae0c7793={""}
                 modelValue={_ctx.form.password ?? undefined}
@@ -177,7 +161,7 @@ export default view(function Page_login({
                   _ctx.form.password = $event;
                 }}
                 type={"password"}
-                placeholder={"Enter your password"}
+                placeholder={"请输入密码"}
                 size={"large"}
                 showPassword={true}
               ></ElInput>
@@ -190,32 +174,32 @@ export default view(function Page_login({
               loading={_ctx.loading}
               onClick={_ctx.handleSubmit}
             >
-              {" Login "}
+              {" 登录 "}
             </ElButton>
           </ElForm>
           {!_ctx.siteConfig?.invitation_only ? (
             <div
               data-rae0c7793={""}
               className={classes(
-                "mt-4 text-center text-sm text-gray-600 dark:text-gray-400",
+                "mt-4 text-center text-sm text-muted dark:text-muted",
               )}
             >
-              {" Don't have an account? "}
+              {" 还没有账户？ "}
               <RouterLink
                 data-rae0c7793={""}
                 to={"/register"}
                 className={classes(
-                  "text-blue-500 dark:text-blue-400 hover:underline",
+                  "text-accent dark:text-accent hover:underline",
                 )}
               >
-                {" Sign up "}
+                {" 注册 "}
               </RouterLink>
             </div>
           ) : (
             <div
               data-rae0c7793={""}
               className={classes(
-                "mt-4 text-center text-sm text-gray-600 dark:text-gray-400",
+                "mt-4 text-center text-sm text-muted dark:text-muted",
               )}
             >
               <div

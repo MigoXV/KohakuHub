@@ -483,7 +483,7 @@ export default view(function Page__commit_id_({
         <ElBreadcrumb
           data-r9445fc62={""}
           separator={"/"}
-          className={classes("mb-6 text-gray-700 dark:text-gray-300")}
+          className={classes("mb-6 text-ink dark:text-muted")}
         >
           <ElBreadcrumbItem
             data-r9445fc62={""}
@@ -491,7 +491,7 @@ export default view(function Page__commit_id_({
               path: "/",
             }}
           >
-            {"Home"}
+            {"首页"}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem
             data-r9445fc62={""}
@@ -500,11 +500,11 @@ export default view(function Page__commit_id_({
             }}
           >
             {display(
-              _ctx.type === "model"
-                ? "Models"
-                : _ctx.type === "dataset"
-                  ? "Datasets"
-                  : "Spaces",
+              _ctx.type === "模型"
+                ? "模型"
+                : _ctx.type === "数据集"
+                  ? "数据集"
+                  : "应用空间",
             )}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem
@@ -524,7 +524,7 @@ export default view(function Page__commit_id_({
             {display(_ctx.name)}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem data-r9445fc62={""}>
-            {"Commit "}
+            {"提交 "}
             {display(_ctx.commitId?.substring(0, 8))}
           </ElBreadcrumbItem>
         </ElBreadcrumb>
@@ -549,7 +549,7 @@ export default view(function Page__commit_id_({
             <div
               data-r9445fc62={""}
               className={classes(
-                "i-carbon-warning text-6xl text-red-500 mb-4 inline-block",
+                "i-carbon-warning text-6xl text-accent mb-4 inline-block",
               )}
             ></div>
             <h2
@@ -560,7 +560,7 @@ export default view(function Page__commit_id_({
             </h2>
             <p
               data-r9445fc62={""}
-              className={classes("text-gray-600 dark:text-gray-400")}
+              className={classes("text-muted dark:text-muted")}
             >
               {display(_ctx.error)}
             </p>
@@ -572,7 +572,7 @@ export default view(function Page__commit_id_({
               }}
               className={classes("mt-4")}
             >
-              {" Go Back "}
+              {" 返回 "}
             </ElButton>
           </div>
         ) : _ctx.commitData ? (
@@ -585,7 +585,7 @@ export default view(function Page__commit_id_({
                 <div
                   data-r9445fc62={""}
                   className={classes(
-                    "i-carbon-commit text-4xl text-blue-500 flex-shrink-0",
+                    "i-carbon-commit text-4xl text-accent flex-shrink-0",
                   )}
                 ></div>
                 <div data-r9445fc62={""} className={classes("flex-1 min-w-0")}>
@@ -598,7 +598,7 @@ export default view(function Page__commit_id_({
                   <div
                     data-r9445fc62={""}
                     className={classes(
-                      "flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400",
+                      "flex flex-wrap gap-4 text-sm text-muted dark:text-muted",
                     )}
                   >
                     <div
@@ -613,7 +613,7 @@ export default view(function Page__commit_id_({
                         data-r9445fc62={""}
                         to={`/${_ctx.commitData.author}`}
                         className={classes(
-                          "text-blue-600 dark:text-blue-400 hover:underline",
+                          "text-accent dark:text-accent hover:underline",
                         )}
                       >
                         {display(_ctx.commitData.author)}
@@ -641,7 +641,7 @@ export default view(function Page__commit_id_({
                       <code
                         data-r9445fc62={""}
                         className={classes(
-                          "bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-xs",
+                          "bg-subtle dark:bg-page px-2 py-1 rounded text-xs",
                         )}
                       >
                         {display(_ctx.commitData.commit_id?.substring(0, 8))}
@@ -651,9 +651,7 @@ export default view(function Page__commit_id_({
                   {_ctx.commitData.description ? (
                     <div
                       data-r9445fc62={""}
-                      className={classes(
-                        "mt-3 text-gray-700 dark:text-gray-300",
-                      )}
+                      className={classes("mt-3 text-ink dark:text-muted")}
                     >
                       {display(_ctx.commitData.description)}
                     </div>
@@ -671,7 +669,7 @@ export default view(function Page__commit_id_({
                     data-r9445fc62={""}
                     className={classes("i-carbon-undo inline-block mr-1")}
                   ></div>
-                  {" Revert Commit "}
+                  {" 撤销提交 "}
                 </ElButton>
                 <ElButton
                   data-r9445fc62={""}
@@ -683,14 +681,14 @@ export default view(function Page__commit_id_({
                     data-r9445fc62={""}
                     className={classes("i-carbon-reset inline-block mr-1")}
                   ></div>
-                  {" Reset to This State "}
+                  {" 重置到此状态 "}
                 </ElButton>
               </div>
               {_ctx.commitData.parent_commit ? (
                 <div
                   data-r9445fc62={""}
                   className={classes(
-                    "pt-3 border-t border-gray-200 dark:border-gray-700",
+                    "pt-3 border-t border-line dark:border-line",
                   )}
                 >
                   <div
@@ -699,14 +697,14 @@ export default view(function Page__commit_id_({
                   >
                     <span
                       data-r9445fc62={""}
-                      className={classes("text-gray-600 dark:text-gray-400")}
+                      className={classes("text-muted dark:text-muted")}
                     >
                       {"Parent:"}
                     </span>
                     <code
                       data-r9445fc62={""}
                       className={classes(
-                        "bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-xs",
+                        "bg-subtle dark:bg-page px-2 py-1 rounded text-xs",
                       )}
                     >
                       {display(_ctx.commitData.parent_commit?.substring(0, 8))}
@@ -721,7 +719,7 @@ export default view(function Page__commit_id_({
               onUpdateModelValue={($event) => {
                 _ctx.revertDialogVisible = $event;
               }}
-              title={"Revert Commit"}
+              title={"撤销提交"}
               width={"500px"}
               slots={{
                 footer: (__slot) => (
@@ -732,7 +730,7 @@ export default view(function Page__commit_id_({
                         _ctx.revertDialogVisible = false;
                       }}
                     >
-                      {"Cancel"}
+                      {"取消"}
                     </ElButton>
                     <ElButton
                       data-r9445fc62={""}
@@ -749,7 +747,7 @@ export default view(function Page__commit_id_({
               <div data-r9445fc62={""} className={classes("space-y-4")}>
                 <p
                   data-r9445fc62={""}
-                  className={classes("text-gray-700 dark:text-gray-300")}
+                  className={classes("text-ink dark:text-muted")}
                 >
                   {
                     " This will create a new commit that undoes the changes from commit "
@@ -757,7 +755,7 @@ export default view(function Page__commit_id_({
                   <code
                     data-r9445fc62={""}
                     className={classes(
-                      "bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-xs",
+                      "bg-subtle dark:bg-page px-2 py-1 rounded text-xs",
                     )}
                   >
                     {display(_ctx.commitData?.commit_id?.substring(0, 8))}
@@ -831,7 +829,7 @@ export default view(function Page__commit_id_({
                         _ctx.resetDialogVisible = false;
                       }}
                     >
-                      {"Cancel"}
+                      {"取消"}
                     </ElButton>
                     <ElButton
                       data-r9445fc62={""}
@@ -848,7 +846,7 @@ export default view(function Page__commit_id_({
               <div data-r9445fc62={""} className={classes("space-y-4")}>
                 <p
                   data-r9445fc62={""}
-                  className={classes("text-gray-700 dark:text-gray-300")}
+                  className={classes("text-ink dark:text-muted")}
                 >
                   {
                     " This will create a new commit that restores the branch to the state of commit "
@@ -856,7 +854,7 @@ export default view(function Page__commit_id_({
                   <code
                     data-r9445fc62={""}
                     className={classes(
-                      "bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-xs",
+                      "bg-subtle dark:bg-page px-2 py-1 rounded text-xs",
                     )}
                   >
                     {display(_ctx.commitData?.commit_id?.substring(0, 8))}
@@ -940,7 +938,7 @@ export default view(function Page__commit_id_({
               >
                 <div
                   data-r9445fc62={""}
-                  className={classes("i-carbon-document text-blue-500")}
+                  className={classes("i-carbon-document text-accent")}
                 ></div>
                 {" Files Changed "}
                 <ElTag data-r9445fc62={""} type={"info"} size={"small"}>
@@ -951,7 +949,7 @@ export default view(function Page__commit_id_({
                 <div
                   data-r9445fc62={""}
                   className={classes(
-                    "text-center py-12 text-gray-500 dark:text-gray-400",
+                    "text-center py-12 text-muted dark:text-muted",
                   )}
                 >
                   <div
@@ -1023,14 +1021,14 @@ export default view(function Page__commit_id_({
                                         type={"info"}
                                         size={"small"}
                                       >
-                                        {"Diff"}
+                                        {"差异"}
                                       </ElTag>
                                     ) : null}
                                   </div>
                                   <span
                                     data-r9445fc62={""}
                                     className={classes(
-                                      "text-xs text-gray-500 flex-shrink-0",
+                                      "text-xs text-muted flex-shrink-0",
                                     )}
                                   >
                                     {file.previous_size &&
@@ -1059,9 +1057,7 @@ export default view(function Page__commit_id_({
                         >
                           <div
                             data-r9445fc62={""}
-                            className={classes(
-                              "p-4 bg-gray-50 dark:bg-gray-900",
-                            )}
+                            className={classes("p-4 bg-page dark:bg-page")}
                           >
                             {_ctx.isImageFile(file.path) ? (
                               <div
@@ -1071,7 +1067,7 @@ export default view(function Page__commit_id_({
                                 <div
                                   data-r9445fc62={""}
                                   className={classes(
-                                    "text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3",
+                                    "text-sm font-semibold text-ink dark:text-muted mb-3",
                                   )}
                                 >
                                   {" Image Comparison "}
@@ -1092,7 +1088,7 @@ export default view(function Page__commit_id_({
                                       <div
                                         data-r9445fc62={""}
                                         className={classes(
-                                          "text-xs font-semibold text-red-600 dark:text-red-400",
+                                          "text-xs font-semibold text-accent dark:text-accent",
                                         )}
                                       >
                                         {display(
@@ -1105,7 +1101,7 @@ export default view(function Page__commit_id_({
                                           <span
                                             data-r9445fc62={""}
                                             className={classes(
-                                              "ml-2 text-gray-500",
+                                              "ml-2 text-muted",
                                             )}
                                           >
                                             {" ("}
@@ -1121,7 +1117,7 @@ export default view(function Page__commit_id_({
                                       <div
                                         data-r9445fc62={""}
                                         className={classes(
-                                          "border-2 border-red-200 dark:border-red-800 rounded p-2 bg-white dark:bg-gray-800",
+                                          "border-2 border-emphasis dark:border-emphasis rounded p-2 bg-surface dark:bg-page",
                                         )}
                                       >
                                         <img
@@ -1149,7 +1145,7 @@ export default view(function Page__commit_id_({
                                       <div
                                         data-r9445fc62={""}
                                         className={classes(
-                                          "text-xs font-semibold text-green-600 dark:text-green-400",
+                                          "text-xs font-semibold text-accent dark:text-accent",
                                         )}
                                       >
                                         {display(
@@ -1162,7 +1158,7 @@ export default view(function Page__commit_id_({
                                           <span
                                             data-r9445fc62={""}
                                             className={classes(
-                                              "ml-2 text-gray-500",
+                                              "ml-2 text-muted",
                                             )}
                                           >
                                             {" ("}
@@ -1176,7 +1172,7 @@ export default view(function Page__commit_id_({
                                       <div
                                         data-r9445fc62={""}
                                         className={classes(
-                                          "border-2 border-green-200 dark:border-green-800 rounded p-2 bg-white dark:bg-gray-800",
+                                          "border-2 border-emphasis dark:border-emphasis rounded p-2 bg-surface dark:bg-page",
                                         )}
                                       >
                                         <img
@@ -1220,7 +1216,7 @@ export default view(function Page__commit_id_({
                                       <span
                                         data-r9445fc62={""}
                                         className={classes(
-                                          "text-gray-700 dark:text-gray-300",
+                                          "text-ink dark:text-muted",
                                         )}
                                       >
                                         {"This image is stored using Git LFS"}
@@ -1230,7 +1226,7 @@ export default view(function Page__commit_id_({
                                       <div
                                         data-r9445fc62={""}
                                         className={classes(
-                                          "mt-2 text-xs text-gray-600 dark:text-gray-400",
+                                          "mt-2 text-xs text-muted dark:text-muted",
                                         )}
                                       >
                                         <span
@@ -1261,7 +1257,7 @@ export default view(function Page__commit_id_({
                                 <pre
                                   data-r9445fc62={""}
                                   className={classes(
-                                    "text-xs overflow-x-auto p-4 bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700",
+                                    "text-xs overflow-x-auto p-4 bg-surface dark:bg-page rounded border border-line dark:border-line",
                                   )}
                                 >
                                   <code
@@ -1282,13 +1278,13 @@ export default view(function Page__commit_id_({
                                 <div
                                   data-r9445fc62={""}
                                   className={classes(
-                                    "text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3",
+                                    "text-sm font-semibold text-ink dark:text-muted mb-3",
                                   )}
                                 >
                                   {display(
                                     file.is_lfs
                                       ? "Large File (LFS)"
-                                      : "Binary File",
+                                      : "二进制文件",
                                   )}
                                 </div>
                                 {file.previous_sha256 || file.previous_size ? (
@@ -1299,7 +1295,7 @@ export default view(function Page__commit_id_({
                                     <div
                                       data-r9445fc62={""}
                                       className={classes(
-                                        "text-xs font-semibold text-gray-600 dark:text-gray-400",
+                                        "text-xs font-semibold text-muted dark:text-muted",
                                       )}
                                     >
                                       {" Before: "}
@@ -1307,7 +1303,7 @@ export default view(function Page__commit_id_({
                                     <div
                                       data-r9445fc62={""}
                                       className={classes(
-                                        "bg-red-50 dark:bg-red-900/20 p-3 rounded border border-red-200 dark:border-red-800",
+                                        "bg-page dark:bg-page p-3 rounded border border-emphasis dark:border-emphasis",
                                       )}
                                     >
                                       {file.previous_size ? (
@@ -1318,15 +1314,15 @@ export default view(function Page__commit_id_({
                                           <span
                                             data-r9445fc62={""}
                                             className={classes(
-                                              "text-gray-600 dark:text-gray-400",
+                                              "text-muted dark:text-muted",
                                             )}
                                           >
-                                            {"Size:"}
+                                            {"大小"}
                                           </span>
                                           <code
                                             data-r9445fc62={""}
                                             className={classes(
-                                              "ml-2 text-red-700 dark:text-red-400",
+                                              "ml-2 text-accent dark:text-accent",
                                             )}
                                           >
                                             {display(
@@ -1345,7 +1341,7 @@ export default view(function Page__commit_id_({
                                           <span
                                             data-r9445fc62={""}
                                             className={classes(
-                                              "text-gray-600 dark:text-gray-400",
+                                              "text-muted dark:text-muted",
                                             )}
                                           >
                                             {"SHA256:"}
@@ -1353,7 +1349,7 @@ export default view(function Page__commit_id_({
                                           <code
                                             data-r9445fc62={""}
                                             className={classes(
-                                              "ml-2 font-mono text-xs text-red-700 dark:text-red-400 break-all",
+                                              "ml-2 font-mono text-xs text-accent dark:text-accent break-all",
                                             )}
                                           >
                                             {display(file.previous_sha256)}
@@ -1371,7 +1367,7 @@ export default view(function Page__commit_id_({
                                     <div
                                       data-r9445fc62={""}
                                       className={classes(
-                                        "text-xs font-semibold text-gray-600 dark:text-gray-400",
+                                        "text-xs font-semibold text-muted dark:text-muted",
                                       )}
                                     >
                                       {" After: "}
@@ -1379,7 +1375,7 @@ export default view(function Page__commit_id_({
                                     <div
                                       data-r9445fc62={""}
                                       className={classes(
-                                        "bg-green-50 dark:bg-green-900/20 p-3 rounded border border-green-200 dark:border-green-800",
+                                        "bg-page dark:bg-page p-3 rounded border border-emphasis dark:border-emphasis",
                                       )}
                                     >
                                       {file.size_bytes ? (
@@ -1390,15 +1386,15 @@ export default view(function Page__commit_id_({
                                           <span
                                             data-r9445fc62={""}
                                             className={classes(
-                                              "text-gray-600 dark:text-gray-400",
+                                              "text-muted dark:text-muted",
                                             )}
                                           >
-                                            {"Size:"}
+                                            {"大小"}
                                           </span>
                                           <code
                                             data-r9445fc62={""}
                                             className={classes(
-                                              "ml-2 text-green-700 dark:text-green-400",
+                                              "ml-2 text-accent dark:text-accent",
                                             )}
                                           >
                                             {display(
@@ -1415,7 +1411,7 @@ export default view(function Page__commit_id_({
                                           <span
                                             data-r9445fc62={""}
                                             className={classes(
-                                              "text-gray-600 dark:text-gray-400",
+                                              "text-muted dark:text-muted",
                                             )}
                                           >
                                             {"SHA256:"}
@@ -1423,7 +1419,7 @@ export default view(function Page__commit_id_({
                                           <code
                                             data-r9445fc62={""}
                                             className={classes(
-                                              "ml-2 font-mono text-xs text-green-700 dark:text-green-400 break-all",
+                                              "ml-2 font-mono text-xs text-accent dark:text-accent break-all",
                                             )}
                                           >
                                             {display(file.sha256)}
@@ -1456,7 +1452,7 @@ export default view(function Page__commit_id_({
                                 <div
                                   data-r9445fc62={""}
                                   className={classes(
-                                    "text-xs text-green-600 dark:text-green-400 mb-2",
+                                    "text-xs text-accent dark:text-accent mb-2",
                                   )}
                                 >
                                   {" New file created "}
@@ -1477,7 +1473,7 @@ export default view(function Page__commit_id_({
                                 <div
                                   data-r9445fc62={""}
                                   className={classes(
-                                    "text-xs text-red-600 dark:text-red-400",
+                                    "text-xs text-accent dark:text-accent",
                                   )}
                                 >
                                   {" File deleted "}
@@ -1486,7 +1482,7 @@ export default view(function Page__commit_id_({
                             ) : (
                               <div
                                 data-r9445fc62={""}
-                                className={classes("text-xs text-gray-500")}
+                                className={classes("text-xs text-muted")}
                               >
                                 <div
                                   data-r9445fc62={""}

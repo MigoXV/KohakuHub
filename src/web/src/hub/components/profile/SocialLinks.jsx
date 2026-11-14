@@ -67,7 +67,7 @@ export default view(function Page_SocialLinks({
                 <div
                   data-r97b72fda={""}
                   className={classes(
-                    "i-carbon-logo-x w-4 h-4 text-gray-600 dark:text-gray-400",
+                    "i-carbon-logo-x w-4 h-4 text-muted dark:text-muted",
                   )}
                 ></div>
               </div>
@@ -80,7 +80,7 @@ export default view(function Page_SocialLinks({
                 <div
                   data-r97b72fda={""}
                   className={classes(
-                    "i-carbon-logo-instagram w-4 h-4 text-gray-600 dark:text-gray-400",
+                    "i-carbon-logo-instagram w-4 h-4 text-muted dark:text-muted",
                   )}
                 ></div>
               </div>
@@ -93,7 +93,7 @@ export default view(function Page_SocialLinks({
                 <div
                   data-r97b72fda={""}
                   className={classes(
-                    "i-carbon-logo-github w-4 h-4 text-gray-600 dark:text-gray-400",
+                    "i-carbon-logo-github w-4 h-4 text-muted dark:text-muted",
                   )}
                 ></div>
               </div>
@@ -120,7 +120,7 @@ export default view(function Page_SocialLinks({
                 target={"_blank"}
                 rel={"noopener noreferrer"}
                 className={classes(
-                  "flex items-center h-6 text-sm text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate",
+                  "flex items-center h-6 text-sm text-ink dark:text-muted hover:text-accent dark:hover:text-accent transition-colors truncate",
                 )}
                 title={"Twitter/X"}
               >
@@ -141,7 +141,7 @@ export default view(function Page_SocialLinks({
                 target={"_blank"}
                 rel={"noopener noreferrer"}
                 className={classes(
-                  "flex items-center h-6 text-sm text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors truncate",
+                  "flex items-center h-6 text-sm text-ink dark:text-muted hover:text-accent dark:hover:text-accent transition-colors truncate",
                 )}
                 title={"Threads"}
               >
@@ -162,7 +162,7 @@ export default view(function Page_SocialLinks({
                 target={"_blank"}
                 rel={"noopener noreferrer"}
                 className={classes(
-                  "flex items-center h-6 text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors truncate",
+                  "flex items-center h-6 text-sm text-ink dark:text-muted hover:text-ink dark:hover:text-white transition-colors truncate",
                 )}
                 title={"GitHub"}
               >
@@ -182,7 +182,7 @@ export default view(function Page_SocialLinks({
                 target={"_blank"}
                 rel={"noopener noreferrer"}
                 className={classes(
-                  "flex items-center h-6 text-sm text-gray-700 dark:text-gray-300 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors truncate",
+                  "flex items-center h-6 text-sm text-ink dark:text-muted hover:text-accent dark:hover:text-accent transition-colors truncate",
                 )}
                 title={"HuggingFace"}
               >

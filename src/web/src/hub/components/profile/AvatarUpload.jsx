@@ -149,8 +149,8 @@ export default view(function Page_AvatarUpload({
         "Delete avatar? This action cannot be undone.",
         "Confirm Delete",
         {
-          confirmButtonText: "Delete",
-          cancelButtonText: "Cancel",
+          confirmButtonText: "删除",
+          cancelButtonText: "取消",
           type: "warning",
         },
       );
@@ -243,7 +243,10 @@ export default view(function Page_AvatarUpload({
         >
           <div
             data-rc2cc67e0={""}
-            className={classes("avatar-preview flex-shrink-0")}
+            className={classes([
+              "avatar-preview flex-shrink-0",
+              { "avatar-preview-empty": _ctx.avatarError },
+            ])}
           >
             {_ctx.currentAvatarUrl && !_ctx.avatarError ? (
               <img
@@ -251,7 +254,7 @@ export default view(function Page_AvatarUpload({
                 src={_ctx.currentAvatarUrl}
                 alt={"Current avatar"}
                 className={classes(
-                  "w-24 h-24 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600",
+                  "w-24 h-24 rounded-full object-cover border-2 border-line dark:border-line",
                 )}
                 onError={(_$event) => {
                   _ctx.avatarError = true;
@@ -261,12 +264,12 @@ export default view(function Page_AvatarUpload({
               <div
                 data-rc2cc67e0={""}
                 className={classes(
-                  "w-24 h-24 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center border-2 border-gray-300 dark:border-gray-600",
+                  "w-24 h-24 rounded-full bg-selected dark:bg-page flex items-center justify-center border-2 border-line dark:border-line",
                 )}
               >
                 <div
                   data-rc2cc67e0={""}
-                  className={classes("text-4xl text-gray-400")}
+                  className={classes("text-4xl text-muted")}
                 ></div>
               </div>
             )}
@@ -288,7 +291,7 @@ export default view(function Page_AvatarUpload({
                   data-rc2cc67e0={""}
                   className={classes("i-carbon-upload mr-1")}
                 ></div>
-                {" Upload Avatar "}
+                {" 上传头像 "}
               </ElButton>
               {!_ctx.avatarError ? (
                 <ElButton
@@ -301,15 +304,12 @@ export default view(function Page_AvatarUpload({
                     data-rc2cc67e0={""}
                     className={classes("i-carbon-trash-can mr-1")}
                   ></div>
-                  {" Delete "}
+                  {" 删除 "}
                 </ElButton>
               ) : null}
             </div>
-            <div
-              data-rc2cc67e0={""}
-              className={classes("text-xs text-gray-500")}
-            >
-              {" Recommended: Square image, min 512x512px. Max 10MB. "}
+            <div data-rc2cc67e0={""} className={classes("text-xs text-muted")}>
+              {" 正方形图片，至少 512 × 512 px。文件最大 10 MB。 "}
             </div>
           </div>
         </div>
@@ -330,7 +330,7 @@ export default view(function Page_AvatarUpload({
           onUpdateModelValue={($event) => {
             _ctx.showCropDialog = $event;
           }}
-          title={"Crop Avatar"}
+          title={"裁剪头像"}
           width={"700px"}
           onClose={_ctx.resetCropper}
           slots={{
@@ -342,7 +342,7 @@ export default view(function Page_AvatarUpload({
                     _ctx.showCropDialog = false;
                   }}
                 >
-                  {"Cancel"}
+                  {"取消"}
                 </ElButton>
                 <ElButton
                   data-rc2cc67e0={""}
@@ -350,7 +350,7 @@ export default view(function Page_AvatarUpload({
                   onClick={_ctx.handleCrop}
                   loading={_ctx.uploading}
                 >
-                  {" Upload Avatar "}
+                  {" 上传头像 "}
                 </ElButton>
               </>
             ),

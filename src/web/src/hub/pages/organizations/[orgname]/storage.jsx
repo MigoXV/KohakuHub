@@ -79,9 +79,9 @@ export default view(function Page_storage({
   }
   function getRepoIcon(type) {
     const icons = {
-      model: "i-carbon-model text-blue-500",
-      dataset: "i-carbon-data-table text-green-500",
-      space: "i-carbon-application text-purple-500",
+      model: "i-carbon-model text-accent",
+      dataset: "i-carbon-data-table text-accent",
+      space: "i-carbon-application text-accent",
     };
     return icons[type] || icons.model;
   }
@@ -194,7 +194,7 @@ export default view(function Page_storage({
         <ElBreadcrumb
           data-r3a62ba71={""}
           separator={"/"}
-          className={classes("mb-6 text-gray-700 dark:text-gray-300")}
+          className={classes("mb-6 text-ink dark:text-muted")}
         >
           <ElBreadcrumbItem
             data-r3a62ba71={""}
@@ -202,7 +202,7 @@ export default view(function Page_storage({
               path: "/",
             }}
           >
-            {"Home"}
+            {"首页"}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem
             data-r3a62ba71={""}
@@ -210,7 +210,7 @@ export default view(function Page_storage({
               path: "/organizations",
             }}
           >
-            {" Organizations "}
+            {" 组织 "}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem
             data-r3a62ba71={""}
@@ -220,14 +220,14 @@ export default view(function Page_storage({
           >
             {display(_ctx.orgname)}
           </ElBreadcrumbItem>
-          <ElBreadcrumbItem data-r3a62ba71={""}>{"Storage"}</ElBreadcrumbItem>
+          <ElBreadcrumbItem data-r3a62ba71={""}>{"存储"}</ElBreadcrumbItem>
         </ElBreadcrumb>
         <div
           data-r3a62ba71={""}
           className={classes("flex items-center justify-between mb-6")}
         >
           <h1 data-r3a62ba71={""} className={classes("text-3xl font-bold")}>
-            {"Storage Breakdown"}
+            {"存储明细"}
           </h1>
           <ElButton
             data-r3a62ba71={""}
@@ -239,7 +239,7 @@ export default view(function Page_storage({
               data-r3a62ba71={""}
               className={classes("i-carbon-arrow-left inline-block mr-1")}
             ></div>
-            {" Back to Organization "}
+            {" 返回组织 "}
           </ElButton>
         </div>
         {_ctx.loading ? (
@@ -256,7 +256,7 @@ export default view(function Page_storage({
             </ElIcon>
             <p
               data-r3a62ba71={""}
-              className={classes("mt-4 text-gray-500 dark:text-gray-400")}
+              className={classes("mt-4 text-muted dark:text-muted")}
             >
               {" Loading storage information... "}
             </p>
@@ -265,15 +265,15 @@ export default view(function Page_storage({
           <div data-r3a62ba71={""} className={classes("text-center py-20")}>
             <div
               data-r3a62ba71={""}
-              className={classes("i-carbon-warning text-6xl text-red-500 mb-4")}
+              className={classes("i-carbon-warning text-6xl text-accent mb-4")}
             ></div>
             <h2
               data-r3a62ba71={""}
               className={classes("text-2xl font-bold mb-2")}
             >
-              {"Error"}
+              {"错误"}
             </h2>
-            <p data-r3a62ba71={""} className={classes("text-gray-600 mb-4")}>
+            <p data-r3a62ba71={""} className={classes("text-muted mb-4")}>
               {display(_ctx.error)}
             </p>
             <ElButton
@@ -286,7 +286,7 @@ export default view(function Page_storage({
                 data-r3a62ba71={""}
                 className={classes("i-carbon-arrow-left inline-block mr-1")}
               ></div>
-              {" Back to Organization "}
+              {" 返回组织 "}
             </ElButton>
           </div>
         ) : (
@@ -296,7 +296,7 @@ export default view(function Page_storage({
                 data-r3a62ba71={""}
                 className={classes("text-xl font-semibold mb-4")}
               >
-                {"Summary"}
+                {"摘要"}
               </h2>
               <div
                 data-r3a62ba71={""}
@@ -305,11 +305,9 @@ export default view(function Page_storage({
                 <div data-r3a62ba71={""}>
                   <div
                     data-r3a62ba71={""}
-                    className={classes(
-                      "text-sm text-gray-600 dark:text-gray-400",
-                    )}
+                    className={classes("text-sm text-muted dark:text-muted")}
                   >
-                    {" Total Repositories "}
+                    {" 仓库总数 "}
                   </div>
                   <div
                     data-r3a62ba71={""}
@@ -321,11 +319,9 @@ export default view(function Page_storage({
                 <div data-r3a62ba71={""}>
                   <div
                     data-r3a62ba71={""}
-                    className={classes(
-                      "text-sm text-gray-600 dark:text-gray-400",
-                    )}
+                    className={classes("text-sm text-muted dark:text-muted")}
                   >
-                    {" Total Storage Used "}
+                    {" 存储总用量 "}
                   </div>
                   <div
                     data-r3a62ba71={""}
@@ -337,11 +333,9 @@ export default view(function Page_storage({
                 <div data-r3a62ba71={""}>
                   <div
                     data-r3a62ba71={""}
-                    className={classes(
-                      "text-sm text-gray-600 dark:text-gray-400",
-                    )}
+                    className={classes("text-sm text-muted dark:text-muted")}
                   >
-                    {" Largest Repository "}
+                    {" 最大仓库 "}
                   </div>
                   <div
                     data-r3a62ba71={""}
@@ -361,7 +355,7 @@ export default view(function Page_storage({
                   data-r3a62ba71={""}
                   className={classes("text-xl font-semibold")}
                 >
-                  {"Repositories by Storage"}
+                  {"仓库存储用量"}
                 </h2>
                 <ElInput
                   data-r3a62ba71={""}
@@ -369,7 +363,7 @@ export default view(function Page_storage({
                   onUpdateModelValue={($event) => {
                     _ctx.searchQuery = $event;
                   }}
-                  placeholder={"Search repositories..."}
+                  placeholder={"搜索仓库…"}
                   className={classes("w-64")}
                   clearable={true}
                   slots={{
@@ -391,26 +385,26 @@ export default view(function Page_storage({
                 >
                   <thead
                     data-r3a62ba71={""}
-                    className={classes("bg-gray-50 dark:bg-gray-800 border-b")}
+                    className={classes("bg-page dark:bg-page border-b")}
                   >
                     <tr data-r3a62ba71={""}>
                       <th
                         data-r3a62ba71={""}
                         className={classes("px-4 py-3 text-left font-semibold")}
                       >
-                        {"Repository"}
+                        {"仓库"}
                       </th>
                       <th
                         data-r3a62ba71={""}
                         className={classes("px-4 py-3 text-left font-semibold")}
                       >
-                        {"Type"}
+                        {"类型"}
                       </th>
                       <th
                         data-r3a62ba71={""}
                         className={classes("px-4 py-3 text-left font-semibold")}
                       >
-                        {"Visibility"}
+                        {"可见性"}
                       </th>
                       <th
                         data-r3a62ba71={""}
@@ -418,7 +412,7 @@ export default view(function Page_storage({
                           "px-4 py-3 text-right font-semibold",
                         )}
                       >
-                        {"Storage Used"}
+                        {"已用存储"}
                       </th>
                       <th
                         data-r3a62ba71={""}
@@ -426,7 +420,7 @@ export default view(function Page_storage({
                           "px-4 py-3 text-right font-semibold",
                         )}
                       >
-                        {"Quota"}
+                        {"配额"}
                       </th>
                       <th
                         data-r3a62ba71={""}
@@ -434,13 +428,13 @@ export default view(function Page_storage({
                           "px-4 py-3 text-right font-semibold",
                         )}
                       >
-                        {"% Used"}
+                        {"使用率"}
                       </th>
                       <th
                         data-r3a62ba71={""}
                         className={classes("px-4 py-3 text-left font-semibold")}
                       >
-                        {"Created"}
+                        {"创建时间"}
                       </th>
                     </tr>
                   </thead>
@@ -453,7 +447,7 @@ export default view(function Page_storage({
                             data-r3a62ba71={""}
                             key={repo.repo_id}
                             className={classes(
-                              "border-b hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer",
+                              "border-b hover:bg-page dark:hover:bg-page cursor-pointer",
                             )}
                             onClick={(_$event) => {
                               _ctx.goToRepo(repo);
@@ -481,9 +475,7 @@ export default view(function Page_storage({
                                   {repo.is_inheriting ? (
                                     <div
                                       data-r3a62ba71={""}
-                                      className={classes(
-                                        "text-xs text-gray-500",
-                                      )}
+                                      className={classes("text-xs text-muted")}
                                     >
                                       <div
                                         data-r3a62ba71={""}
@@ -500,7 +492,7 @@ export default view(function Page_storage({
                             <td
                               data-r3a62ba71={""}
                               className={classes(
-                                "px-4 py-3 text-gray-600 dark:text-gray-400",
+                                "px-4 py-3 text-muted dark:text-muted",
                               )}
                             >
                               <ElTag data-r3a62ba71={""} size={"small"}>
@@ -523,7 +515,7 @@ export default view(function Page_storage({
                                       "i-carbon-locked inline-block mr-1",
                                     )}
                                   ></div>
-                                  {" Private "}
+                                  {" 私有 "}
                                 </ElTag>
                               ) : (
                                 <ElTag
@@ -537,7 +529,7 @@ export default view(function Page_storage({
                                       "i-carbon-unlocked inline-block mr-1",
                                     )}
                                   ></div>
-                                  {" Public "}
+                                  {" 公开 "}
                                 </ElTag>
                               )}
                             </td>
@@ -552,7 +544,7 @@ export default view(function Page_storage({
                             <td
                               data-r3a62ba71={""}
                               className={classes(
-                                "px-4 py-3 text-right font-mono text-gray-600 dark:text-gray-400",
+                                "px-4 py-3 text-right font-mono text-muted dark:text-muted",
                               )}
                             >
                               {repo.quota_bytes ? (
@@ -562,9 +554,9 @@ export default view(function Page_storage({
                               ) : (
                                 <span
                                   data-r3a62ba71={""}
-                                  className={classes("text-gray-400")}
+                                  className={classes("text-muted")}
                                 >
-                                  {"Inherit"}
+                                  {"继承"}
                                 </span>
                               )}
                             </td>
@@ -614,7 +606,7 @@ export default view(function Page_storage({
                               ) : (
                                 <span
                                   data-r3a62ba71={""}
-                                  className={classes("text-gray-400")}
+                                  className={classes("text-muted")}
                                 >
                                   {"-"}
                                 </span>
@@ -623,7 +615,7 @@ export default view(function Page_storage({
                             <td
                               data-r3a62ba71={""}
                               className={classes(
-                                "px-4 py-3 text-gray-600 dark:text-gray-400",
+                                "px-4 py-3 text-muted dark:text-muted",
                               )}
                             >
                               {display(_ctx.formatDate(repo.created_at))}
@@ -639,7 +631,7 @@ export default view(function Page_storage({
                           data-r3a62ba71={""}
                           colSpan={"7"}
                           className={classes(
-                            "px-4 py-12 text-center text-gray-500 dark:text-gray-400",
+                            "px-4 py-12 text-center text-muted dark:text-muted",
                           )}
                         >
                           <div

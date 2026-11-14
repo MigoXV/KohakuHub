@@ -242,19 +242,19 @@ export default view(function Page_____file_({
   // Methods
   function getFileIcon(filename) {
     const ext = filename.split(".").pop()?.toLowerCase();
-    if (isImage.value) return "i-carbon-image text-purple-500";
-    if (isVideo.value) return "i-carbon-video text-red-500";
-    if (isAudio.value) return "i-carbon-music text-green-500";
-    if (isPDF.value) return "i-carbon-document-pdf text-red-600";
-    if (isMarkdown.value) return "i-carbon-logo-markdown text-blue-500";
+    if (isImage.value) return "i-carbon-image text-accent";
+    if (isVideo.value) return "i-carbon-video text-accent";
+    if (isAudio.value) return "i-carbon-music text-accent";
+    if (isPDF.value) return "i-carbon-document-pdf text-accent";
+    if (isMarkdown.value) return "i-carbon-logo-markdown text-accent";
     if (["js", "ts", "jsx", "tsx"].includes(ext))
-      return "i-carbon-code text-yellow-500";
-    if (["py"].includes(ext)) return "i-carbon-code text-blue-600";
+      return "i-carbon-code text-accent";
+    if (["py"].includes(ext)) return "i-carbon-code text-accent";
     if (["json", "xml", "yaml", "yml"].includes(ext))
-      return "i-carbon-data-structured text-orange-500";
+      return "i-carbon-data-structured text-accent";
     if (["zip", "tar", "gz", "rar", "7z"].includes(ext))
-      return "i-carbon-zip-archive text-gray-500";
-    return "i-carbon-document text-gray-500";
+      return "i-carbon-zip-archive text-muted";
+    return "i-carbon-document text-muted";
   }
   function formatSize(bytes) {
     if (!bytes || bytes === 0) return "0 B";
@@ -350,10 +350,10 @@ export default view(function Page_____file_({
     try {
       await ElMessageBox.confirm(
         `Are you sure you want to delete "${fileName.value}"? This action cannot be undone.`,
-        "Delete File",
+        "删除文件",
         {
-          confirmButtonText: "Delete",
-          cancelButtonText: "Cancel",
+          confirmButtonText: "删除",
+          cancelButtonText: "取消",
           type: "warning",
           confirmButtonClass: "el-button--danger",
         },
@@ -577,7 +577,7 @@ export default view(function Page_____file_({
         <ElBreadcrumb
           data-r31691f21={""}
           separator={"/"}
-          className={classes("mb-6 text-gray-700 dark:text-gray-300")}
+          className={classes("mb-6 text-ink dark:text-muted")}
         >
           <ElBreadcrumbItem
             data-r31691f21={""}
@@ -585,7 +585,7 @@ export default view(function Page_____file_({
               path: "/",
             }}
           >
-            {"Home"}
+            {"首页"}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem
             data-r31691f21={""}
@@ -632,7 +632,7 @@ export default view(function Page_____file_({
           <div data-r31691f21={""} className={classes("text-center py-20")}>
             <div
               data-r31691f21={""}
-              className={classes("i-carbon-warning text-6xl text-red-500 mb-4")}
+              className={classes("i-carbon-warning text-6xl text-accent mb-4")}
             ></div>
             <h2
               data-r31691f21={""}
@@ -642,7 +642,7 @@ export default view(function Page_____file_({
             </h2>
             <p
               data-r31691f21={""}
-              className={classes("text-gray-600 dark:text-gray-400 mb-4")}
+              className={classes("text-muted dark:text-muted mb-4")}
             >
               {display(_ctx.error)}
             </p>
@@ -652,7 +652,7 @@ export default view(function Page_____file_({
                 _ctx.$router.back();
               }}
             >
-              {"Go Back"}
+              {"返回"}
             </ElButton>
           </div>
         ) : (
@@ -687,7 +687,7 @@ export default view(function Page_____file_({
                     <div
                       data-r31691f21={""}
                       className={classes(
-                        "text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1",
+                        "text-xs sm:text-sm text-muted dark:text-muted mt-1",
                       )}
                     >
                       {display(_ctx.formatSize(_ctx.fileSize))}
@@ -724,13 +724,13 @@ export default view(function Page_____file_({
                         data-r31691f21={""}
                         className={classes("hidden sm:inline")}
                       >
-                        {"Edit"}
+                        {"编辑"}
                       </span>
                       <span
                         data-r31691f21={""}
                         className={classes("sm:hidden")}
                       >
-                        {"Edit"}
+                        {"编辑"}
                       </span>
                     </ElButton>
                   ) : null}
@@ -748,10 +748,10 @@ export default view(function Page_____file_({
                       data-r31691f21={""}
                       className={classes("hidden sm:inline")}
                     >
-                      {"Copy URL"}
+                      {"复制 URL"}
                     </span>
                     <span data-r31691f21={""} className={classes("sm:hidden")}>
-                      {"Copy"}
+                      {"复制"}
                     </span>
                   </ElButton>
                   <ElButton
@@ -765,7 +765,7 @@ export default view(function Page_____file_({
                       data-r31691f21={""}
                       className={classes("i-carbon-download inline-block mr-1")}
                     ></div>
-                    {" Download "}
+                    {" 下载 "}
                   </ElButton>
                   {_ctx.canDelete ? (
                     <ElButton
@@ -782,7 +782,7 @@ export default view(function Page_____file_({
                           "i-carbon-trash-can inline-block mr-1",
                         )}
                       ></div>
-                      {" Delete "}
+                      {" 删除 "}
                     </ElButton>
                   ) : null}
                 </div>
@@ -790,7 +790,7 @@ export default view(function Page_____file_({
               <div
                 data-r31691f21={""}
                 className={classes(
-                  "mt-4 pt-4 border-t border-gray-200 dark:border-gray-700",
+                  "mt-4 pt-4 border-t border-line dark:border-line",
                 )}
               >
                 <div
@@ -802,14 +802,14 @@ export default view(function Page_____file_({
                   </ElTag>
                   <span
                     data-r31691f21={""}
-                    className={classes("text-gray-400 dark:text-gray-500")}
+                    className={classes("text-muted dark:text-muted")}
                   >
                     {"/"}
                   </span>
                   <ElBreadcrumb
                     data-r31691f21={""}
                     separator={"/"}
-                    className={classes("text-gray-700 dark:text-gray-300")}
+                    className={classes("text-ink dark:text-muted")}
                   >
                     <>
                       {each(
@@ -827,7 +827,7 @@ export default view(function Page_____file_({
                                   );
                                 }}
                                 className={classes(
-                                  "cursor-pointer text-blue-600 dark:text-blue-400 hover:underline",
+                                  "cursor-pointer text-accent dark:text-accent hover:underline",
                                 )}
                               >
                                 {display(segment)}
@@ -835,9 +835,7 @@ export default view(function Page_____file_({
                             ) : (
                               <span
                                 data-r31691f21={""}
-                                className={classes(
-                                  "text-gray-700 dark:text-gray-300",
-                                )}
+                                className={classes("text-ink dark:text-muted")}
                               >
                                 {display(segment)}
                               </span>
@@ -888,7 +886,7 @@ export default view(function Page_____file_({
                   <div
                     data-r31691f21={""}
                     className={classes(
-                      "i-carbon-music text-6xl text-gray-400 mb-4 inline-block",
+                      "i-carbon-music text-6xl text-muted mb-4 inline-block",
                     )}
                   ></div>
                   <audio
@@ -920,7 +918,7 @@ export default view(function Page_____file_({
                   <div
                     data-r31691f21={""}
                     className={classes(
-                      "flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-200 dark:border-gray-700",
+                      "flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-line dark:border-line",
                     )}
                   >
                     <ElRadioGroup
@@ -934,17 +932,17 @@ export default view(function Page_____file_({
                     >
                       <ElRadioButton
                         data-r31691f21={""}
-                        label={"preview"}
+                        label={"预览"}
                         className={classes("flex-1 sm:flex-initial")}
                       >
-                        {"Preview"}
+                        {"预览"}
                       </ElRadioButton>
                       <ElRadioButton
                         data-r31691f21={""}
-                        label={"source"}
+                        label={"源代码"}
                         className={classes("flex-1 sm:flex-initial")}
                       >
-                        {"Source"}
+                        {"源代码"}
                       </ElRadioButton>
                     </ElRadioGroup>
                     <div
@@ -965,10 +963,10 @@ export default view(function Page_____file_({
                               "i-carbon-edit inline-block mr-1",
                             )}
                           ></div>
-                          {" Edit "}
+                          {" 编辑 "}
                         </ElButton>
                       ) : null}
-                      {_ctx.markdownView === "source" ? (
+                      {_ctx.markdownView === "源代码" ? (
                         <ElButton
                           data-r31691f21={""}
                           size={"small"}
@@ -981,12 +979,12 @@ export default view(function Page_____file_({
                               "i-carbon-copy inline-block mr-1",
                             )}
                           ></div>
-                          {" Copy "}
+                          {" 复制 "}
                         </ElButton>
                       ) : null}
                     </div>
                   </div>
-                  {_ctx.markdownView === "preview" ? (
+                  {_ctx.markdownView === "预览" ? (
                     <div data-r31691f21={""}>
                       <MarkdownViewer
                         data-r31691f21={""}
@@ -997,7 +995,7 @@ export default view(function Page_____file_({
                     <pre
                       data-r31691f21={""}
                       className={classes(
-                        "text-sm overflow-x-auto bg-gray-50 dark:bg-gray-900 p-4 rounded",
+                        "text-sm overflow-x-auto bg-page dark:bg-page p-4 rounded",
                       )}
                     >
                       <code data-r31691f21={""}>
@@ -1014,7 +1012,7 @@ export default view(function Page_____file_({
                   <div
                     data-r31691f21={""}
                     className={classes(
-                      "text-8xl text-gray-300 dark:text-gray-600 mb-4 inline-block",
+                      "text-8xl text-muted dark:text-muted mb-4 inline-block",
                     )}
                   ></div>
                   <h3
@@ -1025,12 +1023,12 @@ export default view(function Page_____file_({
                   </h3>
                   <p
                     data-r31691f21={""}
-                    className={classes("text-gray-600 dark:text-gray-400 mb-6")}
+                    className={classes("text-muted dark:text-muted mb-6")}
                   >
                     {display(
                       _ctx.fileSize > _ctx.maxPreviewSize
                         ? `File is ${_ctx.formatSize(_ctx.fileSize)}, too large to preview`
-                        : "This file type cannot be previewed",
+                        : "无法预览此文件类型。",
                     )}
                   </p>
                   <ElButton
@@ -1043,7 +1041,7 @@ export default view(function Page_____file_({
                       data-r31691f21={""}
                       className={classes("i-carbon-download inline-block mr-1")}
                     ></div>
-                    {" Download File "}
+                    {" 下载文件 "}
                   </ElButton>
                 </div>
               )}

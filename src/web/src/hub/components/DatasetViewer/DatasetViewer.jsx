@@ -271,13 +271,13 @@ export default view(function Page_DatasetViewer({
       <div
         data-ra4909b75={""}
         className={classes(
-          "dataset-viewer bg-white dark:bg-gray-900 text-black dark:text-white",
+          "dataset-viewer bg-surface dark:bg-page text-ink dark:text-white",
         )}
       >
         <div
           data-ra4909b75={""}
           className={classes(
-            "header p-4 border-b border-gray-200 dark:border-gray-700",
+            "header p-4 border-b border-line dark:border-line",
           )}
         >
           <div
@@ -294,9 +294,7 @@ export default view(function Page_DatasetViewer({
               {_ctx.stats ? (
                 <div
                   data-ra4909b75={""}
-                  className={classes(
-                    "text-sm text-gray-600 dark:text-gray-400 mt-1",
-                  )}
+                  className={classes("text-sm text-muted dark:text-muted mt-1")}
                 >
                   {display(_ctx.stats.columns)}
                   {" columns × "}
@@ -305,16 +303,14 @@ export default view(function Page_DatasetViewer({
                   {_ctx.stats.truncated ? (
                     <span
                       data-ra4909b75={""}
-                      className={classes(
-                        "text-yellow-600 dark:text-yellow-400",
-                      )}
+                      className={classes("text-accent dark:text-accent")}
                     >
                       {" (truncated to "}
                       {display(_ctx.stats.maxRows)}
                       {" rows) "}
                     </span>
                   ) : null}
-                  {_ctx.stats.fileSize !== "Unknown" ? (
+                  {_ctx.stats.fileSize !== "未知" ? (
                     <span data-ra4909b75={""} className={classes("ml-2")}>
                       {" · "}
                       {display(_ctx.stats.fileSize)}
@@ -327,7 +323,7 @@ export default view(function Page_DatasetViewer({
               <div
                 data-ra4909b75={""}
                 className={classes(
-                  "badge px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm",
+                  "badge px-3 py-1 bg-subtle dark:bg-page text-accent dark:text-accent rounded-full text-sm",
                 )}
               >
                 {display(_ctx.fileFormat.toUpperCase())}
@@ -337,9 +333,7 @@ export default view(function Page_DatasetViewer({
           {_ctx.selectedTARFile ? (
             <div
               data-ra4909b75={""}
-              className={classes(
-                "mt-2 text-sm text-gray-600 dark:text-gray-400",
-              )}
+              className={classes("mt-2 text-sm text-muted dark:text-muted")}
             >
               {" Viewing: "}
               {display(_ctx.selectedTARFile.name)}
@@ -357,12 +351,12 @@ export default view(function Page_DatasetViewer({
             <div
               data-ra4909b75={""}
               className={classes(
-                "spinner inline-block w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin",
+                "spinner inline-block w-8 h-8 border-4 border-emphasis border-t-transparent rounded-full animate-spin",
               )}
             ></div>
             <div
               data-ra4909b75={""}
-              className={classes("mt-2 text-gray-600 dark:text-gray-400")}
+              className={classes("mt-2 text-muted dark:text-muted")}
             >
               {" Loading preview... "}
             </div>
@@ -371,13 +365,13 @@ export default view(function Page_DatasetViewer({
           <div data-ra4909b75={""} className={classes("error p-8 text-center")}>
             <div
               data-ra4909b75={""}
-              className={classes("text-red-600 dark:text-red-400 text-lg")}
+              className={classes("text-accent dark:text-accent text-lg")}
             >
               {"⚠️ Error"}
             </div>
             <div
               data-ra4909b75={""}
-              className={classes("mt-2 text-gray-700 dark:text-gray-300")}
+              className={classes("mt-2 text-ink dark:text-muted")}
             >
               {display(_ctx.error)}
             </div>
@@ -404,7 +398,7 @@ export default view(function Page_DatasetViewer({
           <div
             data-ra4909b75={""}
             className={classes(
-              "no-data p-8 text-center text-gray-600 dark:text-gray-400",
+              "no-data p-8 text-center text-muted dark:text-muted",
             )}
           >
             {" No data to display "}

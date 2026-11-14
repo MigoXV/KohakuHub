@@ -132,7 +132,7 @@ export default view(function Page_MetadataHeader({
       <div
         data-rca03fa7f={""}
         className={classes(
-          "metadata-header bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4 mb-4",
+          "metadata-header bg-page dark:bg-page rounded-lg p-4 mb-4",
         )}
       >
         <div
@@ -177,7 +177,7 @@ export default view(function Page_MetadataHeader({
               size={"small"}
               effect={"plain"}
               className={classes(
-                "cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-900/30",
+                "cursor-pointer hover:bg-subtle dark:hover:bg-page",
               )}
               onClick={(_$event) => {
                 _ctx.emit("navigate-to-metadata");
@@ -188,7 +188,7 @@ export default view(function Page_MetadataHeader({
               {" more "}
             </ElTag>
           ) : null}
-          {_ctx.repoType === "model" && _ctx.metadata.library_name ? (
+          {_ctx.repoType === "模型" && _ctx.metadata.library_name ? (
             <ElTag data-rca03fa7f={""} type={"success"} size={"small"}>
               <div
                 data-rca03fa7f={""}
@@ -198,7 +198,7 @@ export default view(function Page_MetadataHeader({
               {display(_ctx.metadata.library_name)}
             </ElTag>
           ) : null}
-          {_ctx.repoType === "model" && _ctx.pipelineTag ? (
+          {_ctx.repoType === "模型" && _ctx.pipelineTag ? (
             <ElTag data-rca03fa7f={""} type={"warning"} size={"small"}>
               <div
                 data-rca03fa7f={""}
@@ -208,7 +208,7 @@ export default view(function Page_MetadataHeader({
               {display(_ctx.pipelineTag)}
             </ElTag>
           ) : null}
-          {_ctx.repoType === "dataset" && _ctx.sizeCategory ? (
+          {_ctx.repoType === "数据集" && _ctx.sizeCategory ? (
             <ElTag data-rca03fa7f={""} type={"danger"} size={"small"}>
               <div
                 data-rca03fa7f={""}
@@ -218,7 +218,7 @@ export default view(function Page_MetadataHeader({
               {display(_ctx.sizeCategory)}
             </ElTag>
           ) : null}
-          {_ctx.repoType === "dataset" ? (
+          {_ctx.repoType === "数据集" ? (
             <>
               {each(
                 _ctx.taskCategories,
@@ -249,7 +249,7 @@ export default view(function Page_MetadataHeader({
               size={"small"}
               effect={"plain"}
               className={classes(
-                "cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-900/30",
+                "cursor-pointer hover:bg-subtle dark:hover:bg-page",
               )}
               onClick={(_$event) => {
                 _ctx.emit("navigate-to-metadata");

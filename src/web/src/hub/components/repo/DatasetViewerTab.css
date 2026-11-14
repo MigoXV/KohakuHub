@@ -1,23 +1,23 @@
-.file-item[data-v-data-r1543c78d] {
+.file-item[data-r1543c78d] {
   user-select: none;
 }
-.file-list-scroll[data-v-data-r1543c78d] {
+.file-list-scroll[data-r1543c78d] {
   scrollbar-width: thin;
   scrollbar-color: rgb(209 213 219) transparent;
 }
-.dark .file-list-scroll[data-v-data-r1543c78d] {
+.dark .file-list-scroll[data-r1543c78d] {
   scrollbar-color: rgb(75 85 99) transparent;
 }
-.file-list-scroll[data-v-data-r1543c78d]::-webkit-scrollbar {
+.file-list-scroll[data-r1543c78d]::-webkit-scrollbar {
   width: 6px;
 }
-.file-list-scroll[data-v-data-r1543c78d]::-webkit-scrollbar-track {
+.file-list-scroll[data-r1543c78d]::-webkit-scrollbar-track {
   background: transparent;
 }
-.file-list-scroll[data-v-data-r1543c78d]::-webkit-scrollbar-thumb {
+.file-list-scroll[data-r1543c78d]::-webkit-scrollbar-thumb {
   background-color: rgb(209 213 219);
   border-radius: 3px;
 }
-.dark .file-list-scroll[data-v-data-r1543c78d]::-webkit-scrollbar-thumb {
+.dark .file-list-scroll[data-r1543c78d]::-webkit-scrollbar-thumb {
   background-color: rgb(75 85 99);
 }

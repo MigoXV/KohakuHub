@@ -304,12 +304,12 @@ export default view(function Page_DataGridEnhanced({
           <div
             data-re8be4873={""}
             className={classes(
-              "warning p-3 bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-700",
+              "warning p-3 bg-page dark:bg-page border-b border-emphasis dark:border-emphasis",
             )}
           >
             <span
               data-re8be4873={""}
-              className={classes("text-yellow-800 dark:text-yellow-200")}
+              className={classes("text-accent dark:text-accent")}
             >
               {" Showing first "}
               {display(_ctx.rows.length)}
@@ -329,15 +329,13 @@ export default view(function Page_DataGridEnhanced({
           >
             <thead
               data-re8be4873={""}
-              className={classes(
-                "sticky top-0 bg-gray-50 dark:bg-gray-800 z-10",
-              )}
+              className={classes("sticky top-0 bg-page dark:bg-page z-10")}
             >
               <tr data-re8be4873={""}>
                 <th
                   data-re8be4873={""}
                   className={classes(
-                    "column-header px-2 py-3 text-left text-sm font-semibold border-b-2 border-gray-200 dark:border-gray-700",
+                    "column-header px-2 py-3 text-left text-sm font-semibold border-b-2 border-line dark:border-line",
                   )}
                   style={styleObject("width: 40px")}
                 >
@@ -351,7 +349,7 @@ export default view(function Page_DataGridEnhanced({
                         data-re8be4873={""}
                         key={column}
                         className={classes(
-                          "column-header px-4 py-3 text-left text-sm font-semibold border-b-2 border-gray-200 dark:border-gray-700 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700",
+                          "column-header px-4 py-3 text-left text-sm font-semibold border-b-2 border-line dark:border-line cursor-pointer hover:bg-subtle dark:hover:bg-page",
                         )}
                         onClick={(_$event) => {
                           _ctx.toggleSort(column);
@@ -365,9 +363,7 @@ export default view(function Page_DataGridEnhanced({
                           {_ctx.sortColumn === column ? (
                             <span
                               data-re8be4873={""}
-                              className={classes(
-                                "sort-indicator text-blue-500",
-                              )}
+                              className={classes("sort-indicator text-accent")}
                             >
                               {display(
                                 _ctx.sortDirection === "asc" ? "↑" : "↓",
@@ -391,9 +387,9 @@ export default view(function Page_DataGridEnhanced({
                       data-re8be4873={""}
                       key={index}
                       className={classes([
-                        "hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer",
+                        "hover:bg-page dark:hover:bg-page cursor-pointer",
                         {
-                          "bg-blue-50 dark:bg-blue-900/20":
+                          "bg-page dark:bg-page":
                             _ctx.selectedRowIndex === index,
                         },
                       ])}
@@ -404,7 +400,7 @@ export default view(function Page_DataGridEnhanced({
                       <td
                         data-re8be4873={""}
                         className={classes(
-                          "cell px-2 py-2 text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700",
+                          "cell px-2 py-2 text-xs text-muted dark:text-muted border-b border-line dark:border-line",
                         )}
                       >
                         {display(index + 1)}
@@ -417,9 +413,9 @@ export default view(function Page_DataGridEnhanced({
                               data-re8be4873={""}
                               key={colIndex}
                               className={classes([
-                                "cell px-4 py-2 text-sm border-b border-gray-200 dark:border-gray-700",
+                                "cell px-4 py-2 text-sm border-b border-line dark:border-line",
                                 {
-                                  "text-blue-600 dark:text-blue-400":
+                                  "text-accent dark:text-accent":
                                     _ctx.isCellLong(value),
                                 },
                               ])}
@@ -434,7 +430,7 @@ export default view(function Page_DataGridEnhanced({
                                     src={_ctx.getMediaUrl(value)}
                                     alt={"Thumbnail"}
                                     className={classes(
-                                      "w-16 h-16 object-cover rounded border border-gray-300 dark:border-gray-600 cursor-pointer hover:opacity-80",
+                                      "w-16 h-16 object-cover rounded border border-line dark:border-line cursor-pointer hover:opacity-80",
                                     )}
                                     onClick={withEvent(
                                       (_$event) => {
@@ -446,7 +442,7 @@ export default view(function Page_DataGridEnhanced({
                                   <span
                                     data-re8be4873={""}
                                     className={classes(
-                                      "text-xs text-gray-500 truncate max-w-[100px]",
+                                      "text-xs text-muted truncate max-w-[100px]",
                                     )}
                                     title={String(value)}
                                   >
@@ -461,7 +457,7 @@ export default view(function Page_DataGridEnhanced({
                                   <div
                                     data-re8be4873={""}
                                     className={classes(
-                                      "w-16 h-16 flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded border border-gray-300 dark:border-gray-600 cursor-pointer hover:opacity-80",
+                                      "w-16 h-16 flex items-center justify-center bg-selected dark:bg-page rounded border border-line dark:border-line cursor-pointer hover:opacity-80",
                                     )}
                                     onClick={withEvent(
                                       (_$event) => {
@@ -473,14 +469,14 @@ export default view(function Page_DataGridEnhanced({
                                     <div
                                       data-re8be4873={""}
                                       className={classes(
-                                        "i-carbon-play-filled text-2xl text-gray-600 dark:text-gray-400",
+                                        "i-carbon-play-filled text-2xl text-muted dark:text-muted",
                                       )}
                                     ></div>
                                   </div>
                                   <span
                                     data-re8be4873={""}
                                     className={classes(
-                                      "text-xs text-gray-500 truncate max-w-[100px]",
+                                      "text-xs text-muted truncate max-w-[100px]",
                                     )}
                                     title={String(value)}
                                   >
@@ -509,12 +505,12 @@ export default view(function Page_DataGridEnhanced({
           <div
             data-re8be4873={""}
             className={classes(
-              "p-3 text-center border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800",
+              "p-3 text-center border-t border-line dark:border-line bg-page dark:bg-page",
             )}
           >
             <div
               data-re8be4873={""}
-              className={classes("text-xs text-gray-600 dark:text-gray-400")}
+              className={classes("text-xs text-muted dark:text-muted")}
             >
               {" Showing "}
               {display(_ctx.displayedRowCount)}
@@ -528,7 +524,7 @@ export default view(function Page_DataGridEnhanced({
           <div
             data-re8be4873={""}
             className={classes(
-              "empty-state p-8 text-center text-gray-600 dark:text-gray-400",
+              "empty-state p-8 text-center text-muted dark:text-muted",
             )}
           >
             {" No rows to display "}
@@ -599,13 +595,13 @@ export default view(function Page_DataGridEnhanced({
           <div
             data-re8be4873={""}
             className={classes(
-              "mt-3 p-2 bg-gray-50 dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700",
+              "mt-3 p-2 bg-page dark:bg-page rounded border border-line dark:border-line",
             )}
           >
             <div
               data-re8be4873={""}
               className={classes(
-                "text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1",
+                "text-xs font-semibold text-muted dark:text-muted mb-1",
               )}
             >
               {" URL: "}
@@ -613,7 +609,7 @@ export default view(function Page_DataGridEnhanced({
             <div
               data-re8be4873={""}
               className={classes(
-                "text-xs font-mono text-gray-900 dark:text-gray-100 break-all",
+                "text-xs font-mono text-ink dark:text-ink break-all",
               )}
             >
               {display(_ctx.modalMediaUrl)}

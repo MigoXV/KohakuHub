@@ -1,0 +1,141 @@
+.repo-page {
+  padding-top: 24px;
+}
+.repo-location {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+.repo-location a {
+  color: var(--text-secondary);
+}
+.repo-copy-id {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  padding: 4px;
+}
+.repo-identity {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 16px;
+}
+.repo-name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+.repo-name-line h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 40px;
+}
+.repo-visibility-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.repo-activity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.repo-activity > span,
+.repo-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.repo-like {
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.repo-like[aria-pressed="true"] {
+  color: var(--accent-strong);
+}
+.repo-identity-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.repo-identity-actions .el-button {
+  min-width: 100px;
+}
+.repo-tabs > div {
+  margin: 0 0 16px;
+  padding: 0;
+}
+.repo-tabs > div > div {
+  gap: 32px;
+}
+.repo-tabs button {
+  height: 48px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+.repo-tabs button [class*="i-carbon"] {
+  display: none;
+}
+.repo-body {
+  display: grid;
+  grid-template-columns: minmax(0, 864px) minmax(0, 320px);
+  gap: 48px;
+}
+.repo-body-wide {
+  display: block;
+}
+.repo-body > aside {
+  position: static;
+  min-width: 0;
+}
+.repo-body > aside > .card {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+.repo-body > aside h3 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+.repo-reading-surface {
+  min-width: 0;
+}
+.repo-reading-surface .markdown-body h1,
+.repo-reading-surface .markdown-body h2 {
+  border-bottom: 0;
+}
+@media (max-width: 767px) {
+  .repo-identity {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .repo-name-line h1 {
+    font-size: 28px;
+  }
+  .repo-identity-actions .el-button {
+    min-width: 0;
+    flex: 1;
+  }
+  .repo-tabs > div > div {
+    gap: 24px;
+  }
+  .repo-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}

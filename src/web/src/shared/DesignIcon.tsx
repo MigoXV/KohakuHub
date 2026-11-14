@@ -3,6 +3,13 @@ const assets = {
   theme: ["b2312", "8da0c"],
   download: ["ad0c8", "f1a73"],
   like: ["6cdae", "7052a"],
+  text: ["b74a8", "66597"],
+  embedding: ["fe795", "24eb3"],
+  image: ["97fe0", "6d7c0"],
+  resultDownload: ["62744", "74b36"],
+  resultLike: ["4732a", "a20ad"],
+  arrow: ["f2e1e", "6540c"],
+  clone: ["6bb95", "0b6d3"],
 } as const;
 
 /** Original Figma vectors keep their exported intrinsic dimensions. */

@@ -138,39 +138,35 @@ export default view(function Page_SidebarRelationshipsCard({
         <div data-r5cbf9ff6={""} className={classes("card")}>
           <h3
             data-r5cbf9ff6={""}
-            className={classes(
-              "font-semibold mb-3 text-gray-900 dark:text-white",
-            )}
+            className={classes("font-semibold mb-3 text-ink dark:text-white")}
           >
-            {" Relationships "}
+            {" 关联关系 "}
           </h3>
           <div data-r5cbf9ff6={""} className={classes("space-y-3 text-sm")}>
             <div data-r5cbf9ff6={""}>
               <div
                 data-r5cbf9ff6={""}
-                className={classes(
-                  "text-xs text-gray-600 dark:text-gray-400 mb-1",
-                )}
+                className={classes("text-xs text-muted dark:text-muted mb-1")}
               >
-                {"Author:"}
+                {"作者："}
               </div>
               <RouterLink
                 data-r5cbf9ff6={""}
                 to={_ctx.namespaceLink}
                 className={classes(
-                  "flex items-center gap-2 p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors",
+                  "flex items-center gap-2 p-1.5 hover:bg-subtle dark:hover:bg-page rounded transition-colors",
                 )}
               >
                 <div
                   data-r5cbf9ff6={""}
                   className={classes(
-                    "i-carbon-user-avatar text-base text-gray-400 dark:text-gray-500 flex-shrink-0",
+                    "i-carbon-user-avatar text-base text-muted dark:text-muted flex-shrink-0",
                   )}
                 ></div>
                 <span
                   data-r5cbf9ff6={""}
                   className={classes(
-                    "text-blue-600 dark:text-blue-400 hover:underline truncate",
+                    "text-accent dark:text-accent hover:underline truncate",
                   )}
                 >
                   {display(_ctx.namespace)}
@@ -181,9 +177,7 @@ export default view(function Page_SidebarRelationshipsCard({
               <div data-r5cbf9ff6={""}>
                 <div
                   data-r5cbf9ff6={""}
-                  className={classes(
-                    "text-xs text-gray-600 dark:text-gray-400 mb-1",
-                  )}
+                  className={classes("text-xs text-muted dark:text-muted mb-1")}
                 >
                   {" Base Model: "}
                 </div>
@@ -197,19 +191,19 @@ export default view(function Page_SidebarRelationshipsCard({
                           key={model}
                           to={`/models/${model}`}
                           className={classes(
-                            "flex items-center gap-2 p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors group",
+                            "flex items-center gap-2 p-1.5 hover:bg-subtle dark:hover:bg-page rounded transition-colors group",
                           )}
                         >
                           <div
                             data-r5cbf9ff6={""}
                             className={classes(
-                              "i-carbon-model text-base text-blue-500 dark:text-blue-400 flex-shrink-0",
+                              "i-carbon-model text-base text-accent dark:text-accent flex-shrink-0",
                             )}
                           ></div>
                           <span
                             data-r5cbf9ff6={""}
                             className={classes(
-                              "text-xs text-blue-600 dark:text-blue-400 group-hover:underline truncate",
+                              "text-xs text-accent dark:text-accent group-hover:underline truncate",
                             )}
                           >
                             {display(model)}
@@ -226,7 +220,7 @@ export default view(function Page_SidebarRelationshipsCard({
                         _ctx.baseModelsExpanded = !_ctx.baseModelsExpanded;
                       }}
                       className={classes(
-                        "w-full py-1 text-xs text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors flex items-center justify-center gap-1",
+                        "w-full py-1 text-xs text-muted dark:text-muted hover:text-accent dark:hover:text-accent hover:bg-subtle dark:hover:bg-page rounded transition-colors flex items-center justify-center gap-1",
                       )}
                     >
                       {!_ctx.baseModelsExpanded ? (
@@ -251,11 +245,9 @@ export default view(function Page_SidebarRelationshipsCard({
               <div data-r5cbf9ff6={""}>
                 <div
                   data-r5cbf9ff6={""}
-                  className={classes(
-                    "text-xs text-gray-600 dark:text-gray-400 mb-1",
-                  )}
+                  className={classes("text-xs text-muted dark:text-muted mb-1")}
                 >
-                  {" Datasets: "}
+                  {" 数据集 "}
                 </div>
                 <div data-r5cbf9ff6={""} className={classes("space-y-1")}>
                   <>
@@ -267,19 +259,19 @@ export default view(function Page_SidebarRelationshipsCard({
                           key={dataset}
                           to={`/datasets/${dataset}`}
                           className={classes(
-                            "flex items-center gap-2 p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors group",
+                            "flex items-center gap-2 p-1.5 hover:bg-subtle dark:hover:bg-page rounded transition-colors group",
                           )}
                         >
                           <div
                             data-r5cbf9ff6={""}
                             className={classes(
-                              "i-carbon-data-set text-base text-green-500 dark:text-green-400 flex-shrink-0",
+                              "i-carbon-data-set text-base text-accent dark:text-accent flex-shrink-0",
                             )}
                           ></div>
                           <span
                             data-r5cbf9ff6={""}
                             className={classes(
-                              "text-xs text-blue-600 dark:text-blue-400 group-hover:underline truncate",
+                              "text-xs text-accent dark:text-accent group-hover:underline truncate",
                             )}
                           >
                             {display(dataset)}
@@ -296,7 +288,7 @@ export default view(function Page_SidebarRelationshipsCard({
                         _ctx.datasetsExpanded = !_ctx.datasetsExpanded;
                       }}
                       className={classes(
-                        "w-full py-1 text-xs text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors flex items-center justify-center gap-1",
+                        "w-full py-1 text-xs text-muted dark:text-muted hover:text-accent dark:hover:text-accent hover:bg-subtle dark:hover:bg-page rounded transition-colors flex items-center justify-center gap-1",
                       )}
                     >
                       {!_ctx.datasetsExpanded ? (

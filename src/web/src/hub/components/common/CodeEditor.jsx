@@ -384,7 +384,7 @@ export default view(function Page_CodeEditor({
             </ElTag>
             <span
               data-r6e3841c2={""}
-              className={classes("text-sm text-gray-600 dark:text-gray-400")}
+              className={classes("text-sm text-muted dark:text-muted")}
             >
               {display(_ctx.lineCount)}
               {" lines "}
@@ -392,7 +392,7 @@ export default view(function Page_CodeEditor({
             {_ctx.modified ? (
               <span
                 data-r6e3841c2={""}
-                className={classes("text-xs text-orange-500")}
+                className={classes("text-xs text-accent")}
               >
                 {"● Modified"}
               </span>
@@ -412,7 +412,7 @@ export default view(function Page_CodeEditor({
                   data-r6e3841c2={""}
                   className={classes("i-carbon-reset inline-block mr-1")}
                 ></div>
-                {" Reset "}
+                {" 重置 "}
               </ElButton>
             ) : null}
             <ElButton
@@ -430,7 +430,7 @@ export default view(function Page_CodeEditor({
                 ></div>
               ) : null}
 
-              {display(_ctx.saving ? "Saving..." : "Save")}
+              {display(_ctx.saving ? "Saving..." : "保存")}
             </ElButton>
           </div>
         </div>

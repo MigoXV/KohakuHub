@@ -57,11 +57,9 @@ export default view(function Page_LanguageCard({
       <div data-r6e6efa73={""} className={classes("card")}>
         <h3
           data-r6e6efa73={""}
-          className={classes(
-            "font-semibold mb-3 text-gray-900 dark:text-white",
-          )}
+          className={classes("font-semibold mb-3 text-ink dark:text-white")}
         >
-          {" Language"}
+          {" 语言"}
           {display(_ctx.languageList.length > 1 ? "s" : "")}
         </h3>
         <div data-r6e6efa73={""} className={classes("flex flex-wrap gap-2")}>

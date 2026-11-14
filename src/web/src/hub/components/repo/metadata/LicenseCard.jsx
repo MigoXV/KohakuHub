@@ -72,11 +72,9 @@ export default view(function Page_LicenseCard({
       <div data-r096bbcbb={""} className={classes("card")}>
         <h3
           data-r096bbcbb={""}
-          className={classes(
-            "font-semibold mb-3 text-gray-900 dark:text-white",
-          )}
+          className={classes("font-semibold mb-3 text-ink dark:text-white")}
         >
-          {"License"}
+          {"许可证"}
         </h3>
         <div data-r096bbcbb={""} className={classes("space-y-2")}>
           <div
@@ -86,12 +84,12 @@ export default view(function Page_LicenseCard({
             <div
               data-r096bbcbb={""}
               className={classes(
-                "i-carbon-document text-base text-blue-500 dark:text-blue-400",
+                "i-carbon-document text-base text-accent dark:text-accent",
               )}
             ></div>
             <span
               data-r096bbcbb={""}
-              className={classes("font-medium text-gray-900 dark:text-white")}
+              className={classes("font-medium text-ink dark:text-white")}
             >
               {display(_ctx.licenseName)}
             </span>
@@ -103,7 +101,7 @@ export default view(function Page_LicenseCard({
               target={"_blank"}
               rel={"noopener noreferrer"}
               className={classes(
-                "text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1",
+                "text-xs text-accent dark:text-accent hover:underline flex items-center gap-1",
               )}
             >
               {" View License "}

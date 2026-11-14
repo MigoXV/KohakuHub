@@ -31,7 +31,7 @@ export default view(function Page_register({
     username: [
       {
         required: true,
-        message: "Please enter username",
+        message: "请输入用户名",
         trigger: "blur",
       },
       {
@@ -43,7 +43,7 @@ export default view(function Page_register({
     email: [
       {
         required: true,
-        message: "Please enter email",
+        message: "请输入邮箱",
         trigger: "blur",
       },
       {
@@ -55,7 +55,7 @@ export default view(function Page_register({
     password: [
       {
         required: true,
-        message: "Please enter password",
+        message: "请输入密码",
         trigger: "blur",
       },
       {
@@ -92,7 +92,7 @@ export default view(function Page_register({
           registerData.invitation_token = invitationToken.value;
         }
         const result = await authStore.register(registerData);
-        ElMessage.success(result.message || "Registration successful");
+        ElMessage.success(result.message || "注册成功");
 
         // Auto login if email verified
         if (result.email_verified) {
@@ -178,32 +178,27 @@ export default view(function Page_register({
   );
   return () => (
     <>
-      <div
-        data-r82414703={""}
-        className={classes(
-          "min-h-[calc(100vh-16rem)] flex items-center justify-center",
-        )}
-      >
+      <div data-r82414703={""} className={classes("auth-page")}>
         {_ctx.siteConfig?.invitation_only && !_ctx.invitationToken ? (
           <div
             data-r82414703={""}
-            className={classes("card w-full max-w-md text-center")}
+            className={classes("auth-panel text-center")}
           >
             <div
               data-r82414703={""}
               className={classes(
-                "i-carbon-locked text-6xl text-gray-400 mb-4 inline-block",
+                "i-carbon-locked text-6xl text-muted mb-4 inline-block",
               )}
             ></div>
             <h1
               data-r82414703={""}
               className={classes("text-2xl font-bold mb-4")}
             >
-              {"Registration is Invitation-Only"}
+              {"仅限邀请注册"}
             </h1>
             <p
               data-r82414703={""}
-              className={classes("text-gray-600 dark:text-gray-400 mb-6")}
+              className={classes("text-muted dark:text-muted mb-6")}
             >
               {
                 " This site requires an invitation to create an account. Please contact the administrator for an invitation link. "
@@ -216,22 +211,19 @@ export default view(function Page_register({
                 _ctx.$router.push("/login");
               }}
             >
-              {" Go to Login "}
+              {" 前往登录 "}
             </ElButton>
           </div>
         ) : (
-          <div data-r82414703={""} className={classes("card w-full max-w-md")}>
-            <h1
-              data-r82414703={""}
-              className={classes("text-2xl font-bold mb-6 text-center")}
-            >
-              {"Create Account"}
+          <div data-r82414703={""} className={classes("auth-panel")}>
+            <h1 data-r82414703={""} className={classes("auth-title")}>
+              {"创建账户"}
             </h1>
             {_ctx.invitationToken ? (
               <div
                 data-r82414703={""}
                 className={classes(
-                  "mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded",
+                  "mb-4 p-3 bg-page dark:bg-page border border-emphasis dark:border-emphasis rounded",
                 )}
               >
                 <div
@@ -240,20 +232,20 @@ export default view(function Page_register({
                 >
                   <div
                     data-r82414703={""}
-                    className={classes("i-carbon-email text-blue-600 text-lg")}
+                    className={classes("i-carbon-email text-accent text-lg")}
                   ></div>
                   <div data-r82414703={""}>
                     <div
                       data-r82414703={""}
                       className={classes(
-                        "font-semibold text-blue-800 dark:text-blue-200",
+                        "font-semibold text-accent dark:text-accent",
                       )}
                     >
                       {" Using Invitation "}
                     </div>
                     <div
                       data-r82414703={""}
-                      className={classes("text-blue-700 dark:text-blue-300")}
+                      className={classes("text-accent dark:text-accent")}
                     >
                       {" You're registering with an invitation link "}
                     </div>
@@ -274,7 +266,7 @@ export default view(function Page_register({
             >
               <ElFormItem
                 data-r82414703={""}
-                label={"Username"}
+                label={"用户名"}
                 prop={"username"}
               >
                 <ElInput
@@ -283,11 +275,11 @@ export default view(function Page_register({
                   onUpdateModelValue={($event) => {
                     _ctx.form.username = $event;
                   }}
-                  placeholder={"Choose a username"}
+                  placeholder={"设置用户名"}
                   size={"large"}
                 ></ElInput>
               </ElFormItem>
-              <ElFormItem data-r82414703={""} label={"Email"} prop={"email"}>
+              <ElFormItem data-r82414703={""} label={"邮箱"} prop={"email"}>
                 <ElInput
                   data-r82414703={""}
                   modelValue={_ctx.form.email ?? undefined}
@@ -299,11 +291,7 @@ export default view(function Page_register({
                   size={"large"}
                 ></ElInput>
               </ElFormItem>
-              <ElFormItem
-                data-r82414703={""}
-                label={"Password"}
-                prop={"password"}
-              >
+              <ElFormItem data-r82414703={""} label={"密码"} prop={"password"}>
                 <ElInput
                   data-r82414703={""}
                   modelValue={_ctx.form.password ?? undefined}
@@ -311,7 +299,7 @@ export default view(function Page_register({
                     _ctx.form.password = $event;
                   }}
                   type={"password"}
-                  placeholder={"Create a password"}
+                  placeholder={"设置密码"}
                   size={"large"}
                   showPassword={true}
                 ></ElInput>
@@ -324,24 +312,24 @@ export default view(function Page_register({
                 loading={_ctx.loading}
                 onClick={_ctx.handleSubmit}
               >
-                {" Sign Up "}
+                {" 注册 "}
               </ElButton>
             </ElForm>
             <div
               data-r82414703={""}
               className={classes(
-                "mt-4 text-center text-sm text-gray-600 dark:text-gray-400",
+                "mt-4 text-center text-sm text-muted dark:text-muted",
               )}
             >
-              {" Already have an account? "}
+              {" 已有账户？ "}
               <RouterLink
                 data-r82414703={""}
                 to={"/login"}
                 className={classes(
-                  "text-blue-500 dark:text-blue-400 hover:underline",
+                  "text-accent dark:text-accent hover:underline",
                 )}
               >
-                {" Login "}
+                {" 登录 "}
               </RouterLink>
             </div>
           </div>

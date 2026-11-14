@@ -75,9 +75,7 @@ export default view(function Page_DatasetInfoCard({
       <div data-r227623ea={""} className={classes("card")}>
         <h3
           data-r227623ea={""}
-          className={classes(
-            "font-semibold mb-3 text-gray-900 dark:text-white",
-          )}
+          className={classes("font-semibold mb-3 text-ink dark:text-white")}
         >
           {" Dataset Info "}
         </h3>
@@ -86,9 +84,7 @@ export default view(function Page_DatasetInfoCard({
             <div data-r227623ea={""}>
               <div
                 data-r227623ea={""}
-                className={classes(
-                  "text-xs text-gray-600 dark:text-gray-400 mb-1",
-                )}
+                className={classes("text-xs text-muted dark:text-muted mb-1")}
               >
                 {"Tasks:"}
               </div>
@@ -119,11 +115,9 @@ export default view(function Page_DatasetInfoCard({
             <div data-r227623ea={""}>
               <div
                 data-r227623ea={""}
-                className={classes(
-                  "text-xs text-gray-600 dark:text-gray-400 mb-1",
-                )}
+                className={classes("text-xs text-muted dark:text-muted mb-1")}
               >
-                {"Size:"}
+                {"大小"}
               </div>
               <ElTag data-r227623ea={""} size={"small"} type={"info"}>
                 {display(_ctx.sizeCategory)}
@@ -134,15 +128,13 @@ export default view(function Page_DatasetInfoCard({
             <div data-r227623ea={""}>
               <div
                 data-r227623ea={""}
-                className={classes(
-                  "text-xs text-gray-600 dark:text-gray-400 mb-1",
-                )}
+                className={classes("text-xs text-muted dark:text-muted mb-1")}
               >
-                {"Type:"}
+                {"类型："}
               </div>
               <span
                 data-r227623ea={""}
-                className={classes("text-gray-900 dark:text-white")}
+                className={classes("text-ink dark:text-white")}
               >
                 {display(_ctx.formatMetadataKey(_ctx.metadata.multilinguality))}
               </span>
@@ -152,9 +144,7 @@ export default view(function Page_DatasetInfoCard({
             <div data-r227623ea={""}>
               <div
                 data-r227623ea={""}
-                className={classes(
-                  "text-xs text-gray-600 dark:text-gray-400 mb-1",
-                )}
+                className={classes("text-xs text-muted dark:text-muted mb-1")}
               >
                 {" Annotations: "}
               </div>
@@ -182,11 +172,9 @@ export default view(function Page_DatasetInfoCard({
             <div data-r227623ea={""}>
               <div
                 data-r227623ea={""}
-                className={classes(
-                  "text-xs text-gray-600 dark:text-gray-400 mb-1",
-                )}
+                className={classes("text-xs text-muted dark:text-muted mb-1")}
               >
-                {"Source:"}
+                {"源代码"}
               </div>
               <div
                 data-r227623ea={""}

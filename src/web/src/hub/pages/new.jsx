@@ -5,9 +5,6 @@ import {
   state,
   derived,
   storeFields,
-  classes,
-  display,
-  each,
   withEvent,
 } from "@shared/state";
 import * as UI from "@shared/ui";
@@ -52,41 +49,40 @@ export default view(function Page_new({
     type: [
       {
         required: true,
-        message: "Please select repository type",
+        message: "请选择仓库类型",
         trigger: "change",
       },
     ],
     owner: [
       {
         required: true,
-        message: "Please select owner",
+        message: "请选择所有者",
         trigger: "change",
       },
     ],
     name: [
       {
         required: true,
-        message: "Please enter repository name",
+        message: "请输入仓库名称",
         trigger: "blur",
       },
       {
         pattern: /^[a-zA-Z0-9_.-]+$/,
-        message:
-          "Only letters, numbers, hyphens, underscores, and dots allowed",
+        message: "仅允许字母、数字、连字符、下划线和点",
         trigger: "blur",
       },
       {
         min: 2,
-        message: "Name must be at least 2 characters",
+        message: "名称至少需要 2 个字符",
         trigger: "blur",
       },
     ],
   };
   const typeLabel = derived(() => {
     const labels = {
-      model: "Model",
-      dataset: "Dataset",
-      space: "Space",
+      model: "模型",
+      dataset: "数据集",
+      space: "应用空间",
     };
     return labels[form.type] || "Repository";
   });
@@ -201,328 +197,115 @@ export default view(function Page_new({
     },
   );
   return () => (
-    <>
-      <div data-r1596f8fb={""} className={classes("container-main")}>
-        <div data-r1596f8fb={""} className={classes("max-w-3xl mx-auto")}>
-          <h1
-            data-r1596f8fb={""}
-            className={classes("text-2xl md:text-3xl font-bold mb-2")}
-          >
-            {"Create New Repository"}
-          </h1>
-          <p
-            data-r1596f8fb={""}
-            className={classes(
-              "text-sm md:text-base text-gray-600 dark:text-gray-400 mb-6 md:mb-8",
-            )}
-          >
-            {
-              " A repository contains all project files, including revision history. "
-            }
-          </p>
-          <div data-r1596f8fb={""} className={classes("card")}>
-            <ElForm
-              data-r1596f8fb={""}
-              ref={(node) => {
-                _ctx.$refs["formRef"] = node;
-                _ctx["formRef"] = node;
-              }}
-              model={_ctx.form}
-              rules={_ctx.rules}
-              labelPosition={"top"}
-              onSubmit={withEvent(_ctx.handleSubmit, ["prevent"])}
-            >
-              <ElFormItem
-                data-r1596f8fb={""}
-                label={"Repository Type"}
-                prop={"type"}
-              >
-                <div data-r1596f8fb={""} className={classes("w-full")}>
-                  <ElRadioGroup
-                    data-r1596f8fb={""}
-                    modelValue={_ctx.form.type ?? undefined}
-                    onUpdateModelValue={($event) => {
-                      _ctx.form.type = $event;
-                    }}
-                    size={"large"}
-                    className={classes(
-                      "w-full grid grid-cols-1 sm:grid-cols-3 gap-2",
-                    )}
-                  >
-                    <ElRadioButton data-r1596f8fb={""} value={"model"}>
-                      <div
-                        data-r1596f8fb={""}
-                        className={classes(
-                          "flex items-center justify-center gap-2 py-2",
-                        )}
-                      >
-                        <div
-                          data-r1596f8fb={""}
-                          className={classes("i-carbon-model text-xl")}
-                        ></div>
-                        <span data-r1596f8fb={""}>{"Model"}</span>
-                      </div>
-                    </ElRadioButton>
-                    <ElRadioButton data-r1596f8fb={""} value={"dataset"}>
-                      <div
-                        data-r1596f8fb={""}
-                        className={classes(
-                          "flex items-center justify-center gap-2 py-2",
-                        )}
-                      >
-                        <div
-                          data-r1596f8fb={""}
-                          className={classes("i-carbon-data-table text-xl")}
-                        ></div>
-                        <span data-r1596f8fb={""}>{"Dataset"}</span>
-                      </div>
-                    </ElRadioButton>
-                    <ElRadioButton data-r1596f8fb={""} value={"space"}>
-                      <div
-                        data-r1596f8fb={""}
-                        className={classes(
-                          "flex items-center justify-center gap-2 py-2",
-                        )}
-                      >
-                        <div
-                          data-r1596f8fb={""}
-                          className={classes("i-carbon-application text-xl")}
-                        ></div>
-                        <span data-r1596f8fb={""}>{"Space"}</span>
-                      </div>
-                    </ElRadioButton>
-                  </ElRadioGroup>
-                </div>
-                <div
-                  data-r1596f8fb={""}
-                  className={classes(
-                    "text-xs text-gray-500 dark:text-gray-400 mt-2",
-                  )}
-                >
-                  {display(_ctx.getTypeDescription(_ctx.form.type))}
-                </div>
-              </ElFormItem>
-              <ElFormItem data-r1596f8fb={""} label={"Owner"} prop={"owner"}>
-                <ElSelect
-                  data-r1596f8fb={""}
-                  modelValue={_ctx.form.owner ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.form.owner = $event;
-                  }}
-                  placeholder={"Select owner"}
-                  size={"large"}
-                  className={classes("w-full")}
-                >
-                  <ElOption
-                    data-r1596f8fb={""}
-                    label={_ctx.currentUser}
-                    value={_ctx.currentUser}
-                  >
-                    <div
-                      data-r1596f8fb={""}
-                      className={classes("flex items-center gap-2")}
-                    >
-                      <div
-                        data-r1596f8fb={""}
-                        className={classes("i-carbon-user-avatar")}
-                      ></div>
-                      <span data-r1596f8fb={""}>
-                        {display(_ctx.currentUser)}
-                      </span>
-                      <span
-                        data-r1596f8fb={""}
-                        className={classes("text-xs text-gray-500")}
-                      >
-                        {"(Personal)"}
-                      </span>
-                    </div>
-                  </ElOption>
-                  <>
-                    {each(
-                      _ctx.userOrgs,
-                      (org, ___index) => (
-                        <ElOption
-                          data-r1596f8fb={""}
-                          key={org.name}
-                          label={org.name}
-                          value={org.name}
-                        >
-                          <div
-                            data-r1596f8fb={""}
-                            className={classes("flex items-center gap-2")}
-                          >
-                            <div
-                              data-r1596f8fb={""}
-                              className={classes("i-carbon-enterprise")}
-                            ></div>
-                            <span data-r1596f8fb={""}>{display(org.name)}</span>
-                            <span
-                              data-r1596f8fb={""}
-                              className={classes("text-xs text-gray-500")}
-                            >
-                              {"(Organization)"}
-                            </span>
-                          </div>
-                        </ElOption>
-                      ),
-                      undefined,
-                    )}
-                  </>
-                </ElSelect>
-              </ElFormItem>
-              <ElFormItem
-                data-r1596f8fb={""}
-                label={`${_ctx.typeLabel} Name`}
-                prop={"name"}
-              >
-                <ElInput
-                  data-r1596f8fb={""}
-                  modelValue={_ctx.form.name ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.form.name = $event;
-                  }}
-                  placeholder={`my-awesome-${_ctx.form.type}`}
-                  size={"large"}
-                  slots={{
-                    prepend: (__slot) => (
-                      <>
-                        <span
-                          data-r1596f8fb={""}
-                          className={classes("text-gray-600")}
-                        >
-                          {display(_ctx.form.owner)}
-                          {"/"}
-                        </span>
-                      </>
-                    ),
-                  }}
-                ></ElInput>
-                <div
-                  data-r1596f8fb={""}
-                  className={classes("text-xs text-gray-500 mt-1")}
-                >
-                  <div
-                    data-r1596f8fb={""}
-                    className={classes(
-                      "i-carbon-information inline-block mr-1",
-                    )}
-                  ></div>
-                  {
-                    " Use letters, numbers, hyphens, underscores, and dots only "
-                  }
-                </div>
-              </ElFormItem>
-              <ElFormItem data-r1596f8fb={""} label={"Visibility"}>
-                <ElRadioGroup
-                  data-r1596f8fb={""}
-                  modelValue={_ctx.form.private ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.form.private = $event;
-                  }}
-                  size={"large"}
-                >
-                  <ElRadio
-                    data-r1596f8fb={""}
-                    value={false}
-                    className={classes("mb-3")}
-                  >
-                    <div
-                      data-r1596f8fb={""}
-                      className={classes("flex items-start gap-2")}
-                    >
-                      <div
-                        data-r1596f8fb={""}
-                        className={classes(
-                          "i-carbon-unlocked text-xl text-green-500",
-                        )}
-                      ></div>
-                      <div data-r1596f8fb={""}>
-                        <div
-                          data-r1596f8fb={""}
-                          className={classes("font-semibold")}
-                        >
-                          {"Public"}
-                        </div>
-                        <div
-                          data-r1596f8fb={""}
-                          className={classes(
-                            "text-xs text-gray-600 dark:text-gray-400",
-                          )}
-                        >
-                          {" Anyone on the internet can see this repository "}
-                        </div>
-                      </div>
-                    </div>
-                  </ElRadio>
-                  <ElRadio data-r1596f8fb={""} value={true}>
-                    <div
-                      data-r1596f8fb={""}
-                      className={classes("flex items-start gap-2")}
-                    >
-                      <div
-                        data-r1596f8fb={""}
-                        className={classes(
-                          "i-carbon-locked text-xl text-orange-500",
-                        )}
-                      ></div>
-                      <div data-r1596f8fb={""}>
-                        <div
-                          data-r1596f8fb={""}
-                          className={classes("font-semibold")}
-                        >
-                          {"Private"}
-                        </div>
-                        <div
-                          data-r1596f8fb={""}
-                          className={classes(
-                            "text-xs text-gray-600 dark:text-gray-400",
-                          )}
-                        >
-                          {
-                            " You choose who can see and commit to this repository "
-                          }
-                        </div>
-                      </div>
-                    </div>
-                  </ElRadio>
-                </ElRadioGroup>
-              </ElFormItem>
-              <div
-                data-r1596f8fb={""}
-                className={classes(
-                  "flex flex-col-reverse sm:flex-row gap-3 mt-8 pt-6 border-t border-gray-200 dark:border-gray-700",
-                )}
-              >
-                <ElButton
-                  data-r1596f8fb={""}
-                  size={"large"}
-                  onClick={(_$event) => {
-                    _ctx.$router.back();
-                  }}
-                  className={classes("w-full sm:w-auto")}
-                >
-                  {" Cancel "}
-                </ElButton>
-                <ElButton
-                  data-r1596f8fb={""}
-                  type={"primary"}
-                  size={"large"}
-                  loading={_ctx.creating}
-                  onClick={_ctx.handleSubmit}
-                  className={classes("w-full sm:w-auto")}
-                >
-                  <div
-                    data-r1596f8fb={""}
-                    className={classes("i-carbon-add inline-block mr-1")}
-                  ></div>
-                  {" Create "}
-                  {display(_ctx.typeLabel)}
-                </ElButton>
-              </div>
-            </ElForm>
-          </div>
-        </div>
+    <div className="container-main creation-page">
+      <div className="section-heading">
+        <h1>新建仓库</h1>
+        <p>仓库包含项目文件及版本历史。</p>
       </div>
-    </>
+      <div className="creation-grid">
+        <ElForm
+          ref={(node) => {
+            _ctx.formRef = node;
+          }}
+          model={_ctx.form}
+          rules={_ctx.rules}
+          labelPosition="top"
+          onSubmit={withEvent(_ctx.handleSubmit, ["prevent"])}
+        >
+          <ElFormItem label="仓库类型" prop="type">
+            <ElRadioGroup
+              className="creation-kind-tabs"
+              modelValue={_ctx.form.type}
+              onUpdateModelValue={(v) => {
+                _ctx.form.type = v;
+              }}
+            >
+              {[
+                ["模型", "模型"],
+                ["数据集", "数据集"],
+                ["应用空间", "应用空间"],
+              ].map(([value, label]) => (
+                <ElRadioButton key={value} value={value}>
+                  {label}
+                </ElRadioButton>
+              ))}
+            </ElRadioGroup>
+          </ElFormItem>
+          <p className="creation-description">
+            {_ctx.form.type === "模型"
+              ? "存储机器学习模型，并与社区分享。"
+              : _ctx.form.type === "数据集"
+                ? "存储与分享用于训练和评估的数据集。"
+                : "创建交互式机器学习演示与应用。"}
+          </p>
+          <ElFormItem label="所有者" prop="owner">
+            <ElSelect
+              className="w-full"
+              aria-label="所有者"
+              modelValue={_ctx.form.owner}
+              onUpdateModelValue={(v) => {
+                _ctx.form.owner = v;
+              }}
+            >
+              <ElOption label={_ctx.currentUser} value={_ctx.currentUser} />
+              {_ctx.userOrgs.map((org) => (
+                <ElOption key={org.name} label={org.name} value={org.name} />
+              ))}
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label={_ctx.typeLabel + "名称"} prop="name">
+            <ElInput
+              modelValue={_ctx.form.name}
+              onUpdateModelValue={(v) => {
+                _ctx.form.name = v;
+              }}
+              placeholder={"my-awesome-" + _ctx.form.type}
+            />
+            <p className="field-help">
+              仓库路径：{_ctx.form.owner}/ ·
+              支持字母、数字、连字符、下划线和点。
+            </p>
+          </ElFormItem>
+          <ElFormItem label="可见性">
+            <ElRadioGroup
+              className="creation-visibility"
+              modelValue={_ctx.form.private}
+              onUpdateModelValue={(v) => {
+                _ctx.form.private = v;
+              }}
+            >
+              <ElRadio value={false}>
+                <span>
+                  公开<small>互联网上的任何人都可以查看此仓库。</small>
+                </span>
+              </ElRadio>
+              <ElRadio value={true}>
+                <span>
+                  私有<small>由你决定谁可以查看并向此仓库提交内容。</small>
+                </span>
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+          <div className="form-actions">
+            <ElButton onClick={() => _ctx.$router.back()}>取消</ElButton>
+            <ElButton
+              type="primary"
+              nativeType="submit"
+              loading={_ctx.creating}
+            >
+              创建{_ctx.typeLabel}
+            </ElButton>
+          </div>
+        </ElForm>
+        <aside className="creation-aside">
+          <h2>你的仓库</h2>
+          <p>
+            {_ctx.form.name
+              ? _ctx.form.owner + "/" + _ctx.form.name
+              : "创建前，请选择命名空间、仓库名称与可见性。"}
+          </p>
+        </aside>
+      </div>
+    </div>
   );
 });

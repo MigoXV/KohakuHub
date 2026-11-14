@@ -200,18 +200,18 @@ export default view(function Page__token_({
               <div
                 data-raf15f716={""}
                 className={classes(
-                  "i-carbon-warning text-6xl text-red-500 mb-4 inline-block",
+                  "i-carbon-warning text-6xl text-accent mb-4 inline-block",
                 )}
               ></div>
               <h2
                 data-raf15f716={""}
-                className={classes("text-2xl font-bold text-red-600 mb-2")}
+                className={classes("text-2xl font-bold text-accent mb-2")}
               >
                 {"Invalid Invitation"}
               </h2>
               <p
                 data-raf15f716={""}
-                className={classes("text-gray-600 dark:text-gray-400 mb-4")}
+                className={classes("text-muted dark:text-muted mb-4")}
               >
                 {display(_ctx.error)}
               </p>
@@ -231,27 +231,25 @@ export default view(function Page__token_({
                 <div
                   data-raf15f716={""}
                   className={classes(
-                    "i-carbon-email text-6xl text-blue-500 mb-4 inline-block",
+                    "i-carbon-email text-6xl text-accent mb-4 inline-block",
                   )}
                 ></div>
                 <h1
                   data-raf15f716={""}
                   className={classes("text-3xl font-bold mb-2")}
                 >
-                  {"Organization Invitation"}
+                  {"组织邀请"}
                 </h1>
                 <p
                   data-raf15f716={""}
-                  className={classes("text-gray-600 dark:text-gray-400")}
+                  className={classes("text-muted dark:text-muted")}
                 >
-                  {" You've been invited to join an organization "}
+                  {" 你受邀加入一个组织 "}
                 </p>
               </div>
               <div
                 data-raf15f716={""}
-                className={classes(
-                  "bg-gray-50 dark:bg-gray-800 rounded-lg p-6 mb-6",
-                )}
+                className={classes("bg-page dark:bg-page rounded-lg p-6 mb-6")}
               >
                 <div data-raf15f716={""} className={classes("space-y-3")}>
                   <div
@@ -260,9 +258,9 @@ export default view(function Page__token_({
                   >
                     <span
                       data-raf15f716={""}
-                      className={classes("text-gray-600 dark:text-gray-400")}
+                      className={classes("text-muted dark:text-muted")}
                     >
-                      {"Organization:"}
+                      {"组织："}
                     </span>
                     <span
                       data-raf15f716={""}
@@ -277,9 +275,9 @@ export default view(function Page__token_({
                   >
                     <span
                       data-raf15f716={""}
-                      className={classes("text-gray-600 dark:text-gray-400")}
+                      className={classes("text-muted dark:text-muted")}
                     >
-                      {"Role:"}
+                      {"角色："}
                     </span>
                     <ElTag
                       data-raf15f716={""}
@@ -294,9 +292,9 @@ export default view(function Page__token_({
                   >
                     <span
                       data-raf15f716={""}
-                      className={classes("text-gray-600 dark:text-gray-400")}
+                      className={classes("text-muted dark:text-muted")}
                     >
-                      {"Invited by:"}
+                      {"邀请人："}
                     </span>
                     <span
                       data-raf15f716={""}
@@ -311,9 +309,9 @@ export default view(function Page__token_({
                   >
                     <span
                       data-raf15f716={""}
-                      className={classes("text-gray-600 dark:text-gray-400")}
+                      className={classes("text-muted dark:text-muted")}
                     >
-                      {"Expires:"}
+                      {"到期时间："}
                     </span>
                     <span data-raf15f716={""}>
                       {display(_ctx.formatDate(_ctx.invitation.expires_at))}
@@ -326,16 +324,16 @@ export default view(function Page__token_({
                     >
                       <span
                         data-raf15f716={""}
-                        className={classes("text-gray-600 dark:text-gray-400")}
+                        className={classes("text-muted dark:text-muted")}
                       >
-                        {"Type:"}
+                        {"类型："}
                       </span>
                       <ElTag
                         data-raf15f716={""}
                         type={"success"}
                         size={"small"}
                       >
-                        {"Reusable Link"}
+                        {"可重复使用的链接"}
                       </ElTag>
                     </div>
                   ) : null}
@@ -346,9 +344,9 @@ export default view(function Page__token_({
                     >
                       <span
                         data-raf15f716={""}
-                        className={classes("text-gray-600 dark:text-gray-400")}
+                        className={classes("text-muted dark:text-muted")}
                       >
-                        {"Usage:"}
+                        {"用量"}
                       </span>
                       <span
                         data-raf15f716={""}
@@ -358,7 +356,7 @@ export default view(function Page__token_({
                         {" / "}
                         {display(
                           _ctx.invitation.max_usage === -1
-                            ? "Unlimited"
+                            ? "不限"
                             : _ctx.invitation.max_usage,
                         )}
                       </span>
@@ -370,7 +368,7 @@ export default view(function Page__token_({
                 <div
                   data-raf15f716={""}
                   className={classes(
-                    "bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-6",
+                    "bg-page dark:bg-page border border-emphasis dark:border-emphasis rounded-lg p-4 mb-6",
                   )}
                 >
                   <div
@@ -380,14 +378,14 @@ export default view(function Page__token_({
                     <div
                       data-raf15f716={""}
                       className={classes(
-                        "i-carbon-warning text-xl text-yellow-600",
+                        "i-carbon-warning text-xl text-accent",
                       )}
                     ></div>
                     <div data-raf15f716={""}>
                       <h3
                         data-raf15f716={""}
                         className={classes(
-                          "font-semibold text-yellow-800 dark:text-yellow-200",
+                          "font-semibold text-accent dark:text-accent",
                         )}
                       >
                         {" Invitation Unavailable "}
@@ -395,7 +393,7 @@ export default view(function Page__token_({
                       <p
                         data-raf15f716={""}
                         className={classes(
-                          "text-sm text-yellow-700 dark:text-yellow-300",
+                          "text-sm text-accent dark:text-accent",
                         )}
                       >
                         {display(
@@ -411,7 +409,7 @@ export default view(function Page__token_({
                 <div
                   data-raf15f716={""}
                   className={classes(
-                    "bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6",
+                    "bg-page dark:bg-page border border-emphasis dark:border-emphasis rounded-lg p-4 mb-6",
                   )}
                 >
                   <div
@@ -421,14 +419,14 @@ export default view(function Page__token_({
                     <div
                       data-raf15f716={""}
                       className={classes(
-                        "i-carbon-information text-xl text-blue-600",
+                        "i-carbon-information text-xl text-accent",
                       )}
                     ></div>
                     <div data-raf15f716={""}>
                       <h3
                         data-raf15f716={""}
                         className={classes(
-                          "font-semibold text-blue-800 dark:text-blue-200",
+                          "font-semibold text-accent dark:text-accent",
                         )}
                       >
                         {" Reusable Invitation "}
@@ -436,7 +434,7 @@ export default view(function Page__token_({
                       <p
                         data-raf15f716={""}
                         className={classes(
-                          "text-sm text-blue-700 dark:text-blue-300",
+                          "text-sm text-accent dark:text-accent",
                         )}
                       >
                         {" This link has been used "}
@@ -468,7 +466,7 @@ export default view(function Page__token_({
                       size={"large"}
                       onClick={_ctx.goToRegister}
                     >
-                      {" Create Account "}
+                      {" 创建账户 "}
                     </ElButton>
                   </>
                 ) : _ctx.invitation.is_available ? (
@@ -480,7 +478,7 @@ export default view(function Page__token_({
                       onClick={_ctx.acceptInvitation}
                       loading={_ctx.accepting}
                     >
-                      {" Accept Invitation "}
+                      {" 接受邀请 "}
                     </ElButton>
                     <ElButton
                       data-raf15f716={""}
@@ -489,7 +487,7 @@ export default view(function Page__token_({
                         _ctx.$router.push("/");
                       }}
                     >
-                      {" Decline "}
+                      {" 拒绝 "}
                     </ElButton>
                   </>
                 ) : (

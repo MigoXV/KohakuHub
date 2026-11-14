@@ -4,7 +4,6 @@ import {
   cell,
   derived,
   classes,
-  styleObject,
   display,
   each,
 } from "@shared/state";
@@ -114,7 +113,7 @@ export default view(function Page_settings({
           private: settings.value.private,
         },
       );
-      ElMessage.success("Settings updated successfully");
+      ElMessage.success("设置已保存");
     } catch (err) {
       console.error("Failed to update settings:", err);
       ElMessage.error("Failed to update settings");
@@ -201,11 +200,11 @@ export default view(function Page_settings({
     try {
       await ElMessageBox.confirm(
         `This will move the repository to ${moveToRepo.value}. Old links will redirect to the new location. Continue?`,
-        "Move Repository",
+        "移动仓库",
         {
           type: "warning",
           confirmButtonText: "Move",
-          cancelButtonText: "Cancel",
+          cancelButtonText: "取消",
         },
       );
       await settingsAPI.moveRepo({
@@ -231,11 +230,11 @@ export default view(function Page_settings({
     try {
       await ElMessageBox.confirm(
         `This will clear all commit history for ${repoId.value} and optimize storage. Only the current state will be preserved. This action cannot be undone!`,
-        "Squash Repository",
+        "清除历史",
         {
           type: "warning",
           confirmButtonText: "Squash",
-          cancelButtonText: "Cancel",
+          cancelButtonText: "取消",
         },
       );
 
@@ -245,7 +244,7 @@ export default view(function Page_settings({
         "Confirm Squash",
         {
           confirmButtonText: "Squash",
-          cancelButtonText: "Cancel",
+          cancelButtonText: "取消",
           inputPattern: new RegExp(`^${route.params.name}$`),
           inputErrorMessage: "Repository name does not match",
         },
@@ -284,11 +283,11 @@ export default view(function Page_settings({
     try {
       await ElMessageBox.confirm(
         `Are you sure you want to delete ${repoId.value}? This action cannot be undone!`,
-        "Delete Repository",
+        "删除仓库",
         {
           type: "error",
-          confirmButtonText: "Delete",
-          cancelButtonText: "Cancel",
+          confirmButtonText: "删除",
+          cancelButtonText: "取消",
           confirmButtonClass: "el-button--danger",
         },
       );
@@ -298,8 +297,8 @@ export default view(function Page_settings({
         `Please type the repository name "${route.params.name}" to confirm`,
         "Confirm Deletion",
         {
-          confirmButtonText: "Delete",
-          cancelButtonText: "Cancel",
+          confirmButtonText: "删除",
+          cancelButtonText: "取消",
           inputPattern: new RegExp(`^${route.params.name}$`),
           inputErrorMessage: "Repository name does not match",
         },
@@ -716,11 +715,14 @@ export default view(function Page_settings({
   );
   return () => (
     <>
-      <div data-rabf00068={""} className={classes("container-main")}>
+      <div
+        data-rabf00068={""}
+        className={classes("container-main repo-settings")}
+      >
         <ElBreadcrumb
           data-rabf00068={""}
           separator={"/"}
-          className={classes("mb-6 text-gray-700 dark:text-gray-300")}
+          className={classes("mb-6 text-ink dark:text-muted")}
         >
           <ElBreadcrumbItem
             data-rabf00068={""}
@@ -728,7 +730,7 @@ export default view(function Page_settings({
               path: "/",
             }}
           >
-            {"Home"}
+            {"首页"}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem
             data-rabf00068={""}
@@ -737,11 +739,11 @@ export default view(function Page_settings({
             }}
           >
             {display(
-              _ctx.repoType === "model"
-                ? "Models"
-                : _ctx.repoType === "dataset"
-                  ? "Datasets"
-                  : "Spaces",
+              _ctx.repoType === "模型"
+                ? "模型"
+                : _ctx.repoType === "数据集"
+                  ? "数据集"
+                  : "应用空间",
             )}
           </ElBreadcrumbItem>
           <ElBreadcrumbItem
@@ -760,12 +762,12 @@ export default view(function Page_settings({
           >
             {display(_ctx.route.params.name)}
           </ElBreadcrumbItem>
-          <ElBreadcrumbItem data-rabf00068={""}>{"Settings"}</ElBreadcrumbItem>
+          <ElBreadcrumbItem data-rabf00068={""}>{"设置"}</ElBreadcrumbItem>
         </ElBreadcrumb>
         <h1 data-rabf00068={""} className={classes("text-3xl font-bold mb-6")}>
-          {" Repository Settings: "}
-          {display(_ctx.route.params.name)}
+          {"仓库设置"}
         </h1>
+        <p className="repo-settings-name">{_ctx.route.params.name}</p>
         <ElTabs
           data-rabf00068={""}
           modelValue={_ctx.activeTab ?? undefined}
@@ -773,176 +775,38 @@ export default view(function Page_settings({
             _ctx.activeTab = $event;
           }}
         >
-          <ElTabPane data-rabf00068={""} label={"General"} name={"general"}>
-            <div data-rabf00068={""} className={classes("max-w-2xl space-y-6")}>
-              <div data-rabf00068={""} className={classes("card")}>
-                <h2
-                  data-rabf00068={""}
-                  className={classes("text-xl font-semibold mb-4")}
+          <ElTabPane data-rabf00068={""} label={"常规"} name={"general"}>
+            <div className="repo-general-settings">
+              <section>
+                <h2>可见性</h2>
+                <ElRadioGroup
+                  className="settings-visibility"
+                  modelValue={_ctx.settings.private}
+                  onUpdateModelValue={(v) => {
+                    _ctx.settings.private = v;
+                  }}
                 >
-                  {"Visibility"}
-                </h2>
-                <ElForm data-rabf00068={""} labelPosition={"top"}>
+                  <ElRadio value={false}>
+                    <span>
+                      公开<small>任何人都可以查看此仓库。</small>
+                    </span>
+                  </ElRadio>
+                  <ElRadio value={true}>
+                    <span>
+                      私有<small>仅你和协作者可以查看此仓库。</small>
+                    </span>
+                  </ElRadio>
+                </ElRadioGroup>
+                <ElButton type="primary" onClick={_ctx.saveGeneralSettings}>
+                  保存更改
+                </ElButton>
+              </section>
+              <section>
+                <h2>移动或重命名仓库</h2>
+                <p>移动仓库后，旧 URL 会重定向至新地址。</p>
+                <ElForm labelPosition="top">
                   <ElFormItem
-                    data-rabf00068={""}
-                    label={"Repository Visibility"}
-                  >
-                    <div
-                      data-rabf00068={""}
-                      className={classes("visibility-options")}
-                    >
-                      <div
-                        data-rabf00068={""}
-                        className={classes([
-                          "visibility-option",
-                          {
-                            selected: !_ctx.settings.private,
-                          },
-                        ])}
-                        onClick={(_$event) => {
-                          _ctx.settings.private = false;
-                        }}
-                      >
-                        <div
-                          data-rabf00068={""}
-                          className={classes("option-radio")}
-                        >
-                          <div
-                            data-rabf00068={""}
-                            className={classes([
-                              "radio-circle",
-                              {
-                                checked: !_ctx.settings.private,
-                              },
-                            ])}
-                          >
-                            {!_ctx.settings.private ? (
-                              <div
-                                data-rabf00068={""}
-                                className={classes("radio-dot")}
-                              ></div>
-                            ) : null}
-                          </div>
-                        </div>
-                        <div
-                          data-rabf00068={""}
-                          className={classes("option-icon")}
-                        >
-                          <div
-                            data-rabf00068={""}
-                            className={classes("i-carbon-unlock text-xl")}
-                          ></div>
-                        </div>
-                        <div
-                          data-rabf00068={""}
-                          className={classes("option-content")}
-                        >
-                          <div
-                            data-rabf00068={""}
-                            className={classes("option-title")}
-                          >
-                            {"Public"}
-                          </div>
-                          <div
-                            data-rabf00068={""}
-                            className={classes("option-description")}
-                          >
-                            {" Anyone can see this repository "}
-                          </div>
-                        </div>
-                      </div>
-                      <div
-                        data-rabf00068={""}
-                        className={classes([
-                          "visibility-option",
-                          {
-                            selected: _ctx.settings.private,
-                          },
-                        ])}
-                        onClick={(_$event) => {
-                          _ctx.settings.private = true;
-                        }}
-                      >
-                        <div
-                          data-rabf00068={""}
-                          className={classes("option-radio")}
-                        >
-                          <div
-                            data-rabf00068={""}
-                            className={classes([
-                              "radio-circle",
-                              {
-                                checked: _ctx.settings.private,
-                              },
-                            ])}
-                          >
-                            {_ctx.settings.private ? (
-                              <div
-                                data-rabf00068={""}
-                                className={classes("radio-dot")}
-                              ></div>
-                            ) : null}
-                          </div>
-                        </div>
-                        <div
-                          data-rabf00068={""}
-                          className={classes("option-icon")}
-                        >
-                          <div
-                            data-rabf00068={""}
-                            className={classes("i-carbon-locked text-xl")}
-                          ></div>
-                        </div>
-                        <div
-                          data-rabf00068={""}
-                          className={classes("option-content")}
-                        >
-                          <div
-                            data-rabf00068={""}
-                            className={classes("option-title")}
-                          >
-                            {"Private"}
-                          </div>
-                          <div
-                            data-rabf00068={""}
-                            className={classes("option-description")}
-                          >
-                            {
-                              " Only you and collaborators can see this repository "
-                            }
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </ElFormItem>
-                  <ElButton
-                    data-rabf00068={""}
-                    type={"primary"}
-                    onClick={_ctx.saveGeneralSettings}
-                  >
-                    {" Save Changes "}
-                  </ElButton>
-                </ElForm>
-              </div>
-              <div data-rabf00068={""} className={classes("card")}>
-                <h2
-                  data-rabf00068={""}
-                  className={classes("text-xl font-semibold mb-4 text-warning")}
-                >
-                  {" Move/Rename Repository "}
-                </h2>
-                <p
-                  data-rabf00068={""}
-                  className={classes("text-sm text-gray-600 mb-4")}
-                >
-                  {
-                    " Moving a repository will redirect the old URL to the new one. "
-                  }
-                </p>
-                <ElForm data-rabf00068={""} labelPosition={"top"}>
-                  <ElFormItem
-                    data-rabf00068={""}
-                    label={"New Repository ID (namespace/name)"}
+                    label="新仓库 ID（命名空间/名称）"
                     error={
                       _ctx.moveToRepoValidation.available === false
                         ? _ctx.moveToRepoValidation.message
@@ -950,132 +814,46 @@ export default view(function Page_settings({
                     }
                   >
                     <ElInput
-                      data-rabf00068={""}
-                      modelValue={_ctx.moveToRepo ?? undefined}
-                      onUpdateModelValue={($event) => {
-                        _ctx.moveToRepo = $event;
+                      modelValue={_ctx.moveToRepo}
+                      onUpdateModelValue={(v) => {
+                        _ctx.moveToRepo = v;
                       }}
-                      placeholder={"e.g., my-org/my-new-repo"}
                       onInput={_ctx.handleMoveToRepoChange}
-                      slots={{
-                        suffix: (__slot) => (
-                          <>
-                            {_ctx.moveToRepoValidation.checking ? (
-                              <ElIcon
-                                data-rabf00068={""}
-                                className={classes("is-loading")}
-                              >
-                                <div
-                                  data-rabf00068={""}
-                                  className={classes("i-carbon-circle-dash")}
-                                ></div>
-                              </ElIcon>
-                            ) : _ctx.moveToRepoValidation.available === true ? (
-                              <ElIcon
-                                data-rabf00068={""}
-                                style={styleObject("color: #67c23a")}
-                              >
-                                <div
-                                  data-rabf00068={""}
-                                  className={classes("i-carbon-checkmark")}
-                                ></div>
-                              </ElIcon>
-                            ) : _ctx.moveToRepoValidation.available ===
-                              false ? (
-                              <ElIcon
-                                data-rabf00068={""}
-                                style={styleObject("color: #f56c6c")}
-                              >
-                                <div
-                                  data-rabf00068={""}
-                                  className={classes("i-carbon-warning")}
-                                ></div>
-                              </ElIcon>
-                            ) : null}
-                          </>
-                        ),
-                      }}
-                    ></ElInput>
+                      aria-label="新仓库 ID"
+                    />
                   </ElFormItem>
                   <ElButton
-                    data-rabf00068={""}
-                    type={"warning"}
                     onClick={_ctx.handleMoveRepo}
                     disabled={_ctx.moveToRepoValidation.available !== true}
                   >
-                    {" Move Repository "}
+                    移动仓库
                   </ElButton>
                 </ElForm>
-              </div>
-              <div
-                data-rabf00068={""}
-                className={classes("card border-2 border-red-500")}
-              >
-                <h2
-                  data-rabf00068={""}
-                  className={classes("text-xl font-semibold mb-4 text-red-600")}
-                >
-                  {"Danger Zone"}
-                </h2>
-                <div data-rabf00068={""} className={classes("space-y-4")}>
-                  <div data-rabf00068={""}>
-                    <h3
-                      data-rabf00068={""}
-                      className={classes("font-medium text-orange-600 mb-2")}
-                    >
-                      {" Squash repository history "}
-                    </h3>
-                    <p
-                      data-rabf00068={""}
-                      className={classes("text-sm text-gray-600 mb-3")}
-                    >
-                      {
-                        " This will clear all commit history and optimize storage by removing old versions. Only the current state will be preserved. This action cannot be undone. "
-                      }
+              </section>
+              <section className="repo-danger-section">
+                <h2>危险操作</h2>
+                <div className="repo-danger-grid">
+                  <div>
+                    <h3>清除仓库历史</h3>
+                    <p>
+                      清除全部提交历史和旧版本，仅保留当前状态。此操作不可撤销。
                     </p>
-                    <ElButton
-                      data-rabf00068={""}
-                      type={"warning"}
-                      onClick={_ctx.handleSquashRepo}
-                    >
-                      {" Squash Repository "}
+                    <ElButton type="danger" onClick={_ctx.handleSquashRepo}>
+                      清除历史
                     </ElButton>
                   </div>
-                  <div
-                    data-rabf00068={""}
-                    className={classes("pt-4 border-t border-red-300")}
-                  >
-                    <h3
-                      data-rabf00068={""}
-                      className={classes("font-medium text-red-600 mb-2")}
-                    >
-                      {" Delete this repository "}
-                    </h3>
-                    <p
-                      data-rabf00068={""}
-                      className={classes("text-sm text-gray-600 mb-3")}
-                    >
-                      {
-                        " Once you delete a repository, there is no going back. Please be certain. "
-                      }
-                    </p>
-                    <ElButton
-                      data-rabf00068={""}
-                      type={"danger"}
-                      onClick={_ctx.handleDeleteRepo}
-                    >
-                      {" Delete Repository "}
+                  <div>
+                    <h3>删除此仓库</h3>
+                    <p>永久删除此仓库。此操作不可撤销。</p>
+                    <ElButton type="danger" onClick={_ctx.handleDeleteRepo}>
+                      删除仓库
                     </ElButton>
                   </div>
                 </div>
-              </div>
+              </section>
             </div>
           </ElTabPane>
-          <ElTabPane
-            data-rabf00068={""}
-            label={"Branches & Tags"}
-            name={"branches"}
-          >
+          <ElTabPane data-rabf00068={""} label={"分支与标签"} name={"branches"}>
             <div data-rabf00068={""} className={classes("max-w-2xl space-y-6")}>
               <div data-rabf00068={""} className={classes("card")}>
                 <h2
@@ -1089,10 +867,10 @@ export default view(function Page_settings({
                     data-rabf00068={""}
                     className={classes("font-medium mb-3")}
                   >
-                    {"Create New Branch"}
+                    {"新建分支"}
                   </h3>
                   <ElForm data-rabf00068={""} inline={true}>
-                    <ElFormItem data-rabf00068={""} label={"Branch Name"}>
+                    <ElFormItem data-rabf00068={""} label={"分支名称"}>
                       <ElInput
                         data-rabf00068={""}
                         modelValue={_ctx.newBranch.name ?? undefined}
@@ -1102,7 +880,7 @@ export default view(function Page_settings({
                         placeholder={"my-feature-branch"}
                       ></ElInput>
                     </ElFormItem>
-                    <ElFormItem data-rabf00068={""} label={"From Revision"}>
+                    <ElFormItem data-rabf00068={""} label={"起始版本"}>
                       <ElInput
                         data-rabf00068={""}
                         modelValue={_ctx.newBranch.revision ?? undefined}
@@ -1117,7 +895,7 @@ export default view(function Page_settings({
                       type={"primary"}
                       onClick={_ctx.handleCreateBranch}
                     >
-                      {" Create Branch "}
+                      {" 创建分支 "}
                     </ElButton>
                   </ElForm>
                 </div>
@@ -1134,10 +912,10 @@ export default view(function Page_settings({
                     data-rabf00068={""}
                     className={classes("font-medium mb-3")}
                   >
-                    {"Create New Tag"}
+                    {"新建标签"}
                   </h3>
                   <ElForm data-rabf00068={""} labelPosition={"top"}>
-                    <ElFormItem data-rabf00068={""} label={"Tag Name"}>
+                    <ElFormItem data-rabf00068={""} label={"标签名称"}>
                       <ElInput
                         data-rabf00068={""}
                         modelValue={_ctx.newTag.name ?? undefined}
@@ -1147,10 +925,7 @@ export default view(function Page_settings({
                         placeholder={"v1.0.0"}
                       ></ElInput>
                     </ElFormItem>
-                    <ElFormItem
-                      data-rabf00068={""}
-                      label={"From Revision (optional)"}
-                    >
+                    <ElFormItem data-rabf00068={""} label={"起始版本（选填）"}>
                       <ElInput
                         data-rabf00068={""}
                         modelValue={_ctx.newTag.revision ?? undefined}
@@ -1160,10 +935,7 @@ export default view(function Page_settings({
                         placeholder={"main (default)"}
                       ></ElInput>
                     </ElFormItem>
-                    <ElFormItem
-                      data-rabf00068={""}
-                      label={"Message (optional)"}
-                    >
+                    <ElFormItem data-rabf00068={""} label={"说明（选填）"}>
                       <ElInput
                         data-rabf00068={""}
                         modelValue={_ctx.newTag.message ?? undefined}
@@ -1179,27 +951,25 @@ export default view(function Page_settings({
                       type={"primary"}
                       onClick={_ctx.handleCreateTag}
                     >
-                      {" Create Tag "}
+                      {" 创建标签 "}
                     </ElButton>
                   </ElForm>
                 </div>
               </div>
             </div>
           </ElTabPane>
-          <ElTabPane data-rabf00068={""} label={"LFS Settings"} name={"lfs"}>
+          <ElTabPane data-rabf00068={""} label={"LFS 设置"} name={"lfs"}>
             <div data-rabf00068={""} className={classes("max-w-2xl space-y-6")}>
               <div data-rabf00068={""} className={classes("card")}>
                 <h2
                   data-rabf00068={""}
                   className={classes("text-xl font-semibold mb-4")}
                 >
-                  {"LFS Threshold"}
+                  {"LFS 阈值"}
                 </h2>
                 <p
                   data-rabf00068={""}
-                  className={classes(
-                    "text-sm text-gray-600 dark:text-gray-400 mb-4",
-                  )}
+                  className={classes("text-sm text-muted dark:text-muted mb-4")}
                 >
                   {
                     " Files larger than this size will be stored using Git LFS (Large File Storage). This setting affects upload performance and storage deduplication. "
@@ -1226,11 +996,11 @@ export default view(function Page_settings({
                               data-rabf00068={""}
                               label={"server_default"}
                             >
-                              {" Use server default "}
+                              {" 使用服务器默认值 "}
                               <span
                                 data-rabf00068={""}
                                 className={classes(
-                                  "text-sm text-gray-500 dark:text-gray-400",
+                                  "text-sm text-muted dark:text-muted",
                                 )}
                               >
                                 {" ("}
@@ -1244,7 +1014,7 @@ export default view(function Page_settings({
                               </span>
                             </ElRadio>
                             <ElRadio data-rabf00068={""} label={"custom"}>
-                              {"Custom threshold"}
+                              {"自定义阈值"}
                             </ElRadio>
                           </div>
                         </ElRadioGroup>
@@ -1270,7 +1040,7 @@ export default view(function Page_settings({
                           <div
                             data-rabf00068={""}
                             className={classes(
-                              "text-sm text-gray-500 dark:text-gray-400 mt-1",
+                              "text-sm text-muted dark:text-muted mt-1",
                             )}
                           >
                             {
@@ -1283,7 +1053,7 @@ export default view(function Page_settings({
                         <div
                           data-rabf00068={""}
                           className={classes(
-                            "text-sm text-gray-600 dark:text-gray-400",
+                            "text-sm text-muted dark:text-muted",
                           )}
                         >
                           <strong data-rabf00068={""}>
@@ -1298,7 +1068,7 @@ export default view(function Page_settings({
                           {" ("}
                           {display(
                             _ctx.lfsSettings.lfs_threshold_bytes_source ===
-                              "repository"
+                              "仓库"
                               ? "custom"
                               : "server default",
                           )}
@@ -1314,13 +1084,11 @@ export default view(function Page_settings({
                   data-rabf00068={""}
                   className={classes("text-xl font-semibold mb-4")}
                 >
-                  {"LFS Version History"}
+                  {"LFS 版本历史"}
                 </h2>
                 <p
                   data-rabf00068={""}
-                  className={classes(
-                    "text-sm text-gray-600 dark:text-gray-400 mb-4",
-                  )}
+                  className={classes("text-sm text-muted dark:text-muted mb-4")}
                 >
                   {
                     " Number of historical versions to keep for each LFS file. Older versions are garbage collected. Higher values allow more git reset/revert operations. "
@@ -1350,11 +1118,11 @@ export default view(function Page_settings({
                               data-rabf00068={""}
                               label={"server_default"}
                             >
-                              {" Use server default "}
+                              {" 使用服务器默认值 "}
                               <span
                                 data-rabf00068={""}
                                 className={classes(
-                                  "text-sm text-gray-500 dark:text-gray-400",
+                                  "text-sm text-muted dark:text-muted",
                                 )}
                               >
                                 {" ("}
@@ -1366,7 +1134,7 @@ export default view(function Page_settings({
                               </span>
                             </ElRadio>
                             <ElRadio data-rabf00068={""} label={"custom"}>
-                              {"Custom version count"}
+                              {"自定义版本数"}
                             </ElRadio>
                           </div>
                         </ElRadioGroup>
@@ -1388,7 +1156,7 @@ export default view(function Page_settings({
                           <div
                             data-rabf00068={""}
                             className={classes(
-                              "text-sm text-gray-500 dark:text-gray-400 mt-1",
+                              "text-sm text-muted dark:text-muted mt-1",
                             )}
                           >
                             {
@@ -1401,7 +1169,7 @@ export default view(function Page_settings({
                         <div
                           data-rabf00068={""}
                           className={classes(
-                            "text-sm text-gray-600 dark:text-gray-400",
+                            "text-sm text-muted dark:text-muted",
                           )}
                         >
                           <strong data-rabf00068={""}>
@@ -1413,8 +1181,7 @@ export default view(function Page_settings({
                           )}
                           {" versions ("}
                           {display(
-                            _ctx.lfsSettings.lfs_keep_versions_source ===
-                              "repository"
+                            _ctx.lfsSettings.lfs_keep_versions_source === "仓库"
                               ? "custom"
                               : "server default",
                           )}
@@ -1430,13 +1197,11 @@ export default view(function Page_settings({
                   data-rabf00068={""}
                   className={classes("text-xl font-semibold mb-4")}
                 >
-                  {"LFS Suffix Rules"}
+                  {"LFS 后缀规则"}
                 </h2>
                 <p
                   data-rabf00068={""}
-                  className={classes(
-                    "text-sm text-gray-600 dark:text-gray-400 mb-4",
-                  )}
+                  className={classes("text-sm text-muted dark:text-muted mb-4")}
                 >
                   {
                     " File extensions that should ALWAYS use LFS, regardless of file size. Useful for model formats that should always be treated as large files. "
@@ -1502,13 +1267,13 @@ export default view(function Page_settings({
                                 "i-carbon-add inline-block mr-1",
                               )}
                             ></div>
-                            {" Add Suffix Rule "}
+                            {" 添加后缀规则 "}
                           </ElButton>
                         </div>
                         <div
                           data-rabf00068={""}
                           className={classes(
-                            "text-sm text-gray-500 dark:text-gray-400 mt-2",
+                            "text-sm text-muted dark:text-muted mt-2",
                           )}
                         >
                           <strong data-rabf00068={""}>
@@ -1524,7 +1289,7 @@ export default view(function Page_settings({
                         <div
                           data-rabf00068={""}
                           className={classes(
-                            "text-sm text-gray-600 dark:text-gray-400",
+                            "text-sm text-muted dark:text-muted",
                           )}
                         >
                           <strong data-rabf00068={""}>
@@ -1550,23 +1315,19 @@ export default view(function Page_settings({
                   loading={_ctx.savingLfs}
                   size={"large"}
                 >
-                  {" Save LFS Settings "}
+                  {" 保存 LFS 设置 "}
                 </ElButton>
               </div>
             </div>
           </ElTabPane>
-          <ElTabPane
-            data-rabf00068={""}
-            label={"Storage & Quota"}
-            name={"quota"}
-          >
+          <ElTabPane data-rabf00068={""} label={"存储与配额"} name={"quota"}>
             <div data-rabf00068={""} className={classes("max-w-2xl space-y-6")}>
               <div data-rabf00068={""} className={classes("card")}>
                 <h2
                   data-rabf00068={""}
                   className={classes("text-xl font-semibold mb-4")}
                 >
-                  {"Storage Usage"}
+                  {"存储用量"}
                 </h2>
                 {_ctx.quotaInfo ? (
                   <div data-rabf00068={""} className={classes("space-y-4")}>
@@ -1574,7 +1335,7 @@ export default view(function Page_settings({
                       <div
                         data-rabf00068={""}
                         className={classes(
-                          "text-sm text-gray-600 dark:text-gray-400 mb-1",
+                          "text-sm text-muted dark:text-muted mb-1",
                         )}
                       >
                         {" Current Usage "}
@@ -1589,7 +1350,7 @@ export default view(function Page_settings({
                         <div
                           data-rabf00068={""}
                           className={classes(
-                            "text-sm text-gray-500 dark:text-gray-400 mt-1",
+                            "text-sm text-muted dark:text-muted mt-1",
                           )}
                         >
                           {" of "}
@@ -1628,7 +1389,7 @@ export default view(function Page_settings({
                         data-rabf00068={""}
                         className={classes("i-carbon-renew inline-block mr-1")}
                       ></div>
-                      {" Recalculate Storage "}
+                      {" 重新计算存储 "}
                     </ElButton>
                   </div>
                 ) : (
@@ -1648,9 +1409,7 @@ export default view(function Page_settings({
                     </ElIcon>
                     <p
                       data-rabf00068={""}
-                      className={classes(
-                        "mt-4 text-gray-500 dark:text-gray-400",
-                      )}
+                      className={classes("mt-4 text-muted dark:text-muted")}
                     >
                       {" Loading storage info... "}
                     </p>
@@ -1662,7 +1421,7 @@ export default view(function Page_settings({
                   data-rabf00068={""}
                   className={classes("text-xl font-semibold mb-4")}
                 >
-                  {"Repository Quota"}
+                  {"仓库配额"}
                 </h2>
                 {_ctx.quotaInfo ? (
                   <div data-rabf00068={""} className={classes("space-y-4")}>
@@ -1679,14 +1438,14 @@ export default view(function Page_settings({
                             data-rabf00068={""}
                             className={classes("space-y-2")}
                           >
-                            <ElRadio data-rabf00068={""} label={"inherit"}>
+                            <ElRadio data-rabf00068={""} label={"继承"}>
                               {" Inherit from "}
                               {display(_ctx.route.params.namespace)}
 
                               {_ctx.quotaInfo.namespace_quota_bytes ? (
                                 <span
                                   data-rabf00068={""}
-                                  className={classes("text-sm text-gray-500")}
+                                  className={classes("text-sm text-muted")}
                                 >
                                   {" ("}
                                   {display(
@@ -1699,23 +1458,20 @@ export default view(function Page_settings({
                               ) : (
                                 <span
                                   data-rabf00068={""}
-                                  className={classes("text-sm text-gray-500")}
+                                  className={classes("text-sm text-muted")}
                                 >
                                   {" (unlimited) "}
                                 </span>
                               )}
                             </ElRadio>
                             <ElRadio data-rabf00068={""} label={"custom"}>
-                              {"Custom Limit"}
+                              {"自定义上限"}
                             </ElRadio>
                           </div>
                         </ElRadioGroup>
                       </ElFormItem>
                       {_ctx.quotaSettings.mode === "custom" ? (
-                        <ElFormItem
-                          data-rabf00068={""}
-                          label={"Custom Limit (GB)"}
-                        >
+                        <ElFormItem data-rabf00068={""} label={"自定义上限"}>
                           <ElInputNumber
                             data-rabf00068={""}
                             modelValue={
@@ -1733,7 +1489,7 @@ export default view(function Page_settings({
                             <div
                               data-rabf00068={""}
                               className={classes(
-                                "text-sm text-gray-500 dark:text-gray-400 mt-1",
+                                "text-sm text-muted dark:text-muted mt-1",
                               )}
                             >
                               {" Maximum available: "}
@@ -1744,7 +1500,7 @@ export default view(function Page_settings({
                             <div
                               data-rabf00068={""}
                               className={classes(
-                                "text-sm text-gray-500 dark:text-gray-400 mt-1",
+                                "text-sm text-muted dark:text-muted mt-1",
                               )}
                             >
                               {" Namespace has unlimited quota "}
@@ -1758,7 +1514,7 @@ export default view(function Page_settings({
                         onClick={_ctx.saveQuotaSettings}
                         loading={_ctx.savingQuota}
                       >
-                        {" Save Quota Settings "}
+                        {" 保存配额设置 "}
                       </ElButton>
                     </ElForm>
                   </div>
