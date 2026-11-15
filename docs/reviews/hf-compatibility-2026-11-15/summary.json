@@ -1,0 +1,68 @@
+{
+  "source_commit": "3ad3cc00ca07374db6ff25a1b3cc7fa62046d13f",
+  "fixture_commit": "934c438",
+  "sdk": "1.33.0",
+  "official_paths": 310,
+  "official_operations": 379,
+  "target_paths": 133,
+  "route_inventory_note": "路由清点不构成兼容率，官方 OpenAPI 也不是 SDK 全部调用的全集",
+  "static_route_counts": {
+    "未发现对应原生路由": 342,
+    "存在路由，未代表行为兼容": 37
+  },
+  "fixture": {
+    "official-model-fixture": {
+      "passed": 22
+    },
+    "official-dataset-fixture": {
+      "passed": 22
+    },
+    "target-model-fixture": {
+      "passed": 15,
+      "difference": 6,
+      "inconclusive": 1
+    },
+    "target-dataset-fixture": {
+      "passed": 15,
+      "difference": 6,
+      "inconclusive": 1
+    }
+  },
+  "extended": {
+    "official-model-extended": 62,
+    "target-model-extended": 65,
+    "target-dataset-extended": 65,
+    "official-dataset-extended": 62
+  },
+  "edge": {
+    "target-model-edges": 29,
+    "official-model-edges": 29
+  },
+  "git": {
+    "target-dataset-git": 5,
+    "target-model-git": 5,
+    "official-model-git": 5,
+    "official-dataset-git": 5
+  },
+  "existing_tests": "28 passed in 4.93s",
+  "environment": {
+    "target": "checked-out source in isolated real MinIO/LakeFS/SQLite stack; not a supplied deployed service",
+    "lakefs": "1.88.0",
+    "fallback": false,
+    "s3_endpoint": "http://127.0.0.1:39891",
+    "lakefs_endpoint": "http://127.0.0.1:39892",
+    "hub_endpoint": "http://127.0.0.1:39893",
+    "backend_dependencies": {
+      "boto3": "1.43.115",
+      "botocore": "1.43.115",
+      "fastapi": "0.156.0",
+      "httpx": "0.28.1",
+      "peewee": "4.5.3",
+      "python": "3.10.18"
+    },
+    "minio": "RELEASE.2024-08-29T01-40-52Z",
+    "lakefs_image_id": "sha256:2fca74d2c9bf37593ad35267df3665838273b0e4702671a97282e309b331fb6c",
+    "minio_image_id": "sha256:34c39f5f3c0c534e3774705f2a3aa19717f5b530467fcdae0781362bf584c41b"
+  },
+  "cleanup_repositories": 16
+}

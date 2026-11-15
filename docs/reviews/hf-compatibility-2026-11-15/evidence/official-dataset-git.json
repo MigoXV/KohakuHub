@@ -1,0 +1,36 @@
+[
+  {
+    "name": "ls_remote",
+    "data": {
+      "exit": 0,
+      "stdout": "fd82c31cbec32de697b814c529b39e0478a2dd4b\tHEAD\nfd82c31cbec32de697b814c529b39e0478a2dd4b\trefs/heads/main\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "clone",
+    "data": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/tmp/hf-audit-20261115/clone-official-dataset'...\n"
+    }
+  },
+  {
+    "name": "push_branch",
+    "data": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "To https://huggingface.co/datasets/MigoXV/hf-audit-git-501ca041b9d1.git\n * [new branch]      HEAD -> audit-git\n"
+    }
+  },
+  {
+    "name": "verify_push",
+    "data": [
+      "git-file.txt"
+    ]
+  },
+  {
+    "name": "cleanup",
+    "data": "deleted"
+  }
+]

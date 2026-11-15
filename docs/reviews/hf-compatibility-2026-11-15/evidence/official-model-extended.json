@@ -1,0 +1,2535 @@
+{
+  "service": "official",
+  "endpoint": "https://huggingface.co",
+  "sdk": "1.33.0",
+  "repo_type": "model",
+  "repo_id": "MigoXV/hf-audit-5fda50a89912457d",
+  "timestamp": "2026-11-15T06:54:16.926369+00:00",
+  "results": [
+    {
+      "name": "whoami",
+      "ok": true,
+      "data": {
+        "type": "user",
+        "name": "MigoXV"
+      },
+      "duration_ms": 907,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/agent-harnesses",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "etag": "W/\"228c-MPfUgQNqAfDVf5bXCrX67/4qQ5w\"",
+            "x-request-id": "Root=1-6af956f7-505637cc49a636d044fa62be"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/whoami-v2",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "466",
+            "etag": "W/\"1d2-KtGGERXgUsnipYtoAPwlTxRVtuo\"",
+            "x-request-id": "Root=1-6af956f7-3a7768fa40523c7130bd0457"
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_repo",
+      "ok": true,
+      "data": "https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d",
+      "duration_ms": 562,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/repos/create",
+          "query": "",
+          "body": "{\"name\":\"hf-audit-5fda50a89912457d\",\"organization\":\"MigoXV\",\"visibility\":\"public\",\"type\":\"model\"}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "164",
+            "etag": "W/\"a4-X1xzKE8cORNGASYKeqcojX1HtHM\"",
+            "x-request-id": "Root=1-6af956f7-03c13e3006011b5244f6c709"
+          }
+        }
+      ]
+    },
+    {
+      "name": "duplicate_create_exist_ok",
+      "ok": true,
+      "data": "https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d",
+      "duration_ms": 265,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/repos/create",
+          "query": "",
+          "body": "{\"name\":\"hf-audit-5fda50a89912457d\",\"organization\":\"MigoXV\",\"type\":\"model\"}",
+          "status": 409,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "145",
+            "etag": "W/\"91-qWcKm27uYTzAvGXJYv3Rk+eJLFM\"",
+            "x-request-id": "Root=1-6af956f8-2a81794f303988a73bba2e5b"
+          }
+        }
+      ]
+    },
+    {
+      "name": "upload_regular",
+      "ok": true,
+      "data": "https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d/commit/8b55e0e9c388a35a101063d2ad08162b464bff81",
+      "duration_ms": 1089,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"fixture.txt\",\"sample\":\"bWFpbi1vcmlnaW5hbAo=\",\"size\":14}]}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "133",
+            "etag": "W/\"85-WS3tkKU9v3eqWzbCoZNg/NuSrtM\"",
+            "x-request-id": "Root=1-6af956f8-4bdaf3d907118ff615a20cb8"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload fixture.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"bWFpbi1vcmlnaW5hbAo=\", \"path\": \"fixture.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "205",
+            "etag": "W/\"cd-FzG2UjeEXS3QtrjZE8xvREP72kI\"",
+            "x-request-id": "Root=1-6af956f9-7e65dd487563718d665a3f86"
+          }
+        }
+      ]
+    },
+    {
+      "name": "upload_nested_unicode",
+      "ok": true,
+      "data": "https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d/commit/5d6f2ad62825ae8776f535da5934a422e62a2294",
+      "duration_ms": 884,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"nested/说明.txt\",\"sample\":\"5YW85a655oCn5qC35pysCg==\",\"size\":16}]}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "139",
+            "etag": "W/\"8b-1XUb6hjClujl4LqwhjbnD9xKt5U\"",
+            "x-request-id": "Root=1-6af956fa-2a50bd4e29ed4f2a43561cd7"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload nested/\\u8bf4\\u660e.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"5YW85a655oCn5qC35pysCg==\", \"path\": \"nested/\\u8bf4\\u660e.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "205",
+            "etag": "W/\"cd-+ESvbNErxq6tiEnx/AqEIhjhNR0\"",
+            "x-request-id": "Root=1-6af956fa-146da6284b9532ba34106abd"
+          }
+        }
+      ]
+    },
+    {
+      "name": "upload_lfs",
+      "ok": true,
+      "data": "https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d/commit/fa440edcaec43d558f74407289fe4e384418a730",
+      "duration_ms": 2267,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"weights.bin\",\"sample\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8=\",\"size\":1024}]}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "129",
+            "etag": "W/\"81-oSCId39Z87xAE7XFB0YvcoFcgls\"",
+            "x-request-id": "Root=1-6af956fb-6108d4ce3ff29f9c2d6e1c6a"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d.git/info/lfs/objects/batch",
+          "query": "",
+          "body": "{\"operation\":\"upload\",\"transfers\":[\"basic\",\"multipart\"],\"objects\":[{\"oid\":\"785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9\",\"size\":1024}],\"hash_algo\":\"sha256\",\"ref\":{\"name\":\"main\"}}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/vnd.git-lfs+json; charset=utf-8",
+            "content-length": "2339",
+            "etag": "W/\"923-VbnHK9NQ3HLBEserl8dFobc0euA\"",
+            "x-request-id": "Root=1-6af956fb-5e2f1ddf3d4ff7280a1c177e"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/repos/7b/8f/7b8f4ef961e0aba64f1b64fbe92b1d70170dad221983f6972966f14a0cc27b4b/785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-length": "0",
+            "etag": "\"b2ea9f7fcea831a4a63b213f41a8855b\""
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d.git/info/lfs/objects/verify",
+          "query": "",
+          "body": "{\"oid\":\"785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9\",\"size\":1024}",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "2",
+            "etag": "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\"",
+            "x-request-id": "Root=1-6af956fc-3952aec16866c4c5565bc186"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload weights.bin with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"lfsFile\", \"value\": {\"path\": \"weights.bin\", \"algo\": \"sha256\", \"oid\": \"785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9\", \"size\": 1024}}\n",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "205",
+            "etag": "W/\"cd-xSS22RRPN07rwixEowIAwOYBoI0\"",
+            "x-request-id": "Root=1-6af956fc-659492e54532c54f2628b22c"
+          }
+        }
+      ]
+    },
+    {
+      "name": "info_default",
+      "ok": true,
+      "data": {
+        "id": "MigoXV/hf-audit-5fda50a89912457d",
+        "sha": "fa440edcaec43d558f74407289fe4e384418a730",
+        "private": false,
+        "gated": false,
+        "siblings": [
+          {
+            "rfilename": ".gitattributes",
+            "size": 1519,
+            "blob_id": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+            "lfs": null
+          },
+          {
+            "rfilename": "fixture.txt",
+            "size": 14,
+            "blob_id": "949342795106d13b80c56d20e771c88b76e88d83",
+            "lfs": null
+          },
+          {
+            "rfilename": "nested/说明.txt",
+            "size": 16,
+            "blob_id": "e51b16124c226b15375caa9b128726994477c041",
+            "lfs": null
+          },
+          {
+            "rfilename": "weights.bin",
+            "size": 1024,
+            "blob_id": "b9982934fe384deba04d1162a3aa71e0af353d55",
+            "lfs": {
+              "size": 1024,
+              "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+              "pointer_size": 129
+            }
+          }
+        ],
+        "last_modified": "2026-11-15 06:53:48+00:00"
+      },
+      "duration_ms": 277,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "899",
+            "etag": "W/\"383-v+yuDRKoif+VbhthXuAzpylzu0U\"",
+            "x-request-id": "Root=1-6af956fd-1444952010bfc1c860f827d7"
+          }
+        }
+      ]
+    },
+    {
+      "name": "info_main",
+      "ok": true,
+      "data": {
+        "id": "MigoXV/hf-audit-5fda50a89912457d",
+        "sha": "fa440edcaec43d558f74407289fe4e384418a730",
+        "private": false,
+        "gated": false,
+        "siblings": [
+          {
+            "rfilename": ".gitattributes",
+            "size": 1519,
+            "blob_id": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+            "lfs": null
+          },
+          {
+            "rfilename": "fixture.txt",
+            "size": 14,
+            "blob_id": "949342795106d13b80c56d20e771c88b76e88d83",
+            "lfs": null
+          },
+          {
+            "rfilename": "nested/说明.txt",
+            "size": 16,
+            "blob_id": "e51b16124c226b15375caa9b128726994477c041",
+            "lfs": null
+          },
+          {
+            "rfilename": "weights.bin",
+            "size": 1024,
+            "blob_id": "b9982934fe384deba04d1162a3aa71e0af353d55",
+            "lfs": {
+              "size": 1024,
+              "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+              "pointer_size": 129
+            }
+          }
+        ],
+        "last_modified": "2026-11-15 06:53:48+00:00"
+      },
+      "duration_ms": 280,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/revision/main",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "899",
+            "etag": "W/\"383-v+yuDRKoif+VbhthXuAzpylzu0U\"",
+            "x-request-id": "Root=1-6af956fd-0881322132025c3247a042a0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "info_commit",
+      "ok": true,
+      "data": {
+        "id": "MigoXV/hf-audit-5fda50a89912457d",
+        "sha": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+        "private": false,
+        "gated": false,
+        "siblings": [
+          {
+            "rfilename": ".gitattributes",
+            "size": 1519,
+            "blob_id": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+            "lfs": null
+          },
+          {
+            "rfilename": "fixture.txt",
+            "size": 14,
+            "blob_id": "949342795106d13b80c56d20e771c88b76e88d83",
+            "lfs": null
+          }
+        ],
+        "last_modified": "2026-11-15 06:53:45+00:00"
+      },
+      "duration_ms": 266,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/revision/8b55e0e9c388a35a101063d2ad08162b464bff81",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "597",
+            "etag": "W/\"255-Ot5k8yb3yRI1kxPkHUdeIU3Z9xU\"",
+            "x-request-id": "Root=1-6af956fd-14d58a13474e1a1768347af8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "files_default",
+      "ok": true,
+      "data": [
+        ".gitattributes",
+        "fixture.txt",
+        "nested/说明.txt",
+        "weights.bin"
+      ],
+      "duration_ms": 305,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/tree/main",
+          "query": "recursive=true&expand=false",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "604",
+            "etag": "W/\"25c-PXFfDTHG5SvzgXFTmyyeF6cMNuY\"",
+            "x-request-id": "Root=1-6af956fe-02c9ecbd391cfed643c3da32"
+          }
+        }
+      ]
+    },
+    {
+      "name": "files_main",
+      "ok": true,
+      "data": [
+        ".gitattributes",
+        "fixture.txt",
+        "nested/说明.txt",
+        "weights.bin"
+      ],
+      "duration_ms": 270,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/tree/main",
+          "query": "recursive=true&expand=false",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "604",
+            "etag": "W/\"25c-PXFfDTHG5SvzgXFTmyyeF6cMNuY\"",
+            "x-request-id": "Root=1-6af956fe-7659be8a4c81c7fb30e084e1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tree_recursive",
+      "ok": true,
+      "data": [
+        {
+          "path": "nested",
+          "tree_id": "138ef2a11289b357d92c88a0fb5e17697954b656",
+          "last_commit": null
+        },
+        {
+          "path": ".gitattributes",
+          "size": 1519,
+          "blob_id": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": ".gitattributes",
+          "lastCommit": null
+        },
+        {
+          "path": "fixture.txt",
+          "size": 14,
+          "blob_id": "949342795106d13b80c56d20e771c88b76e88d83",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": "fixture.txt",
+          "lastCommit": null
+        },
+        {
+          "path": "nested/说明.txt",
+          "size": 16,
+          "blob_id": "e51b16124c226b15375caa9b128726994477c041",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": "nested/说明.txt",
+          "lastCommit": null
+        },
+        {
+          "path": "weights.bin",
+          "size": 1024,
+          "blob_id": "b9982934fe384deba04d1162a3aa71e0af353d55",
+          "lfs": {
+            "size": 1024,
+            "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+            "pointer_size": 129
+          },
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": "weights.bin",
+          "lastCommit": null
+        }
+      ],
+      "duration_ms": 266,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/tree/main",
+          "query": "recursive=true&expand=false",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "604",
+            "etag": "W/\"25c-PXFfDTHG5SvzgXFTmyyeF6cMNuY\"",
+            "x-request-id": "Root=1-6af956fe-499d561c5fbb4a727dee71ad"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tree_expanded",
+      "ok": true,
+      "data": [
+        {
+          "path": "nested",
+          "tree_id": "138ef2a11289b357d92c88a0fb5e17697954b656",
+          "last_commit": {
+            "oid": "5d6f2ad62825ae8776f535da5934a422e62a2294",
+            "title": "Upload nested/说明.txt with huggingface_hub",
+            "date": "2026-11-15 06:53:46+00:00"
+          }
+        },
+        {
+          "path": ".gitattributes",
+          "size": 1519,
+          "blob_id": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": {
+            "oid": "944c937cc47eb003f6deee465fdf6324aa040033",
+            "title": "initial commit",
+            "date": "2026-11-15 06:53:43+00:00"
+          },
+          "security": {
+            "safe": true,
+            "status": "safe",
+            "av_scan": {
+              "status": "safe",
+              "message": "No security issues detected",
+              "reportLink": "https://fdtn.ai/ai-supply-chain/hugging-face?redacted=true"
+            },
+            "pickle_import_scan": {
+              "status": "unscanned",
+              "pickleImports": [],
+              "version": "0.0.0"
+            }
+          },
+          "rfilename": ".gitattributes",
+          "lastCommit": {
+            "oid": "944c937cc47eb003f6deee465fdf6324aa040033",
+            "title": "initial commit",
+            "date": "2026-11-15 06:53:43+00:00"
+          }
+        },
+        {
+          "path": "fixture.txt",
+          "size": 14,
+          "blob_id": "949342795106d13b80c56d20e771c88b76e88d83",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": {
+            "oid": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+            "title": "Upload fixture.txt with huggingface_hub",
+            "date": "2026-11-15 06:53:45+00:00"
+          },
+          "security": {
+            "safe": false,
+            "status": "queued",
+            "av_scan": {
+              "status": "unscanned"
+            },
+            "pickle_import_scan": {
+              "status": "unscanned"
+            }
+          },
+          "rfilename": "fixture.txt",
+          "lastCommit": {
+            "oid": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+            "title": "Upload fixture.txt with huggingface_hub",
+            "date": "2026-11-15 06:53:45+00:00"
+          }
+        },
+        {
+          "path": "nested/说明.txt",
+          "size": 16,
+          "blob_id": "e51b16124c226b15375caa9b128726994477c041",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": {
+            "oid": "5d6f2ad62825ae8776f535da5934a422e62a2294",
+            "title": "Upload nested/说明.txt with huggingface_hub",
+            "date": "2026-11-15 06:53:46+00:00"
+          },
+          "security": {
+            "safe": false,
+            "status": "queued",
+            "av_scan": {
+              "status": "unscanned"
+            },
+            "pickle_import_scan": {
+              "status": "unscanned"
+            }
+          },
+          "rfilename": "nested/说明.txt",
+          "lastCommit": {
+            "oid": "5d6f2ad62825ae8776f535da5934a422e62a2294",
+            "title": "Upload nested/说明.txt with huggingface_hub",
+            "date": "2026-11-15 06:53:46+00:00"
+          }
+        },
+        {
+          "path": "weights.bin",
+          "size": 1024,
+          "blob_id": "b9982934fe384deba04d1162a3aa71e0af353d55",
+          "lfs": {
+            "size": 1024,
+            "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+            "pointer_size": 129
+          },
+          "xet_hash": null,
+          "last_commit": {
+            "oid": "fa440edcaec43d558f74407289fe4e384418a730",
+            "title": "Upload weights.bin with huggingface_hub",
+            "date": "2026-11-15 06:53:48+00:00"
+          },
+          "security": {
+            "safe": false,
+            "status": "queued",
+            "av_scan": {
+              "status": "safe",
+              "message": "",
+              "version": "1.5.4/28093"
+            },
+            "pickle_import_scan": {
+              "status": "unscanned",
+              "pickleImports": [],
+              "version": "0.0.0"
+            }
+          },
+          "rfilename": "weights.bin",
+          "lastCommit": {
+            "oid": "fa440edcaec43d558f74407289fe4e384418a730",
+            "title": "Upload weights.bin with huggingface_hub",
+            "date": "2026-11-15 06:53:48+00:00"
+          }
+        }
+      ],
+      "duration_ms": 366,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/tree/main",
+          "query": "recursive=true&expand=true",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "etag": "W/\"dde-EFUoLFh3tCCQpIHKGUQyL1ZEc8A\"",
+            "x-request-id": "Root=1-6af956fe-4dc88b842c77c47c12142f57"
+          }
+        }
+      ]
+    },
+    {
+      "name": "paths_info_expanded",
+      "ok": true,
+      "data": [
+        {
+          "path": "fixture.txt",
+          "size": 14,
+          "blob_id": "949342795106d13b80c56d20e771c88b76e88d83",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": {
+            "oid": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+            "title": "Upload fixture.txt with huggingface_hub",
+            "date": "2026-11-15 06:53:45+00:00"
+          },
+          "security": {
+            "safe": false,
+            "status": "queued",
+            "av_scan": {
+              "status": "unscanned"
+            },
+            "pickle_import_scan": {
+              "status": "unscanned"
+            }
+          },
+          "rfilename": "fixture.txt",
+          "lastCommit": {
+            "oid": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+            "title": "Upload fixture.txt with huggingface_hub",
+            "date": "2026-11-15 06:53:45+00:00"
+          }
+        },
+        {
+          "path": "nested",
+          "tree_id": "138ef2a11289b357d92c88a0fb5e17697954b656",
+          "last_commit": {
+            "oid": "5d6f2ad62825ae8776f535da5934a422e62a2294",
+            "title": "Upload nested/说明.txt with huggingface_hub",
+            "date": "2026-11-15 06:53:46+00:00"
+          }
+        }
+      ],
+      "duration_ms": 530,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/paths-info/main",
+          "query": "",
+          "body": "paths=fixture.txt&paths=nested&expand=true",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "946",
+            "etag": "W/\"3b2-dVOqqeDa6W5pkDbdQAuK/ebd+sI\"",
+            "x-request-id": "Root=1-6af956ff-4b0a6c550bbab0234114b096"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refs_sdk",
+      "ok": true,
+      "data": {
+        "branches": [
+          {
+            "name": "main",
+            "ref": "refs/heads/main",
+            "target_commit": "fa440edcaec43d558f74407289fe4e384418a730"
+          }
+        ],
+        "converts": [],
+        "tags": [],
+        "pull_requests": null
+      },
+      "duration_ms": 264,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/refs",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "136",
+            "etag": "W/\"88-ajTMlIAFhNPjF51+L4XZ0Z7+TUA\"",
+            "x-request-id": "Root=1-6af956ff-517df322266df18d3a494d55"
+          }
+        }
+      ]
+    },
+    {
+      "name": "history_sdk",
+      "ok": true,
+      "data": [
+        {
+          "commit_id": "fa440edcaec43d558f74407289fe4e384418a730",
+          "authors": [
+            "MigoXV"
+          ],
+          "created_at": "2026-11-15 06:53:48+00:00",
+          "title": "Upload weights.bin with huggingface_hub",
+          "message": "",
+          "formatted_title": null,
+          "formatted_message": null
+        },
+        {
+          "commit_id": "5d6f2ad62825ae8776f535da5934a422e62a2294",
+          "authors": [
+            "MigoXV"
+          ],
+          "created_at": "2026-11-15 06:53:46+00:00",
+          "title": "Upload nested/说明.txt with huggingface_hub",
+          "message": "",
+          "formatted_title": null,
+          "formatted_message": null
+        },
+        {
+          "commit_id": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+          "authors": [
+            "MigoXV"
+          ],
+          "created_at": "2026-11-15 06:53:45+00:00",
+          "title": "Upload fixture.txt with huggingface_hub",
+          "message": "",
+          "formatted_title": null,
+          "formatted_message": null
+        },
+        {
+          "commit_id": "944c937cc47eb003f6deee465fdf6324aa040033",
+          "authors": [
+            "MigoXV"
+          ],
+          "created_at": "2026-11-15 06:53:43+00:00",
+          "title": "initial commit",
+          "message": "",
+          "formatted_title": null,
+          "formatted_message": null
+        }
+      ],
+      "duration_ms": 486,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commits/main",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "etag": "W/\"492-EevONT2u1nl/1pK4/xPfWzebXWw\"",
+            "x-request-id": "Root=1-6af95700-70b9747d4db9e3477e97b596"
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_search_absent",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "2",
+          "etag": "W/\"2-l9Fw4VUO7kr8CvBlt4zaMCqXZ0w\"",
+          "x-request-id": "Root=1-6af95701-7718258d328501fc6c37ee36"
+        },
+        "body": []
+      },
+      "duration_ms": 845,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models",
+          "query": "author=MigoXV&search=hf-audit-no-match-4c6dc07a958443c1bd35185434b6872b&limit=5",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "2",
+            "etag": "W/\"2-l9Fw4VUO7kr8CvBlt4zaMCqXZ0w\"",
+            "x-request-id": "Root=1-6af95701-7718258d328501fc6c37ee36"
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_sort_lastModified",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "798",
+          "etag": "W/\"31e-ujCfYteX44+Nlg/MS8ai1VPKaQk\"",
+          "x-request-id": "Root=1-6af95701-3ee8add713d049842f839767",
+          "link": "<https://huggingface.co/api/models?author=MigoXV&limit=2&redacted=true>; rel=\"next\""
+        },
+        "body": [
+          {
+            "_id": "6af956f7b216382e74280255",
+            "id": "MigoXV/hf-audit-5fda50a89912457d",
+            "lastModified": "2026-11-15T06:53:48.000Z",
+            "likes": 0,
+            "private": false,
+            "downloads": 0,
+            "tags": [
+              "region:us"
+            ],
+            "createdAt": "2026-11-15T06:53:43.000Z",
+            "modelId": "MigoXV/hf-audit-5fda50a89912457d"
+          },
+          {
+            "_id": "6af298ea513354d179775e62",
+            "id": "MigoXV/AgenticASR-Refiner-Q8_0",
+            "lastModified": "2026-11-10T04:09:15.000Z",
+            "likes": 0,
+            "private": false,
+            "downloads": 38,
+            "tags": [
+              "gguf",
+              "llama.cpp",
+              "asr-correction",
+              "text-refinement",
+              "ascend",
+              "text-generation",
+              "zh",
+              "base_model:Andrew0425/AgenticASR-Refiner",
+              "base_model:quantized:Andrew0425/AgenticASR-Refiner",
+              "license:apache-2.0",
+              "endpoints_compatible",
+              "region:us",
+              "conversational"
+            ],
+            "pipeline_tag": "text-generation",
+            "createdAt": "2026-11-10T04:09:14.000Z",
+            "modelId": "MigoXV/AgenticASR-Refiner-Q8_0"
+          }
+        ]
+      },
+      "duration_ms": 262,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models",
+          "query": "author=MigoXV&sort=lastModified&direction=-1&limit=2",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "798",
+            "etag": "W/\"31e-ujCfYteX44+Nlg/MS8ai1VPKaQk\"",
+            "x-request-id": "Root=1-6af95701-3ee8add713d049842f839767",
+            "link": "<https://huggingface.co/api/models?author=MigoXV&limit=2&redacted=true>; rel=\"next\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing_file",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "15",
+          "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+          "x-request-id": "Root=1-6af95701-10188d3d349094d2005977cc",
+          "x-error-code": "EntryNotFound"
+        },
+        "body": {
+          "bytes": 15,
+          "sha256": "f36668ddf22403a332f978057d527cf285b01468bc3431b04094a7bafa6aba59",
+          "text": "Entry not found"
+        }
+      },
+      "duration_ms": 261,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/missing.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "15",
+            "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+            "x-request-id": "Root=1-6af95701-10188d3d349094d2005977cc",
+            "x-error-code": "EntryNotFound"
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing_revision",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "32",
+          "etag": "W/\"20-yW9vxCMxkCdoU9VX87MHRWyFqKM\"",
+          "x-request-id": "Root=1-6af95702-1787a2df337b92013aa61ddd",
+          "x-error-code": "RevisionNotFound"
+        },
+        "body": {
+          "bytes": 32,
+          "sha256": "0307fe2f2cf9cd7852d4cf47045cfaf94943b93c7dd15b01e5dd83d6ef32f9c8",
+          "text": "Invalid rev id: no-such-revision"
+        }
+      },
+      "duration_ms": 265,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/no-such-revision/fixture.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "32",
+            "etag": "W/\"20-yW9vxCMxkCdoU9VX87MHRWyFqKM\"",
+            "x-request-id": "Root=1-6af95702-1787a2df337b92013aa61ddd",
+            "x-error-code": "RevisionNotFound"
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing_repository",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "20",
+          "etag": "W/\"14-ZYI5tVOD2gG7mWSpjynndpu9W6Y\"",
+          "x-request-id": "Root=1-6af95702-0f6366bf6779f08f110f9e36",
+          "x-error-code": "RepoNotFound"
+        },
+        "body": {
+          "bytes": 20,
+          "sha256": "ac7fa455a233c063ae3f559494c4932f97e5f6eeed71cd94eb7202bf03865679",
+          "text": "Repository not found"
+        }
+      },
+      "duration_ms": 257,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit-nonexistent/absent/resolve/main/file.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "20",
+            "etag": "W/\"14-ZYI5tVOD2gG7mWSpjynndpu9W6Y\"",
+            "x-request-id": "Root=1-6af95702-0f6366bf6779f08f110f9e36",
+            "x-error-code": "RepoNotFound"
+          }
+        }
+      ]
+    },
+    {
+      "name": "download_regular",
+      "ok": true,
+      "data": {
+        "bytes": 14,
+        "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+        "text": "main-original\n"
+      },
+      "duration_ms": 860,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "268",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22949342795106d13b80c56d20e771c88b76e88d83%22",
+            "x-request-id": "Root=1-6af95702-286543f23d66db110d991d09",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes",
+            "x-linked-size": "14",
+            "x-linked-etag": "\"949342795106d13b80c56d20e771c88b76e88d83\""
+          }
+        },
+        {
+          "method": "HEAD",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "14",
+            "etag": "\"949342795106d13b80c56d20e771c88b76e88d83\"",
+            "x-request-id": "Root=1-6af95702-73d5e1284e42798e5c6fb024",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "14",
+            "etag": "\"949342795106d13b80c56d20e771c88b76e88d83\"",
+            "x-request-id": "Root=1-6af95703-1fa076376c4900ae0f76a4a4",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "download_nested_unicode",
+      "ok": true,
+      "data": {
+        "bytes": 16,
+        "sha256": "1fc4d434153f96c4715c451bd899b551a376cc1bd7ab12e0d29be201209025b6",
+        "text": "兼容性样本\n"
+      },
+      "duration_ms": 830,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/nested/说明.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "308",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/nested%2F%E8%AF%B4%E6%98%8E.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Fmain%2Fnested%2F%E8%AF%B4%E6%98%8E.txt=&etag=%22e51b16124c226b15375caa9b128726994477c041%22",
+            "x-request-id": "Root=1-6af95703-399f3c50389c49dc66269146",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes",
+            "x-linked-size": "16",
+            "x-linked-etag": "\"e51b16124c226b15375caa9b128726994477c041\""
+          }
+        },
+        {
+          "method": "HEAD",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/nested/说明.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "16",
+            "etag": "\"e51b16124c226b15375caa9b128726994477c041\"",
+            "x-request-id": "Root=1-6af95703-603da641752ea3e50b0dd38c",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/nested/说明.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "16",
+            "etag": "\"e51b16124c226b15375caa9b128726994477c041\"",
+            "x-request-id": "Root=1-6af95704-61adf3f7422f77c76fa67f9d",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "download_lfs",
+      "ok": true,
+      "data": {
+        "bytes": 1024,
+        "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+        "text": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~��������������������������������������������������������������������������������������������������������������������������"
+      },
+      "duration_ms": 963,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/weights.bin",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "1183",
+            "location": "https://cdn-lfs-us-1.hf.co/repos/7b/8f/7b8f4ef961e0aba64f1b64fbe92b1d70170dad221983f6972966f14a0cc27b4b/785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9?redacted=true",
+            "x-request-id": "Root=1-6af95704-1c2643ee2c37150d54deda1b",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes",
+            "x-linked-size": "1024",
+            "x-linked-etag": "\"785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9\""
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/repos/7b/8f/7b8f4ef961e0aba64f1b64fbe92b1d70170dad221983f6972966f14a0cc27b4b/785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "application/octet-stream",
+            "content-length": "1024",
+            "accept-ranges": "bytes",
+            "etag": "\"b2ea9f7fcea831a4a63b213f41a8855b\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "range_lfs",
+      "ok": true,
+      "data": {
+        "status": 206,
+        "headers": {
+          "content-type": "application/octet-stream",
+          "content-length": "16",
+          "etag": "\"b2ea9f7fcea831a4a63b213f41a8855b\"",
+          "content-range": "bytes 0-15/1024"
+        },
+        "body": {
+          "bytes": 16,
+          "sha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "text": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f"
+        }
+      },
+      "duration_ms": 1186,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/weights.bin",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "1181",
+            "location": "https://cdn-lfs-us-1.hf.co/repos/7b/8f/7b8f4ef961e0aba64f1b64fbe92b1d70170dad221983f6972966f14a0cc27b4b/785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9?redacted=true",
+            "x-request-id": "Root=1-6af95705-0778e9c4268086ec0daf580a",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes",
+            "x-linked-size": "1024",
+            "x-linked-etag": "\"785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9\""
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/repos/7b/8f/7b8f4ef961e0aba64f1b64fbe92b1d70170dad221983f6972966f14a0cc27b4b/785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+          "query": "",
+          "status": 206,
+          "headers": {
+            "content-type": "application/octet-stream",
+            "content-length": "16",
+            "etag": "\"b2ea9f7fcea831a4a63b213f41a8855b\"",
+            "content-range": "bytes 0-15/1024"
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_branch_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 441,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/branch/audit-branch",
+          "query": "",
+          "body": "{}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "16",
+            "etag": "W/\"10-oV4hJxRVSENxc/wX8+mA4/Pe4tA\"",
+            "x-request-id": "Root=1-6af95706-5a094d897365b3eb4b2662fe"
+          }
+        }
+      ]
+    },
+    {
+      "name": "branch_from_commit_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 408,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/branch/audit-from-commit",
+          "query": "",
+          "body": "{\"startingPoint\":\"8b55e0e9c388a35a101063d2ad08162b464bff81\"}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "16",
+            "etag": "W/\"10-oV4hJxRVSENxc/wX8+mA4/Pe4tA\"",
+            "x-request-id": "Root=1-6af95706-343d21fd594da4a116744784"
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_tag_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 425,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/tag/main",
+          "query": "",
+          "body": "{\"tag\":\"audit-v1\",\"message\":\"compatibility test\"}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "2",
+            "etag": "W/\"2-vyGp6PvFo4RvsFtPoIWeCReyIC8\"",
+            "x-request-id": "Root=1-6af95707-443f7f1941a6cedd2a35e809"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tag_info",
+      "ok": true,
+      "data": {
+        "id": "MigoXV/hf-audit-5fda50a89912457d",
+        "sha": "fa440edcaec43d558f74407289fe4e384418a730",
+        "private": false,
+        "gated": false,
+        "siblings": [
+          {
+            "rfilename": ".gitattributes",
+            "size": 1519,
+            "blob_id": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+            "lfs": null
+          },
+          {
+            "rfilename": "fixture.txt",
+            "size": 14,
+            "blob_id": "949342795106d13b80c56d20e771c88b76e88d83",
+            "lfs": null
+          },
+          {
+            "rfilename": "nested/说明.txt",
+            "size": 16,
+            "blob_id": "e51b16124c226b15375caa9b128726994477c041",
+            "lfs": null
+          },
+          {
+            "rfilename": "weights.bin",
+            "size": 1024,
+            "blob_id": "b9982934fe384deba04d1162a3aa71e0af353d55",
+            "lfs": {
+              "size": 1024,
+              "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+              "pointer_size": 129
+            }
+          }
+        ],
+        "last_modified": "2026-11-15 06:53:48+00:00"
+      },
+      "duration_ms": 285,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/revision/audit-v1",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "899",
+            "etag": "W/\"383-v+yuDRKoif+VbhthXuAzpylzu0U\"",
+            "x-request-id": "Root=1-6af95707-621b3a082fb50f7e651d01cc"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tag_download",
+      "ok": true,
+      "data": {
+        "bytes": 14,
+        "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+        "text": "main-original\n"
+      },
+      "duration_ms": 549,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/audit-v1/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "272",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Faudit-v1%2Ffixture.txt=&etag=%22949342795106d13b80c56d20e771c88b76e88d83%22",
+            "x-request-id": "Root=1-6af95708-53a407b94ef8b36f31b6df65",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes",
+            "x-linked-size": "14",
+            "x-linked-etag": "\"949342795106d13b80c56d20e771c88b76e88d83\""
+          }
+        },
+        {
+          "method": "HEAD",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "14",
+            "etag": "\"949342795106d13b80c56d20e771c88b76e88d83\"",
+            "x-request-id": "Root=1-6af95708-3a5be054098600c254e1bbac",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "branch_overwrite",
+      "ok": true,
+      "data": "https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d/commit/305a6e13b4a0e07ac7ae0fd32f659019c251af9a",
+      "duration_ms": 985,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/preupload/audit-branch",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"fixture.txt\",\"sample\":\"YnJhbmNoLXVwZGF0ZWQK\",\"size\":15}]}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "182",
+            "etag": "W/\"b6-9O2qlodL+nxdnXj7cDbWZs//3gY\"",
+            "x-request-id": "Root=1-6af95708-5e21eb3b2dded39b7e20f76e"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/audit-branch",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload fixture.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"YnJhbmNoLXVwZGF0ZWQK\", \"path\": \"fixture.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "205",
+            "etag": "W/\"cd-VocA+E4/y+EsDcd50FuW6ZGDCxM\"",
+            "x-request-id": "Root=1-6af95708-45c98c862d785c59002cf5b3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "main_head_after_branch",
+      "ok": true,
+      "data": {
+        "status": 307,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "268",
+          "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22949342795106d13b80c56d20e771c88b76e88d83%22",
+          "x-request-id": "Root=1-6af95709-362754ce00cbd8fa7747a79e",
+          "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+          "accept-ranges": "bytes",
+          "x-linked-size": "14",
+          "x-linked-etag": "\"949342795106d13b80c56d20e771c88b76e88d83\""
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      },
+      "duration_ms": 284,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "268",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22949342795106d13b80c56d20e771c88b76e88d83%22",
+            "x-request-id": "Root=1-6af95709-362754ce00cbd8fa7747a79e",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes",
+            "x-linked-size": "14",
+            "x-linked-etag": "\"949342795106d13b80c56d20e771c88b76e88d83\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "branch_head_after_branch",
+      "ok": true,
+      "data": {
+        "status": 307,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "276",
+          "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/305a6e13b4a0e07ac7ae0fd32f659019c251af9a/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Faudit-branch%2Ffixture.txt=&etag=%221d61267c66b17c6896ed6e09dd989efe397a33d0%22",
+          "x-request-id": "Root=1-6af95709-506d0f556d53e53f70a6a5b6",
+          "x-repo-commit": "305a6e13b4a0e07ac7ae0fd32f659019c251af9a",
+          "accept-ranges": "bytes",
+          "x-linked-size": "15",
+          "x-linked-etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\""
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      },
+      "duration_ms": 264,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/audit-branch/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "276",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/305a6e13b4a0e07ac7ae0fd32f659019c251af9a/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Faudit-branch%2Ffixture.txt=&etag=%221d61267c66b17c6896ed6e09dd989efe397a33d0%22",
+            "x-request-id": "Root=1-6af95709-506d0f556d53e53f70a6a5b6",
+            "x-repo-commit": "305a6e13b4a0e07ac7ae0fd32f659019c251af9a",
+            "accept-ranges": "bytes",
+            "x-linked-size": "15",
+            "x-linked-etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "main_raw_after_branch",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "14",
+          "etag": "\"949342795106d13b80c56d20e771c88b76e88d83\"",
+          "x-request-id": "Root=1-6af95703-1fa076376c4900ae0f76a4a4",
+          "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+          "accept-ranges": "bytes"
+        },
+        "body": {
+          "bytes": 14,
+          "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+          "text": "main-original\n"
+        }
+      },
+      "duration_ms": 475,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "268",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22949342795106d13b80c56d20e771c88b76e88d83%22",
+            "x-request-id": "Root=1-6af9570a-3face034242d82290c50d32b",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes",
+            "x-linked-size": "14",
+            "x-linked-etag": "\"949342795106d13b80c56d20e771c88b76e88d83\""
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "14",
+            "etag": "\"949342795106d13b80c56d20e771c88b76e88d83\"",
+            "x-request-id": "Root=1-6af95703-1fa076376c4900ae0f76a4a4",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "branch_raw_after_branch",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "15",
+          "etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\"",
+          "x-request-id": "Root=1-6af9570a-603a9b910674678c5b2adb61",
+          "x-repo-commit": "305a6e13b4a0e07ac7ae0fd32f659019c251af9a",
+          "accept-ranges": "bytes"
+        },
+        "body": {
+          "bytes": 15,
+          "sha256": "dc934951606599a922d40131b5a6923dad7076edaf2aa5400f0a56a3c59b29e0",
+          "text": "branch-updated\n"
+        }
+      },
+      "duration_ms": 549,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/audit-branch/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "276",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/305a6e13b4a0e07ac7ae0fd32f659019c251af9a/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Faudit-branch%2Ffixture.txt=&etag=%221d61267c66b17c6896ed6e09dd989efe397a33d0%22",
+            "x-request-id": "Root=1-6af9570a-171d319d3ab6648f1b00bf8b",
+            "x-repo-commit": "305a6e13b4a0e07ac7ae0fd32f659019c251af9a",
+            "accept-ranges": "bytes",
+            "x-linked-size": "15",
+            "x-linked-etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\""
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/305a6e13b4a0e07ac7ae0fd32f659019c251af9a/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "15",
+            "etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\"",
+            "x-request-id": "Root=1-6af9570a-603a9b910674678c5b2adb61",
+            "x-repo-commit": "305a6e13b4a0e07ac7ae0fd32f659019c251af9a",
+            "accept-ranges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "shared_cache_main",
+      "ok": true,
+      "data": {
+        "bytes": 14,
+        "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+        "text": "main-original\n"
+      },
+      "duration_ms": 693,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "268",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22949342795106d13b80c56d20e771c88b76e88d83%22",
+            "x-request-id": "Root=1-6af9570b-0b62a0ca0b0d667d0b9b3ebe",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes",
+            "x-linked-size": "14",
+            "x-linked-etag": "\"949342795106d13b80c56d20e771c88b76e88d83\""
+          }
+        },
+        {
+          "method": "HEAD",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "14",
+            "etag": "\"949342795106d13b80c56d20e771c88b76e88d83\"",
+            "x-request-id": "Root=1-6af95702-73d5e1284e42798e5c6fb024",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/fa440edcaec43d558f74407289fe4e384418a730/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "14",
+            "etag": "\"949342795106d13b80c56d20e771c88b76e88d83\"",
+            "x-request-id": "Root=1-6af95703-1fa076376c4900ae0f76a4a4",
+            "x-repo-commit": "fa440edcaec43d558f74407289fe4e384418a730",
+            "accept-ranges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "shared_cache_branch",
+      "ok": true,
+      "data": {
+        "bytes": 15,
+        "sha256": "dc934951606599a922d40131b5a6923dad7076edaf2aa5400f0a56a3c59b29e0",
+        "text": "branch-updated\n"
+      },
+      "duration_ms": 768,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/audit-branch/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "276",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/305a6e13b4a0e07ac7ae0fd32f659019c251af9a/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Faudit-branch%2Ffixture.txt=&etag=%221d61267c66b17c6896ed6e09dd989efe397a33d0%22",
+            "x-request-id": "Root=1-6af9570b-799d1df24e735e04537ca2dd",
+            "x-repo-commit": "305a6e13b4a0e07ac7ae0fd32f659019c251af9a",
+            "accept-ranges": "bytes",
+            "x-linked-size": "15",
+            "x-linked-etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\""
+          }
+        },
+        {
+          "method": "HEAD",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/305a6e13b4a0e07ac7ae0fd32f659019c251af9a/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "15",
+            "etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\"",
+            "x-request-id": "Root=1-6af9570c-216bce653ee403eb75d172bc",
+            "x-repo-commit": "305a6e13b4a0e07ac7ae0fd32f659019c251af9a",
+            "accept-ranges": "bytes"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/305a6e13b4a0e07ac7ae0fd32f659019c251af9a/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "15",
+            "etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\"",
+            "x-request-id": "Root=1-6af9570a-603a9b910674678c5b2adb61",
+            "x-repo-commit": "305a6e13b4a0e07ac7ae0fd32f659019c251af9a",
+            "accept-ranges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "main_upload_branch_bytes",
+      "ok": true,
+      "data": "https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d/commit/da9de5b6bcd7a6a754127ad56b6d1490d756833b",
+      "duration_ms": 1153,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"fixture.txt\",\"sample\":\"YnJhbmNoLXVwZGF0ZWQK\",\"size\":15}]}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "182",
+            "etag": "W/\"b6-9O2qlodL+nxdnXj7cDbWZs//3gY\"",
+            "x-request-id": "Root=1-6af9570c-169c4d460840388f3010590a"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload fixture.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"YnJhbmNoLXVwZGF0ZWQK\", \"path\": \"fixture.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "205",
+            "etag": "W/\"cd-fLiETbItlBok9qFBg18Hs6sSXmc\"",
+            "x-request-id": "Root=1-6af9570d-32352cd21a46f77a74a2a67c"
+          }
+        }
+      ]
+    },
+    {
+      "name": "main_after_upload_branch_bytes",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "15",
+          "etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\"",
+          "x-request-id": "Root=1-6af9570e-20f261df72946af1117b8e6e",
+          "x-repo-commit": "da9de5b6bcd7a6a754127ad56b6d1490d756833b",
+          "accept-ranges": "bytes"
+        },
+        "body": {
+          "bytes": 15,
+          "sha256": "dc934951606599a922d40131b5a6923dad7076edaf2aa5400f0a56a3c59b29e0",
+          "text": "branch-updated\n"
+        }
+      },
+      "duration_ms": 556,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "268",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/da9de5b6bcd7a6a754127ad56b6d1490d756833b/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2Fmain%2Ffixture.txt=&etag=%221d61267c66b17c6896ed6e09dd989efe397a33d0%22",
+            "x-request-id": "Root=1-6af9570d-4af062bc121758215f4dd7a1",
+            "x-repo-commit": "da9de5b6bcd7a6a754127ad56b6d1490d756833b",
+            "accept-ranges": "bytes",
+            "x-linked-size": "15",
+            "x-linked-etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\""
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/da9de5b6bcd7a6a754127ad56b6d1490d756833b/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "15",
+            "etag": "\"1d61267c66b17c6896ed6e09dd989efe397a33d0\"",
+            "x-request-id": "Root=1-6af9570e-20f261df72946af1117b8e6e",
+            "x-repo-commit": "da9de5b6bcd7a6a754127ad56b6d1490d756833b",
+            "accept-ranges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "old_commit_head",
+      "ok": true,
+      "data": {
+        "status": 307,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "304",
+          "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/8b55e0e9c388a35a101063d2ad08162b464bff81/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2F8b55e0e9c388a35a101063d2ad08162b464bff81%2Ffixture.txt=&etag=%22949342795106d13b80c56d20e771c88b76e88d83%22",
+          "x-request-id": "Root=1-6af9570e-55840b2f38e30a65100857e8",
+          "x-repo-commit": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+          "accept-ranges": "bytes",
+          "x-linked-size": "14",
+          "x-linked-etag": "\"949342795106d13b80c56d20e771c88b76e88d83\""
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      },
+      "duration_ms": 258,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/8b55e0e9c388a35a101063d2ad08162b464bff81/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "304",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/8b55e0e9c388a35a101063d2ad08162b464bff81/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2F8b55e0e9c388a35a101063d2ad08162b464bff81%2Ffixture.txt=&etag=%22949342795106d13b80c56d20e771c88b76e88d83%22",
+            "x-request-id": "Root=1-6af9570e-55840b2f38e30a65100857e8",
+            "x-repo-commit": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+            "accept-ranges": "bytes",
+            "x-linked-size": "14",
+            "x-linked-etag": "\"949342795106d13b80c56d20e771c88b76e88d83\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "old_commit_download",
+      "ok": true,
+      "data": {
+        "bytes": 14,
+        "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+        "text": "main-original\n"
+      },
+      "duration_ms": 860,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/8b55e0e9c388a35a101063d2ad08162b464bff81/fixture.txt",
+          "query": "",
+          "status": 307,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "304",
+            "location": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/8b55e0e9c388a35a101063d2ad08162b464bff81/fixture.txt?%2FMigoXV%2Fhf-audit-5fda50a89912457d%2Fresolve%2F8b55e0e9c388a35a101063d2ad08162b464bff81%2Ffixture.txt=&etag=%22949342795106d13b80c56d20e771c88b76e88d83%22",
+            "x-request-id": "Root=1-6af9570e-610b919d4e7b06b37de3ccaa",
+            "x-repo-commit": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+            "accept-ranges": "bytes",
+            "x-linked-size": "14",
+            "x-linked-etag": "\"949342795106d13b80c56d20e771c88b76e88d83\""
+          }
+        },
+        {
+          "method": "HEAD",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/8b55e0e9c388a35a101063d2ad08162b464bff81/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "14",
+            "etag": "\"949342795106d13b80c56d20e771c88b76e88d83\"",
+            "x-request-id": "Root=1-6af9570e-0ced0f580688d3ba150bf0ba",
+            "x-repo-commit": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+            "accept-ranges": "bytes"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/resolve-cache/models/MigoXV/hf-audit-5fda50a89912457d/8b55e0e9c388a35a101063d2ad08162b464bff81/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "14",
+            "etag": "\"949342795106d13b80c56d20e771c88b76e88d83\"",
+            "x-request-id": "Root=1-6af9570f-3e9bbb6a077ae6ca3fb69249",
+            "x-repo-commit": "8b55e0e9c388a35a101063d2ad08162b464bff81",
+            "accept-ranges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "parent_commit_stale",
+      "ok": false,
+      "error_type": "HfHubHTTPError",
+      "error": "Client error '412 Precondition Failed' for url 'https://huggingface.co/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/main' (Request ID: Root=1-6af9570f-155bc8d17c1c63e04d7dcaad)\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/412\n\nThe branch was updated since you opened this page. Please refresh and try again.",
+      "duration_ms": 891,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"stale-parent.txt\",\"sample\":\"c3RhbGUgcGFyZW50IHRlc3QK\",\"size\":18}]}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "138",
+            "etag": "W/\"8a-m/4bsKw4W/RtNdn2xuqOq3KCduc\"",
+            "x-request-id": "Root=1-6af9570f-2e9a49385e2290643a083dbb"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload stale-parent.txt with huggingface_hub\", \"description\": \"\", \"parentCommit\": \"8b55e0e9c388a35a101063d2ad08162b464bff81\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"c3RhbGUgcGFyZW50IHRlc3QK\", \"path\": \"stale-parent.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 412,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "92",
+            "etag": "W/\"5c-HDr7wepIt2ihSG5KT9Z+SYZJfSM\"",
+            "x-request-id": "Root=1-6af9570f-155bc8d17c1c63e04d7dcaad"
+          }
+        }
+      ]
+    },
+    {
+      "name": "stale_parent_file",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "15",
+          "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+          "x-request-id": "Root=1-6af95710-134bb6654d754dfd28300040",
+          "x-error-code": "EntryNotFound"
+        },
+        "body": {
+          "bytes": 15,
+          "sha256": "f36668ddf22403a332f978057d527cf285b01468bc3431b04094a7bafa6aba59",
+          "text": "Entry not found"
+        }
+      },
+      "duration_ms": 261,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/stale-parent.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "15",
+            "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+            "x-request-id": "Root=1-6af95710-134bb6654d754dfd28300040",
+            "x-error-code": "EntryNotFound"
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_pr",
+      "ok": true,
+      "data": "https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d/commit/2ee02a651d56ff0c4ed359e5e1662a2f8211bbf9",
+      "duration_ms": 1121,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/preupload/main",
+          "query": "create_pr=1",
+          "body": "{\"files\":[{\"path\":\"pr-only.txt\",\"sample\":\"cHVsbCByZXF1ZXN0IHRlc3QK\",\"size\":18}]}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "133",
+            "etag": "W/\"85-nx4TdcqLX0qSLFVqtUv9Ek+6SSs\"",
+            "x-request-id": "Root=1-6af95710-68c53a2215294f922e38e66b"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/main",
+          "query": "create_pr=1",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload pr-only.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"cHVsbCByZXF1ZXN0IHRlc3QK\", \"path\": \"pr-only.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "294",
+            "etag": "W/\"126-H7u+UxnYrH9Ufd8AIWs9qFnO9Bs\"",
+            "x-request-id": "Root=1-6af95710-12dc34463a0769a53a4de47f"
+          }
+        }
+      ]
+    },
+    {
+      "name": "main_after_pr",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "15",
+          "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+          "x-request-id": "Root=1-6af95711-774674c176f564df7b58810b",
+          "x-error-code": "EntryNotFound"
+        },
+        "body": {
+          "bytes": 15,
+          "sha256": "f36668ddf22403a332f978057d527cf285b01468bc3431b04094a7bafa6aba59",
+          "text": "Entry not found"
+        }
+      },
+      "duration_ms": 265,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/pr-only.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "15",
+            "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+            "x-request-id": "Root=1-6af95711-774674c176f564df7b58810b",
+            "x-error-code": "EntryNotFound"
+          }
+        }
+      ]
+    },
+    {
+      "name": "settings_private_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 410,
+      "trace": [
+        {
+          "method": "PUT",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/settings",
+          "query": "",
+          "body": "{\"visibility\":\"private\"}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "24",
+            "etag": "W/\"18-tStH6zZVmvXyKfBV2m/VkoafMnQ\"",
+            "x-request-id": "Root=1-6af95712-2f1d79eb07dd9e8761e43155"
+          }
+        }
+      ]
+    },
+    {
+      "name": "private_after_sdk",
+      "ok": true,
+      "data": {
+        "id": "MigoXV/hf-audit-5fda50a89912457d",
+        "sha": "da9de5b6bcd7a6a754127ad56b6d1490d756833b",
+        "private": true,
+        "gated": false,
+        "siblings": [
+          {
+            "rfilename": ".gitattributes",
+            "size": 1519,
+            "blob_id": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+            "lfs": null
+          },
+          {
+            "rfilename": "fixture.txt",
+            "size": 15,
+            "blob_id": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "lfs": null
+          },
+          {
+            "rfilename": "nested/说明.txt",
+            "size": 16,
+            "blob_id": "e51b16124c226b15375caa9b128726994477c041",
+            "lfs": null
+          },
+          {
+            "rfilename": "weights.bin",
+            "size": 1024,
+            "blob_id": "b9982934fe384deba04d1162a3aa71e0af353d55",
+            "lfs": {
+              "size": 1024,
+              "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+              "pointer_size": 129
+            }
+          }
+        ],
+        "last_modified": "2026-11-15 06:54:05+00:00"
+      },
+      "duration_ms": 394,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "898",
+            "etag": "W/\"382-dKJTh61SsO75LbJAqSXL967aHuw\"",
+            "x-request-id": "Root=1-6af95712-113aaf4629eb9ec40a98f181"
+          }
+        }
+      ]
+    },
+    {
+      "name": "private_anonymous",
+      "ok": true,
+      "data": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "41",
+          "etag": "W/\"29-dEMcHWfJi78ZR1aqzb1ELAhp3Us\"",
+          "x-request-id": "Root=1-6af95712-3d4e831e118d492d6ebc797e"
+        },
+        "body": {
+          "error": "Invalid username or password."
+        }
+      },
+      "duration_ms": 258,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d",
+          "query": "",
+          "status": 401,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "41",
+            "etag": "W/\"29-dEMcHWfJi78ZR1aqzb1ELAhp3Us\"",
+            "x-request-id": "Root=1-6af95712-3d4e831e118d492d6ebc797e"
+          }
+        }
+      ]
+    },
+    {
+      "name": "settings_restore_public",
+      "ok": true,
+      "data": null,
+      "duration_ms": 469,
+      "trace": [
+        {
+          "method": "PUT",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/settings",
+          "query": "",
+          "body": "{\"visibility\":\"public\"}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "23",
+            "etag": "W/\"17-U90j//gdQbTuVaRT66hRUHb7q1c\"",
+            "x-request-id": "Root=1-6af95713-4d07570e6a41ddc51ca7b271"
+          }
+        }
+      ]
+    },
+    {
+      "name": "gated_manual_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 366,
+      "trace": [
+        {
+          "method": "PUT",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/settings",
+          "query": "",
+          "body": "{\"gated\":\"manual\"}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "18",
+            "etag": "W/\"12-6OWePCoMZ52YT3e0zGzn4m7R8zE\"",
+            "x-request-id": "Root=1-6af95713-777e582a0ddef2412638c031"
+          }
+        }
+      ]
+    },
+    {
+      "name": "gated_after_sdk",
+      "ok": true,
+      "data": {
+        "id": "MigoXV/hf-audit-5fda50a89912457d",
+        "sha": "da9de5b6bcd7a6a754127ad56b6d1490d756833b",
+        "private": false,
+        "gated": "manual",
+        "siblings": [
+          {
+            "rfilename": ".gitattributes",
+            "size": 1519,
+            "blob_id": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+            "lfs": null
+          },
+          {
+            "rfilename": "fixture.txt",
+            "size": 15,
+            "blob_id": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "lfs": null
+          },
+          {
+            "rfilename": "nested/说明.txt",
+            "size": 16,
+            "blob_id": "e51b16124c226b15375caa9b128726994477c041",
+            "lfs": null
+          },
+          {
+            "rfilename": "weights.bin",
+            "size": 1024,
+            "blob_id": "b9982934fe384deba04d1162a3aa71e0af353d55",
+            "lfs": {
+              "size": 1024,
+              "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+              "pointer_size": 129
+            }
+          }
+        ],
+        "last_modified": "2026-11-15 06:54:05+00:00"
+      },
+      "duration_ms": 267,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "902",
+            "etag": "W/\"386-YpnQyl6IK7AA7SvhrXXVqNRvrHg\"",
+            "x-request-id": "Root=1-6af95714-04f5d7f611ee21fa505eef01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "gated_disable_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 334,
+      "trace": [
+        {
+          "method": "PUT",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/settings",
+          "query": "",
+          "body": "{\"gated\":false}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "15",
+            "etag": "W/\"f-UzEc9u/AhX+RvKdnr9/ZAoCXW4A\"",
+            "x-request-id": "Root=1-6af95714-7381e53829480f2700738436"
+          }
+        }
+      ]
+    },
+    {
+      "name": "commit_invalid_second_operation",
+      "ok": true,
+      "data": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "93",
+          "etag": "W/\"5d-LVmJjy2flgoaWDcGsng6crDCc6c\"",
+          "x-request-id": "Root=1-6af95714-1d9d79190dc993a8708bbaac"
+        },
+        "body": {
+          "error": "✖ Invalid option: expected one of \"utf-8\"|\"base64\"\n  → at value.encoding"
+        }
+      },
+      "duration_ms": 299,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"atomic failure check\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"atomic-leak.txt\", \"content\": \"bXVzdCBub3Qgc3Vydml2ZSBmYWlsZWQgY29tbWl0Cg==\", \"encoding\": \"base64\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"invalid.txt\", \"content\": \"x\", \"encoding\": \"unsupported\"}}",
+          "status": 400,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "93",
+            "etag": "W/\"5d-LVmJjy2flgoaWDcGsng6crDCc6c\"",
+            "x-request-id": "Root=1-6af95714-1d9d79190dc993a8708bbaac"
+          }
+        }
+      ]
+    },
+    {
+      "name": "after_failed_commit_read",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "15",
+          "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+          "x-request-id": "Root=1-6af95714-480158c07b4fb51d4cb927b9",
+          "x-error-code": "EntryNotFound"
+        },
+        "body": {
+          "bytes": 15,
+          "sha256": "f36668ddf22403a332f978057d527cf285b01468bc3431b04094a7bafa6aba59",
+          "text": "Entry not found"
+        }
+      },
+      "duration_ms": 260,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/atomic-leak.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "15",
+            "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+            "x-request-id": "Root=1-6af95714-480158c07b4fb51d4cb927b9",
+            "x-error-code": "EntryNotFound"
+          }
+        }
+      ]
+    },
+    {
+      "name": "next_successful_commit",
+      "ok": true,
+      "data": "https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d/commit/0c794523fe6b92578ec0c70d7c5a6952c7efccdc",
+      "duration_ms": 860,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"after-failure.txt\",\"sample\":\"bmV4dCB2YWxpZCBjb21taXQK\",\"size\":18}]}",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "139",
+            "etag": "W/\"8b-UEyntr08nDHj8GfWoARFj0XbdUI\"",
+            "x-request-id": "Root=1-6af95715-235a74327a5aa13820ea624f"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload after-failure.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"bmV4dCB2YWxpZCBjb21taXQK\", \"path\": \"after-failure.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "205",
+            "etag": "W/\"cd-HZfZSJA02GKybxXLRXQzaFjWICI\"",
+            "x-request-id": "Root=1-6af95715-599f62ed5318577c339fe93f"
+          }
+        }
+      ]
+    },
+    {
+      "name": "after_next_commit_read",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "15",
+          "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+          "x-request-id": "Root=1-6af95716-0bff44b77006d04a0b6e9bde",
+          "x-error-code": "EntryNotFound"
+        },
+        "body": {
+          "bytes": 15,
+          "sha256": "f36668ddf22403a332f978057d527cf285b01468bc3431b04094a7bafa6aba59",
+          "text": "Entry not found"
+        }
+      },
+      "duration_ms": 297,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/atomic-leak.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "15",
+            "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+            "x-request-id": "Root=1-6af95716-0bff44b77006d04a0b6e9bde",
+            "x-error-code": "EntryNotFound"
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete_file_sdk",
+      "ok": true,
+      "data": "https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d/commit/b8d222edc9c2287d859dadabc592b090d9d78f40",
+      "duration_ms": 591,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Delete nested/\\u8bf4\\u660e.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"deletedFile\", \"value\": {\"path\": \"nested/\\u8bf4\\u660e.txt\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "205",
+            "etag": "W/\"cd-X8zJYANLX+HfWhdZocUHwt5JSuU\"",
+            "x-request-id": "Root=1-6af95716-49a0bbc51e7a53b065cbf2ac"
+          }
+        }
+      ]
+    },
+    {
+      "name": "deleted_file_sdk_download",
+      "ok": false,
+      "error_type": "RemoteEntryNotFoundError",
+      "error": "404 Client Error. (Request ID: Root=1-6af95717-6102429208ab16212b520164)\n\nEntry Not Found for url: https://huggingface.co/MigoXV/hf-audit-5fda50a89912457d/resolve/main/nested/%E8%AF%B4%E6%98%8E.txt.",
+      "duration_ms": 278,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/MigoXV/hf-audit-5fda50a89912457d/resolve/main/nested/说明.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "15",
+            "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+            "x-request-id": "Root=1-6af95717-6102429208ab16212b520164",
+            "x-repo-commit": "b8d222edc9c2287d859dadabc592b090d9d78f40",
+            "accept-ranges": "bytes",
+            "x-error-code": "EntryNotFound"
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete_branch_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 503,
+      "trace": [
+        {
+          "method": "DELETE",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/branch/audit-branch",
+          "query": "",
+          "body": "",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "16",
+            "etag": "W/\"10-oV4hJxRVSENxc/wX8+mA4/Pe4tA\"",
+            "x-request-id": "Root=1-6af95717-3f5f1db40c8a1d066a779273"
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete_tag_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 413,
+      "trace": [
+        {
+          "method": "DELETE",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d/tag/audit-v1",
+          "query": "",
+          "body": "",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "2",
+            "etag": "W/\"2-vyGp6PvFo4RvsFtPoIWeCReyIC8\"",
+            "x-request-id": "Root=1-6af95717-2eb4aaf078a868de6defc695"
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete_repo_cleanup",
+      "ok": true,
+      "data": null,
+      "duration_ms": 453,
+      "trace": [
+        {
+          "method": "DELETE",
+          "path": "/api/repos/delete",
+          "query": "",
+          "body": "{\"name\":\"hf-audit-5fda50a89912457d\",\"organization\":\"MigoXV\",\"type\":\"model\"}",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8",
+            "content-length": "2",
+            "etag": "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\"",
+            "x-request-id": "Root=1-6af95718-26b38f6b56787be51c28fe7b"
+          }
+        }
+      ]
+    },
+    {
+      "name": "verify_deleted",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "32",
+          "etag": "W/\"20-bITJowpdmeRi6flSV9yCp5Fkq5k\"",
+          "x-request-id": "Root=1-6af95718-6c682aa05c5b3ccd3368614a",
+          "x-error-code": "RepoNotFound"
+        },
+        "body": {
+          "error": "Repository not found"
+        }
+      },
+      "duration_ms": 297,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/MigoXV/hf-audit-5fda50a89912457d",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "content-length": "32",
+            "etag": "W/\"20-bITJowpdmeRi6flSV9yCp5Fkq5k\"",
+            "x-request-id": "Root=1-6af95718-6c682aa05c5b3ccd3368614a",
+            "x-error-code": "RepoNotFound"
+          }
+        }
+      ]
+    }
+  ]
+}
