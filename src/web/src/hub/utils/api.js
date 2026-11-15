@@ -1,6 +1,8 @@
-// src/web/src/hub/utils/api.js
+// src/kohaku-hub-ui/src/utils/api.js
 import axios from "axios";
 import { formatAuthHeader, getExternalTokens } from "./externalTokens";
+import { classifyError } from "./http-errors";
+
 const api = axios.create({
   timeout: 30000,
   withCredentials: true,
@@ -31,11 +33,87 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     // Don't auto-redirect on 401, let components handle it
-    // This allows visitors to browse public content without login
+    // This allows visitors to browse public content without login.
+    //
+    // Attach an HF-aligned classification (gated / forbidden /
+    // not-found / upstream-unavailable / cors / generic) onto the
+    // error so callers can `catch (err) { render(err.classification) }`
+    // without re-reading X-Error-Code + body every time. See
+    // `utils/http-errors.js` for the truth table.
+    try {
+      error.classification = classifyError(error);
+    } catch {
+      // Never let the interceptor itself throw — falling back to
+      // the raw error is always safer than masking the original.
+    }
     return Promise.reject(error);
   },
 );
+
 export default api;
+
+function getNextLinkFromHeader(linkHeader) {
+  if (!linkHeader) return null;
+  const match = linkHeader.match(/<([^>]+)>;\s*rel="next"/i);
+  return match ? match[1] : null;
+}
+
+function getQueryParamFromUrl(url, key) {
+  if (!url) return null;
+  try {
+    return new URL(url, "http://localhost").searchParams.get(key);
+  } catch {
+    return null;
+  }
+}
+
+function normalizeCommitListResponse(response) {
+  if (!Array.isArray(response.data)) {
+    return response;
+  }
+
+  const nextLink = getNextLinkFromHeader(response.headers?.link);
+  const nextCursor = getQueryParamFromUrl(nextLink, "after");
+
+  return {
+    ...response,
+    data: {
+      commits: response.data.map((commit) => ({
+        id: commit.id,
+        oid: commit.oid || commit.id,
+        title: commit.title || "",
+        message: commit.message || "",
+        date: commit.date || null,
+        author:
+          commit.author ||
+          commit.authors?.[0]?.user ||
+          commit.authors?.[0] ||
+          "unknown",
+        email: commit.email || commit.authors?.[0]?.email || "",
+        parents: commit.parents || [],
+      })),
+      hasMore: Boolean(nextCursor),
+      nextCursor,
+    },
+  };
+}
+
+function normalizeLikersResponse(response) {
+  if (!Array.isArray(response.data)) {
+    return response;
+  }
+
+  return {
+    ...response,
+    data: {
+      likers: response.data.map((user) => ({
+        username: user.user || user.username,
+        full_name: user.fullname || user.full_name || user.user || user.username,
+      })),
+      total: response.data.length,
+    },
+  };
+}
 
 /**
  * Auth API
@@ -50,11 +128,7 @@ export const authAPI = {
     const { invitation_token, ...userData } = data;
     // invitation_token must be passed as query parameter, not in body
     return api.post("/api/auth/register", userData, {
-      params: invitation_token
-        ? {
-            invitation_token,
-          }
-        : {},
+      params: invitation_token ? { invitation_token } : {},
     });
   },
   login: (data) => api.post("/api/auth/login", data),
@@ -63,23 +137,19 @@ export const authAPI = {
   createToken: (data) => api.post("/api/auth/tokens/create", data),
   listTokens: () => api.get("/api/auth/tokens"),
   revokeToken: (id) => api.delete(`/api/auth/tokens/${id}`),
+
   // External fallback tokens
   getAvailableSources: () => api.get("/api/fallback-sources/available"),
   listExternalTokens: (username) =>
     api.get(`/api/users/${username}/external-tokens`),
   addExternalToken: (username, url, token) =>
-    api.post(`/api/users/${username}/external-tokens`, {
-      url,
-      token,
-    }),
+    api.post(`/api/users/${username}/external-tokens`, { url, token }),
   deleteExternalToken: (username, url) =>
     api.delete(
       `/api/users/${username}/external-tokens/${encodeURIComponent(url)}`,
     ),
   bulkUpdateExternalTokens: (username, tokens) =>
-    api.put(`/api/users/${username}/external-tokens/bulk`, {
-      tokens,
-    }),
+    api.put(`/api/users/${username}/external-tokens/bulk`, { tokens }),
 };
 
 /**
@@ -95,15 +165,14 @@ export const repoAPI = {
    * @returns {Promise} - { url: string, repo_id: string }
    */
   create: (data) => api.post("/api/repos/create", data),
+
   /**
    * Delete a repository
    * @param {Object} data - { type: string, name: string, organization?: string }
    * @returns {Promise} - { message: string }
    */
-  delete: (data) =>
-    api.delete("/api/repos/delete", {
-      data,
-    }),
+  delete: (data) => api.delete("/api/repos/delete", { data }),
+
   /**
    * Get repository info
    * @param {string} type - Repository type (model/dataset/space)
@@ -113,16 +182,15 @@ export const repoAPI = {
    */
   getInfo: (type, namespace, name) =>
     api.get(`/api/${type}s/${namespace}/${name}`),
+
   /**
    * List repositories
    * @param {string} type - Repository type (model/dataset/space)
    * @param {Object} params - Query parameters { author?, limit? }
    * @returns {Promise} - Array of repositories
    */
-  listRepos: (type, params) =>
-    api.get(`/api/${type}s`, {
-      params,
-    }),
+  listRepos: (type, params) => api.get(`/api/${type}s`, { params }),
+
   /**
    * Get user overview with all repositories
    * @param {string} username - Username
@@ -131,12 +199,8 @@ export const repoAPI = {
    * @returns {Promise} - { models: [], datasets: [], spaces: [] }
    */
   getUserOverview: (username, sort = "recent", limit = 100) =>
-    api.get(`/api/users/${username}/repos`, {
-      params: {
-        limit,
-        sort,
-      },
-    }),
+    api.get(`/api/users/${username}/repos`, { params: { limit, sort } }),
+
   /**
    * List repository file tree
    * @param {string} type - Repository type
@@ -151,6 +215,147 @@ export const repoAPI = {
     api.get(`/api/${type}s/${namespace}/${name}/tree/${revision}${path}`, {
       params,
     }),
+
+  /**
+   * List all repository file tree entries by following Link pagination
+   * @param {string} type - Repository type
+   * @param {string} namespace - Owner namespace
+   * @param {string} name - Repository name
+   * @param {string} revision - Branch name or commit hash
+   * @param {string} path - Path within repository (with leading /)
+   * @param {Object} params - Query parameters { recursive?, expand? }
+   * @returns {Promise<Array>} - Array of files and directories across all pages
+   */
+  listTreeAll: async (type, namespace, name, revision, path, params) => {
+    const entries = [];
+    let response = await repoAPI.listTree(
+      type,
+      namespace,
+      name,
+      revision,
+      path,
+      params,
+    );
+
+    entries.push(...(response.data || []));
+
+    let nextUrl = getNextLinkFromHeader(response.headers?.link);
+    while (nextUrl) {
+      response = await api.get(nextUrl);
+      entries.push(...(response.data || []));
+      nextUrl = getNextLinkFromHeader(response.headers?.link);
+    }
+
+    return entries;
+  },
+
+  /**
+   * Fetch a single page of the repository file tree without following
+   * the `Link: rel="next"` chain.
+   *
+   * The repo file list switched from "load every page upfront" to
+   * "paginated UI" so a directory with thousands of entries no longer
+   * makes the SPA stall on the initial request. Cursor-based paging
+   * mirrors the LakeFS-backed backend, which exposes an opaque
+   * `next_offset` only — random-page jumps are intentionally not
+   * supported (no `total` or `offset` semantics on the wire).
+   *
+   * @param {string} type - Repository type
+   * @param {string} namespace - Owner namespace
+   * @param {string} name - Repository name
+   * @param {string} revision - Branch name or commit hash
+   * @param {string} path - Path within repository (with leading /)
+   * @param {Object} params - { limit?, cursor?, recursive?, expand? }
+   * @returns {Promise<{ entries: Array, nextCursor: (string|null), hasMore: boolean }>}
+   */
+  listTreePage: async (type, namespace, name, revision, path, params = {}) => {
+    const { cursor, ...rest } = params;
+    const queryParams = { ...rest };
+    if (cursor) queryParams.cursor = cursor;
+    const response = await repoAPI.listTree(
+      type,
+      namespace,
+      name,
+      revision,
+      path,
+      queryParams,
+    );
+    const nextUrl = getNextLinkFromHeader(response.headers?.link);
+    const nextCursor = getQueryParamFromUrl(nextUrl, "cursor");
+    return {
+      entries: response.data || [],
+      nextCursor,
+      hasMore: Boolean(nextCursor),
+    };
+  },
+
+  /**
+   * Probe whether a single repo-relative path exists on a given
+   * revision. Used by the indexed-tar sibling-icon path: when the
+   * `.json` sidecar is not in the loaded page (because the listing is
+   * paginated and the sibling fell off the current page), we still
+   * want the icon to light up — but only when the file actually exists.
+   *
+   * Implemented as a HEAD against `/resolve/.../path`. The backend
+   * returns 200 when the file exists (and the user is allowed to read
+   * it, which on a private repo means the SPA session cookie is being
+   * forwarded — see fix #52 for the same-origin credentials pin).
+   * Anything else (404 / 403 / network) resolves to `false` so the
+   * caller can fall back to the bare `.tar` row.
+   *
+   * @param {string} type
+   * @param {string} namespace
+   * @param {string} name
+   * @param {string} revision
+   * @param {string} path - repo-relative path, no leading slash
+   * @returns {Promise<boolean>}
+   */
+  fileExists: async (type, namespace, name, revision, path) => {
+    if (!path) return false;
+    const encodedPath = path
+      .split("/")
+      .map((seg) => encodeURIComponent(seg))
+      .join("/");
+    const url = `/api/${type}s/${namespace}/${name}/resolve/${encodeURIComponent(
+      revision,
+    )}/${encodedPath}`;
+    try {
+      const response = await api.head(url);
+      return response.status >= 200 && response.status < 300;
+    } catch {
+      // 404 / 403 / network — treat as "does not exist". The caller's
+      // UX (sibling-icon) is the only consumer right now and benefits
+      // from a soft fallback rather than a thrown error.
+      return false;
+    }
+  },
+
+  /**
+   * Get repository metadata for specific paths
+   * @param {string} type - Repository type
+   * @param {string} namespace - Owner namespace
+   * @param {string} name - Repository name
+   * @param {string} revision - Branch name or commit hash
+   * @param {Array<string>} paths - Repository-relative paths
+   * @param {boolean} expand - Whether to request expanded metadata
+   * @returns {Promise} - Array of files and directories
+   */
+  getPathsInfo: (type, namespace, name, revision, paths, expand = false) => {
+    const formData = new URLSearchParams();
+    paths.forEach((path) => formData.append("paths", path));
+    formData.append("expand", expand ? "true" : "false");
+
+    return api.post(
+      `/api/${type}s/${namespace}/${name}/paths-info/${revision}`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+      },
+    );
+  },
+
   /**
    * Upload files to repository
    * @param {string} type - Repository type
@@ -170,6 +375,7 @@ export const repoAPI = {
     progressCallbacks,
   ) => {
     const { uploadLFSFile, calculateSHA256 } = await import("./lfs.js");
+
     const repoId = `${namespace}/${name}`;
     const totalFiles = data.files.length;
     let processedFiles = 0;
@@ -191,12 +397,14 @@ export const repoAPI = {
       if (onHashProgress) {
         onHashProgress(fileName, 0);
       }
+
       const sha256 = await calculateSHA256(fileItem.file, (progress) => {
         // Report incremental hashing progress for this file
         if (onHashProgress) {
           onHashProgress(fileName, progress);
         }
       });
+
       fileMetadata.push({
         path: fileItem.path,
         size: fileItem.file.size,
@@ -212,10 +420,9 @@ export const repoAPI = {
     // Call preupload API to determine upload mode for each file
     const preuploadResponse = await api.post(
       `/api/${type}s/${namespace}/${name}/preupload/${revision}`,
-      {
-        files: fileMetadata,
-      },
+      { files: fileMetadata },
     );
+
     const preuploadResults = preuploadResponse.data.files;
 
     // Create a map of path -> preupload result
@@ -243,6 +450,7 @@ export const repoAPI = {
       const path = fileItem.path;
       const metadata = fileMetadata[i];
       const preuploadResult = preuploadMap.get(path);
+
       if (!preuploadResult) {
         throw new Error(`No preupload result for ${path}`);
       }
@@ -257,9 +465,11 @@ export const repoAPI = {
 
       // Use uploadMode from backend to determine how to upload
       const uploadMode = preuploadResult.uploadMode;
+
       if (uploadMode === "lfs") {
         // LFS file: Upload to S3 through Git LFS
         console.log(`Uploading ${path} via LFS (${file.size} bytes)`);
+
         try {
           const lfsResult = await uploadLFSFile(
             repoId,
@@ -288,6 +498,7 @@ export const repoAPI = {
               algo: "sha256",
             },
           });
+
           processedFiles++;
         } catch (err) {
           console.error(`Failed to upload LFS file ${path}:`, err);
@@ -298,6 +509,7 @@ export const repoAPI = {
         console.log(
           `Uploading ${path} via standard commit (${file.size} bytes)`,
         );
+
         const reader = new FileReader();
         const content = await new Promise((resolve, reject) => {
           reader.onload = (e) => resolve(e.target.result);
@@ -307,6 +519,7 @@ export const repoAPI = {
 
         // Extract base64 content
         const base64Content = content.split(",")[1];
+
         ndjsonLines.push({
           key: "file",
           value: {
@@ -315,6 +528,7 @@ export const repoAPI = {
             encoding: "base64",
           },
         });
+
         processedFiles++;
 
         // Report progress for regular files
@@ -329,6 +543,7 @@ export const repoAPI = {
 
     // Step 3: Create commit with all operations
     const ndjson = ndjsonLines.map((line) => JSON.stringify(line)).join("\n");
+
     return api.post(
       `/api/${type}s/${namespace}/${name}/commit/${revision}`,
       ndjson,
@@ -340,6 +555,7 @@ export const repoAPI = {
       },
     );
   },
+
   /**
    * Commit file changes to repository
    * @param {string} type - Repository type
@@ -367,6 +583,7 @@ export const repoAPI = {
       for (const file of data.files) {
         // Encode content as base64
         const base64Content = btoa(unescape(encodeURIComponent(file.content)));
+
         ndjsonLines.push({
           key: "file",
           value: {
@@ -392,6 +609,7 @@ export const repoAPI = {
 
     // Convert to NDJSON
     const ndjson = ndjsonLines.map((line) => JSON.stringify(line)).join("\n");
+
     return api.post(
       `/api/${type}s/${namespace}/${name}/commit/${revision}`,
       ndjson,
@@ -402,6 +620,7 @@ export const repoAPI = {
       },
     );
   },
+
   /**
    * List commits for a repository branch
    * @param {string} type - Repository type
@@ -412,9 +631,9 @@ export const repoAPI = {
    * @returns {Promise} - { commits: Array, hasMore: boolean, nextCursor: string }
    */
   listCommits: (type, namespace, name, branch, params) =>
-    api.get(`/api/${type}s/${namespace}/${name}/commits/${branch}`, {
-      params,
-    }),
+    api
+      .get(`/api/${type}s/${namespace}/${name}/commits/${branch}`, { params })
+      .then(normalizeCommitListResponse),
 };
 
 /**
@@ -427,12 +646,14 @@ export const orgAPI = {
    * @returns {Promise} - { success: boolean, name: string }
    */
   create: (data) => api.post("/org/create", data),
+
   /**
    * Get organization details
    * @param {string} name - Organization name
    * @returns {Promise} - { name, description, created_at }
    */
   get: (name) => api.get(`/org/${name}`),
+
   /**
    * Add member to organization
    * @param {string} name - Organization name
@@ -440,6 +661,7 @@ export const orgAPI = {
    * @returns {Promise} - { success: boolean, message: string }
    */
   addMember: (name, data) => api.post(`/org/${name}/members`, data),
+
   /**
    * Remove member from organization
    * @param {string} name - Organization name
@@ -448,6 +670,7 @@ export const orgAPI = {
    */
   removeMember: (name, username) =>
     api.delete(`/org/${name}/members/${username}`),
+
   /**
    * Update member role
    * @param {string} name - Organization name
@@ -457,12 +680,14 @@ export const orgAPI = {
    */
   updateMemberRole: (name, username, data) =>
     api.put(`/org/${name}/members/${username}`, data),
+
   /**
    * Get user's organizations
    * @param {string} username - Username
    * @returns {Promise} - { organizations: Array<{ name, description, role }> }
    */
   getUserOrgs: (username) => api.get(`/org/users/${username}/orgs`),
+
   /**
    * Update organization settings
    * @param {string} orgName - Organization name
@@ -471,6 +696,7 @@ export const orgAPI = {
    */
   updateSettings: (orgName, data) =>
     api.put(`/api/organizations/${orgName}/settings`, data),
+
   /**
    * List organization members
    * @param {string} orgName - Organization name
@@ -488,12 +714,14 @@ export const settingsAPI = {
    * @returns {Promise} - { type, name, fullname, email, emailVerified, orgs }
    */
   whoamiV2: () => api.get("/api/whoami-v2"),
+
   /**
    * Get user public profile
    * @param {string} username - Username
    * @returns {Promise} - { username, full_name, bio, website, social_media, created_at }
    */
   getUserProfile: (username) => api.get(`/api/users/${username}/profile`),
+
   /**
    * Update user settings
    * @param {string} username - Username
@@ -502,12 +730,14 @@ export const settingsAPI = {
    */
   updateUserSettings: (username, data) =>
     api.put(`/api/users/${username}/settings`, data),
+
   /**
    * Get organization public profile
    * @param {string} orgName - Organization name
    * @returns {Promise} - { name, description, bio, website, social_media, member_count, created_at }
    */
   getOrgProfile: (orgName) => api.get(`/api/organizations/${orgName}/profile`),
+
   /**
    * Upload user avatar
    * @param {string} username - Username
@@ -518,17 +748,17 @@ export const settingsAPI = {
     const formData = new FormData();
     formData.append("file", file);
     return api.post(`/api/users/${username}/avatar`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
+      headers: { "Content-Type": "multipart/form-data" },
     });
   },
+
   /**
    * Delete user avatar
    * @param {string} username - Username
    * @returns {Promise} - { success: boolean, message: string }
    */
   deleteUserAvatar: (username) => api.delete(`/api/users/${username}/avatar`),
+
   /**
    * Upload organization avatar
    * @param {string} orgName - Organization name
@@ -539,11 +769,10 @@ export const settingsAPI = {
     const formData = new FormData();
     formData.append("file", file);
     return api.post(`/api/organizations/${orgName}/avatar`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
+      headers: { "Content-Type": "multipart/form-data" },
     });
   },
+
   /**
    * Delete organization avatar
    * @param {string} orgName - Organization name
@@ -551,6 +780,7 @@ export const settingsAPI = {
    */
   deleteOrgAvatar: (orgName) =>
     api.delete(`/api/organizations/${orgName}/avatar`),
+
   /**
    * Update repository settings
    * @param {string} repoType - Repository type (model/dataset/space)
@@ -561,6 +791,7 @@ export const settingsAPI = {
    */
   updateRepoSettings: (repoType, namespace, name, data) =>
     api.put(`/api/${repoType}s/${namespace}/${name}/settings`, data),
+
   /**
    * Get repository LFS settings
    * @param {string} repoType - Repository type (model/dataset/space)
@@ -570,18 +801,21 @@ export const settingsAPI = {
    */
   getLfsSettings: (repoType, namespace, name) =>
     api.get(`/api/${repoType}s/${namespace}/${name}/settings/lfs`),
+
   /**
    * Move/rename repository
    * @param {Object} data - { fromRepo: string, toRepo: string, type: string }
    * @returns {Promise} - { success: boolean, url: string, message: string }
    */
   moveRepo: (data) => api.post("/api/repos/move", data),
+
   /**
    * Squash repository (clear all history)
    * @param {Object} data - { repo: string, type: string }
    * @returns {Promise} - { success: boolean, message: string }
    */
   squashRepo: (data) => api.post("/api/repos/squash", data),
+
   /**
    * Create branch
    * @param {string} repoType - Repository type
@@ -592,6 +826,7 @@ export const settingsAPI = {
    */
   createBranch: (repoType, namespace, name, data) =>
     api.post(`/api/${repoType}s/${namespace}/${name}/branch`, data),
+
   /**
    * Delete branch
    * @param {string} repoType - Repository type
@@ -602,6 +837,7 @@ export const settingsAPI = {
    */
   deleteBranch: (repoType, namespace, name, branch) =>
     api.delete(`/api/${repoType}s/${namespace}/${name}/branch/${branch}`),
+
   /**
    * Create tag
    * @param {string} repoType - Repository type
@@ -612,6 +848,7 @@ export const settingsAPI = {
    */
   createTag: (repoType, namespace, name, data) =>
     api.post(`/api/${repoType}s/${namespace}/${name}/tag`, data),
+
   /**
    * Delete tag
    * @param {string} repoType - Repository type
@@ -651,24 +888,28 @@ export const invitationAPI = {
    */
   create: (orgName, data) =>
     api.post(`/api/invitations/org/${orgName}/create`, data),
+
   /**
    * Get invitation details
    * @param {string} token - Invitation token
    * @returns {Promise} - { action, org_name, role, inviter_username, expires_at, is_expired, is_used }
    */
   get: (token) => api.get(`/api/invitations/${token}`),
+
   /**
    * Accept invitation
    * @param {string} token - Invitation token
    * @returns {Promise} - { success: boolean, message: string, org_name: string, role: string }
    */
   accept: (token) => api.post(`/api/invitations/${token}/accept`),
+
   /**
    * List organization invitations (admin only)
    * @param {string} orgName - Organization name
    * @returns {Promise} - { invitations: Array<{id, token, email, role, created_by, created_at, expires_at, used_at, is_pending}> }
    */
   list: (orgName) => api.get(`/api/invitations/org/${orgName}/list`),
+
   /**
    * Delete/cancel invitation (admin only)
    * @param {string} token - Invitation token
@@ -690,6 +931,7 @@ export const quotaAPI = {
    */
   getRepoQuota: (repoType, namespace, name) =>
     api.get(`/api/quota/repo/${repoType}/${namespace}/${name}`),
+
   /**
    * Set repository quota
    * @param {string} repoType - Repository type (model/dataset/space)
@@ -700,6 +942,7 @@ export const quotaAPI = {
    */
   setRepoQuota: (repoType, namespace, name, data) =>
     api.put(`/api/quota/repo/${repoType}/${namespace}/${name}`, data),
+
   /**
    * Recalculate repository storage usage
    * @param {string} repoType - Repository type (model/dataset/space)
@@ -709,6 +952,7 @@ export const quotaAPI = {
    */
   recalculateRepoStorage: (repoType, namespace, name) =>
     api.post(`/api/quota/repo/${repoType}/${namespace}/${name}/recalculate`),
+
   /**
    * Get detailed storage breakdown for all repos in a namespace
    * @param {string} namespace - Username or organization name
@@ -731,6 +975,7 @@ export const likesAPI = {
    */
   like: (repoType, namespace, name) =>
     api.post(`/api/${repoType}s/${namespace}/${name}/like`),
+
   /**
    * Unlike a repository
    * @param {string} repoType - Repository type (model/dataset/space)
@@ -740,6 +985,7 @@ export const likesAPI = {
    */
   unlike: (repoType, namespace, name) =>
     api.delete(`/api/${repoType}s/${namespace}/${name}/like`),
+
   /**
    * Check if current user has liked a repository
    * @param {string} repoType - Repository type (model/dataset/space)
@@ -749,6 +995,7 @@ export const likesAPI = {
    */
   checkLiked: (repoType, namespace, name) =>
     api.get(`/api/${repoType}s/${namespace}/${name}/like`),
+
   /**
    * Get list of users who liked a repository
    * @param {string} repoType - Repository type (model/dataset/space)
@@ -758,11 +1005,11 @@ export const likesAPI = {
    * @returns {Promise} - { likers: Array, total: number }
    */
   getLikers: (repoType, namespace, name, limit = 50) =>
-    api.get(`/api/${repoType}s/${namespace}/${name}/likers`, {
-      params: {
-        limit,
-      },
-    }),
+    api
+      .get(`/api/${repoType}s/${namespace}/${name}/likers`, {
+        params: { limit },
+      })
+      .then(normalizeLikersResponse),
 };
 
 /**
@@ -778,6 +1025,7 @@ export const statsAPI = {
    */
   getStats: (repoType, namespace, name) =>
     api.get(`/api/${repoType}s/${namespace}/${name}/stats`),
+
   /**
    * Get recent download statistics
    * @param {string} repoType - Repository type (model/dataset/space)
@@ -788,10 +1036,9 @@ export const statsAPI = {
    */
   getRecentStats: (repoType, namespace, name, days = 30) =>
     api.get(`/api/${repoType}s/${namespace}/${name}/stats/recent`, {
-      params: {
-        days,
-      },
+      params: { days },
     }),
+
   /**
    * Get trending repositories
    * @param {string} repoType - Repository type filter
@@ -800,11 +1047,5 @@ export const statsAPI = {
    * @returns {Promise} - { trending: Array, period: Object }
    */
   getTrending: (repoType = "model", days = 7, limit = 20) =>
-    api.get("/api/trending", {
-      params: {
-        repo_type: repoType,
-        days,
-        limit,
-      },
-    }),
+    api.get("/api/trending", { params: { repo_type: repoType, days, limit } }),
 };

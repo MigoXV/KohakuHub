@@ -1,0 +1,11 @@
+{
+  "name": "kohakuhub-workspace",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "build": "pnpm --dir src/web run build",
+    "lint": "pnpm --dir src/web run lint",
+    "test": "pnpm --dir src/web run test",
+    "dev": "pnpm --dir src/web run dev"
+  }
+}
