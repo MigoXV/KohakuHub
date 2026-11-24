@@ -36,7 +36,7 @@ export default view(function Page_register({
       },
       {
         min: 3,
-        message: "Username must be at least 3 characters",
+        message: "用户名至少需要 3 个字符",
         trigger: "blur",
       },
     ],
@@ -48,7 +48,7 @@ export default view(function Page_register({
       },
       {
         type: "email",
-        message: "Please enter valid email",
+        message: "请输入有效的邮箱地址",
         trigger: "blur",
       },
     ],
@@ -60,7 +60,7 @@ export default view(function Page_register({
       },
       {
         min: 6,
-        message: "Password must be at least 6 characters",
+        message: "密码至少需要 6 个字符",
         trigger: "blur",
       },
     ],
@@ -79,7 +79,7 @@ export default view(function Page_register({
     }
   }
   async function handleSubmit() {
-    if (!formRef.value) return;
+    if (!formRef.value || loading.value) return;
     await formRef.value.validate(async (valid) => {
       if (!valid) return;
       loading.value = true;
@@ -262,6 +262,7 @@ export default view(function Page_register({
               model={_ctx.form}
               rules={_ctx.rules}
               labelPosition={"top"}
+              noValidate
               onSubmit={withEvent(_ctx.handleSubmit, ["prevent"])}
             >
               <ElFormItem
@@ -276,7 +277,7 @@ export default view(function Page_register({
                     _ctx.form.username = $event;
                   }}
                   placeholder={"设置用户名"}
-                  size={"large"}
+                  autoComplete="username"
                 ></ElInput>
               </ElFormItem>
               <ElFormItem data-r82414703={""} label={"邮箱"} prop={"email"}>
@@ -288,7 +289,7 @@ export default view(function Page_register({
                   }}
                   type={"email"}
                   placeholder={"your@email.com"}
-                  size={"large"}
+                  autoComplete="email"
                 ></ElInput>
               </ElFormItem>
               <ElFormItem data-r82414703={""} label={"密码"} prop={"password"}>
@@ -300,17 +301,16 @@ export default view(function Page_register({
                   }}
                   type={"password"}
                   placeholder={"设置密码"}
-                  size={"large"}
+                  autoComplete="new-password"
                   showPassword={true}
                 ></ElInput>
               </ElFormItem>
               <ElButton
                 data-r82414703={""}
                 type={"primary"}
-                size={"large"}
                 className={classes("w-full")}
                 loading={_ctx.loading}
-                onClick={_ctx.handleSubmit}
+                nativeType="submit"
               >
                 {" 注册 "}
               </ElButton>

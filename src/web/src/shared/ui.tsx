@@ -20,10 +20,11 @@ import "./styles/controls.css";
 
 // React controls retain the existing Element theme and DOM class names.
 type Props = Record<string, any>;
-const scoped = (props: Props) =>
+const scoped = (props: Props, includeAria = true) =>
   Object.fromEntries(
     Object.entries(props).filter(
-      ([name]) => name.startsWith("data-") || name.startsWith("aria-"),
+      ([name]) =>
+        name.startsWith("data-") || (includeAria && name.startsWith("aria-")),
     ),
   );
 const slot = (props: Props, name: string, args = {}) =>
@@ -255,7 +256,12 @@ type FormContextValue = {
   validate: (_callback?: any) => Promise<boolean>;
 };
 const FormContext = createContext<FormContextValue | null>(null);
-const ItemContext = createContext<{ id: string; name?: string }>({ id: "" });
+const ItemContext = createContext<{
+  id: string;
+  name?: string;
+  errorId?: string;
+  required?: boolean;
+}>({ id: "" });
 export const ElForm = observer(
   forwardRef<any, Props>((p, ref) => {
     const [errors, setErrors] = useState<Props>({});
@@ -346,6 +352,7 @@ export const ElForm = observer(
             p.className,
           )}
           style={p.style}
+          noValidate={p.noValidate}
           onSubmit={p.onSubmit || ((event) => event.preventDefault())}
         >
           {content(p)}
@@ -358,6 +365,7 @@ export function ElFormItem(p: Props) {
   const form = useContext(FormContext),
     id = useId();
   const error = form?.errors[p.prop];
+  const errorId = error ? `${id}-error` : undefined;
   const required =
     p.required ||
     (Array.isArray(form?.rules[p.prop])
@@ -365,7 +373,7 @@ export function ElFormItem(p: Props) {
       : [form?.rules[p.prop]]
     ).some((r: any) => r?.required);
   return (
-    <ItemContext.Provider value={{ id, name: p.prop }}>
+    <ItemContext.Provider value={{ id, name: p.prop, errorId, required }}>
       <div
         {...scoped(p)}
         className={cx(
@@ -395,7 +403,7 @@ export function ElFormItem(p: Props) {
         <div className="el-form-item__content">
           {content(p)}
           {error && (
-            <div className="el-form-item__error" role="alert">
+            <div id={errorId} className="el-form-item__error" role="alert">
               {error}
             </div>
           )}
@@ -418,14 +426,20 @@ export const ElInput = forwardRef<any, Props>((p, ref) => {
     p.onInput?.(event.target.value);
   };
   const inputProps = {
+    ...Object.fromEntries(
+      Object.entries(p).filter(([name]) => name.startsWith("aria-")),
+    ),
     id: item.id || p.id,
     name: item.name || p.name,
     "aria-label": p["aria-label"],
-    "aria-describedby": p["aria-describedby"],
-    "aria-invalid": p["aria-invalid"],
+    "aria-describedby":
+      [p["aria-describedby"], item.errorId].filter(Boolean).join(" ") ||
+      undefined,
+    "aria-invalid": item.errorId ? true : p["aria-invalid"],
+    "aria-required": p["aria-required"] ?? (item.required || undefined),
     disabled: p.disabled,
     placeholder: p.placeholder,
-    autoComplete: p.autocomplete,
+    autoComplete: p.autoComplete ?? p.autocomplete,
     maxLength: p.maxlength || p.maxLength,
     readOnly: p.readonly || p.readOnly,
     value: p.modelValue ?? p.value ?? "",
@@ -438,7 +452,7 @@ export const ElInput = forwardRef<any, Props>((p, ref) => {
   if (p.type === "textarea")
     return (
       <div
-        {...scoped(p)}
+        {...scoped(p, false)}
         className={cx("el-textarea", p.className)}
         style={p.style}
       >
@@ -457,7 +471,7 @@ export const ElInput = forwardRef<any, Props>((p, ref) => {
     );
   return (
     <div
-      {...scoped(p)}
+      {...scoped(p, false)}
       className={cx(
         "el-input",
         p.size && `el-input--${p.size}`,
@@ -606,6 +620,7 @@ export function ElSelect(p: Props) {
   const item = useContext(ItemContext),
     listId = useId(),
     host = useRef<HTMLDivElement>(null);
+  const controlId = item.id || p.id || listId + "-control";
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState(""),
     [active, setActive] = useState(0);
@@ -623,6 +638,19 @@ export function ElSelect(p: Props) {
   const selectedOptions = options.filter((option) =>
     selected.some((value: any) => Object.is(value, option.props.value)),
   );
+  const close = () => {
+    setOpen(false);
+    setQuery("");
+  };
+  const openOptions = () => {
+    setActive(
+      Math.max(
+        0,
+        options.findIndex((option) => selected.includes(option.props.value)),
+      ),
+    );
+    setOpen(true);
+  };
   const update = (value: any) => {
     p.onUpdateModelValue?.(value);
     p.onChange?.(value);
@@ -637,24 +665,21 @@ export function ElSelect(p: Props) {
       );
     else {
       update(option.value);
-      setOpen(false);
-      setQuery("");
+      close();
+      document.getElementById(controlId)?.focus();
     }
   };
   useEffect(() => {
     if (!open) return;
-    const close = (event: MouseEvent) => {
-      if (!host.current?.contains(event.target as Node)) {
-        setOpen(false);
-        setQuery("");
-      }
+    const dismiss = (event: MouseEvent) => {
+      if (!host.current?.contains(event.target as Node)) close();
     };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("mousedown", dismiss);
+    return () => document.removeEventListener("mousedown", dismiss);
   }, [open]);
   return (
     <div
-      {...scoped(p)}
+      {...scoped(p, false)}
       ref={host}
       className={cx(
         "el-select react-select",
@@ -662,13 +687,33 @@ export function ElSelect(p: Props) {
         p.className,
       )}
       style={p.style}
+      onBlur={(event) => {
+        if (
+          event.relatedTarget &&
+          !event.currentTarget.contains(event.relatedTarget as Node)
+        )
+          close();
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+          document.getElementById(controlId)?.focus();
+        }
+      }}
     >
       <div
-        id={item.id}
+        id={controlId}
         role="combobox"
         aria-label={p["aria-label"] || p.placeholder || "选择"}
         aria-expanded={open}
-        aria-controls={listId}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={
+          open && filtered[active] ? `${listId}-option-${active}` : undefined
+        }
+        aria-invalid={item.errorId ? true : p["aria-invalid"]}
+        aria-describedby={item.errorId || p["aria-describedby"]}
         aria-disabled={!!p.disabled}
         tabIndex={p.disabled ? -1 : 0}
         className={cx("el-select__wrapper", {
@@ -676,18 +721,14 @@ export function ElSelect(p: Props) {
           "is-disabled": p.disabled,
         })}
         onClick={() => {
-          if (!p.disabled) setOpen(!open);
+          if (!p.disabled) open ? close() : openOptions();
         }}
         onKeyDown={(event) => {
           if (p.disabled) return;
-          if (event.key === "Escape") {
-            setOpen(false);
-            return;
-          }
           if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
             event.preventDefault();
             if (!open) {
-              setOpen(true);
+              openOptions();
               return;
             }
             if (event.key === "ArrowDown")
@@ -783,6 +824,7 @@ export function ElSelect(p: Props) {
               {filtered.map((option, index) => (
                 <li
                   key={String(option.props.value)}
+                  id={`${listId}-option-${index}`}
                   role="option"
                   aria-selected={selected.includes(option.props.value)}
                   aria-disabled={!!option.props.disabled}
@@ -919,6 +961,9 @@ function Radio(p: Props) {
 export const ElRadio = (p: Props) => <Radio {...p} />;
 export const ElRadioButton = (p: Props) => <Radio {...p} button />;
 
+const dialogStack: HTMLDivElement[] = [];
+let savedBodyOverflow = "";
+
 export const ElDialog = (p: Props) => {
   const dialog = useRef<HTMLDivElement>(null),
     close = () => {
@@ -926,30 +971,56 @@ export const ElDialog = (p: Props) => {
       p.onClose?.();
       p.onClosed?.();
     };
+  const callbacks = useRef(p);
+  callbacks.current = p;
   useEffect(() => {
-    if (!p.modelValue) return;
+    const node = dialog.current;
+    if (!p.modelValue || !node) return;
     const previous = document.activeElement as HTMLElement | null;
-    const oldOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    dialog.current?.focus();
+    if (!dialogStack.length) {
+      savedBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
+    dialogStack.push(node);
+    node.focus({ preventScroll: true });
     p.onOpen?.();
     p.onOpened?.();
     const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && p.closeOnPressEscape !== false) close();
+      if (dialogStack.at(-1) !== node || event.defaultPrevented) return;
+      if (
+        event.key === "Escape" &&
+        callbacks.current.closeOnPressEscape !== false
+      ) {
+        event.preventDefault();
+        callbacks.current.onUpdateModelValue?.(false);
+        callbacks.current.onClose?.();
+        callbacks.current.onClosed?.();
+      }
       if (event.key === "Tab") {
-        const targets = dialog.current?.querySelectorAll<HTMLElement>(
-          'button,input,select,textarea,a[href],[tabindex="0"]',
+        const targets = Array.from(
+          node.querySelectorAll<HTMLElement>(
+            "button,input,select,textarea,a[href],[tabindex]",
+          ),
+        ).filter(
+          (target) =>
+            target.tabIndex >= 0 &&
+            !target.matches(":disabled, [aria-disabled=true]") &&
+            target.getClientRects().length > 0,
         );
-        if (!targets?.length) {
+        if (!targets.length) {
           event.preventDefault();
           return;
         }
         const first = targets[0],
           last = targets[targets.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
+        const active = document.activeElement;
+        if (active === node || !node.contains(active)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && active === first) {
           event.preventDefault();
           last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
+        } else if (!event.shiftKey && active === last) {
           event.preventDefault();
           first.focus();
         }
@@ -957,9 +1028,18 @@ export const ElDialog = (p: Props) => {
     };
     document.addEventListener("keydown", key);
     return () => {
-      document.body.style.overflow = oldOverflow;
       document.removeEventListener("keydown", key);
-      previous?.focus();
+      const wasTop = dialogStack.at(-1) === node;
+      dialogStack.splice(dialogStack.indexOf(node), 1);
+      const top = dialogStack.at(-1);
+      if (!top) document.body.style.overflow = savedBodyOverflow;
+      if (wasTop) {
+        const restore =
+          previous?.isConnected && (!top || top.contains(previous))
+            ? previous
+            : top;
+        restore?.focus({ preventScroll: true });
+      }
     };
   }, [p.modelValue]);
   if (!p.modelValue) return null;
@@ -1014,7 +1094,7 @@ export const ElDialog = (p: Props) => {
                 aria-label="关闭"
                 onClick={close}
               >
-                ×
+                <span className="i-carbon-close" aria-hidden="true" />
               </button>
             )}
           </header>
@@ -1043,13 +1123,26 @@ export const ElDrawer = (p: Props) =>
   ) : null;
 export const ElDropdown = (p: Props) => {
   const [open, setOpen] = useState(false),
-    host = useRef<HTMLDivElement>(null);
+    host = useRef<HTMLDivElement>(null),
+    trigger = useRef<HTMLButtonElement>(null);
+  const popupId = useId();
+  const items = () =>
+    Array.from(
+      host.current?.querySelectorAll<HTMLButtonElement>(
+        '[role="menuitem"]:enabled',
+      ) ?? [],
+    );
+  const dismiss = (restoreFocus = false) => {
+    setOpen(false);
+    if (restoreFocus) trigger.current?.focus();
+  };
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => {
-      if (!host.current?.contains(e.target as Node)) setOpen(false);
+      if (!host.current?.contains(e.target as Node)) dismiss();
     };
     document.addEventListener("click", close);
+    if (p.trigger === "click") items()[0]?.focus();
     return () => document.removeEventListener("click", close);
   }, [open]);
   return (
@@ -1057,6 +1150,33 @@ export const ElDropdown = (p: Props) => {
       {...scoped(p)}
       ref={host}
       className={cx("el-dropdown react-dropdown", p.className)}
+      onBlur={(event) => {
+        if (
+          event.relatedTarget &&
+          !event.currentTarget.contains(event.relatedTarget as Node)
+        )
+          dismiss();
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          dismiss(true);
+        } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          if (!open) {
+            setOpen(true);
+            return;
+          }
+          const options = items();
+          if (!options.length) return;
+          const active = options.indexOf(
+            document.activeElement as HTMLButtonElement,
+          );
+          const step = event.key === "ArrowDown" ? 1 : -1;
+          options[(active + step + options.length) % options.length]?.focus();
+        }
+      }}
       onMouseEnter={() => {
         if (p.trigger !== "click") setOpen(true);
       }}
@@ -1064,23 +1184,25 @@ export const ElDropdown = (p: Props) => {
         if (p.trigger !== "click") setOpen(false);
       }}
     >
-      <div
-        tabIndex={0}
-        role="button"
+      <button
+        ref={trigger}
+        type="button"
+        className={p.triggerClassName}
         aria-haspopup="menu"
+        aria-controls={open ? popupId : undefined}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") setOpen(!open);
-          if (e.key === "Escape") setOpen(false);
-        }}
       >
         {p.children}
-      </div>
+      </button>
       {open && (
         <div
+          id={popupId}
           className="el-popper is-light react-dropdown-menu"
-          onClick={() => setOpen(false)}
+          onClick={(event) => {
+            if ((event.target as Element).closest('[role="menuitem"]'))
+              dismiss(true);
+          }}
         >
           {slot(p, "dropdown")}
         </div>
@@ -1094,20 +1216,20 @@ export const ElDropdownMenu = (p: Props) => (
   </ul>
 );
 export const ElDropdownItem = (p: Props) => (
-  <li
-    {...scoped(p)}
-    className={cx("el-dropdown-menu__item", {
-      "el-dropdown-menu__item--divided": p.divided,
-      "is-disabled": p.disabled,
-    })}
-    role="menuitem"
-    tabIndex={0}
-    onClick={p.disabled ? undefined : p.onClick}
-    onKeyDown={(e) => {
-      if (e.key === "Enter") p.onClick?.(e);
-    }}
-  >
-    {content(p)}
+  <li role="presentation">
+    <button
+      {...scoped(p)}
+      type="button"
+      className={cx("el-dropdown-menu__item", {
+        "el-dropdown-menu__item--divided": p.divided,
+        "is-disabled": p.disabled,
+      })}
+      role="menuitem"
+      disabled={p.disabled}
+      onClick={p.onClick}
+    >
+      {content(p)}
+    </button>
   </li>
 );
 
@@ -1360,6 +1482,7 @@ export const ElTable = observer(
                     }
                     className={cx("el-table__row", {
                       "el-table__row--striped": p.stripe && index % 2,
+                      "is-selected": selected.includes(row),
                     })}
                     onClick={(event) => p.onRowClick?.(row, undefined, event)}
                   >

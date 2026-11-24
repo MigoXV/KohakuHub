@@ -19,6 +19,7 @@ RUN pip install --no-cache-dir --index-url "$PYPI_INDEX_URL" poetry==2.2.1
 COPY pyproject.toml poetry.lock poetry.toml README.md ./
 RUN poetry install --only main --no-root
 COPY src/kohakuhub ./src/kohakuhub
+COPY src/commands ./src/commands
 COPY scripts ./scripts
 COPY docker/startup.py ./startup.py
 COPY --from=web-build /app/src/web/dist ./src/web/dist

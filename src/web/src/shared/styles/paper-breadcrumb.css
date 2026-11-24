@@ -1,0 +1,76 @@
+.paper-breadcrumb {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.paper-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper-breadcrumb li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.paper-breadcrumb li > * {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  max-width: 100%;
+  padding: 4px 15px 4px 13px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paper-breadcrumb li > *::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 6px) 0,
+    100% 50%,
+    calc(100% - 6px) 100%,
+    0 100%,
+    6px 50%
+  );
+  background: var(--surface-subtle);
+}
+
+.paper-breadcrumb li:first-child > * {
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+}
+
+.paper-breadcrumb li:first-child > *::before {
+  clip-path: none;
+  background: transparent;
+}
+
+.paper-breadcrumb li > [aria-current="page"] {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.paper-breadcrumb li > [aria-current="page"]::before,
+.paper-breadcrumb li > :is(a, button):hover::before {
+  background: var(--hover);
+}
+
+.paper-breadcrumb li > :is(a, button):focus-visible {
+  outline-offset: -2px;
+}

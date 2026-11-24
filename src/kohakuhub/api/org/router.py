@@ -1,266 +1,246 @@
-"""Organization related API endpoints."""
+"""组织 HTTP 适配；生命周期和权限属于 application.organizations。"""
 
-from fastapi import APIRouter, Depends, HTTPException, Request
-from peewee import fn
-from pydantic import BaseModel
-
-from kohakuhub.db import Repository, User, UserOrganization, db
-from kohakuhub.constants import ERROR_USER_NOT_FOUND
-from kohakuhub.db_operations import (
-    create_organization,
-    create_user_organization,
-    delete_user_organization,
-    get_organization,
-    get_user_by_username,
-    get_user_organization,
-    list_organization_members,
-    list_user_organizations,
-    update_user_organization,
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from kohakuhub.application import organizations as service
+from kohakuhub.auth.dependencies import get_current_user, get_optional_user
+from kohakuhub.db import Repository, User, UserOrganization
+from kohakuhub.db_operations import get_organization, get_user_by_username
+from kohakuhub.domain.identity import (
+    OrganizationRole,
+    organization_role,
+    is_admin,
+    may_read_private,
 )
-from kohakuhub.logger import get_logger
-from kohakuhub.api.fallback import with_user_fallback
-from kohakuhub.api.validation import RESERVED_NAMES
-from kohakuhub.auth.dependencies import get_current_user
-from kohakuhub.utils.names import normalize_name
-
-# Error messages
-_ERR_ORG_NOT_FOUND = "Organization not found"
-
-logger = get_logger("ORG")
+from kohakuhub.infrastructure.organizations import membership
 
 router = APIRouter()
+hf_router = APIRouter(prefix="/organizations", tags=["organizations"])
+
+
+def organization(name):
+    org = get_organization(name)
+    if org is None:
+        raise service.OrganizationError("Organization not found", 404)
+    return org
+
+
+def person(name):
+    actor = get_user_by_username(name)
+    if actor is None or actor.is_org:
+        raise service.OrganizationError("User not found", 404)
+    return actor
+
+
+def describe(org, actor=None):
+    row = membership(actor, org)
+    rows = Repository.select().where(Repository.namespace == org.username)
+    if not row or not may_read_private(row.role):
+        rows = rows.where(Repository.private == False)
+    counts = {
+        kind: rows.where(Repository.repo_type == kind).count()
+        for kind in ("model", "dataset", "space")
+    }
+    return {
+        "_id": str(org.id),
+        "name": org.username,
+        "fullname": org.full_name or org.username,
+        "description": org.description or "",
+        "bio": org.bio or "",
+        "website": org.website or "",
+        "created_at": org.created_at.isoformat(),
+        "avatarUrl": f"/api/organizations/{org.username}/avatar",
+        "numModels": counts["model"],
+        "numDatasets": counts["dataset"],
+        "numSpaces": counts["space"],
+        "numUsers": UserOrganization.select()
+        .where(UserOrganization.organization == org)
+        .count(),
+        "role": organization_role(row.role).value if row else None,
+        "capabilities": {
+            "manage": bool(row and is_admin(row.role)),
+            "resource_groups": False,
+        },
+        "_source": "local",
+        "models_count": counts["model"],
+        "datasets_count": counts["dataset"],
+        "spaces_count": counts["space"],
+    }
 
 
 class CreateOrganizationPayload(BaseModel):
-    name: str
+    name: str = Field(min_length=2, max_length=64)
     description: str | None = None
-
-
-@router.post("/create")
-async def create_organization_endpoint(
-    payload: CreateOrganizationPayload, user: User = Depends(get_current_user)
-):
-    """Create a new organization with default quotas."""
-
-    # Check if organization name is reserved
-    if (
-        payload.name.lower() in RESERVED_NAMES
-        or normalize_name(payload.name) in RESERVED_NAMES
-    ):
-        logger.warning(
-            f"Organization creation failed: name '{payload.name}' is reserved"
-        )
-        raise HTTPException(
-            400,
-            detail=f"Organization name '{payload.name}' is reserved and cannot be used",
-        )
-
-    # Check if organization already exists and create atomically
-    with db.atomic():
-        existing_org = get_organization(payload.name)
-        if existing_org:
-            raise HTTPException(400, detail="Organization name already exists")
-
-        # Create organization with default quotas
-        org = create_organization(payload.name, payload.description)
-
-        # Add creator as super-admin (using ForeignKey objects)
-        create_user_organization(user, org, "super-admin")
-
-    logger.info(f"User {user.username} created organization: {org.username}")
-
-    return {"success": True, "name": org.username}
-
-
-def _count_repos_by_type(namespace: str) -> dict[str, int]:
-    """Return repo counts in ``namespace`` grouped by type.
-
-    Single ``GROUP BY repo_type`` SQL — replaces the frontend pattern of
-    listing 1000 rows × 3 types per org card just to read ``.length``.
-    See issue #63.
-    """
-    counts: dict[str, int] = {"model": 0, "dataset": 0, "space": 0}
-    for row in (
-        Repository.select(
-            Repository.repo_type, fn.COUNT(Repository.id).alias("c")
-        )
-        .where(Repository.namespace == namespace)
-        .group_by(Repository.repo_type)
-        .dicts()
-    ):
-        counts[row["repo_type"]] = row["c"]
-    counts["total"] = counts["model"] + counts["dataset"] + counts["space"]
-    return counts
-
-
-@router.get("/{org_name}")
-@with_user_fallback("profile")
-async def get_organization_info(org_name: str, request: Request, fallback: bool = True):
-    """Get organization details.
-
-    Includes a ``repo_count`` field grouped by repo type so the orgs grid
-    page can render the per-card "X repos" badge without fan-out listing
-    (see issue #63). The count covers all repos in the namespace
-    (public + private); the orgs grid card is only rendered for orgs the
-    viewer is a member of, so private repos counting is fine. Public-only
-    surfaces should derive their own count via the privacy-filtered list
-    endpoints.
-
-    Query params:
-        fallback: Set to "false" to disable fallback to external sources (default: true)
-    """
-    org = get_organization(org_name)
-    if not org:
-        raise HTTPException(404, detail=_ERR_ORG_NOT_FOUND)
-    return {
-        "name": org.username,
-        "description": org.description,
-        "created_at": org.created_at,
-        "repo_count": _count_repos_by_type(org_name),
-        "_source": "local",  # Tag local orgs
-    }
 
 
 class AddMemberPayload(BaseModel):
     username: str
-    role: str
+    role: OrganizationRole = OrganizationRole.READ
 
 
-@router.post("/{org_name}/members")
-async def add_member(
-    org_name: str,
-    payload: AddMemberPayload,
-    current_user: User = Depends(get_current_user),
+class UpdateMemberRolePayload(BaseModel):
+    role: OrganizationRole
+    resourceGroups: list[dict] = Field(default_factory=list)
+
+
+class OrganizationCapabilities(BaseModel):
+    manage: bool
+    resource_groups: bool = False
+
+
+class OrganizationOverview(BaseModel):
+    name: str
+    fullname: str
+    description: str
+    bio: str
+    website: str
+    created_at: str
+    avatarUrl: str
+    numModels: int
+    numDatasets: int
+    numSpaces: int
+    numUsers: int
+    role: OrganizationRole | None = None
+    capabilities: OrganizationCapabilities
+
+
+class OrganizationMember(BaseModel):
+    user: str
+    username: str
+    fullname: str
+    avatarUrl: str
+    role: OrganizationRole | None = None
+
+
+@router.post("/create")
+async def create_organization_endpoint(
+    payload: CreateOrganizationPayload, user=Depends(get_current_user)
 ):
-    """Add a member to an organization."""
-    org = get_organization(org_name)
-    if not org:
-        raise HTTPException(404, detail=_ERR_ORG_NOT_FOUND)
-
-    # Check if the current user is an admin of the organization
-    user_org = get_user_organization(current_user, org)
-    if not user_org or user_org.role not in ["admin", "super-admin"]:
-        raise HTTPException(403, detail="Not authorized to add members")
-
-    # Get the user to add
-    user_to_add = get_user_by_username(payload.username)
-    if not user_to_add:
-        raise HTTPException(404, detail=ERROR_USER_NOT_FOUND)
-
-    # Check if already a member
-    existing = get_user_organization(user_to_add, org)
-    if existing:
-        raise HTTPException(400, detail="User is already a member of the organization")
-
-    # Add member using ForeignKey objects
-    create_user_organization(user_to_add, org, payload.role)
-    return {"success": True, "message": "Member added successfully"}
+    org = service.create(user, payload.name, payload.description)
+    return {"success": True, "name": org.username}
 
 
-@router.delete("/{org_name}/members/{username}")
-async def remove_member_endpoint(
-    org_name: str,
-    username: str,
-    current_user: User = Depends(get_current_user),
+@hf_router.get("")
+@router.get("")
+async def list_organizations(
+    search: str = "",
+    limit: int = Query(50, ge=1, le=100),
+    user=Depends(get_optional_user),
 ):
-    """Remove a member from an organization."""
-    org = get_organization(org_name)
-    if not org:
-        raise HTTPException(404, detail=_ERR_ORG_NOT_FOUND)
-
-    # Check if the current user is an admin of the organization
-    user_org = get_user_organization(current_user, org)
-    if not user_org or user_org.role not in ["admin", "super-admin"]:
-        raise HTTPException(403, detail="Not authorized to remove members")
-
-    # Get the user to remove
-    user_to_remove = get_user_by_username(username)
-    if not user_to_remove:
-        raise HTTPException(404, detail=ERROR_USER_NOT_FOUND)
-
-    # Get the membership
-    membership = get_user_organization(user_to_remove, org)
-    if not membership:
-        raise HTTPException(404, detail="User is not a member of the organization")
-
-    # Remove member using object operation
-    delete_user_organization(membership)
-    return {"success": True, "message": "Member removed successfully"}
+    rows = User.select().where(User.is_org == True)
+    if search:
+        rows = rows.where(User.username.contains(search))
+    return {
+        "organizations": [
+            describe(org, user) for org in rows.order_by(User.username).limit(limit)
+        ]
+    }
 
 
 @router.get("/users/{username}/orgs")
 async def list_user_organizations_endpoint(username: str):
-    """List organizations a user belongs to."""
-    user = get_user_by_username(username)
-    if not user:
-        raise HTTPException(404, detail=ERROR_USER_NOT_FOUND)
-
-    # Use backref to get user's org memberships
-    orgs = list_user_organizations(user)
+    actor = person(username)
     return {
         "organizations": [
             {
-                "name": org.organization.username,
-                "description": org.organization.description,
-                "role": org.role,
+                "name": row.organization.username,
+                "description": row.organization.description,
+                "role": organization_role(row.role).value,
             }
-            for org in orgs
+            for row in UserOrganization.select().where(UserOrganization.user == actor)
         ]
     }
 
 
-class UpdateMemberRolePayload(BaseModel):
-    role: str
+@hf_router.get("/{org_name}/overview", response_model=OrganizationOverview)
+@router.get("/{org_name}")
+async def get_organization_info(org_name: str, user=Depends(get_optional_user)):
+    return describe(organization(org_name), user)
+
+
+@router.post("/{org_name}/members")
+async def add_member(
+    org_name: str, payload: AddMemberPayload, current_user=Depends(get_current_user)
+):
+    service.add_member(
+        current_user, organization(org_name), person(payload.username), payload.role
+    )
+    return {"success": True}
 
 
 @router.put("/{org_name}/members/{username}")
+@hf_router.put("/{org_name}/members/{username}/role")
 async def update_member_role_endpoint(
     org_name: str,
     username: str,
     payload: UpdateMemberRolePayload,
-    current_user: User = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
-    """Update a member's role in an organization."""
-    org = get_organization(org_name)
-    if not org:
-        raise HTTPException(404, detail=_ERR_ORG_NOT_FOUND)
+    if payload.resourceGroups:
+        raise HTTPException(
+            501,
+            detail={"error": "Resource Groups are not implemented"},
+            headers={"X-Error-Code": "NotImplemented"},
+        )
+    service.change_member(
+        current_user, organization(org_name), person(username), role=payload.role
+    )
+    return {"success": True}
 
-    # Check if the current user is an admin of the organization
-    user_org = get_user_organization(current_user, org)
-    if not user_org or user_org.role not in ["admin", "super-admin"]:
-        raise HTTPException(403, detail="Not authorized to update member roles")
 
-    # Get the user to update
-    user_to_update = get_user_by_username(username)
-    if not user_to_update:
-        raise HTTPException(404, detail=ERROR_USER_NOT_FOUND)
+@router.delete("/{org_name}/members/{username}")
+async def remove_member_endpoint(
+    org_name: str, username: str, current_user=Depends(get_current_user)
+):
+    service.change_member(
+        current_user, organization(org_name), person(username), remove=True
+    )
+    return {"success": True}
 
-    # Get the membership
-    membership = get_user_organization(user_to_update, org)
-    if not membership:
-        raise HTTPException(404, detail="User is not a member of the organization")
 
-    # Update role using object operation
-    update_user_organization(membership, role=payload.role)
-    return {"success": True, "message": "Member role updated successfully"}
+@router.post("/{org_name}/leave")
+async def leave_organization(org_name: str, current_user=Depends(get_current_user)):
+    service.change_member(
+        current_user, organization(org_name), current_user, remove=True, self_leave=True
+    )
+    return {"success": True}
+
+
+@router.delete("/{org_name}")
+async def delete_organization_endpoint(
+    org_name: str, current_user=Depends(get_current_user)
+):
+    service.delete(current_user, organization(org_name))
+    return {"success": True}
+
+
+def member_rows(org, actor):
+    viewer = membership(actor, org)
+    return [
+        {
+            "_id": str(row.user_id),
+            "type": "user",
+            "user": row.user.username,
+            "username": row.user.username,
+            "fullname": row.user.full_name or row.user.username,
+            "avatarUrl": f"/api/users/{row.user.username}/avatar",
+            **(
+                {"role": organization_role(row.role).value}
+                if viewer and (is_admin(viewer.role) or row.user_id == actor.id)
+                else {}
+            ),
+        }
+        for row in UserOrganization.select().where(UserOrganization.organization == org)
+    ]
 
 
 @router.get("/{org_name}/members")
-async def list_organization_members_endpoint(org_name: str):
-    """List organization members."""
-    org = get_organization(org_name)
-    if not org:
-        raise HTTPException(404, detail=_ERR_ORG_NOT_FOUND)
+async def list_organization_members_endpoint(
+    org_name: str, user=Depends(get_optional_user)
+):
+    return {"members": member_rows(organization(org_name), user)}
 
-    # Get all members using backref
-    members = list_organization_members(org)
 
-    return {
-        "members": [
-            {
-                "user": m.user.username,
-                "role": m.role,
-            }
-            for m in members
-        ]
-    }
+@hf_router.get("/{org_name}/members", response_model=list[OrganizationMember])
+async def hf_members(org_name: str, user=Depends(get_optional_user)):
+    return member_rows(organization(org_name), user)

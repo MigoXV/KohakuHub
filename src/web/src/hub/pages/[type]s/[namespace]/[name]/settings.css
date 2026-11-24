@@ -14,7 +14,7 @@
   align-items: start;
   padding: 1rem;
   border: 2px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: var(--control-radius);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -68,7 +68,7 @@
 .radio-dot[data-rabf00068] {
   width: 0.5rem;
   height: 0.5rem;
-  background-color: white;
+  background-color: var(--accent-strong);
   border-radius: 50%;
 }
 
@@ -149,10 +149,6 @@
 }
 .repo-general-settings .el-input {
   max-width: 480px;
-}
-.repo-settings .el-input__wrapper,
-.repo-settings .el-select__wrapper {
-  border-radius: 6px;
 }
 .settings-visibility {
   display: flex;

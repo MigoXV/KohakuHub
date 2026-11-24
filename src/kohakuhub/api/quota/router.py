@@ -1,5 +1,7 @@
 """Storage quota management API endpoints."""
 
+from kohakuhub.domain.identity import may_read_private, is_admin as role_is_admin
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
@@ -11,7 +13,7 @@ from kohakuhub.auth.permissions import (
     check_repo_read_permission,
     check_repo_write_permission,
 )
-from kohakuhub.api.quota.util import (
+from kohakuhub.application.storage_accounting import (
     get_storage_info,
     set_quota,
     update_namespace_storage,
@@ -166,6 +168,10 @@ async def get_quota(
                 404, detail={"error": f"User or organization not found: {namespace}"}
             )
 
+    member = get_user_organization(user, org) if org else None
+    if (org and (not member or not may_read_private(member.role))) or (not org and user.username != namespace):
+        raise HTTPException(403, detail="Namespace storage permission required")
+
     # Get storage info
     info = get_storage_info(namespace, is_org)
 
@@ -202,7 +208,7 @@ async def update_quota(
     if is_org:
         # For orgs, must be admin member
         member = get_user_organization(user, org)
-        is_admin = member and member.role in ("admin", "super-admin")
+        is_admin = member and role_is_admin(member.role)
         if not is_admin:
             raise HTTPException(
                 403,
@@ -256,7 +262,7 @@ async def recalculate_storage(
     if is_org:
         # For orgs, must be admin member
         member = get_user_organization(user, org)
-        is_admin = member and member.role in ("admin", "super-admin")
+        is_admin = member and role_is_admin(member.role)
         if not is_admin:
             raise HTTPException(
                 403,
@@ -327,7 +333,7 @@ async def get_public_quota(
         if is_org:
             # For organizations: user must be a member
             membership = get_user_organization(user, org)
-            can_see_private = membership is not None
+            can_see_private = bool(membership and may_read_private(membership.role))
         else:
             # For users: user must be viewing their own profile
             can_see_private = user.username == namespace
@@ -586,7 +592,7 @@ async def list_namespace_repo_storage(
     if is_org:
         # For orgs, must be a member (any role can view storage breakdown)
         member = get_user_organization(user, org)
-        if not member:
+        if not member or not may_read_private(member.role):
             raise HTTPException(
                 403,
                 detail={

@@ -13,7 +13,18 @@ const Page7 = lazy(() => import("./pages/quotas.jsx"));
 const Page8 = lazy(() => import("./pages/repositories.jsx"));
 const Page9 = lazy(() => import("./pages/storage.jsx"));
 const Page10 = lazy(() => import("./pages/users.jsx"));
+const Operations = lazy(() => import("./pages/operations"));
 export const pages = [
+  <Route
+    path="/operations"
+    element={
+      <NavigationProvider>
+        <AdminGate>
+          <Operations />
+        </AdminGate>
+      </NavigationProvider>
+    }
+  />,
   <Route
     path="/DatabaseViewer"
     element={

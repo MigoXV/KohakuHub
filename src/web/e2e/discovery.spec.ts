@@ -1,0 +1,150 @@
+import { expect, test } from "./fixtures";
+
+test("desktop discovery cards, metadata filters and pagination share the URL", async ({
+  page,
+  authenticate,
+  errors,
+}) => {
+  void authenticate;
+  void errors;
+  const requests: URLSearchParams[] = [];
+  await page.route("**/api/discovery/models*", async (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    requests.push(query);
+    const filters = query.getAll("task");
+    const narrowed = query.has("min_size") || filters.length > 0;
+    const id =
+      query.get("page") === "2"
+        ? "alice/page-two"
+        : "alice/model-with-a-very-long-name-for-testing-its-two-line-card-layout";
+    await route.fulfill({
+      json: {
+        items: [id, "bob/other-model"].map((id) => ({
+          id,
+          size: 8800000000,
+          downloads: 100,
+          likes: 5,
+          updated_at: "2026-10-01",
+          metadata: { task: ["text-generation"] },
+          private: false,
+        })),
+        total: narrowed ? 2 : 26,
+        page: query.get("page") === "2" ? 2 : 1,
+        page_size: 24,
+        facets: {
+          task: [
+            { value: "text-generation", count: 17 },
+            { value: "image-classification", count: 10 },
+          ],
+        },
+        size_range: { min: 300, max: 20000000000 },
+      },
+    });
+  });
+  await page.goto("/models");
+  const cards = page.locator(".discovery-card");
+  await expect(cards).toHaveCount(2);
+  const first = await cards.nth(0).boundingBox();
+  const second = await cards.nth(1).boundingBox();
+  expect(first?.y).toEqual(second?.y);
+  expect(second?.x).toBeGreaterThan(first!.x);
+  expect(first?.height).toBe(64);
+  await page.getByRole("button", { name: "下一页" }).click();
+  await expect(page).toHaveURL(/page=2$/);
+  await expect(
+    page.getByRole("link", { name: "alice/page-two" }),
+  ).toBeVisible();
+  const text = page.getByRole("button", { name: /文本生成/ });
+  await text.click();
+  await expect(page).toHaveURL(/task=text-generation$/);
+  await expect(text).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /图像分类/ }).click();
+  await expect(page).toHaveURL(
+    /task=text-generation&task=image-classification$/,
+  );
+  await page
+    .getByRole("slider", { name: "最少参数量滑块" })
+    .press("ArrowRight");
+  await expect
+    .poll(() => Number(requests.at(-1)?.get("min_size")))
+    .toBeGreaterThan(300);
+  await page
+    .getByRole("spinbutton", { name: "最少参数量", exact: true })
+    .fill("1000000000");
+  await page
+    .getByRole("spinbutton", { name: "最少参数量", exact: true })
+    .press("Enter");
+  await expect.poll(() => requests.at(-1)?.get("min_size")).toBe("1000000000");
+  await page.reload();
+  await expect(text).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("spinbutton", { name: "最少参数量", exact: true }),
+  ).toHaveValue("1000000000");
+  await page.getByRole("button", { name: "清除筛选" }).click();
+  await expect(page).toHaveURL(/\/models$/);
+  await page.goBack();
+  await expect(text).toHaveAttribute("aria-pressed", "true");
+});
+
+test("mobile dataset filters are keyboard dismissible and show loading recovery", async ({
+  page,
+  authenticate,
+  errors,
+}) => {
+  void authenticate;
+  void errors;
+  await page.setViewportSize({ width: 390, height: 844 });
+  let failures = 0;
+  await page.route("**/api/discovery/datasets*", async (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    if (!failures++) {
+      await route.fulfill({ status: 503, json: {} });
+      return;
+    }
+    const items = query.has("modality")
+      ? []
+      : ["alice/dataset", "bob/dataset"].map((id) => ({
+          id,
+          updated_at: "2026-10-01",
+          downloads: 2,
+          likes: 0,
+          size: 2711,
+          dataset_config: "default",
+          metadata: { format: ["parquet"] },
+        }));
+    await route.fulfill({
+      json: {
+        items,
+        total: items.length,
+        page: 1,
+        page_size: 24,
+        facets: {
+          modality: [{ value: "audio", count: 2 }],
+          format: [{ value: "parquet", count: 2 }],
+        },
+        size_range: { min: 1, max: 2711 },
+      },
+    });
+  });
+  await page.goto("/datasets");
+  await expect(page.getByRole("alert")).toContainText("加载数据集失败");
+  await page.getByRole("button", { name: "重试" }).click();
+  const cards = page.locator(".discovery-card");
+  await expect(cards).toHaveCount(2);
+  expect((await cards.nth(0).boundingBox())?.x).toEqual(
+    (await cards.nth(1).boundingBox())?.x,
+  );
+  const trigger = page.getByRole("button", { name: "筛选", exact: true });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "数据集筛选" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: /音频/ }).click();
+  await expect(page).toHaveURL(/modality=audio$/);
+  await dialog.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "筛选 1" })).toBeFocused();
+  await expect(page.getByText("没有符合条件的数据集")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});

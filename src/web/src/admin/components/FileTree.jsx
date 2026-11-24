@@ -4,13 +4,11 @@ import {
   cell,
   withDefaults,
   classes,
-  styleObject,
   display,
 } from "@shared/state";
 import * as UI from "@shared/ui";
 const { ElInput, ElButton, ElTable, ElTableColumn, ElTag } = UI;
 import { getRepositoryFiles, formatBytes } from "@admin/utils/api";
-import { ElMessage } from "@shared/ui";
 import "./FileTree.css";
 export default view(function Page_FileTree({
   props: __props,
@@ -42,9 +40,12 @@ export default view(function Page_FileTree({
   });
   const files = cell([]);
   const loading = cell(false);
+  const loadError = cell("");
   const selectedRef = cell("main");
   async function loadFiles() {
+    if (loading.value) return;
     loading.value = true;
+    loadError.value = "";
     try {
       const response = await getRepositoryFiles(
         props.token,
@@ -55,11 +56,8 @@ export default view(function Page_FileTree({
       );
       files.value = response.files || [];
     } catch (error) {
-      console.error("Failed to load files:", error);
-      ElMessage.error(
-        error.response?.data?.detail?.error ||
-          "Failed to load repository files",
-      );
+      loadError.value =
+        error.response?.data?.detail?.error || "无法加载文件，请重试。";
     } finally {
       loading.value = false;
     }
@@ -149,9 +147,6 @@ export default view(function Page_FileTree({
       get formatBytes() {
         return formatBytes;
       },
-      get ElMessage() {
-        return ElMessage;
-      },
     },
     __props,
     {
@@ -163,61 +158,35 @@ export default view(function Page_FileTree({
   return () => (
     <>
       <div data-rb952a19a={""} className={classes("file-tree-container")}>
-        <div
-          data-rb952a19a={""}
-          className={classes("flex justify-between items-center mb-4")}
+        <form
+          className="repo-file-filter"
+          onSubmit={(event) => {
+            event.preventDefault();
+            _ctx.loadFiles();
+          }}
         >
-          <div
-            data-rb952a19a={""}
-            className={classes("flex items-center gap-2")}
-          >
-            <span
-              data-rb952a19a={""}
-              className={classes("text-sm font-semibold")}
-            >
-              {"分支／版本："}
-            </span>
-            <ElInput
-              data-rb952a19a={""}
-              modelValue={_ctx.selectedRef ?? undefined}
-              onUpdateModelValue={($event) => {
-                _ctx.selectedRef = $event;
-              }}
-              placeholder={"main"}
-              style={styleObject("width: 200px")}
-              size={"small"}
-              slots={{
-                prepend: (__slot) => (
-                  <>
-                    <div
-                      data-rb952a19a={""}
-                      className={classes("i-carbon-branch")}
-                    ></div>
-                  </>
-                ),
-              }}
-            ></ElInput>
-            <ElButton
-              data-rb952a19a={""}
-              size={"small"}
-              onClick={_ctx.loadFiles}
-              icon={"Refresh"}
-            >
-              {" 刷新 "}
-            </ElButton>
-          </div>
-          <div data-rb952a19a={""} className={classes("text-sm text-muted")}>
-            {display(_ctx.files.length)}
-            {" 文件"}
-          </div>
-        </div>
+          <ElInput
+            aria-label="分支或版本"
+            modelValue={_ctx.selectedRef}
+            onUpdateModelValue={(value) => {
+              _ctx.selectedRef = value;
+            }}
+            placeholder="main"
+          />
+          <ElButton nativeType="submit" loading={_ctx.loading}>
+            刷新
+          </ElButton>
+        </form>
+        {loadError.value && (
+          <p className="repo-detail-status" role="alert">
+            {loadError.value}
+          </p>
+        )}
         <ElTable
           data-rb952a19a={""}
           data={_ctx.files}
           loading={_ctx.loading}
-          stripe={true}
-          style={styleObject("width: 100%")}
-          maxHeight={"500"}
+          emptyText={loadError.value ? "文件详情暂不可用" : "暂无文件"}
         >
           <ElTableColumn
             data-rb952a19a={""}
@@ -234,10 +203,7 @@ export default view(function Page_FileTree({
                       data-rb952a19a={""}
                       className={classes("text-muted")}
                     ></div>
-                    <span
-                      data-rb952a19a={""}
-                      className={classes("font-mono text-sm")}
-                    >
+                    <span data-rb952a19a={""} className="repo-file-path">
                       {display(row.path)}
                     </span>
                     {row.is_lfs ? (
@@ -279,13 +245,7 @@ export default view(function Page_FileTree({
             width={"100"}
             align={"center"}
             slots={{
-              default: ({ row }) => (
-                <>
-                  <ElTag data-rb952a19a={""} type={"info"} size={"small"}>
-                    {display(row.version_count)}
-                  </ElTag>
-                </>
-              ),
+              default: ({ row }) => row.version_count ?? "—",
             }}
           ></ElTableColumn>
           <ElTableColumn
@@ -312,57 +272,15 @@ export default view(function Page_FileTree({
             }}
           ></ElTableColumn>
         </ElTable>
-        <div
-          data-rb952a19a={""}
-          className={classes("mt-4 p-3 bg-page dark:bg-page rounded")}
-        >
-          <div
-            data-rb952a19a={""}
-            className={classes("flex justify-between text-sm")}
-          >
-            <span
-              data-rb952a19a={""}
-              className={classes("text-muted dark:text-muted")}
-            >
-              {"文件总数："}
-            </span>
-            <span data-rb952a19a={""} className={classes("font-semibold")}>
-              {display(_ctx.files.length)}
-            </span>
-          </div>
-          <div
-            data-rb952a19a={""}
-            className={classes("flex justify-between text-sm mt-1")}
-          >
-            <span
-              data-rb952a19a={""}
-              className={classes("text-muted dark:text-muted")}
-            >
-              {"LFS 文件："}
-            </span>
-            <span data-rb952a19a={""} className={classes("font-semibold")}>
-              {display(_ctx.files.filter((f) => f.is_lfs).length)}
-            </span>
-          </div>
-          <div
-            data-rb952a19a={""}
-            className={classes("flex justify-between text-sm mt-1")}
-          >
-            <span
-              data-rb952a19a={""}
-              className={classes("text-muted dark:text-muted")}
-            >
-              {"总大小"}
-            </span>
-            <span data-rb952a19a={""} className={classes("font-semibold")}>
-              {display(
-                _ctx.formatBytes(
-                  _ctx.files.reduce((sum, f) => sum + f.size, 0),
-                ),
-              )}
-            </span>
-          </div>
-        </div>
+        {!_ctx.loading && !loadError.value && (
+          <p className="repo-file-summary">
+            {_ctx.files.length} 个文件 ·{" "}
+            {_ctx.files.filter((file) => file.is_lfs).length} 个 LFS 文件 · 共{" "}
+            {_ctx.formatBytes(
+              _ctx.files.reduce((sum, file) => sum + file.size, 0),
+            )}
+          </p>
+        )}
       </div>
     </>
   );

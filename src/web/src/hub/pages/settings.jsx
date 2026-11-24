@@ -34,8 +34,13 @@ export default view(function Page_settings({
   const { user } = storeFields(authStore);
   const activeTab = cell("profile");
   const newTokenName = cell("");
-  const newToken = cell("");
+  const newToken = cell(null);
+  const creatingToken = cell(false);
+  const revokingToken = cell(null);
+  const loadingTokens = cell(true);
+  const tokenLoadError = cell(false);
   const tokens = cell([]);
+  let tokenListRequest = 0;
   const userOrgs = cell([]);
   const avatarKey = cell(0); // Force re-render avatar on upload/delete
   const profileForm = cell({
@@ -66,14 +71,20 @@ export default view(function Page_settings({
     );
   });
   function formatDate(date) {
-    return dayjs(date).format("MMM D, YYYY");
+    return dayjs(date).format("YYYY年M月D日");
   }
   async function loadTokens() {
+    const request = ++tokenListRequest;
+    loadingTokens.value = true;
+    tokenLoadError.value = false;
     try {
       const { data } = await authAPI.listTokens();
-      tokens.value = data.tokens;
-    } catch (err) {
-      console.error("Failed to load tokens:", err);
+      if (!Array.isArray(data.tokens)) throw new Error("Invalid token list");
+      if (request === tokenListRequest) tokens.value = data.tokens;
+    } catch {
+      if (request === tokenListRequest) tokenLoadError.value = true;
+    } finally {
+      if (request === tokenListRequest) loadingTokens.value = false;
     }
   }
   async function loadUserOrgs() {
@@ -124,48 +135,70 @@ export default view(function Page_settings({
   function goToOrganization(orgName) {
     router.push(`/organizations/${orgName}`);
   }
-  async function handleCreateToken() {
-    if (!newTokenName.value) {
-      ElMessage.warning("Please enter token name");
+  async function handleCreateToken(event) {
+    event.preventDefault();
+    if (creatingToken.value || newToken.value) return;
+    const name = newTokenName.value.trim();
+    if (!name) {
+      ElMessage.warning("请输入令牌名称");
       return;
     }
+    creatingToken.value = true;
     try {
-      const { data } = await authAPI.createToken({
-        name: newTokenName.value,
-      });
-      newToken.value = data.token;
+      const { data } = await authAPI.createToken({ name });
+      if (typeof data.token !== "string" || !data.token)
+        throw new Error("Missing token");
+      newToken.value = { id: data.token_id, value: data.token };
       newTokenName.value = "";
       await loadTokens();
-      ElMessage.success("Token created");
     } catch {
-      ElMessage.error("Failed to create token");
+      ElMessage.error("令牌创建失败，请重试");
+    } finally {
+      creatingToken.value = false;
     }
   }
   async function handleRevokeToken(id) {
+    if (revokingToken.value !== null) return;
+    revokingToken.value = id;
     try {
       await ElMessageBox.confirm(
-        "This will permanently delete the token. Continue?",
-        "警告",
+        "撤销后，使用此令牌的客户端将无法继续访问。",
+        "撤销 API 令牌",
         {
           type: "warning",
+          confirmButtonText: "撤销",
         },
       );
       await authAPI.revokeToken(id);
+      tokens.value = tokens.value.filter((token) => token.id !== id);
+      if (newToken.value?.id === id) newToken.value = null;
       await loadTokens();
-      ElMessage.success("Token revoked");
+      ElMessage.success("令牌已撤销");
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error("Failed to revoke token");
+        ElMessage.error("令牌撤销失败，请重试");
       }
+    } finally {
+      revokingToken.value = null;
     }
   }
   async function copyToken() {
-    const success = await copyToClipboard(newToken.value);
+    if (!newToken.value) return;
+    const success = await copyToClipboard(newToken.value.value);
     if (success) {
-      ElMessage.success("Token copied to clipboard");
+      ElMessage.success("令牌已复制");
     } else {
-      ElMessage.error("Failed to copy token");
+      ElMessage.error("复制失败，请选中令牌手动复制");
     }
+  }
+  function focusTokenHeading(node) {
+    node?.focus({ preventScroll: true });
+  }
+  function finishTokenCreation() {
+    newToken.value = null;
+    requestAnimationFrame(() =>
+      document.getElementById("api-token-name")?.focus(),
+    );
   }
 
   // External tokens management
@@ -320,6 +353,18 @@ export default view(function Page_settings({
       },
       get newToken() {
         return newToken;
+      },
+      get creatingToken() {
+        return creatingToken;
+      },
+      get revokingToken() {
+        return revokingToken;
+      },
+      get loadingTokens() {
+        return loadingTokens;
+      },
+      get tokenLoadError() {
+        return tokenLoadError;
       },
       get tokens() {
         return tokens;
@@ -646,67 +691,97 @@ export default view(function Page_settings({
           </ElTabPane>
           <ElTabPane label="API 令牌" name="tokens">
             <section className="account-api-tokens">
-              <h2>新建令牌</h2>
-              <div className="account-token-create">
-                <div className="account-token-name">
-                  <label htmlFor="api-token-name">令牌名称</label>
-                  <ElInput
-                    id="api-token-name"
-                    aria-label="令牌名称"
-                    modelValue={_ctx.newTokenName}
-                    onUpdateModelValue={(value) => {
-                      _ctx.newTokenName = value;
-                    }}
-                    placeholder="例如：my-laptop"
-                  />
-                </div>
-                <ElButton type="primary" onClick={_ctx.handleCreateToken}>
-                  创建令牌
-                </ElButton>
-              </div>
-              {_ctx.newToken && (
+              {_ctx.newToken ? (
                 <div className="account-created-token">
-                  <h3>新令牌已创建</h3>
+                  <div className="account-created-token-heading">
+                    <h2 tabIndex={-1} ref={focusTokenHeading}>
+                      新令牌已创建
+                    </h2>
+                    <ElButton size="small" text onClick={finishTokenCreation}>
+                      完成
+                    </ElButton>
+                  </div>
                   <p>请立即复制并保存令牌，此后将无法再次查看。</p>
-                  <ElInput
-                    aria-label="新 API 令牌"
-                    value={_ctx.newToken}
-                    readonly
-                    slots={{
-                      append: () => (
-                        <ElButton
-                          aria-label="复制令牌"
-                          onClick={_ctx.copyToken}
-                        >
-                          复制
-                        </ElButton>
-                      ),
-                    }}
-                  />
+                  <div className="account-token-credential">
+                    <ElInput
+                      aria-label="新 API 令牌"
+                      value={_ctx.newToken.value}
+                      readonly
+                      onFocus={(event) => event.target.select()}
+                    />
+                    <ElButton type="primary" onClick={_ctx.copyToken}>
+                      复制令牌
+                    </ElButton>
+                  </div>
                 </div>
-              )}
-              <section className="account-active-tokens">
-                <h2>有效令牌</h2>
-                {_ctx.tokens?.length ? (
-                  _ctx.tokens.map((token) => (
-                    <div key={token.id} className="account-token-row">
-                      <div>
-                        <strong>{token.name}</strong>
-                        <small>
-                          创建于 {_ctx.formatDate(token.created_at)}
-                        </small>
-                      </div>
-                      <ElButton
-                        text
-                        onClick={() => _ctx.handleRevokeToken(token.id)}
-                      >
-                        撤销
-                      </ElButton>
+              ) : (
+                <>
+                  <h2>新建令牌</h2>
+                  <form
+                    className="account-token-create"
+                    onSubmit={_ctx.handleCreateToken}
+                  >
+                    <div className="account-token-name">
+                      <label htmlFor="api-token-name">令牌名称</label>
+                      <ElInput
+                        id="api-token-name"
+                        modelValue={_ctx.newTokenName}
+                        onUpdateModelValue={(value) => {
+                          _ctx.newTokenName = value;
+                        }}
+                        placeholder="例如：my-laptop"
+                      />
                     </div>
-                  ))
-                ) : (
-                  <p className="account-token-help">暂无有效令牌</p>
+                    <ElButton
+                      type="primary"
+                      nativeType="submit"
+                      loading={_ctx.creatingToken}
+                    >
+                      创建令牌
+                    </ElButton>
+                  </form>
+                </>
+              )}
+              <section
+                className="account-active-tokens"
+                aria-busy={_ctx.loadingTokens}
+              >
+                <h2>有效令牌</h2>
+                {_ctx.tokenLoadError && (
+                  <p className="account-token-help" role="alert">
+                    无法加载令牌列表。
+                    <ElButton text size="small" onClick={_ctx.loadTokens}>
+                      重试
+                    </ElButton>
+                  </p>
                 )}
+                {_ctx.tokens.map((token) => (
+                  <div key={token.id} className="account-token-row">
+                    <div>
+                      <strong>{token.name}</strong>
+                      <small>创建于 {_ctx.formatDate(token.created_at)}</small>
+                    </div>
+                    <ElButton
+                      type="danger"
+                      size="small"
+                      disabled={_ctx.revokingToken !== null}
+                      aria-label={`撤销 ${token.name}`}
+                      onClick={() => _ctx.handleRevokeToken(token.id)}
+                    >
+                      撤销
+                    </ElButton>
+                  </div>
+                ))}
+                {_ctx.loadingTokens && !_ctx.tokens.length && (
+                  <p className="account-token-help" role="status">
+                    正在加载令牌…
+                  </p>
+                )}
+                {!_ctx.loadingTokens &&
+                  !_ctx.tokenLoadError &&
+                  !_ctx.tokens.length && (
+                    <p className="account-token-help">暂无有效令牌</p>
+                  )}
               </section>
             </section>
           </ElTabPane>

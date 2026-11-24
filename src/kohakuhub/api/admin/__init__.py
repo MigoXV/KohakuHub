@@ -50,3 +50,6 @@ router.include_router(credentials_router, tags=["admin-credentials"])
 router.include_router(cache_router, tags=["admin-cache"])
 
 __all__ = ["router"]
+
+from kohakuhub.api.admin.routers.operations import router as operations_router
+router.include_router(operations_router, tags=["admin-operations"])

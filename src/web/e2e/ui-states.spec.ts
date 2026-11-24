@@ -310,17 +310,15 @@ for (const path of [
     await expect(
       page.getByRole("heading", { name: "组织设置", exact: true }),
     ).toBeVisible();
-    await page.getByRole("tab", { name: "常规", exact: true }).click();
-    await expect(page.getByLabel("组织名称", { exact: true })).toHaveValue(
-      "team",
-    );
+    const workspace = page.getByRole("navigation", { name: "组织功能" });
+    await workspace.getByRole("link", { name: "设置", exact: true }).click();
     await expect(page.getByLabel("网站", { exact: true })).toBeVisible();
-    await page.getByRole("tab", { name: "成员", exact: true }).click();
+    await workspace.getByRole("link", { name: "成员", exact: true }).click();
     await page.getByRole("button", { name: "邀请成员", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await page.getByRole("tab", { name: "邀请", exact: true }).click();
-    await expect(page.getByRole("tabpanel")).toBeVisible();
+    await workspace.getByRole("link", { name: "邀请", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "邀请成员" })).toBeVisible();
   });
 }

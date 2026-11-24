@@ -46,17 +46,21 @@ const Page19 = lazy(() => import("./pages/invite/[token].jsx"));
 const Page20 = lazy(() => import("./pages/login.jsx"));
 const Page21 = lazy(() => import("./pages/models.jsx"));
 const Page22 = lazy(() => import("./pages/new.jsx"));
-const Page23 = lazy(() => import("./pages/organizations/[org]/settings.jsx"));
-const Page24 = lazy(() => import("./pages/organizations/[orgname]/[type].jsx"));
-const Page25 = lazy(() => import("./pages/organizations/[orgname]/index.jsx"));
-const Page26 = lazy(
-  () => import("./pages/organizations/[orgname]/settings.jsx"),
+const OrganizationWorkspace = lazy(() =>
+  import("./features/organizations/Workspace").then((m) => ({
+    default: m.OrganizationWorkspace,
+  })),
 );
-const Page27 = lazy(
-  () => import("./pages/organizations/[orgname]/storage.jsx"),
+const OrganizationDirectory = lazy(() =>
+  import("./features/organizations/Directory").then((m) => ({
+    default: m.Directory,
+  })),
 );
-const Page28 = lazy(() => import("./pages/organizations/index.jsx"));
-const Page29 = lazy(() => import("./pages/organizations/new.jsx"));
+const CreateOrganization = lazy(() =>
+  import("./features/organizations/Directory").then((m) => ({
+    default: m.CreateOrganization,
+  })),
+);
 const Page30 = lazy(() => import("./pages/privacy.jsx"));
 const Page31 = lazy(() => import("./pages/register.jsx"));
 const Page32 = lazy(() => import("./pages/self-hosted.jsx"));
@@ -475,61 +479,11 @@ export const pages = [
     }
   />,
   <Route
-    path="/organizations/:org/members"
-    element={
-      <NavigationProvider>
-        <HubLayout>
-          <Page23 />
-        </HubLayout>
-      </NavigationProvider>
-    }
-  />,
-  <Route
-    path="/organizations/:orgname/:type"
-    element={
-      <NavigationProvider>
-        <HubLayout>
-          <Page24 />
-        </HubLayout>
-      </NavigationProvider>
-    }
-  />,
-  <Route
-    path="/organizations/:orgname"
-    element={
-      <NavigationProvider>
-        <HubLayout>
-          <Page25 />
-        </HubLayout>
-      </NavigationProvider>
-    }
-  />,
-  <Route
-    path="/organizations/:orgname/settings"
-    element={
-      <NavigationProvider>
-        <HubLayout>
-          <Page26 />
-        </HubLayout>
-      </NavigationProvider>
-    }
-  />,
-  <Route
-    path="/organizations/:orgname/storage"
-    element={
-      <NavigationProvider>
-        <HubLayout>
-          <Page27 />
-        </HubLayout>
-      </NavigationProvider>
-    }
-  />,
-  <Route
     path="/organizations"
     element={
       <NavigationProvider>
         <HubLayout>
-          <Page28 />
+          <OrganizationDirectory />
         </HubLayout>
       </NavigationProvider>
     }
@@ -539,7 +493,17 @@ export const pages = [
     element={
       <NavigationProvider>
         <HubLayout>
-          <Page29 />
+          <CreateOrganization />
+        </HubLayout>
+      </NavigationProvider>
+    }
+  />,
+  <Route
+    path="/organizations/:orgname/:tab?"
+    element={
+      <NavigationProvider>
+        <HubLayout>
+          <OrganizationWorkspace />
         </HubLayout>
       </NavigationProvider>
     }

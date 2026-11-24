@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-15",
+  "upstream": "2facb54b71b987ff11bae1083fa395703676632c",
+  "merge_commit": "26af89b",
+  "backend_tests": {
+    "sqlite": {
+      "passed": 55,
+      "explicit_storage_skips": 7
+    },
+    "postgres": {
+      "passed": 55,
+      "explicit_storage_skips": 7
+    }
+  },
+  "real_storage": {
+    "postgres_cache_enabled": {
+      "passed": 7
+    },
+    "sqlite_cache_disabled": {
+      "core_passed": 5,
+      "additional_branch_regular_and_lfs_passed": 2
+    }
+  },
+  "cache": {
+    "passed": 60
+  },
+  "fixture": {
+    "tests_including_browser": 39,
+    "live_scenarios_passed": 26,
+    "official_eacsu": {
+      "passed": 2,
+      "inconclusive": 2,
+      "members_mutated": false
+    }
+  },
+  "browser": {
+    "organization": 8,
+    "operations": 1,
+    "global_scroll": false
+  },
+  "sdk_versions": [
+    "1.33.0",
+    "2.2.0"
+  ],
+  "remaining": [
+    "official member mutation requires independent test actor and a complete role/resource-group snapshot",
+    "Git push/PR/gated/enterprise features remain unsupported",
+    "Git and HTTP commit object identities are not unified"
+  ],
+  "commits": {
+    "core": "befa178",
+    "ui": "fffaf49",
+    "fixture": "fbef1c5"
+  },
+  "runtime": {
+    "hub": "http://192.168.0.223:48888",
+    "fixture": "http://192.168.0.223:17860",
+    "bind": "0.0.0.0",
+    "public_upload_download_cleanup": "passed"
+  }
+}

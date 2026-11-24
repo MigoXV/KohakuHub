@@ -5,7 +5,25 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python: ['3.10', '3.11', '3.12']
+        include:
+          - python: '3.10'
+            backend: sqlite
+            sdk: '1.33.0'
+          - python: '3.11'
+            backend: postgres
+            sdk: '2.2.0'
+          - python: '3.12'
+            backend: sqlite
+            sdk: '2.2.0'
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: verify
+          POSTGRES_PASSWORD: verify-ci-only
+          POSTGRES_DB: verify
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,8 +35,29 @@ jobs:
       - run: corepack enable
       - run: python -m pip install poetry
       - run: poetry install
+      - run: poetry run python -m pip install huggingface-hub==${{ matrix.sdk }}
       - run: pnpm --dir src/web install --frozen-lockfile
       - run: pnpm --dir src/web run lint
       - run: pnpm --dir src/web run test
       - run: pnpm --dir src/web run build
+      - run: poetry run python scripts/generate_contracts.py
+      - run: git diff --exit-code -- src/web/src/shared/contracts.generated.ts
       - run: poetry run pytest tests -q
+        env:
+          KOHAKU_TEST_DATABASE_URL: ${{ matrix.backend == 'postgres' && 'postgresql://verify:verify-ci-only@127.0.0.1:5432/verify' || '' }}
+  storage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: corepack enable
+      - run: python -m pip install poetry
+      - run: poetry install
+      - run: pnpm --dir src/web install --frozen-lockfile
+      - run: pnpm --dir src/web run build
+      - run: poetry run python scripts/verify_services.py

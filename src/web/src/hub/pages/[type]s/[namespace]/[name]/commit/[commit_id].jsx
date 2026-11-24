@@ -308,30 +308,17 @@ export default view(function Page__commit_id_({
     return nonPrintable < sampleSize * 0.05;
   }
   function renderDiff(diff) {
-    if (!diff) return "";
-
-    // Escape HTML
-    const escaped = diff
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-
-    // Color diff lines
-    const lines = escaped.split("\n");
-    const colored = lines.map((line) => {
-      if (line.startsWith("+") && !line.startsWith("+++")) {
-        return `<span style="color: #22c55e; background: rgba(34, 197, 94, 0.1);">${line}</span>`;
-      } else if (line.startsWith("-") && !line.startsWith("---")) {
-        return `<span style="color: #ef4444; background: rgba(239, 68, 68, 0.1);">${line}</span>`;
-      } else if (line.startsWith("@@")) {
-        return `<span style="color: #3b82f6; font-weight: 600;">${line}</span>`;
-      } else if (line.startsWith("+++") || line.startsWith("---")) {
-        return `<span style="color: #6b7280; font-weight: 600;">${line}</span>`;
-      } else {
-        return line;
-      }
+    const lines = (diff || "").split("\n");
+    return lines.map((line, index) => {
+      const text = index === lines.length - 1 ? line : line + "\n";
+      if (line.startsWith("@@") || line.startsWith("+++") || line.startsWith("---"))
+        return <span className="diff-context" key={index}>{text}</span>;
+      if (line.startsWith("+"))
+        return <span className="diff-addition" key={index}>{text}</span>;
+      if (line.startsWith("-"))
+        return <span className="diff-deletion" key={index}>{text}</span>;
+      return text;
     });
-    return colored.join("\n");
   }
   __life.onMount(() => {
     loadCommitDetails();
@@ -638,9 +625,9 @@ export default view(function Page__commit_id_({
               <div data-r9445fc62={""} className={classes("flex gap-3 mb-4")}>
                 <ElButton
                   data-r9445fc62={""}
+                  type="danger"
                   size={"small"}
                   onClick={_ctx.showRevertDialog}
-                  className={classes("btn-revert")}
                 >
                   <div
                     data-r9445fc62={""}
@@ -650,7 +637,7 @@ export default view(function Page__commit_id_({
                 </ElButton>
                 <ElButton
                   data-r9445fc62={""}
-                  type={"primary"}
+                  type="danger"
                   size={"small"}
                   onClick={_ctx.showResetDialog}
                 >
@@ -910,17 +897,11 @@ export default view(function Page__commit_id_({
               <h2
                 data-r9445fc62={""}
                 className={classes(
-                  "text-xl font-bold mb-4 flex items-center gap-2",
+                  "text-lg font-medium mb-4 flex items-center gap-2",
                 )}
               >
-                <div
-                  data-r9445fc62={""}
-                  className={classes("i-carbon-document text-accent")}
-                ></div>
-                {" Files Changed "}
-                <ElTag data-r9445fc62={""} type={"info"} size={"small"}>
-                  {display(_ctx.commitData.files?.length || 0)}
-                </ElTag>
+                更改的文件
+                <span className="text-sm text-muted">{_ctx.commitData.files?.length || 0} 个</span>
               </h2>
               {!_ctx.commitData.files || _ctx.commitData.files.length === 0 ? (
                 <div
@@ -1237,12 +1218,7 @@ export default view(function Page__commit_id_({
                                     "text-xs overflow-x-auto p-4 bg-surface dark:bg-page rounded border border-line dark:border-line",
                                   )}
                                 >
-                                  <code
-                                    data-r9445fc62={""}
-                                    dangerouslySetInnerHTML={{
-                                      __html: _ctx.renderDiff(file.diff),
-                                    }}
-                                  ></code>
+                                  <code>{_ctx.renderDiff(file.diff)}</code>
                                 </pre>
                               </div>
                             ) : file.is_lfs ||

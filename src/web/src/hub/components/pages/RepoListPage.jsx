@@ -193,6 +193,12 @@ export default view(function Page_RepoListPage({
   __life.observe(sortBy, () => {
     loadRepos();
   });
+  __life.observe(
+    () => $route.query.search || "",
+    (query) => {
+      searchQuery.value = query;
+    },
+  );
   __life.onMount(() => {
     loadRepos();
     if ($route.query.focus === "search")

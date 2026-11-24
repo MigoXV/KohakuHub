@@ -7,7 +7,7 @@ from kohakuhub.db import Commit, File, Repository
 from kohakuhub.db_operations import get_file
 from kohakuhub.logger import get_logger
 from kohakuhub.api.admin.utils import verify_admin_token
-from kohakuhub.api.quota.util import get_repo_storage_info
+from kohakuhub.application.storage_accounting import get_repo_storage_info
 from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name
 
 logger = get_logger("ADMIN")

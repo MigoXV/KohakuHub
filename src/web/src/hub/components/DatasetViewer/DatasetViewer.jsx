@@ -256,13 +256,13 @@ export default view(function Page_DatasetViewer({
       <div
         data-ra4909b75={""}
         className={classes(
-          "dataset-viewer bg-surface dark:bg-page text-ink dark:text-white",
+          "dataset-viewer text-ink",
         )}
       >
         <div
           data-ra4909b75={""}
           className={classes(
-            "header p-4 border-b border-line dark:border-line",
+            "header p-4",
           )}
         >
           <div
@@ -272,7 +272,7 @@ export default view(function Page_DatasetViewer({
             <div data-ra4909b75={""}>
               <h3
                 data-ra4909b75={""}
-                className={classes("text-lg font-semibold")}
+                className={classes("text-lg font-medium")}
               >
                 {display(_ctx.fileName)}
               </h3>
@@ -282,17 +282,17 @@ export default view(function Page_DatasetViewer({
                   className={classes("text-sm text-muted dark:text-muted mt-1")}
                 >
                   {display(_ctx.stats.columns)}
-                  {" columns × "}
+                  {" 列 × "}
                   {display(_ctx.stats.rows)}
-                  {" rows "}
+                  {" 行 "}
                   {_ctx.stats.truncated ? (
                     <span
                       data-ra4909b75={""}
                       className={classes("text-accent dark:text-accent")}
                     >
-                      {" (truncated to "}
+                      {"（截取前 "}
                       {display(_ctx.stats.maxRows)}
-                      {" rows) "}
+                      {" 行）"}
                     </span>
                   ) : null}
                   {_ctx.stats.fileSize !== "Unknown" ? (
@@ -308,7 +308,7 @@ export default view(function Page_DatasetViewer({
               <div
                 data-ra4909b75={""}
                 className={classes(
-                  "badge px-3 py-1 bg-subtle dark:bg-page text-accent dark:text-accent rounded-full text-sm",
+                  "badge px-2 py-1 bg-subtle text-ink rounded text-sm",
                 )}
               >
                 {display(_ctx.fileFormat.toUpperCase())}

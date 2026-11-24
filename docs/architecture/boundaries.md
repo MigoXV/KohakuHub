@@ -1,6 +1,10 @@
 # 协议、前端、夹具及运行边界
 
-Poetry 是 Python 依赖与执行入口；Typer commands 提供 CLI。每个项目的 FastAPI 托管自己的 src/web/dist，API / Git / 文档错误不能被 SPA HTML 覆盖。客户端、数据库及缓存连接在应用 lifespan 关闭。
+Poetry 是 Python 依赖与执行入口。KohakuHub 的 Typer 入口位于 `src/commands/app.py`，命令只适配参数、日志和输出，调用 `kohakuhub` 业务包；Poetry script 为 `kohaku-hub = commands.app:app`。
+
+KohakuHub 的 HTTP 接口集中在 `src/kohakuhub/api/`，由 `api/router.py:create_router` 注册；账户和数据集预览路由也在此处，认证策略、解析和限流实现保留各自领域归属。当前 HF 固定协议不加 `v1`；未来同时维护第二版不兼容协议时再建立版本边界。`main.py` 负责 ASGI 组装、资源生命周期和前端托管。
+
+每个项目的 FastAPI 托管自己的 src/web/dist，API / Git / 文档错误不能被 SPA HTML 覆盖。客户端、数据库及缓存连接在应用 lifespan 关闭。
 
 后端公开 schema 是本服务前端类型的权威；HF Mock 是独立协议消费者，不能导入被测服务的业务实现或权限规则。所有 SDK 子进程显式设置 endpoint、身份、缓存与超时，不继承宿主 HF 登录。
 

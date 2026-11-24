@@ -50,7 +50,7 @@ export default view(function Page_login({
     }
   }
   async function handleSubmit() {
-    if (!formRef.value) return;
+    if (!formRef.value || loading.value) return;
     await formRef.value.validate(async (valid) => {
       if (!valid) return;
       loading.value = true;
@@ -140,6 +140,7 @@ export default view(function Page_login({
             model={_ctx.form}
             rules={_ctx.rules}
             labelPosition={"top"}
+            noValidate
             onSubmit={withEvent(_ctx.handleSubmit, ["prevent"])}
           >
             <ElFormItem data-rae0c7793={""} label={"用户名"} prop={"username"}>
@@ -150,7 +151,7 @@ export default view(function Page_login({
                   _ctx.form.username = $event;
                 }}
                 placeholder={"请输入用户名"}
-                size={"large"}
+                autoComplete="username"
               ></ElInput>
             </ElFormItem>
             <ElFormItem data-rae0c7793={""} label={"密码"} prop={"password"}>
@@ -162,17 +163,16 @@ export default view(function Page_login({
                 }}
                 type={"password"}
                 placeholder={"请输入密码"}
-                size={"large"}
+                autoComplete="current-password"
                 showPassword={true}
               ></ElInput>
             </ElFormItem>
             <ElButton
               data-rae0c7793={""}
               type={"primary"}
-              size={"large"}
               className={classes("w-full")}
               loading={_ctx.loading}
-              onClick={_ctx.handleSubmit}
+              nativeType="submit"
             >
               {" 登录 "}
             </ElButton>

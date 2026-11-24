@@ -17,6 +17,7 @@ export default view(function Page__branch_({
   const route = $route;
   const router = $router;
   const authStore = useAuthStore();
+  let redirectTimer;
 
   // Route params
   const repoType = derived(() => {
@@ -33,25 +34,16 @@ export default view(function Page__branch_({
   // Computed
   const repoTypeLabel = derived(() => {
     const labels = {
-      model: "Models",
-      dataset: "Datasets",
-      space: "Spaces",
+      model: "模型",
+      dataset: "数据集",
+      space: "应用空间",
     };
-    return labels[repoType.value] || "Models";
+    return labels[repoType.value];
   });
 
   // Methods
   function handleUploadSuccess() {
-    ElMessage.success("Files uploaded successfully");
-    // Wait a bit to show success message
-    setTimeout(() => {
-      router.push(`/${repoType.value}s/${namespace.value}/${name.value}`);
-    }, 1000);
-  }
-  function handleUploadError(error) {
-    const errorMsg = error.response?.data?.detail || "Failed to upload files";
-    ElMessage.error(errorMsg);
-    console.error("Upload error:", error);
+    redirectTimer = setTimeout(goBack, 1000);
   }
   function goBack() {
     router.push(`/${repoType.value}s/${namespace.value}/${name.value}`);
@@ -61,16 +53,17 @@ export default view(function Page__branch_({
   __life.onMount(() => {
     // Check if user has permission to upload
     if (!authStore.isAuthenticated) {
-      ElMessage.error("You must be logged in to upload files");
+      ElMessage.error("请先登录再上传文件");
       router.push(`/${repoType.value}s/${namespace.value}/${name.value}`);
       return;
     }
     if (!authStore.canWriteToNamespace(namespace.value)) {
-      ElMessage.error("You don't have permission to upload to this repository");
+      ElMessage.error("当前账户没有此仓库的上传权限");
       router.push(`/${repoType.value}s/${namespace.value}/${name.value}`);
       return;
     }
   });
+  __life.onDispose(() => clearTimeout(redirectTimer));
   const _ctx = bindings(
     {
       get route() {
@@ -99,9 +92,6 @@ export default view(function Page__branch_({
       },
       get handleUploadSuccess() {
         return handleUploadSuccess;
-      },
-      get handleUploadError() {
-        return handleUploadError;
       },
       get goBack() {
         return goBack;
@@ -144,7 +134,6 @@ export default view(function Page__branch_({
           name={_ctx.name}
           branch={_ctx.branch}
           onUploadSuccess={_ctx.handleUploadSuccess}
-          onUploadError={_ctx.handleUploadError}
         />
         <section className="upload-lfs">
           <h2>自动识别 LFS</h2>

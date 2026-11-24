@@ -109,3 +109,11 @@ def test_repeated_concurrent_static_and_api_requests(client):
 
     with ThreadPoolExecutor(max_workers=12) as pool:
         list(pool.map(get, paths))
+
+
+def test_hf_errors_have_flat_error_text_and_auth_keeps_its_contract(client):
+    invalid = client.get("/api/whoami-v2", headers={"Authorization": "Bearer invalid"})
+    assert invalid.status_code == 401 and invalid.json()["error"]
+    assert "detail" not in invalid.json()
+    auth = client.get("/api/auth/me")
+    assert auth.status_code == 401 and auth.json()["detail"]

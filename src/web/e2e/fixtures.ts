@@ -42,6 +42,37 @@ const quota = {
     percentage: 0.256,
   },
 };
+const team = {
+  name: "team",
+  fullname: "team",
+  description: "组织协作",
+  bio: "",
+  website: "",
+  created_at: "2026-10-01T00:00:00Z",
+  avatarUrl: "/api/organizations/team/avatar",
+  numModels: 1,
+  numDatasets: 0,
+  numSpaces: 0,
+  numUsers: 2,
+  role: "admin",
+  capabilities: { manage: true, resource_groups: false },
+};
+const teamMembers = [
+  {
+    user: "alice",
+    username: "alice",
+    fullname: "Alice",
+    avatarUrl: "/api/users/alice/avatar",
+    role: "admin",
+  },
+  {
+    user: "bob",
+    username: "bob",
+    fullname: "Bob",
+    avatarUrl: "/api/users/bob/avatar",
+    role: "read",
+  },
+];
 export function fixture(
   path: string,
   method: string,
@@ -75,6 +106,8 @@ export function fixture(
     };
   if (path.endsWith("/avatar")) return { status: 404, body: "" };
   if (path === "/api/auth/logout") return { json: { message: "Logged out" } };
+  if (path === "/api/auth/tokens" && method === "GET")
+    return { json: { tokens: [] } };
   if (path === "/api/repos/create")
     return { json: { url: "/models/alice/demo" } };
   if (path.includes("/commit/") && method === "POST")
@@ -88,6 +121,19 @@ export function fixture(
     return {
       body: path.endsWith(".json") ? "{}" : "# Demo\n\nA test model.",
       contentType: "text/plain",
+    };
+  if (path.startsWith("/api/discovery/"))
+    return {
+      json: {
+        items: [
+          { ...repo, updated_at: repo.lastModified, size: null, metadata: {} },
+        ],
+        total: 1,
+        page: 1,
+        page_size: 24,
+        facets: {},
+        size_range: null,
+      },
     };
   if (
     path === "/api/models" ||
@@ -220,6 +266,8 @@ export function fixture(
             namespace: "alice",
             name: "demo",
             size: 256,
+            owner_id: user.id,
+            owner_username: user.username,
           },
         ],
         total: 1,
@@ -239,15 +287,22 @@ export function fixture(
     path.includes("/database/query-templates")
   )
     return { json: { templates: [] } };
-  if (path.startsWith("/org/"))
+  if (path === "/org") return { json: { organizations: [team] } };
+  if (path === "/api/organizations/team/overview")
     return {
-      json: {
-        name: "team",
-        ...user,
-        is_org: true,
-        members: [],
-        organizations: [],
-      },
+      json: authenticated
+        ? team
+        : {
+            ...team,
+            role: null,
+            capabilities: { manage: false, resource_groups: false },
+          },
+    };
+  if (path === "/api/organizations/team/members")
+    return {
+      json: authenticated
+        ? teamMembers
+        : teamMembers.map((member) => ({ ...member, role: null })),
     };
   if (path.endsWith("/orgs")) return { json: [] };
   if (path.includes("/users/alice/repos"))
@@ -278,10 +333,7 @@ export const test = base.extend<{ errors: string[]; authenticate: () => void }>(
         page.getByText("Unexpected Application Error!", { exact: true }),
       ).toHaveCount(0);
       await expect(
-        page.getByRole("heading", {
-          name: "Unable to load this page",
-          exact: true,
-        }),
+        page.getByRole("heading", { name: "无法加载此页面", exact: true }),
       ).toHaveCount(0);
       expect(errors).toEqual([]);
     },
@@ -291,7 +343,10 @@ export const test = base.extend<{ errors: string[]; authenticate: () => void }>(
         route.fulfill({ body: "" }),
       );
       await page.route(
-        /\/(api\/|admin\/api\/|org\/)|\/resolve\//,
+        (url) =>
+          /(?:^\/(?:api|admin\/api|org)(?:\/|$)|\/resolve\/)/.test(
+            url.pathname,
+          ),
         async (route) => {
           const request = route.request(),
             path = new URL(request.url()).pathname;

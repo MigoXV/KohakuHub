@@ -3,7 +3,7 @@
 }
 .code-container[data-r1c75080d] {
   overflow-x: auto;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background-color: var(--surface);
   border: 1px solid var(--border);
 }
@@ -14,9 +14,7 @@
 .code-table[data-r1c75080d] {
   width: 100%;
   border-collapse: collapse;
-  font-family:
-    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
-    monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.5;
   background-color: var(--surface);
@@ -71,9 +69,6 @@
   color: var(--text-primary);
   width: 99%;
 }
-.dark .line-content[data-r1c75080d] {
-  color: var(--accent-strong);
-}
 
 /* Override highlight.js colors for light mode */
 .code-container[data-r1c75080d] .hljs-keyword,
@@ -81,7 +76,8 @@
 .code-container[data-r1c75080d] .hljs-literal,
 .code-container[data-r1c75080d] .hljs-section,
 .code-container[data-r1c75080d] .hljs-link {
-  color: var(--av-danger);
+  color: var(--text-primary);
+  font-weight: 600;
 }
 .code-container[data-r1c75080d] .hljs-function,
 .code-container[data-r1c75080d] .hljs-params {

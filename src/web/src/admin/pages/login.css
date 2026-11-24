@@ -7,28 +7,35 @@
   background: var(--bg-primary);
 }
 .login-card {
-  padding: 32px;
   width: 100%;
-  max-width: 450px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  max-width: 370px;
 }
 .login-header {
   text-align: left;
   margin-bottom: 24px;
 }
 .login-header h1 {
+  text-align: center;
   font-size: 28px;
   line-height: 40px;
   font-weight: 500;
   margin-bottom: 8px;
 }
-.login-header > div {
-  color: var(--accent-strong);
+.login-header p {
+  text-align: center;
+}
+.login-header > .design-icon-brand {
+  margin-bottom: 16px;
 }
 .login-form {
   margin-bottom: 24px;
+}
+.login-form .el-form-item {
+  margin-bottom: 18px;
+}
+.login-footer .el-alert {
+  background: transparent;
+  border: 0;
 }
 .login-footer code {
   white-space: normal;

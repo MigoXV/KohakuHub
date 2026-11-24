@@ -83,7 +83,7 @@ export default defineConfig({
     proxy: Object.fromEntries(
       [
         "/api",
-        "/org/",
+        "^/org(?:[/?]|$)",
         "/admin/api",
         "/health",
         "/openapi.json",

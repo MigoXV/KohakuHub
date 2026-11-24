@@ -10,7 +10,7 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import { useThemeStore } from "@admin/stores/theme";
+import { useThemeStore } from "@shared/theme";
 import "./ChartCard.css";
 
 ChartJS.register(

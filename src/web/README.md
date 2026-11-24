@@ -35,9 +35,10 @@ pnpm run build
 
 视觉资源的维护入口为：
 
-- `src/shared/styles/tokens.css`：锁定的苍渊·白垣品牌色、双主题语义变量及基础尺寸。
-- `src/shared/styles/theme.css`：品牌变量与现有 React 控件的适配层，以及 `--font-sans` / `--font-mono` 字体别名；页面专用布局保留在各页样式中。
-- `src/shared/theme.ts`：将已有 `localStorage.theme` 的 `light` / `dark` 偏好映射为 `data-theme="vallum|abyssus"`。
+- `src/shared/styles/tokens.css` 提供 Figma「Semantic · 苍渊白垣」语义变量、品牌色和基础尺寸。
+- `src/shared/styles/theme.css` 将主题变量和 `--font-sans`、`--font-mono` 字体别名应用到共享控件。
+- `src/shared/PaperTopBar.tsx` 提供公共端与管理端的桌面顶栏和键盘可操作的移动菜单。
+- `src/shared/theme.ts` 复用 `localStorage.theme` 偏好。两个 HTML 入口在首帧选定 `data-theme="vallum|abyssus"`，渲染后由共享主题状态接管。
 - `public/fonts`：本站提供的 Noto Sans、Noto Sans SC、Roboto Mono 及 OFL 许可。
 - `src/shared/DesignIcon.tsx` 与 `public/images/figma`：原始 Figma SVG 及双主题配对；来源见 [资源说明](public/images/figma/README.md)。
 
@@ -52,20 +53,20 @@ pnpm exec playwright install chromium
 KOHAKU_WEB_TEST_URL=http://127.0.0.1:5173 pnpm run test:e2e
 ```
 
-`e2e/fixtures.ts` 提供常规浏览器回归的固定 API 数据。测试检查公开页、认证页、管理端、移动菜单与交互，并拦截业务请求；这不代表真实后端集成已通过。`e2e/ui-states.spec.ts` 还检查文件与元数据标签、直达元数据链接、来源创建与编辑、数据库查询与导出、对象删除确认、用户验证字段及组织成员邀请。
+`e2e/fixtures.ts` 为常规浏览器回归拦截请求并提供合成数据。`e2e/ui-states.spec.ts` 检查文件、元数据、回退源、数据库查询与导出、对象删除确认、用户验证字段与组织邀请。`e2e/paper-workflows.spec.ts` 补充窄屏校验、主题持久化、令牌失败恢复、组织受限权限与后台仓库筛选。
 
-`e2e/live-auth.spec.ts` 仅在 `KOHAKU_WEB_LIVE=1` 时运行，会创建账户，必须指向带一次性数据库的隔离 FastAPI 实例。默认跳过该测试；不要针对共享或生产实例开启。
+真实浏览器验收会注册账户、创建令牌和仓库、写入文件及更新组织成员，使用带独立数据库、S3 与 lakeFS 的隔离 FastAPI 实例。`KOHAKU_WEB_LIVE=1` 启用会话、令牌和上传用例。`HF_VERIFY_ACTORS` 指向隔离账号文件，启用组织用例。`HF_VERIFY_SERVER_ENV` 指向隔离服务配置，启用后台仓库与运维检查。文件由 `scripts/verify_services.py --keep` 生成，复现命令见验证记录。 [真实验收记录](../../docs/validation/ui-sync.md)
 
 ## Figma 对照截图
 
 `e2e/figma-routes.json` 记录设计画板与路由、状态的对应关系；映射数量不等于已逐一验证的页面数量。`e2e/design-fixtures.ts` 是截图专用的合成样例，模拟时间与内容，不参与生产代码。
 
-开发服务运行后，在当前目录执行：
+开发服务或 FastAPI 生产构建运行后，在当前目录执行以下命令。
 
 ```bash
 node scripts/compare-ui.mjs
 ```
 
-脚本使用 Node.js 24 原生 TypeScript 导入和 Playwright Chromium，默认连接 `http://127.0.0.1:5173`，可由 `KOHAKU_WEB_TEST_URL` 覆盖；`KOHAKU_VISUAL_OUTPUT` 可覆盖输出目录。默认输出至根目录 `.impeccable/review`，生成双主题的完整页面截图与 `capture-report.json`，检查捕获状态的页面溢出和运行时错误。
+脚本使用 Node.js 24 原生 TypeScript 导入和 Playwright Chromium。`KOHAKU_WEB_TEST_URL` 可覆盖默认地址 `http://127.0.0.1:5173`，`KOHAKU_VISUAL_OUTPUT` 可覆盖默认输出目录 `.impeccable/review`。输出包含双主题的完整页面截图和 `capture-report.json`，并记录捕获状态的页面溢出和运行时错误。
 
 截图、追踪与临时 Figma 导出保留在本地，不提交为产品资源。实际覆盖宽度、审阅样本和未执行的检查见 [验证记录](../../docs/validation/ui-sync.md)。

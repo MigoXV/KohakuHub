@@ -1,10 +1,5 @@
 .dataset-viewer[data-ra4909b75] {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.dark .dataset-viewer[data-ra4909b75] {
-  border-color: var(--border);
+  min-width: 0;
 }
 @keyframes spin-data-ra4909b75 {
   to {

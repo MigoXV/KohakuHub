@@ -81,7 +81,7 @@ def load_backend_modules(
     config_module = importlib.import_module("kohakuhub.config")
     files_module = importlib.import_module("kohakuhub.api.files")
     commit_module = importlib.import_module("kohakuhub.api.commit.routers.operations")
-    auth_routes_module = importlib.import_module("kohakuhub.auth.routes")
+    auth_routes_module = importlib.import_module("kohakuhub.api.auth.router")
     quota_module = importlib.import_module("kohakuhub.api.quota.util")
     lakefs_module = importlib.import_module("kohakuhub.utils.lakefs")
     s3_module = importlib.import_module("kohakuhub.utils.s3")

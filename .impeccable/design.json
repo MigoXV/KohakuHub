@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-14T19:41:10.296Z",
+  "generatedAt": "2026-11-20T05:25:20.003Z",
   "title": "Design System: KohakuHub",
   "extensions": {
     "colorMeta": {
@@ -63,6 +63,10 @@
       },
       "av-info": {
         "displayName": "信息状态"
+      },
+      "modal-mask": {
+        "displayName": "弹窗遮罩",
+        "role": "neutral"
       },
       "abyssus-bg-primary": {
         "displayName": "苍渊：页面底色",
@@ -148,6 +152,10 @@
         "displayName": "白垣：轻层次表面",
         "role": "neutral"
       },
+      "vallum-surface-raised": {
+        "displayName": "白垣：浮层表面",
+        "role": "neutral"
+      },
       "vallum-selected": {
         "displayName": "白垣：选中状态",
         "role": "neutral"
@@ -200,15 +208,31 @@
     "typographyMeta": {
       "display": {
         "displayName": "首页标题",
-        "purpose": "首页导语标题；页面标题保留各自层级。"
+        "purpose": "首页导语标题。"
       },
       "headline": {
         "displayName": "页面标题",
-        "purpose": "常规页面标题，移动发现页使用已记录的局部尺寸。"
+        "purpose": "公开页的常规标题。"
+      },
+      "headline-admin": {
+        "displayName": "管理页标题",
+        "purpose": "管理页一级标题。"
+      },
+      "headline-discovery-mobile": {
+        "displayName": "移动发现页标题",
+        "purpose": "移动发现页一级标题。"
       },
       "title": {
         "displayName": "区块标题",
-        "purpose": "表单侧栏、设置区块与浮层标题。"
+        "purpose": "表单侧栏和设置区块标题。"
+      },
+      "title-dialog": {
+        "displayName": "共享弹窗标题",
+        "purpose": "共享弹窗的默认标题。"
+      },
+      "title-discovery-repository-mobile": {
+        "displayName": "移动发现页仓库名称",
+        "purpose": "移动发现列表中的仓库名称。"
       },
       "body": {
         "displayName": "正文",
@@ -231,13 +255,13 @@
       },
       {
         "name": "el-box-shadow-light",
-        "value": "0 4px 16px rgb(8 10 13 / 8%)",
-        "purpose": "既有轻浮层阴影，与 shadow-md 对应。"
+        "value": "none",
+        "purpose": "下拉浮层使用表面色与细边框。shadow-md 引用此值。"
       },
       {
         "name": "el-box-shadow",
-        "value": "0 8px 24px rgb(8 10 13 / 12%)",
-        "purpose": "共享弹窗阴影，与 shadow-lg 对应。"
+        "value": "none",
+        "purpose": "共享弹窗使用表面色、细边框和遮罩。shadow-lg 引用此值。"
       }
     ],
     "motion": [
@@ -267,12 +291,16 @@
         "value": "768px"
       },
       {
-        "name": "compact-header-max",
-        "value": "1023px"
-      },
-      {
         "name": "wide-list-min",
         "value": "1024px"
+      },
+      {
+        "name": "compact-header-max",
+        "value": "1099px"
+      },
+      {
+        "name": "desktop-header-min",
+        "value": "1100px"
       }
     ]
   },
@@ -283,7 +311,7 @@
       "refersTo": "button-primary",
       "description": "提交或保存使用的主题专用实色按钮。",
       "html": "<button class=\"ds-button-primary\" type=\"button\">保存更改</button>",
-      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:3px;font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--button-primary-bg);color:var(--button-primary-text);border-color:var(--button-primary-bg)}.ds-button-primary:hover{filter:brightness(1.06)}.ds-button-primary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-button-primary:disabled{opacity:.5;cursor:not-allowed;filter:none}"
+      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--button-primary-bg);color:var(--button-primary-text);border-color:var(--button-primary-bg)}.ds-button-primary:hover{filter:brightness(1.06)}.ds-button-primary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-button-primary:disabled{opacity:.5;cursor:not-allowed;filter:none}"
     },
     {
       "name": "次按钮",
@@ -291,7 +319,7 @@
       "refersTo": "button-secondary",
       "description": "普通操作使用的表面色细边框按钮。",
       "html": "<button class=\"ds-button-secondary\" type=\"button\">取消</button>",
-      "css": ".ds-button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:3px;font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--surface);color:var(--text-primary)}.ds-button-secondary:hover,.ds-button-secondary:focus-visible{background:var(--hover);border-color:var(--border-strong)}.ds-button-secondary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-button-secondary:disabled{opacity:.5;cursor:not-allowed}"
+      "css": ".ds-button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--surface);color:var(--text-primary)}.ds-button-secondary:hover,.ds-button-secondary:focus-visible{background:var(--hover);border-color:var(--border-strong)}.ds-button-secondary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-button-secondary:disabled{opacity:.5;cursor:not-allowed}"
     },
     {
       "name": "文字按钮",
@@ -299,7 +327,7 @@
       "refersTo": "button-text",
       "description": "辅助操作使用的透明底按钮。",
       "html": "<button class=\"ds-button-text\" type=\"button\">查看全部</button>",
-      "css": ".ds-button-text{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:3px;font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:transparent;border-color:transparent;color:var(--text-primary)}.ds-button-text:hover{background:var(--hover)}.ds-button-text:focus-visible{background:var(--hover);outline:2px solid var(--focus);outline-offset:2px;}.ds-button-text:disabled{opacity:.5;cursor:not-allowed}"
+      "css": ".ds-button-text{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:transparent;border-color:transparent;color:var(--text-primary)}.ds-button-text:hover{background:var(--hover)}.ds-button-text:focus-visible{background:var(--hover);outline:2px solid var(--focus);outline-offset:2px;}.ds-button-text:disabled{opacity:.5;cursor:not-allowed}"
     },
     {
       "name": "文本输入",
@@ -307,7 +335,7 @@
       "refersTo": "input",
       "description": "沿用现有输入控件的表面、内部细描边与焦点状态。",
       "html": "<input class=\"ds-input\" type=\"text\" aria-label=\"仓库名称\" placeholder=\"仓库名称\">",
-      "css": ".ds-input{height:40px;max-width:100%;padding:0 15px;border:0;border-radius:3px;box-shadow:0 0 0 1px var(--border) inset;background:var(--surface);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;caret-color:var(--accent-strong)}.ds-input::placeholder{color:var(--text-secondary)}.ds-input:hover{box-shadow:0 0 0 1px var(--el-border-color-hover) inset}.ds-input:focus{box-shadow:0 0 0 1px var(--focus) inset}.ds-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-input:disabled{cursor:not-allowed;color:var(--text-tertiary)}"
+      "css": ".ds-input{height:40px;max-width:100%;padding:0 15px;border:0;border-radius:var(--control-radius);box-shadow:0 0 0 1px var(--border) inset;background:var(--surface);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;caret-color:var(--accent-strong)}.ds-input::placeholder{color:var(--text-secondary)}.ds-input:hover{box-shadow:0 0 0 1px var(--el-border-color-hover) inset}.ds-input:focus{box-shadow:0 0 0 1px var(--focus) inset}.ds-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-input:disabled{cursor:not-allowed;background:var(--surface-subtle);color:var(--text-secondary)}"
     },
     {
       "name": "标签导航",
@@ -337,9 +365,9 @@
       "name": "共享弹窗默认",
       "kind": "custom",
       "refersTo": "dialog",
-      "description": "未被页面覆盖时的共享默认外观；创建用户、回退源、注册邀请与搜索保留各自覆盖。",
-      "html": "<section class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dialog-title\"><h2 id=\"ds-dialog-title\" class=\"ds-dialog-title\">操作确认</h2><p class=\"ds-dialog-body\">填写账户资料后保存。</p><footer class=\"ds-dialog-footer\"><button class=\"ds-dialog-cancel\" type=\"button\">取消</button></footer></section>",
-      "css": ".ds-dialog{max-width:calc(100vw - 32px);padding:24px;border:1px solid var(--border);border-radius:8px;background:var(--bg-primary);color:var(--text-primary);box-shadow:var(--el-box-shadow);font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-dialog-title{margin:0;padding:0 32px 24px 0;font-size:20px;font-weight:500}.ds-dialog-body{margin:0;overflow-wrap:anywhere}.ds-dialog-footer{display:flex;justify-content:flex-end;gap:12px;padding:24px 0 0}.ds-dialog-cancel{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:3px;font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--surface);color:var(--text-primary)}.ds-dialog-cancel:hover{background:var(--hover);border-color:var(--border-strong)}.ds-dialog-cancel:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}"
+      "description": "共享弹窗使用控件表面色、加强边框、3px 圆角和 28% 深渊色遮罩。",
+      "html": "<div class=\"ds-dialog-backdrop\"><section class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dialog-title\"><h2 id=\"ds-dialog-title\" class=\"ds-dialog-title\">操作确认</h2><p class=\"ds-dialog-body\">填写账户资料后保存。</p><footer class=\"ds-dialog-footer\"><button class=\"ds-dialog-cancel\" type=\"button\">取消</button></footer></section></div>",
+      "css": ".ds-dialog-backdrop{padding:16px;background:var(--modal-mask)}.ds-dialog{max-width:calc(100vw - 32px);padding:24px;border:1px solid var(--border-strong);border-radius:var(--control-radius);background:var(--surface);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-dialog-title{margin:0;padding:0 32px 24px 0;font-size:20px;font-weight:500;line-height:24px}.ds-dialog-body{margin:0;overflow-wrap:anywhere}.ds-dialog-footer{display:flex;justify-content:flex-end;gap:12px;padding:24px 0 0}.ds-dialog-cancel{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--surface);color:var(--text-primary)}.ds-dialog-cancel:hover{background:var(--hover);border-color:var(--border-strong)}.ds-dialog-cancel:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}"
     },
     {
       "name": "创建用户弹窗",
@@ -347,7 +375,7 @@
       "refersTo": "dialog-create-user",
       "description": "管理用户页的方角、表面色、无投影变体；桌面宽736px、顶部112px。",
       "html": "<section class=\"ds-create-user-dialog\" role=\"dialog\" aria-labelledby=\"ds-create-user-dialog-title\"><h2 id=\"ds-create-user-dialog-title\" class=\"ds-create-user-dialog-title\">创建用户</h2><p class=\"ds-create-user-dialog-body\">填写账户资料后保存。</p><footer class=\"ds-create-user-dialog-footer\"><button class=\"ds-create-user-dialog-cancel\" type=\"button\">取消</button></footer></section>",
-      "css": ".ds-create-user-dialog{width:736px;max-width:calc(100vw - 32px);margin:112px auto 0;padding:32px;border:1px solid var(--border-strong);border-radius:0;background:var(--surface);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-create-user-dialog-title{margin:0;padding:0 32px 24px 0;font-size:24px;font-weight:500;line-height:28px}.ds-create-user-dialog-body{margin:0;overflow-wrap:anywhere}.ds-create-user-dialog-footer{display:flex;justify-content:flex-end;gap:12px;padding:24px 0 0}.ds-create-user-dialog-cancel{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:3px;font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--surface);color:var(--text-primary)}.ds-create-user-dialog-cancel:hover{background:var(--hover);border-color:var(--border-strong)}.ds-create-user-dialog-cancel:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}@media(max-width:767px){.ds-create-user-dialog{padding:24px;margin-top:24px}}"
+      "css": ".ds-create-user-dialog{width:736px;max-width:calc(100vw - 32px);margin:112px auto 0;padding:32px;border:1px solid var(--border-strong);border-radius:0;background:var(--surface);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-create-user-dialog-title{margin:0;padding:0 0 24px;font-size:24px;font-weight:500;line-height:28px}.ds-create-user-dialog-body{margin:0;overflow-wrap:anywhere}.ds-create-user-dialog-footer{display:flex;justify-content:flex-end;gap:12px;padding:24px 0 0}.ds-create-user-dialog-cancel{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--surface);color:var(--text-primary)}.ds-create-user-dialog-cancel:hover{background:var(--hover);border-color:var(--border-strong)}.ds-create-user-dialog-cancel:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}@media(max-width:767px){.ds-create-user-dialog{padding:24px;margin-top:24px}}"
     },
     {
       "name": "全局搜索弹窗",
@@ -355,15 +383,15 @@
       "refersTo": "dialog-search",
       "description": "全局搜索的方角无投影变体；桌面宽864px、顶部112px。",
       "html": "<section class=\"ds-search-dialog\" role=\"dialog\" aria-labelledby=\"ds-search-dialog-title\"><h2 id=\"ds-search-dialog-title\" class=\"ds-search-dialog-title\">全局搜索</h2><input class=\"ds-search-dialog-input\" type=\"search\" aria-label=\"全局搜索\" placeholder=\"搜索\"></section>",
-      "css": ".ds-search-dialog{width:864px;max-width:calc(100vw - 32px);margin:112px auto 0;padding:32px;border:1px solid var(--border-default);border-radius:0;background:var(--bg-card);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-search-dialog-title{margin:0;padding:0 0 24px;font-size:24px;line-height:28px;font-weight:500}.ds-search-dialog-input{height:40px;width:100%;padding:0 15px;border:0;border-radius:3px;background:var(--surface);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;box-shadow:0 0 0 1px var(--border) inset}.ds-search-dialog-input::placeholder{color:var(--text-secondary)}.ds-search-dialog-input:hover{box-shadow:0 0 0 1px var(--el-border-color-hover) inset}.ds-search-dialog-input:focus{box-shadow:0 0 0 1px var(--focus) inset}.ds-search-dialog-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media(max-width:767px){.ds-search-dialog{padding:24px;margin-top:24px}}"
+      "css": ".ds-search-dialog{width:864px;max-width:calc(100vw - 32px);margin:112px auto 0;padding:32px;border:1px solid var(--border-default);border-radius:0;background:var(--bg-card);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-search-dialog-title{margin:0;padding:0 0 24px;font-size:24px;line-height:28px;font-weight:500}.ds-search-dialog-input{height:40px;width:100%;padding:0 15px;border:0;border-radius:var(--control-radius);background:var(--surface);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;box-shadow:0 0 0 1px var(--border) inset}.ds-search-dialog-input::placeholder{color:var(--text-secondary)}.ds-search-dialog-input:hover{box-shadow:0 0 0 1px var(--el-border-color-hover) inset}.ds-search-dialog-input:focus{box-shadow:0 0 0 1px var(--focus) inset}.ds-search-dialog-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media(max-width:767px){.ds-search-dialog{padding:24px;margin-top:24px}}"
     }
   ],
   "narrative": {
     "northStar": "苍渊·白垣 / ABYSSUS · VALLUM",
-    "overview": "界面继承已接受的 Figma 双主题：安静、连续的背景承载仓库内容与管理操作，细分隔线建立层次，字体、间距和文字对比区分信息。公开界面与管理界面共用这套视觉语言。\n\n本文件记录已实现的视觉系统。设计依据为 [Figma 总览页](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn?node-id=38-2)，功能页补充缺少的状态，归档与备份画板不参与规范。产品事实与任务边界见 [PRODUCT.md](PRODUCT.md)。",
+    "overview": "双主题使用连续的页面底色。细分隔线组织仓库内容和管理操作，字体、间距和文字对比区分信息层级。公开界面与管理界面共用这套视觉语言。\n\n本文件记录已实现的视觉系统。设计依据为 [Figma 总览页](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn?node-id=38-2)，功能页补充缺少的状态，归档与备份画板不参与规范。产品事实与任务边界见 [PRODUCT.md](PRODUCT.md)。",
     "keyCharacteristics": [
       "苍渊与白垣使用相同的语义角色和控件结构。",
-      "连续表面、细分隔线、少量浮层阴影。",
+      "连续表面、细分隔线与轻量弹窗遮罩。",
       "本站字体、原始 Figma SVG、克制的文字层级。",
       "真实仓库内容与接口状态决定页面内容，测试样例独立保存。"
     ],

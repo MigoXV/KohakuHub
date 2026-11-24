@@ -1,5 +1,8 @@
 """File upload/download API endpoints (preupload, revision, download)."""
 
+from kohakuhub.infrastructure.versions import file_snapshot, public_commit
+import httpx
+
 import asyncio
 import base64
 import hashlib
@@ -32,7 +35,7 @@ from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name, resolve_
 from kohakuhub.utils.s3 import generate_download_presigned_url, parse_s3_uri
 from kohakuhub.api.fallback import with_repo_fallback
 from kohakuhub.api.xet import XET_ENABLE
-from kohakuhub.api.quota.util import check_quota
+from kohakuhub.application.storage_accounting import check_quota
 from kohakuhub.api.utils.downloads import (
     get_or_create_tracking_cookie,
     track_download_async,
@@ -120,7 +123,7 @@ async def check_file_by_sample(
                     existing_sha256 = hashlib.sha256(existing_data).hexdigest()
 
                     # If content matches, skip upload
-                    if existing_sha256 == sample_sha256:
+                    if len(sample_data) == size and existing_sha256 == sample_sha256:
                         return True
                 except Exception:
                     # If can't read content, assume changed
@@ -167,7 +170,15 @@ async def process_preupload_file(
     # Check for existing file with same content
     if sha256:
         # If sha256 provided, use it for comparison (most reliable)
-        should_ignore = await check_file_by_sha256(repo, path, sha256, size)
+        try:
+            snapshot = await file_snapshot(repo, lakefs_repo, revision, path, get_lakefs_client())
+            if snapshot.lfs:
+                should_ignore = snapshot.etag == sha256 and snapshot.size == size
+            else:
+                data = await get_lakefs_client().get_object(repository=lakefs_repo, ref=snapshot.commit_id, path=path)
+                should_ignore = len(data) == size and hashlib.sha256(data).hexdigest() == sha256
+        except (ValueError, httpx.HTTPStatusError):
+            should_ignore = False
     elif sample and upload_mode == "regular":
         # For small files, compare sample content if no sha256 provided
         should_ignore = await check_file_by_sample(
@@ -346,7 +357,7 @@ async def get_revision(
     return {
         "id": repo_id,
         "author": repo_row.namespace,
-        "sha": commit_id,
+        "sha": public_commit(repo_row, commit_id),
         "lastModified": last_modified,
         "createdAt": created_at,
         "private": repo_row.private,
@@ -365,7 +376,7 @@ async def get_revision(
         "type": repo_type.value,
         "revision": revision,
         "commit": {
-            "oid": commit_id,
+            "oid": public_commit(repo_row, commit_id),
             "date": commit_info.get("creation_date") if commit_info else None,
         },
         "xetEnabled": False,
@@ -407,30 +418,16 @@ async def _get_file_metadata(
     client = get_lakefs_client()
 
     try:
-        # Get object metadata from LakeFS
-        obj_stat = await client.stat_object(
-            repository=lakefs_repo, ref=revision, path=path
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=404,
-            detail={"error": f"File '{path}' not found"},
-            headers={
-                "X-Error-Code": HFErrorCode.ENTRY_NOT_FOUND,
-                "X-Error-Message": (
-                    f"Entry '{path}' not found in repository '{repo_id}' "
-                    f"at revision '{revision}'"
-                ),
-            },
-        ) from e
-
-    # Get commit hash for the revision
+        commit_id, _ = await resolve_revision(client, lakefs_repo, revision)
+    except ValueError as exc:
+        raise HTTPException(404, detail={"error": "Revision not found"}, headers={"X-Error-Code": "RevisionNotFound"}) from exc
     try:
-        branch = await client.get_branch(repository=lakefs_repo, branch=revision)
-        commit_hash = branch["commit_id"]
-    except Exception:
-        # If not a branch, might be a commit hash already
-        commit_hash = revision
+        obj_stat = await client.stat_object(repository=lakefs_repo, ref=commit_id, path=path)
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 404:
+            raise HTTPException(404, detail={"error": "Entry not found"}, headers={"X-Error-Code": "EntryNotFound"}) from exc
+        raise HTTPException(503, detail={"error": "Storage unavailable"}) from exc
+    commit_hash = public_commit(repo_row, commit_id)
 
     # Parse physical address to get S3 bucket and key
     physical_address = obj_stat["physical_address"]
@@ -453,7 +450,7 @@ async def _get_file_metadata(
 
     # Get correct checksum from database
     # sha256 column stores: git blob SHA1 for non-LFS, SHA256 for LFS
-    file_record = get_file(repo_row, path) if repo_row else None
+    file_record = await file_snapshot(repo_row, lakefs_repo, commit_id, path, client, obj_stat)
 
     # HuggingFace expects plain SHA256 hex (64 characters, unquoted)
     # For non-LFS: use git blob SHA1, for LFS: use SHA256
@@ -473,7 +470,7 @@ async def _get_file_metadata(
         "X-Repo-Commit": commit_hash or "",
         "X-Linked-Etag": etag_value,  # Plain hex, not quoted
         "X-Linked-Size": str(file_size) if file_size else "0",
-        "ETag": etag_value,  # Plain hex, not quoted
+        "ETag": f'"{etag_value}"',  # Plain hex, not quoted
         "Content-Length": str(file_size) if file_size else "0",
         "Accept-Ranges": "bytes",  # Support resume
         # Additional useful headers

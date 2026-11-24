@@ -1,0 +1,230 @@
+{
+  "id": "5cee880627c54e618e6983e7449c76a7",
+  "schema_version": 3,
+  "sdk_version": "1.33.0",
+  "rules_version": "0.4",
+  "status": "completed",
+  "stage": "运行结束",
+  "created_at": "2026-11-15T10:07:43.594551+00:00",
+  "finished_at": "2026-11-15T10:07:45.678290+00:00",
+  "config": {
+    "organization": {
+      "name": "eacsu",
+      "lifecycle": "existing",
+      "mutate_roles": false,
+      "subject_username": ""
+    },
+    "endpoint": {
+      "url": "https://huggingface.co",
+      "namespace": "",
+      "repo_id": "openai-community/gpt2",
+      "revision": "main"
+    },
+    "mode": "existing",
+    "repo_type": "model",
+    "filename": "config.json",
+    "groups": [
+      "organization"
+    ],
+    "timeout": 20
+  },
+  "cases": [
+    {
+      "id": "ORG.OVERVIEW",
+      "group": "organization",
+      "title": "组织资料",
+      "description": "通过官方 SDK 读取组织概览",
+      "status": "passed",
+      "reason": "组织协议与权限后置条件满足要求",
+      "assertions": [
+        {
+          "name": "场景后置条件",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "通过"
+        }
+      ],
+      "started_at": "2026-11-15T10:07:43.595751+00:00",
+      "finished_at": "2026-11-15T10:07:44.633776+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1037.62,
+        "data": {
+          "verified": true,
+          "value": {
+            "name": "eacsu",
+            "num_users": 1
+          }
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/organizations/eacsu/overview",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "393",
+              "etag": "W/\"189-IOOibL6NcVO8/4volLqSojhxM2w\"",
+              "x-request-id": "Root=1-6af98470-69a3cad2467796f65d95f9f4"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "ORG.MEMBERS",
+      "group": "organization",
+      "title": "组织成员",
+      "description": "成员数组结构与官方 SDK 解析",
+      "status": "passed",
+      "reason": "组织协议与权限后置条件满足要求",
+      "assertions": [
+        {
+          "name": "场景后置条件",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "通过"
+        }
+      ],
+      "started_at": "2026-11-15T10:07:44.634182+00:00",
+      "finished_at": "2026-11-15T10:07:45.674764+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1040.0,
+        "data": {
+          "verified": true,
+          "value": [
+            {
+              "username": "MigoXV"
+            }
+          ]
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/organizations/eacsu/members",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "221",
+              "etag": "W/\"dd-TkWGiWfLE9GVf1WZbfmWwxSQWCw\"",
+              "x-request-id": "Root=1-6af98471-7cc21b4442b7bfc903e36b64"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "ORG.LIFECYCLE",
+      "group": "organization",
+      "title": "临时组织生命周期",
+      "description": "创建组织、资料更新、邀请接受与撤销、退出和删除",
+      "status": "inconclusive",
+      "reason": "组织创建、资料、邀请和删除仅在本轮临时组织中运行",
+      "assertions": [],
+      "started_at": "2026-11-15T10:07:45.675570+00:00",
+      "finished_at": "2026-11-15T10:07:45.676109+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": null,
+        "duration_ms": 0.0,
+        "data": null,
+        "headers": {},
+        "trace": [],
+        "error": "组织创建、资料、邀请和删除仅在本轮临时组织中运行",
+        "error_type": "Prerequisite",
+        "limited": false
+      }
+    },
+    {
+      "id": "ORG.ROLES",
+      "group": "organization",
+      "title": "五档角色权限",
+      "description": "独立测试成员的角色轮换、私有仓库读写与原状态恢复",
+      "status": "inconclusive",
+      "reason": "未启用角色变更测试；只执行组织只读检查",
+      "assertions": [],
+      "started_at": "2026-11-15T10:07:45.676698+00:00",
+      "finished_at": "2026-11-15T10:07:45.677189+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": null,
+        "duration_ms": 0.0,
+        "data": null,
+        "headers": {},
+        "trace": [],
+        "error": "未启用角色变更测试；只执行组织只读检查",
+        "error_type": "Prerequisite",
+        "limited": false
+      }
+    }
+  ],
+  "resources": [],
+  "preparation": {},
+  "events": [
+    {
+      "time": "2026-11-15T10:07:43.595299+00:00",
+      "role": "engine",
+      "message": "运行已开始，配置已冻结"
+    },
+    {
+      "time": "2026-11-15T10:07:43.595773+00:00",
+      "role": "engine",
+      "message": "开始：组织资料"
+    },
+    {
+      "time": "2026-11-15T10:07:44.633827+00:00",
+      "role": "engine",
+      "message": "组织资料：passed"
+    },
+    {
+      "time": "2026-11-15T10:07:44.634194+00:00",
+      "role": "engine",
+      "message": "开始：组织成员"
+    },
+    {
+      "time": "2026-11-15T10:07:45.674827+00:00",
+      "role": "engine",
+      "message": "组织成员：passed"
+    },
+    {
+      "time": "2026-11-15T10:07:45.675597+00:00",
+      "role": "engine",
+      "message": "开始：临时组织生命周期"
+    },
+    {
+      "time": "2026-11-15T10:07:45.676134+00:00",
+      "role": "engine",
+      "message": "临时组织生命周期：inconclusive"
+    },
+    {
+      "time": "2026-11-15T10:07:45.676719+00:00",
+      "role": "engine",
+      "message": "开始：五档角色权限"
+    },
+    {
+      "time": "2026-11-15T10:07:45.677210+00:00",
+      "role": "engine",
+      "message": "五档角色权限：inconclusive"
+    }
+  ],
+  "error": null
+}

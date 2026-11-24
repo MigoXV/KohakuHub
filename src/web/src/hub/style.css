@@ -52,23 +52,48 @@
   padding: 24px 32px;
 }
 .auth-panel {
-  width: 400px;
-  max-width: 100%;
+  width: 100%;
+  max-width: 400px;
 }
 .auth-panel h1 {
   text-align: left;
   font-size: 28px;
+  font-family: "Noto Sans SC", var(--font-sans);
   line-height: 40px;
   font-weight: 500;
   margin-bottom: 24px;
 }
+.auth-panel .el-form-item {
+  margin-bottom: 18px;
+}
+.auth-panel .el-form-item__label {
+  line-height: 22px;
+}
+.auth-panel .el-form-item__content {
+  line-height: 20px;
+}
+@media (min-width: 768px) {
+  .hub-shell:has(.auth-page) .paper-footer {
+    max-width: none;
+    padding-inline: 32px;
+  }
+}
 @media (max-width: 767px) {
   .auth-page {
-    padding: 32px 24px;
+    align-items: flex-start;
+    padding: 64px 20px 24px;
+  }
+  .auth-panel {
+    max-width: 350px;
   }
   .auth-panel h1 {
-    font-size: 24px;
+    font-size: 28px;
     line-height: 36px;
+  }
+}
+@media (max-width: 767px) and (max-height: 677px) {
+  .auth-page {
+    padding-top: 32px;
   }
 }
 .section-heading {
@@ -491,6 +516,9 @@
 .account-settings .account-api-tokens {
   max-width: 736px;
 }
+.account-settings {
+  padding-top: 32px;
+}
 .account-settings > .el-tabs > .el-tabs__header .el-tabs__item {
   flex-shrink: 0;
   justify-content: flex-start;
@@ -544,6 +572,14 @@
 }
 .account-token-row > div:first-child {
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-token-row > .el-button,
+.account-token-actions {
+  flex-shrink: 0;
+}
+.account-api-tokens .account-token-row > .el-button {
+  min-width: 80px;
 }
 .account-token-row strong {
   font-size: 14px;
@@ -561,40 +597,50 @@
   display: block;
   margin-top: 4px;
 }
-.account-token-actions,
-.account-token-create {
+.account-token-actions {
   display: flex;
   gap: 12px;
 }
-.account-token-create .el-input {
-  flex: 1;
-  min-width: 0;
-}
 .account-active-tokens {
-  margin-top: 32px;
-}
-.account-created-token {
-  border: 1px solid var(--border-strong);
-  padding: 24px;
   margin-top: 24px;
 }
-.account-created-token h3 {
-  font-size: 16px;
-  font-weight: 500;
-  margin: 0 0 8px;
+.account-created-token-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.account-settings .account-created-token-heading h2 {
+  margin-bottom: 0;
 }
 .account-created-token p {
   color: var(--text-secondary);
-  font-size: 14px;
-  margin: 0 0 16px;
+  line-height: 20px;
+  margin: 8px 0 12px;
 }
-@media (max-width: 767px) {
-  .account-token-create {
-    flex-wrap: wrap;
-  }
-  .account-token-create .el-input {
-    flex-basis: 100%;
-  }
+.account-token-credential {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 15px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg-secondary);
+}
+.account-token-credential .el-input {
+  min-width: 0;
+}
+.account-token-credential .el-input__wrapper {
+  padding-inline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.account-token-credential input {
+  font-family: var(--font-mono);
+}
+.account-token-credential .el-button {
+  flex: 0 0 104px;
 }
 
 .organization-settings-grid {
@@ -697,6 +743,7 @@
   font-size: 14px;
   line-height: 20px;
   margin-bottom: 24px;
+  overflow-wrap: anywhere;
 }
 .upload-heading {
   display: flex;
@@ -713,28 +760,14 @@
   font-size: 14px;
   line-height: 20px;
   margin: 4px 0 0;
+  overflow-wrap: anywhere;
 }
 .upload-heading .el-button {
+  flex: 0 0 auto;
   min-width: 156px;
 }
 .upload-workspace {
   max-width: 760px;
-}
-.upload-page .upload-zone[data-r57f3ceea] {
-  border: 1px dashed var(--border);
-  border-radius: 3px;
-  background: var(--bg-secondary);
-}
-.upload-page .upload-zone > div[data-r57f3ceea] {
-  padding: 32px;
-}
-.upload-page .upload-zone .i-carbon-cloud-upload,
-.upload-page .upload-zone .i-carbon-document-add {
-  display: none;
-}
-.upload-page .upload-zone .text-lg {
-  font-size: 18px;
-  line-height: 24px;
 }
 .upload-lfs {
   margin-top: 24px;
@@ -761,6 +794,8 @@
 }
 
 .account-token-create {
+  display: flex;
+  gap: 16px;
   align-items: flex-end;
   max-width: 536px;
 }
@@ -780,8 +815,12 @@
 .account-token-create > .el-button {
   min-width: 120px;
 }
-@media (max-width: 767px) {
-  .account-token-name {
-    flex-basis: 100%;
+@media (max-width: 560px) {
+  .account-token-create {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .account-token-create > .el-button {
+    align-self: flex-start;
   }
 }

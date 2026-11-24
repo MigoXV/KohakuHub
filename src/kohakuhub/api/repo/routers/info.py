@@ -1,5 +1,8 @@
 """Repository information and listing endpoints."""
 
+from kohakuhub.infrastructure.versions import public_commit
+from kohakuhub.domain.identity import may_read_private
+
 from datetime import datetime
 from typing import Literal, Optional
 
@@ -26,7 +29,7 @@ from kohakuhub.api.fallback import (
     with_repo_fallback,
     with_user_fallback,
 )
-from kohakuhub.api.quota.util import get_repo_storage_info
+from kohakuhub.application.storage_accounting import get_repo_storage_info
 from kohakuhub.utils.datetime_utils import safe_strftime
 from kohakuhub.api.repo.utils.hf import (
     HFErrorCode,
@@ -114,18 +117,16 @@ async def _resolve_main_head_via_lakefs(
         return None, None
 
     try:
-        commit_info = await client.get_commit(
-            repository=lakefs_repo, commit_id=sha
-        )
+        commit_info = await client.get_commit(repository=lakefs_repo, commit_id=sha)
     except Exception as e:
         logger.debug(f"get_commit fallback failed for {lakefs_repo}: {e}")
         return sha, None
 
     last_modified: str | None = None
     if commit_info and commit_info.get("creation_date"):
-        last_modified = datetime.fromtimestamp(
-            commit_info["creation_date"]
-        ).strftime(DATETIME_FORMAT_ISO)
+        last_modified = datetime.fromtimestamp(commit_info["creation_date"]).strftime(
+            DATETIME_FORMAT_ISO
+        )
     return sha, last_modified
 
 
@@ -289,7 +290,7 @@ async def get_repo_info(
         "id": repo_id,
         "modelId": repo_id if repo_type == "model" else None,
         "author": repo_row.namespace,
-        "sha": commit_id[:40] if commit_id else None,
+        "sha": public_commit(repo_row, commit_id) if commit_id else None,
         "lastModified": last_modified,
         "createdAt": created_at,
         "private": repo_row.private,
@@ -334,6 +335,7 @@ def _filter_repos_by_privacy(q, user: Optional[User], author: Optional[str] = No
         user_orgs = [
             uo.organization.username
             for uo in UserOrganization.select().where(UserOrganization.user == user)
+            if may_read_private(uo.role)
         ]
 
         # Build query: public OR (private AND owned by user or user's orgs)
@@ -416,7 +418,7 @@ async def _list_repos_internal(
                 "id": r.full_id,
                 "author": r.namespace,
                 "private": r.private,
-                "sha": sha,
+                "sha": public_commit(r, sha) if sha else None,
                 "lastModified": last_modified,
                 "createdAt": safe_strftime(r.created_at, DATETIME_FORMAT_ISO),
                 "downloads": r.downloads,
@@ -578,7 +580,7 @@ async def list_user_repos(
                     "id": r.full_id,
                     "author": r.namespace,
                     "private": r.private,
-                    "sha": sha,
+                    "sha": public_commit(r, sha) if sha else None,
                     "lastModified": last_modified,
                     "createdAt": safe_strftime(r.created_at, DATETIME_FORMAT_ISO),
                     "downloads": r.downloads,

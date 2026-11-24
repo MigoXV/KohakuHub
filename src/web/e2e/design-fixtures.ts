@@ -71,23 +71,76 @@ export const designRepos = Object.fromEntries(
 const readme = `---\nlicense: apache-2.0\nlanguage: en\nlibrary_name: transformers\npipeline_tag: text-generation\n---\n# 模型概览\n\nKohaku-7B 是面向研究与创意探索的社区语言模型。\n\n## 模型详情\n\n| 架构 | Transformer |\n| --- | --- |\n| 参数量 | 70 亿 |\n\n## 快速开始\n\n使用 Transformers 加载模型。\n\n\`\`\`python\nfrom transformers import AutoModelForCausalLM\nmodel = AutoModelForCausalLM.from_pretrained(\n    "kohaku/Kohaku-7B"\n)\n\`\`\`\n\n## 预期用途\n\n研究、实验与开放协作。\n`;
 const organization = {
   name: "KohakuLab",
+  fullname: "KohakuLab",
   description: "开放研究与协作。",
   bio: "开放研究与协作。",
   created_at: "2025-03-01T08:00:00Z",
-  member_count: 2,
-  members: [
-    { username: "kohaku", user: "kohaku", role: "admin" },
-    { username: "researcher", user: "researcher", role: "member" },
-  ],
+  website: "",
+  avatarUrl: "/api/organizations/KohakuLab/avatar",
+  numModels: 3,
+  numDatasets: 3,
+  numSpaces: 3,
+  numUsers: 2,
+  role: "admin",
+  capabilities: { manage: true, resource_groups: false },
 };
+const members = [
+  { username: "kohaku", user: "kohaku", fullname: "kohaku", role: "admin" },
+  {
+    username: "researcher",
+    user: "researcher",
+    fullname: "researcher",
+    role: "read",
+  },
+];
+const adminRepos = Object.values(designRepos)
+  .flat()
+  .map((item, i) => ({
+    id: i + 1,
+    full_id: item.id,
+    name: item.name,
+    repo_type: item.repo_type,
+    namespace: item.namespace,
+    private: item.private,
+    used_bytes: item.usedStorage,
+    created_at: item.created_at,
+    quota_bytes: null,
+    percentage_used: null,
+  }))
+  .reverse();
+export const designTokens = [
+  { id: 1, name: "本地开发", created_at: "2026-10-18T10:30:00Z" },
+];
+const datasetFiles = [
+  { type: "file", path: "train.csv", size: 125_000, oid: "csv" },
+  { type: "file", path: "validation.parquet", size: 23_440, oid: "parquet" },
+];
+const previewRows = [
+  {
+    text: "An open sample for machine learning research.",
+    label: "research",
+    source: "社区",
+  },
+  {
+    text: "Sharing models and datasets with everyone.",
+    label: "open-source",
+    source: "kohakuhub",
+  },
+  {
+    text: "A reproducible example for dataset exploration.",
+    label: "example",
+    source: "示例",
+  },
+];
 export function designFixture(url: URL, method: string, authenticated = true) {
   const path = url.pathname;
   if (path.endsWith("/avatar")) return { status: 404, body: "" };
   if (path === "/api/auth/tokens" && method === "GET")
-    return {
-      json: [{ id: 1, name: "本地开发", created_at: "2026-10-18T10:30:00Z" }],
-    };
-  if (path === "/api/auth/me") return { json: designUser };
+    return { json: { tokens: designTokens } };
+  if (path === "/api/auth/me")
+    return authenticated
+      ? { json: designUser }
+      : { status: 401, json: { detail: "请先登录" } };
   if (path === "/api/whoami-v2")
     return {
       json: {
@@ -142,6 +195,75 @@ export function designFixture(url: URL, method: string, authenticated = true) {
         : '{ "model_type": "llama", "hidden_size": 4096 }',
       contentType: "text/plain",
     };
+  if (path === "/api/datasets/kohaku/Kohaku-Corpus/tree/main")
+    return { json: datasetFiles };
+  if (path === "/api/dataset-viewer/kohaku/Kohaku-Corpus/files")
+    return {
+      json: {
+        commit: "a172f03403e6a8a458d7b521473be53bedc1afe0",
+        next_cursor: null,
+        files: datasetFiles.map(({ path, size }) => ({
+          path,
+          size,
+          directory: false,
+          format: path.split(".").at(-1),
+        })),
+      },
+    };
+  if (path === "/api/dataset-viewer/kohaku/Kohaku-Corpus/rows")
+    return {
+      json: {
+        rows: previewRows.map(({ text, label, source }) => [
+          text,
+          label,
+          source,
+        ]),
+        columns: ["text", "label", "source"],
+        column_count: 3,
+        total_rows: 3,
+        has_more: false,
+        sample_rows: 3,
+        format: "csv",
+      },
+    };
+  if (path.startsWith("/api/models/kohaku/Kohaku-7B/commit/")) {
+    if (path.endsWith("/diff"))
+      return {
+        json: {
+          files: [
+            {
+              path: "README.md",
+              type: "modified",
+              is_lfs: false,
+              diff: "--- a/README.md\n+++ b/README.md\n@@ -1 +1,2 @@\n-# Kohaku\n+# Kohaku-7B\n+用于研究和实验。",
+            },
+          ],
+        },
+      };
+    return {
+      json: {
+        commit_id: "a1b2c3d8a1b2c3d8",
+        parent_commit: "b2c3d4e9",
+        author: "kohaku",
+        date: Date.parse("2026-10-18T10:30:00Z") / 1000,
+        message: "更新模型说明",
+        description: "补充研究与实验信息。",
+      },
+    };
+  }
+  if (path === "/api/models/kohaku/Kohaku-7B/commits/main")
+    return {
+      json: [
+        {
+          id: "a1b2c3d8a1b2c3d8",
+          date: "2026-10-18T10:30:00Z",
+          title: "更新模型说明",
+          message: "补充研究与实验信息。",
+          authors: [{ user: "kohaku" }],
+          parents: ["b2c3d4e9"],
+        },
+      ],
+    };
   if (type && new RegExp(`^/api/${type}s/kohaku/[^/]+$`).test(path))
     return {
       json:
@@ -162,8 +284,13 @@ export function designFixture(url: URL, method: string, authenticated = true) {
   if (path.includes("/orgs"))
     return { json: { organizations: [{ ...organization, role: "admin" }] } };
   if (path === "/api/organizations") return { json: [organization] };
-  if (path.includes("/organizations/KohakuLab")) return { json: organization };
+  if (path === "/org") return { json: { organizations: [organization] } };
+  if (path === "/api/organizations/KohakuLab/members") return { json: members };
+  if (path === "/api/organizations/KohakuLab/overview")
+    return { json: organization };
   if (path.startsWith("/org/KohakuLab")) return { json: organization };
+  if (path === "/org/kohaku")
+    return { status: 404, json: { detail: "组织不存在" } };
   if (path === "/admin/api/users")
     return {
       json: {
@@ -194,8 +321,68 @@ export function designFixture(url: URL, method: string, authenticated = true) {
   if (path === "/admin/api/repositories")
     return {
       json: {
-        repositories: Object.values(designRepos).flat().reverse(),
-        total: 9,
+        repositories: adminRepos,
+        total: adminRepos.length,
+      },
+    };
+  const details =
+    /^\/admin\/api\/repositories\/(\w+)\/kohaku\/([^/]+)(?:\/(.+))?$/.exec(
+      path,
+    );
+  if (details) {
+    const record = adminRepos.find(
+      (r) =>
+        r.repo_type === details[1] && r.name === decodeURIComponent(details[2]),
+    );
+    if (!record) return { status: 404, json: { detail: "未找到仓库" } };
+    if (details[3] === "files")
+      return {
+        json: {
+          files: [
+            { path: "README.md", size: 2048, is_lfs: false, version_count: 1 },
+            { path: "config.json", size: 768, is_lfs: false, version_count: 1 },
+            {
+              path: "model.safetensors",
+              size: 2.35 * GB,
+              is_lfs: true,
+              version_count: 1,
+            },
+          ],
+        },
+      };
+    if (details[3] === "storage-breakdown")
+      return {
+        json: {
+          regular_files_size: 2816,
+          lfs_files_size: 2.35 * GB,
+          total_size: 2.35 * GB + 2816,
+          lfs_object_count: 1,
+          unique_lfs_objects: 1,
+          deduplication_savings: 0,
+        },
+      };
+    return {
+      json: {
+        ...record,
+        file_count: 3,
+        commit_count: 1,
+        total_size: record.used_bytes,
+      },
+    };
+  }
+  if (path === "/admin/api/commits" && url.searchParams.has("repo_full_id"))
+    return {
+      json: {
+        commits: [
+          {
+            commit_id: "a1b2c3d8a1b2c3d8",
+            username: "kohaku",
+            branch: "main",
+            created_at: "2026-10-18T10:30:00Z",
+            message: "更新模型说明",
+          },
+        ],
+        total: 1,
       },
     };
   if (path === "/admin/api/storage/objects")

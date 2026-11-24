@@ -59,10 +59,13 @@ dev = [
 ]
 
 [tool.poetry]
-packages = [{include = "kohakuhub", from = "src"}]
+packages = [
+    {include = "kohakuhub", from = "src"},
+    {include = "commands", from = "src"},
+]
 
 [tool.poetry.scripts]
-kohaku-hub = "kohakuhub.commands.app:app"
+kohaku-hub = "commands.app:app"
 
 [[tool.poetry.source]]
 name = "tuna"

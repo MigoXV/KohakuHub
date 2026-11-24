@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from kohakuhub.db import LFSObjectHistory, Repository, User
 from kohakuhub.logger import get_logger
 from kohakuhub.api.admin.utils import verify_admin_token
-from kohakuhub.api.quota.util import (
+from kohakuhub.application.storage_accounting import (
     get_repo_storage_info,
     get_storage_info,
     set_quota,

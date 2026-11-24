@@ -1,11 +1,16 @@
+import { useLocation } from "react-router-dom";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 import TheHeader from "./components/layout/TheHeader.jsx";
 import TheFooter from "./components/layout/TheFooter.jsx";
 
 export function HubLayout({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const workspace =
+    /^\/organizations\/[^/]+/.test(pathname) &&
+    !/^\/organizations\/new\/?$/.test(pathname);
   return (
-    <div className="hub-shell">
+    <div className={`hub-shell${workspace ? " hub-shell--workspace" : ""}`}>
       <TheHeader />
       <main className="hub-main">
         <Suspense

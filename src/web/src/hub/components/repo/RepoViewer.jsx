@@ -1,9 +1,10 @@
 import { DesignIcon } from "@shared/DesignIcon";
+import { PaperBreadcrumb } from "@shared/PaperBreadcrumb";
 import "./RepoViewer.css";
 import { view, bindings, cell, derived, withDefaults, classes, display, each, withEvent } from "@shared/state";
 import { RouterLink } from "@shared/router";
 import * as UI from "@shared/ui";
-const { ElBreadcrumb, ElBreadcrumbItem, ElIcon, ElButton, ElTag, ElSelect, ElOption, ElInput, ElProgress, ElDialog } = UI;
+const { ElIcon, ElButton, ElTag, ElSelect, ElOption, ElInput, ElProgress, ElDialog } = UI;
 import { ElMessage, ElMessageBox } from "@shared/ui";
 import axios from "axios";
 import dayjs from "dayjs";
@@ -493,9 +494,9 @@ export default view(function Page_RepoViewer({
     return dayjs.unix(timestamp).fromNow();
   }
   function getProgressColor(percentage) {
-    if (percentage >= 90) return "#f56c6c"; // Red
-    if (percentage >= 75) return "#e6a23c"; // Orange
-    return "#67c23a"; // Green
+    if (percentage >= 90) return "var(--av-danger)";
+    if (percentage >= 75) return "var(--av-warning)";
+    return "var(--av-success)";
   }
   async function createReadme() {
     try {
@@ -678,8 +679,6 @@ export default view(function Page_RepoViewer({
     } else if (activeTab.value === "card" || activeTab.value === "metadata") {
       await loadFileTree();
       await loadReadme();
-    } else if (activeTab.value === "viewer") {
-      await loadFileTree();
     } else if (activeTab.value === "commits") {
       await loadCommits();
     }
@@ -958,20 +957,23 @@ export default view(function Page_RepoViewer({
   return () => (
     <>
       <div data-rafe6623f={""} className={classes("container-main repo-page")}>
-        <nav className="repo-location" aria-label="仓库位置">
-          <RouterLink to={"/" + _ctx.repoType + "s"}>
-            {_ctx.repoTypeLabel}
-          </RouterLink>
-          <span>/</span>
-          <RouterLink to={_ctx.namespaceLink}>{_ctx.namespace}</RouterLink>
+        <div className="repo-location">
+          <PaperBreadcrumb
+            label="仓库位置"
+            items={[
+              { label: _ctx.repoTypeLabel, to: "/" + _ctx.repoType + "s" },
+              { label: _ctx.namespace, to: _ctx.namespaceLink },
+              { label: _ctx.name },
+            ]}
+          />
           <button
             onClick={_ctx.copyRepoId}
             aria-label="复制仓库 ID"
             className="repo-copy-id"
           >
-            <span className="i-carbon-copy" />
+            <span className="i-carbon-copy" aria-hidden="true" />
           </button>
-        </nav>
+        </div>
         {_ctx.loading ? (
           <div data-rafe6623f={""} className={classes("text-center py-20")}>
             <ElIcon
@@ -1207,6 +1209,17 @@ export default view(function Page_RepoViewer({
               }
             >
               <main className="repo-reading-surface">
+                {_ctx.activeTab === "card" &&
+                  _ctx.repoType === "dataset" &&
+                  !_ctx.isExternalRepo && (
+                    <DatasetViewerTab
+                      compact
+                      namespace={_ctx.namespace}
+                      name={_ctx.name}
+                      branch={_ctx.currentBranch}
+                      onOpen={() => _ctx.navigateToTab("viewer")}
+                    />
+                  )}
                 {_ctx.activeTab === "card" ? (
                   <div
                     data-rafe6623f={""}
@@ -1318,11 +1331,9 @@ export default view(function Page_RepoViewer({
                   <div data-rafe6623f={""}>
                     <DatasetViewerTab
                       data-rafe6623f={""}
-                      repoType={_ctx.repoType}
                       namespace={_ctx.namespace}
                       name={_ctx.name}
                       branch={_ctx.currentBranch}
-                      files={_ctx.fileTree}
                     ></DatasetViewerTab>
                   </div>
                 ) : null}
@@ -1421,47 +1432,22 @@ export default view(function Page_RepoViewer({
                             "flex items-center justify-between",
                           )}
                         >
-                          <ElBreadcrumb
-                            data-rafe6623f={""}
-                            separator={"/"}
-                            className={classes(
-                              "text-sm text-ink dark:text-muted",
-                            )}
-                          >
-                            <ElBreadcrumbItem data-rafe6623f={""}>
-                              <RouterLink
-                                data-rafe6623f={""}
-                                to={`/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}/tree/${_ctx.currentBranch}`}
-                                className={classes(
-                                  "text-accent dark:text-accent hover:underline",
-                                )}
-                              >
-                                {" 根目录 "}
-                              </RouterLink>
-                            </ElBreadcrumbItem>
-                            <>
-                              {each(
-                                _ctx.pathSegments,
-                                (segment, idx) => (
-                                  <ElBreadcrumbItem
-                                    data-rafe6623f={""}
-                                    key={idx}
-                                  >
-                                    <RouterLink
-                                      data-rafe6623f={""}
-                                      to={`/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}/tree/${_ctx.currentBranch}/${_ctx.pathSegments.slice(0, idx + 1).join("/")}`}
-                                      className={classes(
-                                        "text-accent dark:text-accent hover:underline",
-                                      )}
-                                    >
-                                      {display(segment)}
-                                    </RouterLink>
-                                  </ElBreadcrumbItem>
-                                ),
-                                undefined,
-                              )}
-                            </>
-                          </ElBreadcrumb>
+                          <PaperBreadcrumb
+                            label="仓库文件路径"
+                            items={[
+                              {
+                                label: "根目录",
+                                to: `/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}/tree/${_ctx.currentBranch}`,
+                              },
+                              ..._ctx.pathSegments.map((segment, index) => ({
+                                label: segment,
+                                to: `/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}/tree/${_ctx.currentBranch}/${_ctx.pathSegments
+                                  .slice(0, index + 1)
+                                  .map(encodeURIComponent)
+                                  .join("/")}`,
+                              })),
+                            ]}
+                          />
                           {_ctx.isOwner ? (
                             <ElButton
                               data-rafe6623f={""}

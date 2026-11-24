@@ -9,14 +9,110 @@ test("homepage, theme and navigation follow the Figma UI", async ({
   void authenticate;
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "KohakuHub 热门资源" }),
+    page.getByRole("heading", { name: "探索 AI 资源" }),
   ).toBeVisible();
-  await expect(page.locator(".home-resource-row").first()).toBeVisible();
+  const search = page.getByRole("searchbox", { name: "搜索资源" });
+  await expect(search).toHaveCount(1);
+  await expect(page.locator("header").getByRole("searchbox")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /搜索/ })).toHaveCount(0);
+  await expect(page.locator("main a, .home-resource-row")).toHaveCount(0);
+  await expect(
+    page.locator("header").getByRole("link", { name: "社区" }),
+  ).toHaveCount(0);
+  const homeSearchBox = await search.boundingBox();
+  const footer = page.getByRole("navigation", { name: "页脚导航" });
+  await expect(footer.getByRole("link")).toHaveCount(2);
+  await expect(footer.getByRole("link", { name: "GitHub" })).toBeVisible();
   await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByRole("link", { name: "模型", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/models$/);
-  await expect(page.getByText("为下一次实验寻找合适的模型。")).toBeVisible();
+  await search.fill(" demo ");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/models\?focus=search&search=demo$/);
+  await expect(
+    page.getByRole("heading", { name: "模型", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "搜索模型" })).toHaveValue(
+    "demo",
+  );
+  await expect(search).toBeVisible();
+  expect(await search.boundingBox()).toEqual(homeSearchBox);
+  await search.fill("alice");
+  await search.press("Enter");
+  await expect(page.getByRole("textbox", { name: "搜索模型" })).toHaveValue(
+    "alice",
+  );
+  await expect(footer.getByRole("link", { name: "服务条款" })).toBeVisible();
+  await expect(footer.getByRole("link", { name: "隐私政策" })).toBeVisible();
+});
+
+test("mobile homepage has one search field and keeps categories in the menu", async ({
+  page,
+  errors,
+  authenticate,
+}) => {
+  void errors;
+  void authenticate;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const search = page.getByRole("searchbox", { name: "搜索资源" });
+  await expect(search).toHaveCount(1);
+  const searchRow = await search.boundingBox();
+  const brand = await page
+    .getByRole("link", { name: "KohakuHub" })
+    .boundingBox();
+  expect(searchRow!.y).toBeGreaterThan(brand!.y + brand!.height);
+  const footer = page.getByRole("navigation", { name: "页脚导航" });
+  await expect(footer.getByRole("link")).toHaveText(["文档", "关于"]);
+  await page.getByRole("button", { name: "菜单" }).click();
+  const menu = page.getByRole("navigation", { name: "移动导航" });
+  await expect(menu.getByRole("link", { name: "模型" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "应用空间" })).toBeVisible();
+  await expect(
+    menu.locator('a[href="https://github.com/KohakuBlueleaf/KohakuHub"]'),
+  ).toBeVisible();
+  await expect(menu.getByRole("button", { name: "搜索资源" })).toHaveCount(0);
+  await expect(menu.getByRole("link", { name: "社区" })).toHaveCount(0);
+  await menu.getByRole("link", { name: "数据集" }).click();
+  await expect(page).toHaveURL(/\/datasets$/);
+  await expect(page.locator("header").getByRole("searchbox")).toHaveCount(1);
+  expect(await search.boundingBox()).toEqual(searchRow);
+  await search.fill("demo");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/datasets\?focus=search&search=demo$/);
+  await expect(page.getByRole("textbox", { name: "搜索数据集" })).toHaveValue(
+    "demo",
+  );
+});
+
+test("homepage flow changes path geometry and respects reduced motion", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const waves = page.locator(".home-flow-motion svg");
+  await expect(waves).toHaveCount(2);
+  const lengths = await waves.evaluateAll(async (layers) => {
+    const waves = layers as SVGSVGElement[];
+    waves.forEach((wave) => wave.pauseAnimations());
+    const frames = [];
+    for (const time of [0, 12, 24]) {
+      waves.forEach((wave) => wave.setCurrentTime(time));
+      await new Promise(requestAnimationFrame);
+      frames.push(
+        waves.map((wave) => wave.querySelector("path")!.getTotalLength()),
+      );
+    }
+    return frames;
+  });
+  for (const [index, length] of lengths[0].entries()) {
+    expect(Math.abs(lengths[1][index] - length)).toBeGreaterThan(0.5);
+    expect(lengths[2][index]).toBeCloseTo(length, 2);
+  }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(waves).toHaveCount(0);
+  for (const wave of await page.locator(".home-flow-static img").all()) {
+    await expect(wave).toBeVisible();
+  }
 });
 
 test("login validates, submits and restores session state", async ({
@@ -127,7 +223,9 @@ test("admin login, table cells and top navigation work", async ({
     "邀请",
     "总览",
   ]) {
-    const menu = page.getByRole("navigation", { name: "管理导航" }).getByRole("link", { name, exact: true });
+    const menu = page
+      .getByRole("navigation", { name: "管理导航" })
+      .getByRole("link", { name, exact: true });
     if (await menu.count()) {
       await menu.first().click();
       await page.waitForTimeout(200);

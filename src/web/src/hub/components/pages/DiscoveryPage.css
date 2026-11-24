@@ -1,0 +1,449 @@
+.hub-discovery {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 32px;
+  max-width: 1504px;
+  padding: 28px 32px 48px;
+}
+
+.hub-discovery-sidebar {
+  min-width: 0;
+  padding-right: 24px;
+  border-inline-end: 1px solid var(--border);
+}
+
+.hub-discovery-sidebar h2 {
+  margin: 1px 0 22px;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.hub-discovery-results {
+  min-width: 0;
+}
+
+.hub-discovery-toolbar,
+.hub-discovery-title,
+.hub-discovery-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hub-discovery-toolbar {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.hub-discovery-toolbar h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: 500;
+}
+
+.hub-discovery-title {
+  white-space: nowrap;
+}
+
+.hub-discovery-title span,
+.discovery-range-domain,
+.discovery-filter-note {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.hub-discovery-actions {
+  margin-inline-start: auto;
+  gap: 8px;
+}
+
+.hub-discovery-search,
+.hub-discovery-actions select,
+.hub-discovery-actions a,
+.hub-discovery-actions button,
+.hub-discovery-pagination button,
+.hub-discovery-state button,
+.discovery-filter-done {
+  min-height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.hub-discovery-actions :is(a, button),
+.hub-discovery-pagination button,
+.hub-discovery-state button,
+.discovery-filter-done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 12px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.hub-discovery-actions select {
+  padding: 0 8px;
+}
+
+.hub-discovery-actions .hub-discovery-create,
+.discovery-filter-done {
+  background: var(--button-primary-bg);
+  border-color: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}
+
+.hub-discovery-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 10px;
+  flex: 1 1 168px;
+  max-width: 320px;
+}
+
+.hub-discovery-search input {
+  min-width: 0;
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  line-height: 22px;
+}
+.hub-discovery-search input::placeholder {
+  color: var(--text-secondary);
+}
+.hub-discovery-search:focus-within,
+.discovery-card:focus-visible,
+.discovery-filter-options button:focus-visible,
+.discovery-range-fields input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.hub-discovery-actions .hub-discovery-filter-trigger {
+  display: none;
+}
+
+.discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 12px;
+}
+
+.discovery-card {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-height: 64px;
+  padding: 9px 13px;
+  border-radius: var(--av-radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.discovery-card:hover {
+  background: var(--hover);
+}
+
+.hub-discovery-actions :is(select, button):hover,
+.hub-discovery-pagination button:not(:disabled):hover,
+.hub-discovery-state button:hover,
+.discovery-filter-options button:hover {
+  background: var(--hover);
+  border-color: var(--border-strong);
+}
+
+.discovery-card-title,
+.discovery-card-meta,
+.discovery-stat {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.discovery-card-title {
+  gap: 8px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.discovery-card-title :is(.design-icon, .discovery-card-icon) {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--accent-strong);
+}
+
+.discovery-card-name,
+.discovery-card-topic {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+.discovery-card-private {
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  padding-inline: 4px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.discovery-card-meta {
+  color: var(--text-secondary);
+  gap: 10px;
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.discovery-card-size {
+  color: var(--accent-strong);
+}
+.discovery-stat {
+  flex-shrink: 0;
+  gap: 3px;
+}
+.discovery-stat .design-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.discovery-filters {
+  display: grid;
+  gap: 20px;
+}
+
+.discovery-filter-group {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+.discovery-filter-group legend {
+  margin: 0 0 8px;
+  padding: 0;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.discovery-filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.discovery-filter-options button {
+  min-height: 30px;
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.discovery-filter-options button[aria-pressed="true"] {
+  background: var(--selected);
+  border-color: var(--accent-strong);
+}
+
+.discovery-filter-options small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.discovery-more {
+  align-self: start;
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  padding: 3px 0;
+  min-height: 28px;
+  color: var(--accent-strong);
+  font-size: 12px;
+}
+.discovery-more:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.discovery-more:disabled,
+.hub-discovery-pagination button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.discovery-range {
+  position: relative;
+  height: 24px;
+  margin-inline: 0;
+}
+.discovery-range::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  height: 2px;
+  inset-inline: 5px;
+  background: linear-gradient(
+    to right,
+    var(--border-strong) var(--range-low),
+    var(--accent-strong) var(--range-low) var(--range-high),
+    var(--border-strong) var(--range-high)
+  );
+}
+.discovery-range input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+.discovery-range input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--accent-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+.discovery-range input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--accent-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+.discovery-range input:focus {
+  z-index: 1;
+}
+
+.discovery-range-domain,
+.discovery-range-fields {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.discovery-range-fields {
+  margin-top: 8px;
+}
+.discovery-range-fields label {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.discovery-range-fields input {
+  width: 100%;
+  margin-top: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  min-height: 32px;
+  padding-inline: 6px;
+  appearance: textfield;
+}
+.discovery-range-fields input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.discovery-range-fields input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+.discovery-filter-note {
+  margin: 0;
+}
+
+.hub-discovery-state {
+  min-height: 120px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  border-block-start: 1px solid var(--border);
+}
+.hub-discovery-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding-top: 24px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.hub-discovery-filter-dialog .el-dialog__body {
+  max-height: 60dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 1099px) {
+  .hub-discovery {
+    display: block;
+    padding-inline: 24px;
+  }
+  .hub-discovery-sidebar {
+    display: none;
+  }
+  .hub-discovery-actions .hub-discovery-filter-trigger {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 767px) {
+  .hub-discovery {
+    padding: 20px 16px 32px;
+  }
+  .hub-discovery-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .hub-discovery-search {
+    max-width: none;
+  }
+  .hub-discovery-actions {
+    margin: 0;
+    flex-wrap: wrap;
+  }
+  .hub-discovery-actions .hub-discovery-create {
+    margin-inline-start: auto;
+  }
+  .discovery-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}

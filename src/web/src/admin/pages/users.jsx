@@ -744,6 +744,9 @@ This action CANNOT be undone!`,
                 />
               </ElTable>
             )}
+            {!_ctx.loading && _ctx.users.length > 0 && (
+              <p className="admin-users-count">本页 {_ctx.users.length} 个账户</p>
+            )}
           </ElCard>
           <ElDialog
             data-r28cf7d42={""}

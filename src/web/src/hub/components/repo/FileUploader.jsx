@@ -5,7 +5,6 @@ import {
   derived,
   withDefaults,
   classes,
-  styleObject,
   display,
   each,
   withEvent,
@@ -18,7 +17,7 @@ import { formatFileSize } from "@/utils/lfs";
 import "./FileUploader.css";
 export default view(function Page_FileUploader({
   props: __props,
-  lifecycle: ___life,
+  lifecycle: __life,
   router: $router,
   route: $route,
   slots: ___slots,
@@ -57,6 +56,10 @@ export default view(function Page_FileUploader({
   const uploadStatus = cell("");
   const currentFileName = cell("");
   const fileInput = cell(null);
+  let clearTimer;
+  const locked = derived(
+    () => uploading.value || uploadStatus.value === "success",
+  );
   const commitForm = cell({
     message: "Upload files via web interface",
     description: "",
@@ -67,7 +70,7 @@ export default view(function Page_FileUploader({
     return (
       files.value.length > 0 &&
       commitForm.value.message.trim() !== "" &&
-      !uploading.value &&
+      !locked.value &&
       files.value.every((f) => f.path.trim() !== "")
     );
   });
@@ -85,6 +88,7 @@ export default view(function Page_FileUploader({
     e.target.value = "";
   }
   function addFiles(newFiles) {
+    if (locked.value) return;
     const fileItems = newFiles.map((file) => ({
       file,
       path: file.webkitRelativePath || file.name,
@@ -135,18 +139,22 @@ export default view(function Page_FileUploader({
         },
       );
       uploadStatus.value = "success";
-      ElMessage.success("Files uploaded successfully");
+      ElMessage.success("文件上传成功");
       emit("upload-success");
 
       // Clear form after short delay
-      setTimeout(() => {
+      clearTimer = setTimeout(() => {
         clearFiles();
         commitForm.value.message = "Upload files via web interface";
         commitForm.value.description = "";
       }, 1000);
     } catch (err) {
       uploadStatus.value = "exception";
-      const errorMsg = err.response?.data?.detail || "Failed to upload files";
+      const detail = err.response?.data?.detail;
+      const errorMsg =
+        err.response?.data?.error ||
+        (typeof detail === "string" ? detail : detail?.error) ||
+        "文件上传失败，请重试";
       ElMessage.error(errorMsg);
       emit("upload-error", err);
       console.error("Upload error:", err);
@@ -154,6 +162,7 @@ export default view(function Page_FileUploader({
       uploading.value = false;
     }
   }
+  __life.onDispose(() => clearTimeout(clearTimer));
 
   // Expose methods
   __expose({
@@ -176,6 +185,9 @@ export default view(function Page_FileUploader({
       },
       get uploading() {
         return uploading;
+      },
+      get locked() {
+        return locked;
       },
       get isHashing() {
         return isHashing;
@@ -252,68 +264,42 @@ export default view(function Page_FileUploader({
           ])}
           onDragOver={withEvent(
             (_$event) => {
-              _ctx.isDragging = true;
+              if (!_ctx.locked && _$event.dataTransfer.types.includes("Files"))
+                _ctx.isDragging = true;
             },
             ["prevent"],
           )}
           onDragLeave={withEvent(
             (_$event) => {
-              _ctx.isDragging = false;
+              if (!_$event.currentTarget.contains(_$event.relatedTarget))
+                _ctx.isDragging = false;
             },
             ["prevent"],
           )}
           onDrop={withEvent(_ctx.handleDrop, ["prevent"])}
-          onClick={(_$event) => {
-            _ctx.$refs.fileInput.click();
-          }}
         >
-          <div data-r57f3ceea={""} className={classes("text-center py-12")}>
-            <div
-              data-r57f3ceea={""}
-              className={classes(
-                "i-carbon-cloud-upload text-6xl text-muted dark:text-muted mb-4 inline-block",
-              )}
-            ></div>
-            <div
-              data-r57f3ceea={""}
-              className={classes("text-lg font-medium mb-2")}
-            >
-              {" 拖放文件到此处 "}
-            </div>
-            <div
-              data-r57f3ceea={""}
-              className={classes("text-sm text-muted dark:text-muted mb-4")}
-            >
-              {" 支持一次上传多个文件。 "}
-            </div>
-            <input
-              data-r57f3ceea={""}
-              ref={(node) => {
-                _ctx.$refs["fileInput"] = node;
-                _ctx["fileInput"] = node;
-              }}
-              type={"file"}
-              multiple={true}
-              className={classes("hidden")}
-              onChange={_ctx.handleFileSelect}
-            />
-            <ElButton
-              data-r57f3ceea={""}
-              type={"primary"}
-              onClick={withEvent(
-                (_$event) => {
-                  _ctx.$refs.fileInput.click();
-                },
-                ["stop"],
-              )}
-            >
-              <div
-                data-r57f3ceea={""}
-                className={classes("i-carbon-document-add inline-block mr-1")}
-              ></div>
-              {" 选择文件 "}
-            </ElButton>
-          </div>
+          <h2>拖放文件到此处</h2>
+          <p>支持一次上传多个文件。</p>
+          <input
+            data-r57f3ceea={""}
+            ref={(node) => {
+              _ctx.$refs["fileInput"] = node;
+              _ctx["fileInput"] = node;
+            }}
+            type={"file"}
+            multiple={true}
+            hidden
+            disabled={_ctx.locked}
+            onChange={_ctx.handleFileSelect}
+          />
+          <ElButton
+            data-r57f3ceea={""}
+            type={"primary"}
+            disabled={_ctx.locked}
+            onClick={() => _ctx.$refs.fileInput?.click()}
+          >
+            选择文件
+          </ElButton>
         </div>
         {_ctx.files.length > 0 ? (
           <div data-r57f3ceea={""} className={classes("mt-6")}>
@@ -325,20 +311,20 @@ export default view(function Page_FileUploader({
                 data-r57f3ceea={""}
                 className={classes("text-lg font-semibold")}
               >
-                {" Files to Upload ("}
-                {display(_ctx.files.length)}
-                {") "}
+                待上传文件（{_ctx.files.length}）
               </h3>
               <ElButton
                 data-r57f3ceea={""}
                 size={"small"}
+                text
+                disabled={_ctx.locked}
                 onClick={_ctx.clearFiles}
               >
                 <div
                   data-r57f3ceea={""}
                   className={classes("i-carbon-trash-can inline-block mr-1")}
                 ></div>
-                {" Clear All "}
+                清空
               </ElButton>
             </div>
             <div data-r57f3ceea={""} className={classes("file-list")}>
@@ -351,24 +337,18 @@ export default view(function Page_FileUploader({
                       key={index}
                       className={classes("file-item")}
                     >
-                      <div
-                        data-r57f3ceea={""}
-                        className={classes("flex items-center gap-3 flex-1")}
-                      >
+                      <div data-r57f3ceea={""} className="file-item-info">
                         <div
                           data-r57f3ceea={""}
                           className={classes(
-                            "i-carbon-document text-2xl text-accent",
+                            "i-carbon-document text-lg text-muted",
                           )}
                         ></div>
                         <div
                           data-r57f3ceea={""}
                           className={classes("flex-1 min-w-0")}
                         >
-                          <div
-                            data-r57f3ceea={""}
-                            className={classes("font-medium truncate")}
-                          >
+                          <div data-r57f3ceea={""} className="file-item-name">
                             {display(fileItem.file.name)}
                           </div>
                           <div
@@ -380,11 +360,7 @@ export default view(function Page_FileUploader({
                             {display(_ctx.formatFileSize(fileItem.file.size))}
                           </div>
                         </div>
-                        <div
-                          data-r57f3ceea={""}
-                          className={classes("flex-shrink-0")}
-                          style={styleObject("width: 300px")}
-                        >
+                        <div data-r57f3ceea={""} className="file-item-path">
                           <ElInput
                             data-r57f3ceea={""}
                             modelValue={fileItem.path ?? undefined}
@@ -392,7 +368,9 @@ export default view(function Page_FileUploader({
                               fileItem.path = $event;
                             }}
                             size={"small"}
-                            placeholder={"Path in repository"}
+                            disabled={_ctx.locked}
+                            aria-label={`${fileItem.file.name} 的仓库路径`}
+                            placeholder="仓库内路径"
                             slots={{
                               prepend: (__slot) => <>{"/"}</>,
                             }}
@@ -403,6 +381,8 @@ export default view(function Page_FileUploader({
                         data-r57f3ceea={""}
                         size={"small"}
                         text={true}
+                        disabled={_ctx.locked}
+                        aria-label={`移除 ${fileItem.file.name}`}
                         onClick={(_$event) => {
                           _ctx.removeFile(index);
                         }}
@@ -432,7 +412,7 @@ export default view(function Page_FileUploader({
               data-r57f3ceea={""}
               className={classes("text-lg font-semibold mb-4")}
             >
-              {"Commit Information"}
+              提交详情
             </h3>
             <ElForm
               data-r57f3ceea={""}
@@ -451,6 +431,7 @@ export default view(function Page_FileUploader({
                     _ctx.commitForm.message = $event;
                   }}
                   placeholder={"Upload files via web interface"}
+                  disabled={_ctx.locked}
                   maxlength={"100"}
                   showWordLimit={true}
                 ></ElInput>
@@ -463,8 +444,9 @@ export default view(function Page_FileUploader({
                     _ctx.commitForm.description = $event;
                   }}
                   type={"textarea"}
+                  disabled={_ctx.locked}
                   rows={3}
-                  placeholder={"Additional details about this upload..."}
+                  placeholder="说明本次上传的内容"
                 ></ElInput>
               </ElFormItem>
             </ElForm>
@@ -472,17 +454,13 @@ export default view(function Page_FileUploader({
               <div data-r57f3ceea={""} className={classes("mb-4")}>
                 <div
                   data-r57f3ceea={""}
-                  className={classes([
-                    "text-sm font-medium mb-2",
-                    _ctx.isHashing
-                      ? "text-accent dark:text-accent"
-                      : "text-accent dark:text-accent",
-                  ])}
+                  className="file-upload-progress text-sm mb-2"
+                  role="status"
                 >
                   {display(
                     _ctx.isHashing
-                      ? `Calculating SHA256: ${_ctx.hashingFileName}`
-                      : `Uploading: ${_ctx.currentFileName}`,
+                      ? `正在计算 SHA256：${_ctx.hashingFileName}`
+                      : `正在上传：${_ctx.currentFileName}`,
                   )}
                 </div>
                 <ElProgress
@@ -491,7 +469,6 @@ export default view(function Page_FileUploader({
                     _ctx.isHashing ? _ctx.hashingProgress : _ctx.uploadProgress
                   }
                   status={_ctx.uploadStatus}
-                  color={_ctx.isHashing ? "#409eff" : "#67c23a"}
                   showText={true}
                 ></ElProgress>
               </div>
@@ -517,7 +494,7 @@ export default view(function Page_FileUploader({
                   ></div>
                 ) : null}
 
-                {display(_ctx.uploading ? "Uploading..." : "上传文件")}
+                {display(_ctx.uploading ? "正在上传…" : "上传文件")}
               </ElButton>
             </div>
           </div>

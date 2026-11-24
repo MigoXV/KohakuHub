@@ -1,0 +1,35 @@
+.design-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  overflow: hidden;
+}
+
+.design-icon img {
+  display: block;
+  max-width: none;
+  flex-shrink: 0;
+}
+
+.design-icon .design-icon-dark,
+[data-theme="abyssus"] .design-icon-light {
+  display: none;
+}
+
+[data-theme="abyssus"] .design-icon-dark {
+  display: block;
+}
+
+.design-icon-download,
+.design-icon-like {
+  width: 14px;
+  height: 14px;
+}
+
+.design-icon-brand {
+  width: 32px;
+  height: 32px;
+}

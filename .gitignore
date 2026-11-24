@@ -1,3 +1,4 @@
+.samaya/
 kohakuboard/
 !src/kohakuboard
 !docker/kohakuboard

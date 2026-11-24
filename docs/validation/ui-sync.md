@@ -1,63 +1,65 @@
 # Figma 界面同步验证记录
 
-## 范围与依据
+本轮以 KohakuHub 总览页为视觉依据，功能画板补充校验、弹窗和仓库详情状态。白垣与苍渊共用顶栏和控件，页面使用现有路由、权限和接口。 [Figma 总览](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn?node-id=38-2) · [视觉规范](../../DESIGN.md)
 
-本次将 [KohakuHub Figma 设计稿](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn) 同步到 `src/web` 的现有公开与管理界面，覆盖苍渊、白垣两套主题。总览页（`38:2`）优先于重复功能画板，功能页补足缺失状态，归档与备份排除在外。
+## 改版与截图
 
-工作保留原有路由、真实业务接口、动态 README 与元数据，以及现有管理动作。后端实现未纳入本次修改。持久产品约束见 [PRODUCT.md](../../PRODUCT.md)，视觉 Token 与组件约束见 [DESIGN.md](../../DESIGN.md)。
+- 共享顶栏、主题与控件覆盖公共页和后台。仓库文件、编辑器、数据集 SQL、提交差异与管理表格使用同一套语义色和滚动规则。
+- 认证、上传、令牌、组织成员和后台仓库使用各自的页面布局。实际产品保留组织导航和角色选择、令牌完成操作、后台「运行与凭据」入口，以及仓库详情中的链接和存储数据。后台令牌登录沿用独立表单，底色遵循统一双主题。
+- 从 FastAPI 托管的生产构建获取 146 张白垣和苍渊浏览器截图。视口为 1440×900、390×844、360×640、320×640、768×900、1099×720、1920×1080。捕获记录中页面横向溢出和运行错误均为 0，144 张有顶栏的截图所测高度均为 64px，顶栏与页面底色一致。
+- 逐张并排核对了 52 张有直接画板参照的截图，覆盖首页、桌面与移动模型发现、登录注册及校验、上传、令牌、组织成员及邀请、仓库设置、数据集 SQL、提交差异、后台登录、总览、用户及创建弹窗、仓库列表及五种详情。复核后补齐深色数据集文件选中态和后台用户表尾计数，审阅者对这两项复判为 `ship`。
+- 截图索引位于本地 `.impeccable/review/kohaku-paper-final/index.html`。原始浏览器图片、左侧 Figma 与右侧浏览器的对照图、`capture-report.json` 位于同目录。生产构建截图使用 `e2e/design-fixtures.ts` 提供的合成 API 响应及固定时间，令牌成功态使用测试字符串。目录另含 8 张直接从隔离服务截取的组织成员页面。
 
-## 自动化检查
+## 检查结果
 
-截至本记录整理时，已完成的检查为：
+| 检查 | 结果 |
+| --- | --- |
+| `pnpm run lint` | ESLint 与 TypeScript 通过，保留 `tar-thumbnail.js:650` 原有的未使用禁用指令警告 |
+| `pnpm run test` | 2 项通过 |
+| `pnpm run build` | 公开端与管理端生产构建通过，同源页面和 API 的路由检查通过 |
+| Playwright 夹具回归 | 48 项通过，11 项真实环境用例按条件跳过 |
+| Playwright 隔离后端回归 | 单独运行上述 11 项，全部通过 |
+| `poetry run pytest tests -q` | 55 项通过，7 项存储用例按条件跳过 |
+| `poetry run python scripts/verify_services.py --backend sqlite --no-cache` | 单独运行存储与恢复用例，7 项通过 |
 
-| 检查 | 已记录结果 | 证明范围 |
-| --- | --- | --- |
-| `pnpm run lint` | 通过 | ESLint 与 TypeScript 静态检查 |
-| `pnpm run build` | 通过 | 用户端、管理端生产构建 |
-| `pnpm run test` | 2 项通过 | 现有单元测试 |
-| `pnpm run test:e2e` | 44 项通过，1 项条件跳过 | 使用拦截数据的浏览器页面与交互回归 |
-| `node scripts/compare-ui.mjs` | 修正后的最终轮 78 条捕获记录，零页面溢出与运行错误 | 指定路由、状态和宽度的截图、页面溢出与运行错误检查 |
+浏览器夹具验证了登录和注册字段校验、移动菜单与主题持久化、复制失败提示、长成员名与空列表、受限角色、搜索与重置、单条与列表级所有者缺失，以及数据库查询与导出请求。数据集截图流程以 Enter 选中文件并运行 SQL。Impeccable 检查标出的旧管理邀请码字体已改用项目等宽字体。首帧白垣底色沿用 Figma 指定的 `#F8F7F2`。
 
-常规浏览器测试使用 `e2e/fixtures.ts`，业务 API、组织与文件解析请求由测试拦截。`e2e/design-fixtures.ts` 提供截图专用合成内容与固定时间，未被生产入口引用。截图中的仓库名称、数量、账户及存储数据不代表生产实例。
+隔离 FastAPI、SQLite、S3 和 lakeFS 上完成了以下流程。
 
-`e2e/ui-states.spec.ts` 覆盖文件与元数据标签、元数据直达链接、来源创建的 POST 与编辑的 PUT、数据库选择与 SQL 模板和查询及导出、S3 对象选择与取消和确认删除时的键值、创建用户的验证复选框，以及两条组织设置相关路由的成员邀请弹窗。这些检查验证前端保留的请求方式和界面行为，不证明真实服务完成相同操作。
+| 流程 | 实际验证 |
+| --- | --- |
+| 登录 | 注册临时账号，使用 Enter 登录，刷新账户页后检查会话 |
+| API 令牌 | 创建、显示并复制实际响应的令牌，与剪贴板比对，完成后清除展示并撤销 |
+| 上传 | 用原生文件选择器添加两个文件，拖入第三个文件，提交后通过仓库树确认三个路径 |
+| 组织成员 | 添加已有用户、修改角色、移除成员、保护最后一名管理员、创建及撤销可重复邀请链接，在两套主题与四种视口检查工作区滚动 |
+| 后台仓库 | 使用类型和命名空间筛选，打开概览、文件、提交、存储、操作页签，验证嵌套确认框及详情可依次用 Escape 关闭 |
+| 后台运维 | 查看当前隔离服务状态 |
 
-条件测试 `e2e/live-auth.spec.ts` 因未设置 `KOHAKU_WEB_LIVE=1` 而跳过，真实后端集成未在本次浏览器验证中执行。该测试会注册临时账户，运行时须使用带一次性数据库的隔离 FastAPI 实例。
+邀请验收使用链接流程，外部邮件投递未接入隔离环境。仓库删除验收到打开确认与取消，清除历史与全量重算保留为人工管理操作。
 
-## 截图与视觉审阅
+## 复现
 
-截图脚本为 `src/web/scripts/compare-ui.mjs`，采用已验证环境 Node.js（24.18）原生 TypeScript 导入、固定时间、字体就绪、关闭截图动画与页面顶部定位。脚本要求前端服务已运行，不负责启动服务。
-
-修正后的最终一轮在两套主题下记录（78条）捕获，宽度包括桌面（1440px）、移动（390px）以及发现页补充检查（320px、768px）。覆盖首页、发现列表、仓库及文件和元数据、上传、设置、账户令牌、用户和组织、文档、认证，以及管理列表、搜索和部分弹窗。每次捕获均为完整页面截图，页面实际高度可以超过视口高度。
-
-`capture-report.json` 记录路由、标题、视口、背景、字体和溢出状态；最终轮记录未报告页面溢出或运行时错误，静态检查与构建亦已在修正后重新通过。局部表格与代码区域允许自身横向滚动。没有页面溢出不等于所有屏外控件、键盘行为或交互状态都已完成验证。
-
-`e2e/figma-routes.json` 将（222个）Figma 画板对应到路由或状态，这是追踪清单，不是（222个）逐一验证的屏幕。视觉审阅在完整尺寸打开（24张）代表性截图，并补充打开登录、账户移动页、仓库移动页、窄屏发现页、来源弹窗及管理登录等选定截图；其他捕获通过双主题联系表抽样检查。未宣称审阅了每个映射状态或每张截图的全部细节。
-
-初次完成审阅的结论为 `fix`，列出移动模型发现页的字号、密度与内部列宽，账户和仓库设置页的标签宽度，以及持久文档三项修正。修正后的同路径捕获已重新完成；审阅者已将三项均评为已解决，最终结论为 `ship`。检查包括移动宽度（390px、320px）、API 与 LFS 标签位置，以及产品记录、视觉规范和机器可读扩展；在受影响的证据中未观察到修正引入的回归。该复核只评分所列修正，不等于重新审阅全部画板与状态，也不证明真实后端集成通过。本地复核记录为 `.impeccable/review/finish-verdict.md`。
-
-检测器已在变化的界面目标上运行一次。唯一字体提示涉及 `theme.css` 的 Roboto Mono，该字体为已确认的品牌要求，予以保留；未运行第二次检测器。
-
-## 复现方式
-
-在 `src/web` 目录安装依赖和浏览器，并单独启动开发服务：
+在根目录构建生产前端并准备隔离服务。
 
 ```bash
-pnpm install --frozen-lockfile
+pnpm --dir src/web install --frozen-lockfile
+pnpm --dir src/web run build
+HUB_CONFIG=/dev/null poetry run python scripts/verify_services.py --backend sqlite --no-cache --keep
+```
+
+在 `src/web` 目录运行截图与浏览器回归。将环境变量中的地址和文件路径替换为隔离服务实际值。若外层工具结束了隔离进程，可使用生成的服务配置启动同一个隔离 FastAPI 实例。
+
+```bash
 pnpm exec playwright install chromium
-pnpm run dev
-```
-
-在另一个终端的同一目录执行：
-
-```bash
-pnpm run lint
-pnpm run test
-pnpm run build
 KOHAKU_WEB_TEST_URL=http://127.0.0.1:5173 pnpm run test:e2e
-node scripts/compare-ui.mjs
+KOHAKU_WEB_TEST_URL=http://127.0.0.1:46227 \
+  KOHAKU_VISUAL_OUTPUT=../../.impeccable/review/kohaku-paper-final \
+  node scripts/compare-ui.mjs
+KOHAKU_WEB_TEST_URL=http://127.0.0.1:46227 \
+  KOHAKU_WEB_LIVE=1 \
+  HF_VERIFY_ACTORS=/tmp/khub-verify-example/actors.json \
+  HF_VERIFY_SERVER_ENV=/tmp/khub-verify-example/server-env.json \
+  pnpm exec playwright test e2e/live-auth.spec.ts e2e/organizations-live.spec.ts e2e/operations-live.spec.ts
 ```
 
-`KOHAKU_WEB_TEST_URL` 可覆盖测试与截图地址。`KOHAKU_VISUAL_OUTPUT` 可覆盖截图输出目录；默认目录为根目录 `.impeccable/review`，其中包含完整截图与 `capture-report.json`。原始 Figma 对照导出使用本地临时目录 `/tmp/kohaku-figma-reference`。
-
-截图、日志、追踪和临时导出仅是本地验证材料，不提交为应用资源。本文、`DESIGN.md` 与 `.impeccable/design.json` 保存可复现的来源和实际验证边界；后续重新运行时应依据新结果更新，不能直接沿用本轮数量或结论。
+`e2e/figma-routes.json` 提供画板、路由和状态映射。截图、临时 Figma 导出及隔离服务凭据均保存在 Git 工作树之外或被忽略的本地目录。

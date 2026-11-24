@@ -10,6 +10,7 @@ import * as UI from "@shared/ui";
 const { ElForm, ElFormItem, ElInput, ElButton, ElAlert } = UI;
 import { useAdminStore } from "@admin/stores/admin";
 import { ElMessage } from "@shared/ui";
+import { DesignIcon } from "@shared/DesignIcon";
 import "./login.css";
 export default view(function Page_login({
   props: __props,
@@ -84,12 +85,7 @@ export default view(function Page_login({
       <div data-r15ab608f={""} className={classes("login-container")}>
         <div data-r15ab608f={""} className={classes("login-card")}>
           <div data-r15ab608f={""} className={classes("login-header")}>
-            <div
-              data-r15ab608f={""}
-              className={classes(
-                "i-carbon-security text-4xl text-accent dark:text-accent mb-4",
-              )}
-            ></div>
+            <DesignIcon name="brand" />
             <h1
               data-r15ab608f={""}
               className={classes(

@@ -2,29 +2,40 @@
 
 KohakuHub 是可自行部署的模型和数据集托管平台，支持 Hugging Face Hub 兼容 API、Git/LFS、版本管理、组织协作、存储配额和数据集预览。
 
-前端采用 React、TypeScript、Vite 和 pnpm，后端采用 FastAPI 与 Poetry。用户界面与管理界面沿用原有页面布局、主题、图标和品牌资源，在同一工程中构建，由 FastAPI 同源提供页面与 API。
+前端采用 React、TypeScript、Vite 和 pnpm，后端采用 FastAPI 与 Poetry。用户界面与管理界面共用 64px 顶栏、苍渊·白垣主题与基础控件，在同一工程中构建，由 FastAPI 同源提供页面与 API。
 
 ## 工程结构
 
 ```text
 src/
+├── commands/           # Typer 命令行适配层
+│   └── app.py          # serve、build-web、repair-storage
 ├── kohakuhub/           # Python 后端
-│   ├── commands/app.py  # Typer 命令行入口
-│   ├── main.py          # 业务 ASGI 应用
+│   ├── main.py          # ASGI 组装、资源生命周期和前端托管
 │   ├── web/             # FastAPI 静态托管
-│   ├── api/             # 仓库、Git/LFS、管理接口
+│   ├── api/             # HTTP 接口与协议适配
+│   │   ├── router.py    # 路由注册总入口
+│   │   ├── auth/        # 账户、会话与访问令牌接口
+│   │   ├── public.py    # 根路径文件下载接口
+│   │   ├── meta.py      # API 信息与健康检查
+│   │   └── datasetviewer/ # 可选数据集预览接口，沿用原模块许可证
+│   ├── domain/          # 五档角色、命名与提交输入规则
+│   ├── application/     # 组织、提交、配额与回收生命周期
+│   ├── infrastructure/  # 迁移、发布锁与不可变版本适配
 │   ├── auth/            # 认证和权限
 │   └── datasetviewer/   # 数据集解析
 └── web/                 # React 前端
     ├── src/hub/         # 用户界面
     ├── src/admin/       # 管理界面
-    ├── src/shared/      # 状态模型、路由、React 控件与原有主题
+    ├── src/shared/      # 状态模型、路由、React 控件、顶栏与主题
     ├── public/          # 品牌资源与文档
     ├── e2e/             # Playwright 浏览器回归
     └── dist/            # 构建产物
 ```
 
 首页和管理登录页直接加载，其他页面按路由延迟加载。文件上传、CodeMirror、Markdown、Mermaid、数据集预览与管理操作继续使用既有业务协议。
+
+当前 API 不增加 `v1` 目录或 URL 前缀。HF SDK、Git/LFS 和管理端已有各自的固定路径，统一由 `api/router.py` 注册；出现需要并行维护的第二版协议时，再明确版本边界。`auth/` 保留认证与权限实现，数据集解析仍由 `datasetviewer/` 拥有。CLI 通过 `src/commands` 调用业务包，不承担业务规则。
 
 ## 安装与启动
 
@@ -41,13 +52,13 @@ pnpm --dir src/web run build
 
 ```bash
 poetry run python scripts/run_migrations.py
-poetry run kohaku-hub serve --host 127.0.0.1 --port 48888
+poetry run kohaku-hub serve --host 0.0.0.0 --port 48888
 ```
 
 也可使用原有 ASGI 入口：
 
 ```bash
-poetry run uvicorn kohakuhub.main:app --host 127.0.0.1 --port 48888
+poetry run uvicorn kohakuhub.main:app --host 0.0.0.0 --port 48888
 ```
 
 | 地址 | 用途 |
@@ -76,6 +87,7 @@ pnpm --dir src/web run dev
 
 ```bash
 poetry run kohaku-hub --help
+poetry run python -m commands.app --help
 poetry run kohaku-hub build-web
 ```
 
@@ -113,6 +125,16 @@ docker compose up -d --build
 
 完整配置见 [config-example.toml](config-example.toml)。
 
+## 模型与数据集发现
+
+发现页的筛选来自仓库 `main` 上的 README 元数据与文件。后台会分批补建旧仓库的索引，并在主分支内容发布后更新。需要立即补建或重试时，使用服务的同一套配置执行：
+
+```bash
+poetry run kohaku-hub reindex-discovery --batch-size 12
+```
+
+该命令报告本轮处理数和剩余任务数。参数量取自可核实的 Safetensors 主权重。行数来自 Parquet 文件尾，或限定读取量内的 CSV、TSV、JSONL。含多个配置的仓库只统计唯一的默认配置。索引待更新或规模未知时，仓库仍可按名称和其他已有元数据查找。
+
 ## 验证
 
 ```bash
@@ -142,3 +164,33 @@ poetry run python scripts/benchmark_web.py --url http://127.0.0.1:48888 --concur
 ## 许可证
 
 核心项目采用 AGPL-3.0。数据集预览部分继续遵循 Kohaku Software License，移植后的前端声明保留在 `src/web/src/hub/components/DatasetViewer/LICENSE`。详见 [LICENSE](LICENSE) 与 [LICENSING.md](LICENSING.md)。
+
+## 组织、版本与架构
+
+组织目录和创建页使用普通页面滚动。组织详情工作区位于 `/organizations/{org}`，概览、仓库、成员、邀请、设置和存储共用顶栏，正文在工作区内滚动。
+
+组织使用 Hugging Face 五档角色：`no_access`、`read`、`contributor`、`write`、`admin`。创建者成为管理员；不能移除或降级最后一名管理员。贡献者权限依据仓库的实际创建者判断。组织管理使用 `/org`，官方 SDK 的 overview、members、member role 使用 `/api/organizations`；两者共用权限策略。
+
+提交先校验完整 NDJSON，在独立临时分支写入，再条件发布。过期 `parentCommit` 返回 412；普通文件 ETag 与 LFS 摘要按不可变版本计算。提交和清理账本在重启后继续恢复，管理端「运行与凭据」可查看状态或重试，也可执行：
+
+```bash
+poetry run kohaku-hub repair-storage
+poetry run python scripts/generate_contracts.py
+```
+
+SQLite 旧角色及仓库归属迁移前会生成同目录 `*.pre-016-*.bak` / `*.pre-017-*.bak`，权限为 0600，并记录旧角色/归属；未知角色会阻止迁移。组织仓库归组织持有，创建者账号删除不会级联删除共享仓库。PostgreSQL 部署前保留正常的 `pg_dump` 备份。新增的仓库创建者字段为可空字段，无法证明历史创建者的记录不会授予贡献者写权。
+
+架构入口见 [架构与修改入口](docs/architecture/README.md)，本轮结果见 [实施验收](docs/reviews/implementation-2026-11-15.md)。基础组织不含 Resource Groups、SSO/SCIM；Git push、PR 和启用 gated 访问目前明确返回 501。
+
+## 真实存储回归
+
+以下命令需要 Docker，会创建独立网络和本轮专用的 PostgreSQL、MinIO、LakeFS、Redis 容器。仅监听本机的随机高端口，不读取部署数据库，结束时删除本轮服务。
+
+```bash
+poetry run python scripts/verify_services.py
+poetry run python scripts/verify_services.py --backend sqlite --no-cache
+```
+
+可用 `KOHAKU_TEST_MINIO_IMAGE` / `KOHAKU_TEST_LAKEFS_IMAGE` 指定已有镜像。`--keep` 保留私密配置和服务用于诊断；默认失败时回收服务并保留私密日志目录。脚本运行官方 SDK 的版本隔离、条件提交、失败写入、LFS/Unicode、分支操作和恢复回归；缓存开启时同时运行上游的真实 Redis 缓存测试。
+
+默认 `poetry run pytest` 运行 `tests/`；真实存储用例未显式配置隔离服务时跳过。上游 `test/` 中旧角色和旧前端源码断言仍是历史参考，不作为当前 React 的验收入口。CI 检查 Python 3.10–3.12、SQLite/PostgreSQL、SDK 1.33/2.2 的选定组合、生成类型及独立存储栈。

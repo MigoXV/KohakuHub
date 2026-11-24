@@ -426,9 +426,9 @@ export default view(function Page_settings({
     return (bytes / (1000 * 1000 * 1000)).toFixed(2) + " GB";
   }
   function getProgressColor(percentage) {
-    if (percentage >= 90) return "#f56c6c"; // Red
-    if (percentage >= 75) return "#e6a23c"; // Orange
-    return "#67c23a"; // Green
+    if (percentage >= 90) return "var(--av-danger)";
+    if (percentage >= 75) return "var(--av-warning)";
+    return "var(--av-success)";
   }
   async function loadLfsSettings() {
     try {

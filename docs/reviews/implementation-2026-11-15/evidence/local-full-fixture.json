@@ -1,0 +1,3214 @@
+{
+  "id": "5a50d33fc1bc4b2c899caf18f2b38225",
+  "schema_version": 3,
+  "sdk_version": "1.33.0",
+  "rules_version": "0.4",
+  "status": "completed",
+  "stage": "运行结束",
+  "created_at": "2026-11-15T10:39:36.770761+00:00",
+  "finished_at": "2026-11-15T10:39:51.916722+00:00",
+  "config": {
+    "organization": {
+      "name": "eacsu",
+      "lifecycle": "temporary",
+      "mutate_roles": true,
+      "subject_username": "verify-member"
+    },
+    "endpoint": {
+      "url": "http://127.0.0.1:39897",
+      "namespace": "",
+      "repo_id": "",
+      "revision": "main"
+    },
+    "mode": "temporary",
+    "repo_type": "model",
+    "filename": "fixture.txt",
+    "groups": [
+      "identity",
+      "repository",
+      "files",
+      "write",
+      "organization"
+    ],
+    "timeout": 30
+  },
+  "cases": [
+    {
+      "id": "ORG.OVERVIEW",
+      "group": "organization",
+      "title": "组织资料",
+      "description": "通过官方 SDK 读取组织概览",
+      "status": "passed",
+      "reason": "组织协议与权限后置条件满足要求",
+      "assertions": [
+        {
+          "name": "场景后置条件",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "通过"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:38.420574+00:00",
+      "finished_at": "2026-11-15T10:39:38.965368+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 421.28,
+        "data": {
+          "verified": true,
+          "value": {
+            "name": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+            "num_users": 1
+          }
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/overview",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "436",
+              "content-type": "application/json",
+              "x-request-id": "b4e6a306df474a159c2139c82d10d3e5"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "ORG.MEMBERS",
+      "group": "organization",
+      "title": "组织成员",
+      "description": "成员数组结构与官方 SDK 解析",
+      "status": "passed",
+      "reason": "组织协议与权限后置条件满足要求",
+      "assertions": [
+        {
+          "name": "场景后置条件",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "通过"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:38.967003+00:00",
+      "finished_at": "2026-11-15T10:39:39.385093+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 415.4,
+        "data": {
+          "verified": true,
+          "value": [
+            {
+              "username": "verify-admin"
+            }
+          ]
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "137",
+              "content-type": "application/json",
+              "x-request-id": "84f46dca5a414258a43bf2e2889db5be"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "ORG.LIFECYCLE",
+      "group": "organization",
+      "title": "临时组织生命周期",
+      "description": "创建组织、资料更新、邀请接受与撤销、退出和删除",
+      "status": "passed",
+      "reason": "组织协议与权限后置条件满足要求",
+      "assertions": [
+        {
+          "name": "场景后置条件",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "通过"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:39.387510+00:00",
+      "finished_at": "2026-11-15T10:39:40.016977+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 0.0,
+        "data": {
+          "verified": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "463",
+              "content-type": "application/json",
+              "x-request-id": "b7c7837c238d40dfbbbb50a9764c2a85"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "333",
+              "content-type": "application/json",
+              "x-request-id": "3cdb1238900c4b0a8116982f06adc884"
+            },
+            "request_body": null
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/settings",
+            "status": 200,
+            "request_headers": {
+              "content-length": "96",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "71",
+              "content-type": "application/json",
+              "x-request-id": "da2887afe59e4daf8d0b9df8064a7acf"
+            },
+            "request_body": {
+              "description": "HF Mock profile verification",
+              "bio": "temporary",
+              "website": "https://example.com"
+            }
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/invitations/[REDACTED]/accept",
+            "status": 403,
+            "request_headers": {
+              "content-length": "0"
+            },
+            "response_headers": {
+              "content-length": "60",
+              "content-type": "application/json",
+              "x-request-id": "59bb678d57cd471793bd5b185ebf276f"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/invitations/[REDACTED]/accept",
+            "status": 200,
+            "request_headers": {
+              "content-length": "0"
+            },
+            "response_headers": {
+              "content-length": "184",
+              "content-type": "application/json",
+              "x-request-id": "619fe4dabb174dd2b9ea68b28efa097c"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/invitations/[REDACTED]/accept",
+            "status": 400,
+            "request_headers": {
+              "content-length": "0"
+            },
+            "response_headers": {
+              "content-length": "44",
+              "content-type": "application/json",
+              "x-request-id": "f8c8de9c277846958d265335c6bf0fe7"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/org/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/leave",
+            "status": 200,
+            "request_headers": {
+              "content-length": "0"
+            },
+            "response_headers": {
+              "content-length": "16",
+              "content-type": "application/json",
+              "x-request-id": "03854dd8122e407d90100fae05cc9250"
+            },
+            "request_body": null
+          },
+          {
+            "method": "DELETE",
+            "url": "http://127.0.0.1:39897/api/invitations/[REDACTED]",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "60",
+              "content-type": "application/json",
+              "x-request-id": "161129a983644105b4f18db297efb448"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/invitations/[REDACTED]/accept",
+            "status": 404,
+            "request_headers": {
+              "content-length": "0"
+            },
+            "response_headers": {
+              "content-length": "32",
+              "content-type": "application/json",
+              "x-request-id": "6987316f4dd0458da56128bd47293703"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/org/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/leave",
+            "status": 409,
+            "request_headers": {
+              "content-length": "0"
+            },
+            "response_headers": {
+              "content-length": "74",
+              "content-type": "application/json",
+              "x-request-id": "5fb4224bfb5846fc96267c9958823e1f"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "ORG.ROLES",
+      "group": "organization",
+      "title": "五档角色权限",
+      "description": "独立测试成员的角色轮换、私有仓库读写与原状态恢复",
+      "status": "passed",
+      "reason": "组织协议与权限后置条件满足要求",
+      "assertions": [
+        {
+          "name": "场景后置条件",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "通过"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:40.018500+00:00",
+      "finished_at": "2026-11-15T10:39:44.556649+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 0.0,
+        "data": {
+          "verified": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "333",
+              "content-type": "application/json",
+              "x-request-id": "d9109bf1ef4b4be981f24c384cfc69c6"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "463",
+              "content-type": "application/json",
+              "x-request-id": "b349141f0ed64c32a5e9fa87ff55d54b"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "137",
+              "content-type": "application/json",
+              "x-request-id": "dd59529bd15049a09dfd9d12b32a8bc2"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/overview",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "462",
+              "content-type": "application/json",
+              "x-request-id": "e7b0e6b55aa24bf69c1241a4387c14d9"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/org/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members",
+            "status": 200,
+            "request_headers": {
+              "content-length": "42",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "16",
+              "content-type": "application/json",
+              "x-request-id": "e68e932e15f941ada25be5b1b042225a"
+            },
+            "request_body": {
+              "username": "verify-member",
+              "role": "read"
+            }
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members/verify-member/role",
+            "status": 200,
+            "request_headers": {
+              "content-length": "35",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "16",
+              "content-type": "application/json",
+              "x-request-id": "dcc53ca1abaa4966a00e836e3b239fec"
+            },
+            "request_body": {
+              "role": "read",
+              "resourceGroups": []
+            }
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/repos/create",
+            "status": 200,
+            "request_headers": {
+              "content-length": "157",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "235",
+              "content-type": "application/json",
+              "x-request-id": "e64600bef54b4581809bf0986faa93e5"
+            },
+            "request_body": {
+              "name": "hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin",
+              "organization": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+              "visibility": "private",
+              "type": "model"
+            }
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members/verify-member/role",
+            "status": 200,
+            "request_headers": {
+              "content-length": "42",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "16",
+              "content-type": "application/json",
+              "x-request-id": "7cddc5d57a3b40848e56409b51fb6f5c"
+            },
+            "request_body": {
+              "role": "contributor",
+              "resourceGroups": []
+            }
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/repos/create",
+            "status": 200,
+            "request_headers": {
+              "content-length": "159",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "239",
+              "content-type": "application/json",
+              "x-request-id": "8a0ca6eb73344fa09d7a7435edad307b"
+            },
+            "request_body": {
+              "name": "hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-subject",
+              "organization": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+              "visibility": "private",
+              "type": "model"
+            }
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members/verify-member/role",
+            "status": 200,
+            "request_headers": {
+              "content-length": "40",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "16",
+              "content-type": "application/json",
+              "x-request-id": "01a8ba90e0e0454f8a2244c8af9f608b"
+            },
+            "request_body": {
+              "role": "no_access",
+              "resourceGroups": []
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "x-error-code": "RepoNotFound",
+              "x-error-message": "Repository 'hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin' (model) not found",
+              "content-length": "0",
+              "x-request-id": "e7f0d3dba68f4d678551d25481e0a1f0"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin/commit/main",
+            "status": 403,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "170"
+            },
+            "response_headers": {
+              "content-length": "152",
+              "content-type": "application/json",
+              "x-request-id": "16ca0bde9a604ac0945242bb7a173ec9"
+            },
+            "request_body": "{\"key\": \"header\", \"value\": {\"summary\": \"HF Mock role verification\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"permission.txt\", \"encoding\": \"base64\", \"content\": \"bm9fYWNjZXNz\"}}"
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-subject/commit/main",
+            "status": 403,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "170"
+            },
+            "response_headers": {
+              "content-length": "154",
+              "content-type": "application/json",
+              "x-request-id": "8c361fe8813d43adb2796db97b0eaa88"
+            },
+            "request_body": "{\"key\": \"header\", \"value\": {\"summary\": \"HF Mock role verification\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"permission.txt\", \"encoding\": \"base64\", \"content\": \"bm9fYWNjZXNz\"}}"
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/settings",
+            "status": 403,
+            "request_headers": {
+              "content-length": "2",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "58",
+              "content-type": "application/json",
+              "x-request-id": "0c357bd7be114279b04066afe7d7a9c1"
+            },
+            "request_body": {}
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members/verify-member/role",
+            "status": 200,
+            "request_headers": {
+              "content-length": "35",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "16",
+              "content-type": "application/json",
+              "x-request-id": "6da8b913804142b3aa5e4cf6e8e63fa7"
+            },
+            "request_body": {
+              "role": "read",
+              "resourceGroups": []
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "719",
+              "content-type": "application/json",
+              "x-request-id": "7a880609baf84406b4a4c7eaca1fd7d2"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin/commit/main",
+            "status": 403,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "166"
+            },
+            "response_headers": {
+              "content-length": "152",
+              "content-type": "application/json",
+              "x-request-id": "77f05e226349458caaaf8edc3a69a04a"
+            },
+            "request_body": "{\"key\": \"header\", \"value\": {\"summary\": \"HF Mock role verification\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"permission.txt\", \"encoding\": \"base64\", \"content\": \"cmVhZA==\"}}"
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-subject/commit/main",
+            "status": 403,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "166"
+            },
+            "response_headers": {
+              "content-length": "154",
+              "content-type": "application/json",
+              "x-request-id": "a916ec0df5f04d6f95457099ca9f4ad1"
+            },
+            "request_body": "{\"key\": \"header\", \"value\": {\"summary\": \"HF Mock role verification\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"permission.txt\", \"encoding\": \"base64\", \"content\": \"cmVhZA==\"}}"
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/settings",
+            "status": 403,
+            "request_headers": {
+              "content-length": "2",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "58",
+              "content-type": "application/json",
+              "x-request-id": "8df5817c8ed243ecbf939a0dfeba88c5"
+            },
+            "request_body": {}
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members/verify-member/role",
+            "status": 200,
+            "request_headers": {
+              "content-length": "42",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "16",
+              "content-type": "application/json",
+              "x-request-id": "7bf37f42f9a94cf8806264bd45c18ce4"
+            },
+            "request_body": {
+              "role": "contributor",
+              "resourceGroups": []
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "719",
+              "content-type": "application/json",
+              "x-request-id": "67da59cec1fe4930ac73afaf0d91c421"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin/commit/main",
+            "status": 403,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "174"
+            },
+            "response_headers": {
+              "content-length": "152",
+              "content-type": "application/json",
+              "x-request-id": "cdc3edbcc44646098f606a36757d6194"
+            },
+            "request_body": "{\"key\": \"header\", \"value\": {\"summary\": \"HF Mock role verification\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"permission.txt\", \"encoding\": \"base64\", \"content\": \"Y29udHJpYnV0b3I=\"}}"
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-subject/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "174"
+            },
+            "response_headers": {
+              "content-length": "257",
+              "content-type": "application/json",
+              "x-request-id": "fbac916c62b647d1a87f8d66aab00778"
+            },
+            "request_body": "{\"key\": \"header\", \"value\": {\"summary\": \"HF Mock role verification\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"permission.txt\", \"encoding\": \"base64\", \"content\": \"Y29udHJpYnV0b3I=\"}}"
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/settings",
+            "status": 403,
+            "request_headers": {
+              "content-length": "2",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "58",
+              "content-type": "application/json",
+              "x-request-id": "44a3c10a51d943328aa1efa042cbd63f"
+            },
+            "request_body": {}
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members/verify-member/role",
+            "status": 200,
+            "request_headers": {
+              "content-length": "36",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "16",
+              "content-type": "application/json",
+              "x-request-id": "dc45ceeb2ae949559a73caa1ddccfc0a"
+            },
+            "request_body": {
+              "role": "write",
+              "resourceGroups": []
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "719",
+              "content-type": "application/json",
+              "x-request-id": "69427e34104f4ac3ad3cec772dd9d621"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "166"
+            },
+            "response_headers": {
+              "content-length": "255",
+              "content-type": "application/json",
+              "x-request-id": "d37c253858074317b5e796dfc8c76399"
+            },
+            "request_body": "{\"key\": \"header\", \"value\": {\"summary\": \"HF Mock role verification\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"permission.txt\", \"encoding\": \"base64\", \"content\": \"d3JpdGU=\"}}"
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-subject/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "166"
+            },
+            "response_headers": {
+              "content-length": "257",
+              "content-type": "application/json",
+              "x-request-id": "9799ef84a4a34a13902a42bddbfcfa6e"
+            },
+            "request_body": "{\"key\": \"header\", \"value\": {\"summary\": \"HF Mock role verification\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"permission.txt\", \"encoding\": \"base64\", \"content\": \"d3JpdGU=\"}}"
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/settings",
+            "status": 403,
+            "request_headers": {
+              "content-length": "2",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "58",
+              "content-type": "application/json",
+              "x-request-id": "fb6d76d85f724e19a2c23efb177b96b1"
+            },
+            "request_body": {}
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members/verify-member/role",
+            "status": 200,
+            "request_headers": {
+              "content-length": "36",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "16",
+              "content-type": "application/json",
+              "x-request-id": "0f7d7dca539b447cbe69c63ddd7cab34"
+            },
+            "request_body": {
+              "role": "admin",
+              "resourceGroups": []
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "810",
+              "content-type": "application/json",
+              "x-request-id": "a3db37fcb2954911b6aee382b2b9c05a"
+            },
+            "request_body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "166"
+            },
+            "response_headers": {
+              "content-length": "255",
+              "content-type": "application/json",
+              "x-request-id": "fdea98ce7d3142aeba80fb7d99a3c02d"
+            },
+            "request_body": "{\"key\": \"header\", \"value\": {\"summary\": \"HF Mock role verification\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"permission.txt\", \"encoding\": \"base64\", \"content\": \"YWRtaW4=\"}}"
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-subject/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "166"
+            },
+            "response_headers": {
+              "content-length": "257",
+              "content-type": "application/json",
+              "x-request-id": "5a24e91bd97546e2b588a294a0f2aa92"
+            },
+            "request_body": "{\"key\": \"header\", \"value\": {\"summary\": \"HF Mock role verification\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"permission.txt\", \"encoding\": \"base64\", \"content\": \"YWRtaW4=\"}}"
+          },
+          {
+            "method": "PUT",
+            "url": "http://127.0.0.1:39897/api/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/settings",
+            "status": 200,
+            "request_headers": {
+              "content-length": "2",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "71",
+              "content-type": "application/json",
+              "x-request-id": "b757316773a64d32b6ca41c1b70f945b"
+            },
+            "request_body": {}
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "339",
+              "content-type": "application/json",
+              "x-request-id": "547e06b03cf14e89873f4813eb0448ec"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "x-error-code": "RepoNotFound",
+              "x-error-message": "Repository 'hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin' (model) not found",
+              "content-length": "0",
+              "x-request-id": "bc1aab014a444f54a7862266a76d3691"
+            },
+            "request_body": null
+          },
+          {
+            "method": "DELETE",
+            "url": "http://127.0.0.1:39897/org/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/members/verify-member",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "16",
+              "content-type": "application/json",
+              "x-request-id": "4038411c12be4a72ab56cd6bd0bb8812"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "AUTH.WHOAMI",
+      "group": "identity",
+      "title": "身份查询",
+      "description": "有效凭据返回可解析的身份信息",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "身份名称",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "非空字符串"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:44.558322+00:00",
+      "finished_at": "2026-11-15T10:39:44.603900+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 43.44,
+        "data": {
+          "type": "user",
+          "id": "1",
+          "name": "verify-admin",
+          "fullname": "verify-admin",
+          "email": "verify-admin@example.com",
+          "emailVerified": true,
+          "canPay": false,
+          "isPro": false,
+          "orgs": [
+            {
+              "name": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+              "fullname": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+              "roleInOrg": "admin"
+            }
+          ],
+          "auth": {
+            "type": "access_token",
+            "accessToken": {
+              "displayName": "Auto-generated token",
+              "role": "write"
+            }
+          },
+          "site": {
+            "name": "KohakuHub",
+            "api": "kohakuhub",
+            "version": "0.0.1"
+          }
+        },
+        "headers": {
+          "content-length": "463",
+          "content-type": "application/json",
+          "x-request-id": "b15ffa94879041fea0c1eceae4d67bb3"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "463",
+              "content-type": "application/json",
+              "x-request-id": "b15ffa94879041fea0c1eceae4d67bb3"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "AUTH.INVALID",
+      "group": "identity",
+      "title": "无效凭据",
+      "description": "无效 Token 应被拒绝，不能静默成为有效身份",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 状态码",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "401"
+        },
+        {
+          "name": "错误信息",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效错误信息"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:44.605401+00:00",
+      "finished_at": "2026-11-15T10:39:44.641732+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": 401,
+        "duration_ms": 34.45,
+        "data": {
+          "error": "Invalid user token"
+        },
+        "headers": {
+          "content-length": "30",
+          "content-type": "application/json",
+          "x-request-id": "b4051f987ad04c3f89d0cb26858bb9e2"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/whoami-v2",
+            "status": 401,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "30",
+              "content-type": "application/json",
+              "x-request-id": "b4051f987ad04c3f89d0cb26858bb9e2"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "AUTH.ANONYMOUS",
+      "group": "identity",
+      "title": "匿名读取",
+      "description": "公开样本在不发送 Token 时可读取",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配配置仓库"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:44.646708+00:00",
+      "finished_at": "2026-11-15T10:39:44.739810+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 91.66,
+        "data": {
+          "_id": 12,
+          "id": "verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+          "modelId": "verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+          "author": "verify-admin",
+          "sha": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+          "lastModified": "2026-11-15T10:39:38.000000Z",
+          "createdAt": "2026-11-15T10:39:37.359588Z",
+          "private": false,
+          "disabled": false,
+          "gated": false,
+          "downloads": 1,
+          "likes": 0,
+          "tags": [],
+          "pipeline_tag": null,
+          "library_name": null,
+          "siblings": [
+            {
+              "rfilename": "fixture.txt",
+              "size": 183,
+              "blobId": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5"
+            }
+          ],
+          "spaces": [],
+          "models": [],
+          "datasets": []
+        },
+        "headers": {
+          "content-length": "568",
+          "content-type": "application/json",
+          "x-request-id": "fe9e5c82df3d4262b21964c0cf8826c2"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "568",
+              "content-type": "application/json",
+              "x-request-id": "fe9e5c82df3d4262b21964c0cf8826c2"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.LIST",
+      "group": "repository",
+      "title": "仓库列表",
+      "description": "分页入口返回可解析的仓库列表",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "列表条目",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "合法列表"
+        },
+        {
+          "name": "临时样本可检索",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:44.741405+00:00",
+      "finished_at": "2026-11-15T10:39:44.797335+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 53.89,
+        "data": [
+          {
+            "id": "verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+            "author": "verify-admin",
+            "private": false,
+            "sha": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+            "lastModified": "2026-11-15T10:39:38.033385Z",
+            "createdAt": "2026-11-15T10:39:37.359588Z",
+            "downloads": 1,
+            "likes": 0,
+            "gated": false,
+            "tags": []
+          }
+        ],
+        "headers": {
+          "content-length": "292",
+          "content-type": "application/json",
+          "x-request-id": "4f67499e71b74fa2ae78ebcdd1a99cfb"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models?limit=5&author=verify-admin&search=hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "292",
+              "content-type": "application/json",
+              "x-request-id": "4f67499e71b74fa2ae78ebcdd1a99cfb"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.INFO",
+      "group": "repository",
+      "title": "仓库元数据",
+      "description": "仓库身份、版本、可见性与文件列表类型正确",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配配置仓库"
+        },
+        {
+          "name": "提交标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "可见性类型",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "bool"
+        },
+        {
+          "name": "siblings 列表",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "文件路径列表"
+        },
+        {
+          "name": "测试文件存在",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已包含"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:44.799319+00:00",
+      "finished_at": "2026-11-15T10:39:44.899941+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 98.56,
+        "data": {
+          "_id": 12,
+          "id": "verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+          "modelId": "verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+          "author": "verify-admin",
+          "sha": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+          "lastModified": "2026-11-15T10:39:38.000000Z",
+          "createdAt": "2026-11-15T10:39:37.359588Z",
+          "private": false,
+          "disabled": false,
+          "gated": false,
+          "downloads": 1,
+          "likes": 0,
+          "tags": [],
+          "pipeline_tag": null,
+          "library_name": null,
+          "siblings": [
+            {
+              "rfilename": "fixture.txt",
+              "size": 183,
+              "blobId": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5"
+            }
+          ],
+          "spaces": [],
+          "models": [],
+          "datasets": [],
+          "storage": {
+            "quota_bytes": null,
+            "used_bytes": 183,
+            "available_bytes": null,
+            "percentage_used": null,
+            "effective_quota_bytes": null,
+            "is_inheriting": true
+          }
+        },
+        "headers": {
+          "content-length": "712",
+          "content-type": "application/json",
+          "x-request-id": "344a42047e8a4b6ebb218b1543790524"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "712",
+              "content-type": "application/json",
+              "x-request-id": "344a42047e8a4b6ebb218b1543790524"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.REVISION",
+      "group": "repository",
+      "title": "指定版本信息",
+      "description": "读取配置的版本，并用官方 SDK 解析",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配配置仓库"
+        },
+        {
+          "name": "提交标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "可见性类型",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "bool"
+        },
+        {
+          "name": "siblings 列表",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "文件路径列表"
+        },
+        {
+          "name": "测试文件存在",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已包含"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:44.901700+00:00",
+      "finished_at": "2026-11-15T10:39:45.358577+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 454.86,
+        "data": {
+          "id": "verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+          "sha": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+          "private": false,
+          "siblings": [
+            {
+              "rfilename": "fixture.txt"
+            }
+          ]
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/revision/main",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "630",
+              "content-type": "application/json",
+              "x-request-id": "c514dd0e61894fad8814e5acc8f624e9"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.REFS",
+      "group": "repository",
+      "title": "分支与标签",
+      "description": "引用名称、类型与目标版本字段可用",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "branches / tags",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "引用列表"
+        },
+        {
+          "name": "引用条目",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "名称与目标 SHA 有效"
+        },
+        {
+          "name": "main 分支",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:45.367168+00:00",
+      "finished_at": "2026-11-15T10:39:45.457146+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 85.87,
+        "data": {
+          "branches": [
+            {
+              "name": "main",
+              "ref": "refs/heads/main",
+              "targetCommit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8"
+            }
+          ],
+          "converts": [],
+          "tags": []
+        },
+        "headers": {
+          "content-length": "136",
+          "content-type": "application/json",
+          "x-request-id": "1135117a03bd42feac2b314eb828443b"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/refs",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "136",
+              "content-type": "application/json",
+              "x-request-id": "1135117a03bd42feac2b314eb828443b"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.TREE",
+      "group": "repository",
+      "title": "文件树",
+      "description": "树条目类型和文件路径字段可解析",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "路径条目结构",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "类型、路径、大小与 OID 有效"
+        },
+        {
+          "name": "临时文件出现在树中",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:45.459500+00:00",
+      "finished_at": "2026-11-15T10:39:45.560168+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 97.7,
+        "data": [
+          {
+            "type": "file",
+            "oid": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+            "size": 183,
+            "path": "fixture.txt",
+            "lastModified": "2026-11-15T10:39:37.000000Z"
+          }
+        ],
+        "headers": {
+          "content-length": "143",
+          "content-type": "application/json",
+          "x-request-id": "4091ede5852643e0a73c92116c404f82"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/tree/main?recursive=true&limit=50",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "143",
+              "content-type": "application/json",
+              "x-request-id": "4091ede5852643e0a73c92116c404f82"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.PATHS",
+      "group": "repository",
+      "title": "路径信息",
+      "description": "表单参数 paths 返回选中文件的元数据",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "路径条目结构",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "类型、路径、大小与 OID 有效"
+        },
+        {
+          "name": "选中文件",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:45.562389+00:00",
+      "finished_at": "2026-11-15T10:39:45.656570+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 91.46,
+        "data": [
+          {
+            "type": "file",
+            "path": "fixture.txt",
+            "size": 183,
+            "oid": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+            "lastModified": "2026-11-15T10:39:37.000000Z"
+          }
+        ],
+        "headers": {
+          "content-length": "143",
+          "content-type": "application/json",
+          "x-request-id": "a18f0a1c5f9143afadb317caca2951bb"
+        },
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/paths-info/main",
+            "status": 200,
+            "request_headers": {
+              "content-length": "30",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "response_headers": {
+              "content-length": "143",
+              "content-type": "application/json",
+              "x-request-id": "a18f0a1c5f9143afadb317caca2951bb"
+            },
+            "request_body": {
+              "paths": "fixture.txt",
+              "expand": "false"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.MISSING_FILE",
+      "group": "repository",
+      "title": "缺失文件语义",
+      "description": "核对 404 与 EntryNotFound 错误标识",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 状态码",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "404"
+        },
+        {
+          "name": "错误信息",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效错误信息"
+        },
+        {
+          "name": "X-Error-Code",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "EntryNotFound"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:45.661971+00:00",
+      "finished_at": "2026-11-15T10:39:45.740629+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": 404,
+        "duration_ms": 75.72,
+        "data": {
+          "error": "Entry not found"
+        },
+        "headers": {
+          "x-error-code": "EntryNotFound",
+          "content-length": "27",
+          "content-type": "application/json",
+          "x-request-id": "1d8c6980c09f4ed08b55c65092a29dfa"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/__hf_mock_missing_5a50d33fc1bc4b2c899caf18f2b38225__",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "x-error-code": "EntryNotFound",
+              "content-length": "27",
+              "content-type": "application/json",
+              "x-request-id": "1d8c6980c09f4ed08b55c65092a29dfa"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.MISSING_REVISION",
+      "group": "repository",
+      "title": "缺失版本语义",
+      "description": "核对 404 与 RevisionNotFound 错误标识",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 状态码",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "404"
+        },
+        {
+          "name": "错误信息",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效错误信息"
+        },
+        {
+          "name": "X-Error-Code",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "RevisionNotFound"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:45.743022+00:00",
+      "finished_at": "2026-11-15T10:39:45.816080+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": 404,
+        "duration_ms": 70.17,
+        "data": null,
+        "headers": {
+          "x-error-code": "RevisionNotFound",
+          "x-error-message": "Revision '__hf_mock_missing_5a50d33fc1bc4b2c899caf18f2b38225__' not found in repository 'verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar'",
+          "content-length": "0",
+          "x-request-id": "a5da486e70194ae488e580f4baee199c"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/revision/__hf_mock_missing_5a50d33fc1bc4b2c899caf18f2b38225__",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "x-error-code": "RevisionNotFound",
+              "x-error-message": "Revision '__hf_mock_missing_5a50d33fc1bc4b2c899caf18f2b38225__' not found in repository 'verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar'",
+              "content-length": "0",
+              "x-request-id": "a5da486e70194ae488e580f4baee199c"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "FILE.HEAD",
+      "group": "files",
+      "title": "HEAD 下载元数据",
+      "description": "提交标识、ETag 和大小支持 SDK 缓存定位",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "X-Repo-Commit",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "ETag",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        },
+        {
+          "name": "文件大小",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效字节数"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:45.818349+00:00",
+      "finished_at": "2026-11-15T10:39:45.927190+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 105.99,
+        "data": null,
+        "headers": {
+          "x-repo-commit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+          "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+          "x-linked-size": "183",
+          "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+          "content-length": "183",
+          "accept-ranges": "bytes",
+          "content-type": "application/octet-stream",
+          "x-request-id": "0a295bcbd9304c5a9b697ff373bd476a"
+        },
+        "trace": [
+          {
+            "method": "HEAD",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/fixture.txt",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "x-repo-commit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "content-length": "183",
+              "accept-ranges": "bytes",
+              "content-type": "application/octet-stream",
+              "x-request-id": "0a295bcbd9304c5a9b697ff373bd476a"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "FILE.GET",
+      "group": "files",
+      "title": "小文件下载",
+      "description": "跟随重定向下载，限制为 1 MiB 并记录 SHA-256",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "内容摘要",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已计算 SHA-256"
+        },
+        {
+          "name": "测试文件内容",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "与上传样本一致"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:45.933301+00:00",
+      "finished_at": "2026-11-15T10:39:46.057981+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 121.59,
+        "data": {
+          "size": 183,
+          "sha256": "ef362e3f43a8c1191552cabbdf8dde87caad6da96a99284adaaae71091fba6d9",
+          "preview": "HF Mock compatibility fixture. Same bytes on both endpoints.\nHF Mock compatibility fixture. Same bytes on both endpoints.\nHF Mock compatibility fixture. Same bytes on both endpoints.\n"
+        },
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "183",
+          "content-type": "application/octet-stream",
+          "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/fixture.txt",
+            "status": 302,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsonqcj9avc73fbo6rg?redacted=true",
+              "x-repo-commit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "ed552b07b2aa471ca341696b8b4494fb"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsonqcj9avc73fbo6rg?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "183",
+              "content-type": "application/octet-stream",
+              "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "FILE.RANGE",
+      "group": "files",
+      "title": "Range 分段读取",
+      "description": "检查 bytes=0-15 的响应状态与分段语义",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "内容摘要",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已计算 SHA-256"
+        },
+        {
+          "name": "Range 响应模式",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "206"
+        },
+        {
+          "name": "Content-Range",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效分段标识"
+        },
+        {
+          "name": "分段大小",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "不超过 16 B"
+        },
+        {
+          "name": "测试文件内容",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "与上传样本一致"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:46.060698+00:00",
+      "finished_at": "2026-11-15T10:39:46.189811+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 206,
+        "duration_ms": 126.34,
+        "data": {
+          "size": 16,
+          "sha256": "ce72655af67c7a40b62c17242a8aac0e63818a0a87bdea434a3d0eafd027b317",
+          "preview": "HF Mock compatib"
+        },
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "16",
+          "content-range": "bytes 0-15/183",
+          "content-type": "application/octet-stream",
+          "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/fixture.txt",
+            "status": 302,
+            "request_headers": {
+              "range": "bytes=0-15"
+            },
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsonqcj9avc73fbo6rg?redacted=true",
+              "x-repo-commit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "d65919d919944283a3e20d7f0ce67f9e"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsonqcj9avc73fbo6rg?redacted=true",
+            "status": 206,
+            "request_headers": {
+              "range": "bytes=0-15"
+            },
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "16",
+              "content-range": "bytes 0-15/183",
+              "content-type": "application/octet-stream",
+              "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "SDK.METADATA",
+      "group": "files",
+      "title": "SDK 元数据解析",
+      "description": "调用官方 get_hf_file_metadata",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "commit_hash",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "etag",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效字节数"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:46.196832+00:00",
+      "finished_at": "2026-11-15T10:39:46.665980+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 466.63,
+        "data": {
+          "commit_hash": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+          "etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+          "size": 183
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "HEAD",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/fixture.txt",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "x-repo-commit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "content-length": "183",
+              "accept-ranges": "bytes",
+              "content-type": "application/octet-stream",
+              "x-request-id": "315ff658f56f48d792b0ec601f7b293a"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "SDK.DOWNLOAD",
+      "group": "files",
+      "title": "SDK 缓存下载",
+      "description": "独立缓存执行 hf_hub_download 并校验内容",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "内容摘要",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已计算 SHA-256"
+        },
+        {
+          "name": "测试文件内容",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "与上传样本一致"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:46.669351+00:00",
+      "finished_at": "2026-11-15T10:39:47.391171+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 717.66,
+        "data": {
+          "size": 183,
+          "sha256": "ef362e3f43a8c1191552cabbdf8dde87caad6da96a99284adaaae71091fba6d9"
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "HEAD",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/fixture.txt",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "x-repo-commit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "content-length": "183",
+              "accept-ranges": "bytes",
+              "content-type": "application/octet-stream",
+              "x-request-id": "3d9217f8b74241038498e9dc9d64c67d"
+            },
+            "request_body": null
+          },
+          {
+            "method": "HEAD",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/fixture.txt",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "x-repo-commit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "content-length": "183",
+              "accept-ranges": "bytes",
+              "content-type": "application/octet-stream",
+              "x-request-id": "7f909e1842ec4a90a4dcc8d9b467d514"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/fixture.txt",
+            "status": 302,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsonqcj9avc73fbo6rg?redacted=true",
+              "x-repo-commit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "be82caf4af0e4509921e212cdd7bcb89"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsonqcj9avc73fbo6rg?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "183",
+              "content-type": "application/octet-stream",
+              "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+            },
+            "request_body": "[流式请求体]"
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.CREATE",
+      "group": "write",
+      "title": "创建临时仓库",
+      "description": "SDK create_repo，禁止接管同名仓库",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "创建仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配本轮资源"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:36.770761+00:00",
+      "finished_at": "2026-11-15T10:39:38.418460+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 539.86,
+        "data": {
+          "repo_id": "verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+          "created": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/repos/create",
+            "status": 200,
+            "request_headers": {
+              "content-length": "122",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "167",
+              "content-type": "application/json",
+              "x-request-id": "331af44bbb754f7da8a10b9ff7cb6b66"
+            },
+            "request_body": {
+              "name": "hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+              "organization": "verify-admin",
+              "visibility": "public",
+              "type": "model"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.UPLOAD",
+      "group": "write",
+      "title": "上传小文件",
+      "description": "SDK upload_file，随后下载确认写入内容",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "提交结果标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:36.770761+00:00",
+      "finished_at": "2026-11-15T10:39:38.418596+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 835.16,
+        "data": {
+          "oid": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+          "verified": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/preupload/main",
+            "status": 200,
+            "request_headers": {
+              "content-length": "301",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "78",
+              "content-type": "application/json",
+              "x-request-id": "32dc6f916f9f450e8869f2949e58e30c"
+            },
+            "request_body": {
+              "files": [
+                {
+                  "path": "fixture.txt",
+                  "sample": "SEYgTW9jayBjb21wYXRpYmlsaXR5IGZpeHR1cmUuIFNhbWUgYnl0ZXMgb24gYm90aCBlbmRwb2ludHMuCkhGIE1vY2sgY29tcGF0aWJpbGl0eSBmaXh0dXJlLiBTYW1lIGJ5dGVzIG9uIGJvdGggZW5kcG9pbnRzLgpIRiBNb2NrIGNvbXBhdGliaWxpdHkgZml4dHVyZS4gU2FtZSBieXRlcyBvbiBib3RoIGVuZHBvaW50cy4K",
+                  "size": 183
+                }
+              ]
+            }
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "437"
+            },
+            "response_headers": {
+              "content-length": "221",
+              "content-type": "application/json",
+              "x-request-id": "1cdc0a7f240048f1abdd07d7101f4e4f"
+            },
+            "request_body": "[流式请求体]"
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/fixture.txt",
+            "status": 302,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsonqcj9avc73fbo6rg?redacted=true",
+              "x-repo-commit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "2d106defe173407d9225d0fae95f5b53"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsonqcj9avc73fbo6rg?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "183",
+              "content-type": "application/octet-stream",
+              "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.BRANCH",
+      "group": "write",
+      "title": "创建分支",
+      "description": "SDK create_branch，并读取该版本确认存在",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "提交结果标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:47.396822+00:00",
+      "finished_at": "2026-11-15T10:39:47.917281+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 514.81,
+        "data": {
+          "branch": "hf-mock-5a50d33fc1bc",
+          "sha": "c35585a2085b1170e17668aa8150b2f32fc4bfe8"
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/branch/hf-mock-5a50d33fc1bc",
+            "status": 200,
+            "request_headers": {
+              "content-length": "24",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "66",
+              "content-type": "application/json",
+              "x-request-id": "327d45d629d94b05ac294e662be1fefa"
+            },
+            "request_body": {
+              "startingPoint": "main"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/revision/hf-mock-5a50d33fc1bc",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "646",
+              "content-type": "application/json",
+              "x-request-id": "9c513f9798ec4b9791aa60a597b25787"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.ISOLATION",
+      "group": "write",
+      "title": "分支隔离",
+      "description": "只在分支上传文件，确认 main 不受影响",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "提交结果标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:47.922679+00:00",
+      "finished_at": "2026-11-15T10:39:48.966811+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 802.44,
+        "data": {
+          "oid": "734f0b590267c4fba14149bc03125b371550fa31",
+          "isolated": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/preupload/hf-mock-5a50d33fc1bc",
+            "status": 200,
+            "request_headers": {
+              "content-length": "100",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "82",
+              "content-type": "application/json",
+              "x-request-id": "48446a4d81564486b207512a45a786db"
+            },
+            "request_body": {
+              "files": [
+                {
+                  "path": "branch-only.txt",
+                  "sample": "SEYgTW9jayBicmFuY2gtb25seSBmaXh0dXJlLgo=",
+                  "size": 29
+                }
+              ]
+            }
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/commit/hf-mock-5a50d33fc1bc",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "237"
+            },
+            "response_headers": {
+              "content-length": "221",
+              "content-type": "application/json",
+              "x-request-id": "f7795d9aa80047f19e7d2e72a46f2163"
+            },
+            "request_body": "[流式请求体]"
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/hf-mock-5a50d33fc1bc/branch-only.txt",
+            "status": 302,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsont4j9avc73fbo7rg?redacted=true",
+              "x-repo-commit": "734f0b590267c4fba14149bc03125b371550fa31",
+              "x-linked-etag": "5ecac307c2f220d38f7652064676897e1644ac54",
+              "x-linked-size": "29",
+              "etag": "\"5ecac307c2f220d38f7652064676897e1644ac54\"",
+              "x-request-id": "e2e8c0bbdbf845afa12a1fec95071555"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsont4j9avc73fbo7rg?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "29",
+              "content-type": "application/octet-stream",
+              "etag": "\"fa41bb808246bbc65c1ce8a6d836c392\""
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/branch-only.txt",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "x-error-code": "EntryNotFound",
+              "content-length": "27",
+              "content-type": "application/json",
+              "x-request-id": "daa2ea0bd11046eb9859830a7f134488"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.DELETE_FILE",
+      "group": "write",
+      "title": "删除文件",
+      "description": "SDK delete_file 后确认目标路径不存在",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "提交结果标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:48.970123+00:00",
+      "finished_at": "2026-11-15T10:39:49.761655+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 686.29,
+        "data": {
+          "oid": "5d9e0c07ac3245b080ae011e16e6310b3f22a808",
+          "verified_absent": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "157"
+            },
+            "response_headers": {
+              "content-length": "221",
+              "content-type": "application/json",
+              "x-request-id": "8ee9612ed4594004b078c3ff413a9de7"
+            },
+            "request_body": "[流式请求体]"
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/fixture.txt",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "x-error-code": "EntryNotFound",
+              "content-length": "27",
+              "content-type": "application/json",
+              "x-request-id": "a9d9d96871014e22b1812baba4c53e29"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.DELETE_REPO",
+      "group": "write",
+      "title": "删除临时仓库",
+      "description": "SDK delete_repo 并确认本轮仓库不再存在",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        }
+      ],
+      "started_at": "2026-11-15T10:39:49.765351+00:00",
+      "finished_at": "2026-11-15T10:39:50.488967+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 573.68,
+        "data": {
+          "deleted": true,
+          "verified_absent": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "DELETE",
+            "url": "http://127.0.0.1:39897/api/repos/delete",
+            "status": 200,
+            "request_headers": {
+              "content-length": "100",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "x-cleanup-state": "completed",
+              "x-cleanup-id": "40b27af8e0534221911d30b06e75bdb2",
+              "content-length": "181",
+              "content-type": "application/json",
+              "x-request-id": "fbffd27d38104c3a81ba185f73ca9189"
+            },
+            "request_body": {
+              "name": "hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+              "organization": "verify-admin",
+              "type": "model"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "x-error-code": "RepoNotFound",
+              "x-error-message": "Repository 'verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar' (model) not found",
+              "content-length": "0",
+              "x-request-id": "583ed83165a8421da319349ae751ddef"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "463",
+              "content-type": "application/json",
+              "x-request-id": "f6e2a4e849ce48109c07490102ebe827"
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    }
+  ],
+  "resources": [
+    {
+      "kind": "repository",
+      "metadata": {
+        "cleanup_id": "40b27af8e0534221911d30b06e75bdb2",
+        "cleanup_scope": "physical"
+      },
+      "role": "service",
+      "endpoint": "http://127.0.0.1:39897",
+      "repo_id": "verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+      "repo_type": "model",
+      "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+      "owned": true,
+      "state": "deleted",
+      "error": null,
+      "attempts": 1,
+      "proof": "SDK create_repo(exist_ok=False) 返回匹配的本轮仓库标识"
+    },
+    {
+      "kind": "organization",
+      "metadata": {},
+      "role": "service",
+      "endpoint": "http://127.0.0.1:39897",
+      "repo_id": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+      "repo_type": "organization",
+      "url": "http://127.0.0.1:39897/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+      "owned": true,
+      "state": "deleted",
+      "error": null,
+      "attempts": 1,
+      "proof": "随机名称创建响应匹配本轮资源"
+    },
+    {
+      "kind": "invitation",
+      "metadata": {},
+      "role": "service",
+      "endpoint": "http://127.0.0.1:39897",
+      "repo_id": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/invite-2",
+      "repo_type": "organization",
+      "url": "http://127.0.0.1:39897/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+      "owned": true,
+      "state": "deleted",
+      "error": null,
+      "attempts": 1,
+      "proof": null
+    },
+    {
+      "kind": "member_snapshot",
+      "metadata": {
+        "original_role": null,
+        "resourceGroups": [],
+        "username": "verify-member"
+      },
+      "role": "service",
+      "endpoint": "http://127.0.0.1:39897",
+      "repo_id": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/verify-member",
+      "repo_type": "organization",
+      "url": "http://127.0.0.1:39897/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+      "owned": true,
+      "state": "deleted",
+      "error": null,
+      "attempts": 0,
+      "proof": null
+    },
+    {
+      "kind": "invitation",
+      "metadata": {},
+      "role": "service",
+      "endpoint": "http://127.0.0.1:39897",
+      "repo_id": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/invite-4",
+      "repo_type": "organization",
+      "url": "http://127.0.0.1:39897/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+      "owned": true,
+      "state": "deleted",
+      "error": null,
+      "attempts": 0,
+      "proof": null
+    },
+    {
+      "kind": "member_snapshot",
+      "metadata": {
+        "username": "verify-member",
+        "original_role": null,
+        "resourceGroups": []
+      },
+      "role": "service",
+      "endpoint": "http://127.0.0.1:39897",
+      "repo_id": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/verify-member",
+      "repo_type": "organization",
+      "url": "http://127.0.0.1:39897/organizations/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225",
+      "owned": true,
+      "state": "deleted",
+      "error": null,
+      "attempts": 1,
+      "proof": null
+    },
+    {
+      "kind": "repository",
+      "metadata": {
+        "organization_sample": true,
+        "cleanup_id": "5760b8a5cf1c49d58ecd3a56bb38826c",
+        "cleanup_scope": "physical"
+      },
+      "role": "service",
+      "endpoint": "http://127.0.0.1:39897",
+      "repo_id": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin",
+      "repo_type": "model",
+      "url": "http://127.0.0.1:39897/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-admin",
+      "owned": true,
+      "state": "deleted",
+      "error": null,
+      "attempts": 1,
+      "proof": null
+    },
+    {
+      "kind": "repository",
+      "metadata": {
+        "organization_sample": true,
+        "cleanup_id": "66aa903efe7840b390e145961c68631d",
+        "cleanup_scope": "physical"
+      },
+      "role": "service",
+      "endpoint": "http://127.0.0.1:39897",
+      "repo_id": "hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-subject",
+      "repo_type": "model",
+      "url": "http://127.0.0.1:39897/hf-mock-org-5a50d33fc1bc4b2c899caf18f2b38225/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-subject",
+      "owned": true,
+      "state": "deleted",
+      "error": null,
+      "attempts": 1,
+      "proof": null
+    }
+  ],
+  "preparation": {
+    "service": {
+      "create": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 539.86,
+        "data": {
+          "repo_id": "verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+          "created": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/repos/create",
+            "status": 200,
+            "request_headers": {
+              "content-length": "122",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "167",
+              "content-type": "application/json",
+              "x-request-id": "331af44bbb754f7da8a10b9ff7cb6b66"
+            },
+            "request_body": {
+              "name": "hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar",
+              "organization": "verify-admin",
+              "visibility": "public",
+              "type": "model"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      },
+      "upload": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 835.16,
+        "data": {
+          "oid": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+          "verified": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/preupload/main",
+            "status": 200,
+            "request_headers": {
+              "content-length": "301",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "78",
+              "content-type": "application/json",
+              "x-request-id": "32dc6f916f9f450e8869f2949e58e30c"
+            },
+            "request_body": {
+              "files": [
+                {
+                  "path": "fixture.txt",
+                  "sample": "SEYgTW9jayBjb21wYXRpYmlsaXR5IGZpeHR1cmUuIFNhbWUgYnl0ZXMgb24gYm90aCBlbmRwb2ludHMuCkhGIE1vY2sgY29tcGF0aWJpbGl0eSBmaXh0dXJlLiBTYW1lIGJ5dGVzIG9uIGJvdGggZW5kcG9pbnRzLgpIRiBNb2NrIGNvbXBhdGliaWxpdHkgZml4dHVyZS4gU2FtZSBieXRlcyBvbiBib3RoIGVuZHBvaW50cy4K",
+                  "size": 183
+                }
+              ]
+            }
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39897/api/models/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "437"
+            },
+            "response_headers": {
+              "content-length": "221",
+              "content-type": "application/json",
+              "x-request-id": "1cdc0a7f240048f1abdd07d7101f4e4f"
+            },
+            "request_body": "[流式请求体]"
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39897/verify-admin/hf-mock-5a50d33fc1bc4b2c899caf18f2b38225-tar/resolve/main/fixture.txt",
+            "status": 302,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsonqcj9avc73fbo6rg?redacted=true",
+              "x-repo-commit": "c35585a2085b1170e17668aa8150b2f32fc4bfe8",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "2d106defe173407d9225d0fae95f5b53"
+            },
+            "request_body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/khub-verify/m-verify-admin-hf-mock-5a50d33fc1bc4b2c8-858bv9302mehh2wikoptrz/data/ftao9ocj9avc73fbnsb0/dbsonqcj9avc73fbo6rg?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "183",
+              "content-type": "application/octet-stream",
+              "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+            },
+            "request_body": null
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    }
+  },
+  "events": [
+    {
+      "time": "2026-11-15T10:39:36.771781+00:00",
+      "role": "engine",
+      "message": "运行已开始，配置已冻结"
+    },
+    {
+      "time": "2026-11-15T10:39:36.870986+00:00",
+      "role": "service",
+      "message": "正在创建本轮临时仓库"
+    },
+    {
+      "time": "2026-11-15T10:39:38.417027+00:00",
+      "role": "service",
+      "message": "临时样本已准备"
+    },
+    {
+      "time": "2026-11-15T10:39:38.420597+00:00",
+      "role": "engine",
+      "message": "开始：组织资料"
+    },
+    {
+      "time": "2026-11-15T10:39:38.965432+00:00",
+      "role": "engine",
+      "message": "组织资料：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:38.967030+00:00",
+      "role": "engine",
+      "message": "开始：组织成员"
+    },
+    {
+      "time": "2026-11-15T10:39:39.385160+00:00",
+      "role": "engine",
+      "message": "组织成员：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:39.387548+00:00",
+      "role": "engine",
+      "message": "开始：临时组织生命周期"
+    },
+    {
+      "time": "2026-11-15T10:39:40.017015+00:00",
+      "role": "engine",
+      "message": "临时组织生命周期：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:40.018519+00:00",
+      "role": "engine",
+      "message": "开始：五档角色权限"
+    },
+    {
+      "time": "2026-11-15T10:39:44.556711+00:00",
+      "role": "engine",
+      "message": "五档角色权限：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:44.558336+00:00",
+      "role": "engine",
+      "message": "开始：身份查询"
+    },
+    {
+      "time": "2026-11-15T10:39:44.603997+00:00",
+      "role": "engine",
+      "message": "身份查询：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:44.605424+00:00",
+      "role": "engine",
+      "message": "开始：无效凭据"
+    },
+    {
+      "time": "2026-11-15T10:39:44.641771+00:00",
+      "role": "engine",
+      "message": "无效凭据：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:44.646721+00:00",
+      "role": "engine",
+      "message": "开始：匿名读取"
+    },
+    {
+      "time": "2026-11-15T10:39:44.739862+00:00",
+      "role": "engine",
+      "message": "匿名读取：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:44.741421+00:00",
+      "role": "engine",
+      "message": "开始：仓库列表"
+    },
+    {
+      "time": "2026-11-15T10:39:44.797402+00:00",
+      "role": "engine",
+      "message": "仓库列表：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:44.799334+00:00",
+      "role": "engine",
+      "message": "开始：仓库元数据"
+    },
+    {
+      "time": "2026-11-15T10:39:44.900012+00:00",
+      "role": "engine",
+      "message": "仓库元数据：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:44.901716+00:00",
+      "role": "engine",
+      "message": "开始：指定版本信息"
+    },
+    {
+      "time": "2026-11-15T10:39:45.358747+00:00",
+      "role": "engine",
+      "message": "指定版本信息：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:45.367198+00:00",
+      "role": "engine",
+      "message": "开始：分支与标签"
+    },
+    {
+      "time": "2026-11-15T10:39:45.457252+00:00",
+      "role": "engine",
+      "message": "分支与标签：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:45.459519+00:00",
+      "role": "engine",
+      "message": "开始：文件树"
+    },
+    {
+      "time": "2026-11-15T10:39:45.560249+00:00",
+      "role": "engine",
+      "message": "文件树：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:45.562407+00:00",
+      "role": "engine",
+      "message": "开始：路径信息"
+    },
+    {
+      "time": "2026-11-15T10:39:45.656642+00:00",
+      "role": "engine",
+      "message": "路径信息：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:45.661992+00:00",
+      "role": "engine",
+      "message": "开始：缺失文件语义"
+    },
+    {
+      "time": "2026-11-15T10:39:45.740733+00:00",
+      "role": "engine",
+      "message": "缺失文件语义：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:45.743044+00:00",
+      "role": "engine",
+      "message": "开始：缺失版本语义"
+    },
+    {
+      "time": "2026-11-15T10:39:45.816144+00:00",
+      "role": "engine",
+      "message": "缺失版本语义：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:45.818370+00:00",
+      "role": "engine",
+      "message": "开始：HEAD 下载元数据"
+    },
+    {
+      "time": "2026-11-15T10:39:45.927266+00:00",
+      "role": "engine",
+      "message": "HEAD 下载元数据：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:45.933324+00:00",
+      "role": "engine",
+      "message": "开始：小文件下载"
+    },
+    {
+      "time": "2026-11-15T10:39:46.058520+00:00",
+      "role": "engine",
+      "message": "小文件下载：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:46.060715+00:00",
+      "role": "engine",
+      "message": "开始：Range 分段读取"
+    },
+    {
+      "time": "2026-11-15T10:39:46.190115+00:00",
+      "role": "engine",
+      "message": "Range 分段读取：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:46.196853+00:00",
+      "role": "engine",
+      "message": "开始：SDK 元数据解析"
+    },
+    {
+      "time": "2026-11-15T10:39:46.666079+00:00",
+      "role": "engine",
+      "message": "SDK 元数据解析：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:46.669387+00:00",
+      "role": "engine",
+      "message": "开始：SDK 缓存下载"
+    },
+    {
+      "time": "2026-11-15T10:39:47.391364+00:00",
+      "role": "engine",
+      "message": "SDK 缓存下载：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:47.396861+00:00",
+      "role": "engine",
+      "message": "开始：创建分支"
+    },
+    {
+      "time": "2026-11-15T10:39:47.917442+00:00",
+      "role": "engine",
+      "message": "创建分支：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:47.922716+00:00",
+      "role": "engine",
+      "message": "开始：分支隔离"
+    },
+    {
+      "time": "2026-11-15T10:39:48.966915+00:00",
+      "role": "engine",
+      "message": "分支隔离：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:48.970153+00:00",
+      "role": "engine",
+      "message": "开始：删除文件"
+    },
+    {
+      "time": "2026-11-15T10:39:49.761755+00:00",
+      "role": "engine",
+      "message": "删除文件：passed"
+    },
+    {
+      "time": "2026-11-15T10:39:49.765387+00:00",
+      "role": "engine",
+      "message": "开始：删除临时仓库"
+    },
+    {
+      "time": "2026-11-15T10:39:50.487115+00:00",
+      "role": "service",
+      "message": "临时仓库已删除"
+    },
+    {
+      "time": "2026-11-15T10:39:50.489022+00:00",
+      "role": "engine",
+      "message": "删除临时仓库：passed"
+    }
+  ],
+  "error": null
+}

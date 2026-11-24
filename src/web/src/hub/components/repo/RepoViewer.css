@@ -4,16 +4,11 @@
 .repo-location {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--text-secondary);
+  gap: 6px;
   margin-bottom: 16px;
 }
-.repo-location a {
-  color: var(--text-secondary);
-}
 .repo-copy-id {
+  flex-shrink: 0;
   border: 0;
   background: transparent;
   color: var(--text-secondary);

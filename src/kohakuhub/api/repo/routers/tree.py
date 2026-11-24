@@ -1,5 +1,7 @@
 """Repository tree listing and path information endpoints."""
 
+from kohakuhub.infrastructure.versions import file_snapshot, public_commit
+
 import asyncio
 from datetime import datetime, timezone
 from typing import Literal
@@ -12,7 +14,7 @@ from kohakuhub.config import cfg
 from kohakuhub.auth.dependencies import get_optional_user
 from kohakuhub.auth.permissions import check_repo_read_permission
 from kohakuhub.constants import DATETIME_FORMAT_ISO
-from kohakuhub.db import File, Repository, User
+from kohakuhub.db import FileSnapshot, Repository, User
 from kohakuhub.db_operations import get_repository, should_use_lfs
 from kohakuhub.lakefs_rest_client import get_lakefs_rest_client
 from kohakuhub.logger import get_logger
@@ -87,10 +89,10 @@ def _format_commit_date(value) -> str | None:
     return value
 
 
-def _serialize_last_commit(commit: dict) -> dict:
+def _serialize_last_commit(commit: dict, repository: Repository) -> dict:
     """Convert a LakeFS commit payload to the HF wire format."""
     return {
-        "id": commit["id"],
+        "id": public_commit(repository, commit["id"]),
         "title": commit.get("message", ""),
         "date": _format_commit_date(commit.get("creation_date")),
     }
@@ -101,7 +103,9 @@ def _build_lfs_payload(checksum: str, size_bytes: int) -> dict:
     return {
         "oid": checksum,
         "size": size_bytes,
-        "pointerSize": 134,
+        "pointerSize": len(
+            f"version https://git-lfs.github.com/spec/v1\noid sha256:{checksum}\nsize {size_bytes}\n".encode()
+        ),
     }
 
 
@@ -116,21 +120,6 @@ def _build_public_link(
     query_params["limit"] = str(limit)
     query_params["cursor"] = cursor
     return f"{cfg.app.base_url.rstrip('/')}{request.url.path}?{urlencode(query_params)}"
-
-
-def _build_file_record_map(
-    repository: Repository, paths: list[str]
-) -> dict[str, File]:
-    """Fetch file records in one query for the provided paths."""
-    if not paths:
-        return {}
-
-    query = File.select().where(
-        (File.repository == repository)
-        & (File.path_in_repo.in_(paths))
-        & (File.is_deleted == False)
-    )
-    return {file.path_in_repo: file for file in query}
 
 
 async def fetch_lakefs_objects_page(
@@ -215,7 +204,7 @@ async def _calculate_directory_stats(
 def _make_tree_item(
     obj: dict,
     repository: Repository,
-    file_records: dict[str, File],
+    file_records: dict[str, FileSnapshot],
     expand: bool,
     last_commit: dict | None = None,
 ) -> dict:
@@ -227,7 +216,9 @@ def _make_tree_item(
         size_bytes = obj.get("size_bytes") or 0
         file_record = file_records.get(path)
         checksum = (
-            file_record.sha256 if file_record and file_record.sha256 else obj.get("checksum", "")
+            file_record.sha256
+            if file_record and file_record.sha256
+            else obj.get("checksum", "")
         )
         is_lfs = (
             file_record.lfs
@@ -237,7 +228,7 @@ def _make_tree_item(
 
         file_obj = {
             "type": "file",
-            "oid": checksum,
+            "oid": getattr(file_record, "blob_id", checksum),
             "size": size_bytes,
             "path": path,
         }
@@ -276,6 +267,7 @@ async def resolve_last_commits_for_paths(
     lakefs_repo: str,
     revision: str,
     targets: list[dict[str, str]],
+    repository: Repository,
 ) -> dict[str, dict | None]:
     """Resolve the latest commit touching each target path.
 
@@ -340,7 +332,7 @@ async def resolve_last_commits_for_paths(
                 return path, None
 
         results = page.get("results") or []
-        return path, _serialize_last_commit(results[0]) if results else None
+        return path, _serialize_last_commit(results[0], repository) if results else None
 
     pairs = await asyncio.gather(*(fetch_one(target) for target in targets))
     return {path: commit for path, commit in pairs if path}
@@ -351,7 +343,6 @@ async def _process_single_path(
     revision: str,
     repository: Repository,
     clean_path: str,
-    file_records: dict[str, File],
     semaphore: asyncio.Semaphore,
     expand: bool,
 ) -> dict | None:
@@ -366,7 +357,9 @@ async def _process_single_path(
                 path=clean_path,
             )
 
-            file_record = file_records.get(clean_path)
+            file_record = await file_snapshot(
+                repository, lakefs_repo, revision, clean_path, client, obj_stats
+            )
             checksum = (
                 file_record.sha256
                 if file_record and file_record.sha256
@@ -383,7 +376,7 @@ async def _process_single_path(
                 "type": "file",
                 "path": clean_path,
                 "size": size_bytes,
-                "oid": checksum,
+                "oid": getattr(file_record, "blob_id", checksum),
             }
 
             last_modified = _format_last_modified(obj_stats.get("mtime"))
@@ -523,12 +516,7 @@ async def list_repo_tree(
     # "Directory exists but the prefix matched nothing" must stay 200 +
     # empty list — only treat empty results as 404 when the caller did
     # not narrow with name_prefix and is not paging into a known dir.
-    if (
-        clean_path
-        and not page_results
-        and normalized_prefix is None
-        and not cursor
-    ):
+    if clean_path and not page_results and normalized_prefix is None and not cursor:
         return hf_entry_not_found(repo_id, clean_path, revision)
 
     file_paths = [
@@ -536,16 +524,24 @@ async def list_repo_tree(
         for obj in page_results
         if obj.get("path_type") == "object"
     ]
-    file_records = _build_file_record_map(repo_row, file_paths)
+    file_records = {}
+    for obj in page_results:
+        if obj.get("path_type") == "object":
+            file_records[_normalize_repo_path(obj["path"])] = await file_snapshot(
+                repo_row,
+                lakefs_repo,
+                resolved_revision,
+                obj["path"],
+                get_lakefs_client(),
+                obj,
+            )
 
     last_commit_map: dict[str, dict | None] = {}
     if expand and page_results:
         targets = [
             {
                 "path": _normalize_repo_path(obj["path"]),
-                "type": "file"
-                if obj.get("path_type") == "object"
-                else "directory",
+                "type": "file" if obj.get("path_type") == "object" else "directory",
             }
             for obj in page_results
         ]
@@ -554,6 +550,7 @@ async def list_repo_tree(
                 lakefs_repo=lakefs_repo,
                 revision=resolved_revision,
                 targets=targets,
+                repository=repo_row,
             )
         except Exception as error:
             if is_lakefs_not_found_error(error) and is_lakefs_revision_error(error):
@@ -622,7 +619,6 @@ async def get_paths_info(
     except Exception:
         return hf_revision_not_found(repo_id, revision)
 
-    file_records = _build_file_record_map(repo_row, normalized_paths)
     semaphore = asyncio.Semaphore(PATHS_INFO_CONCURRENCY)
 
     try:
@@ -633,7 +629,6 @@ async def get_paths_info(
                     revision=resolved_revision,
                     repository=repo_row,
                     clean_path=clean_path,
-                    file_records=file_records,
                     semaphore=semaphore,
                     expand=expand,
                 )
@@ -659,6 +654,7 @@ async def get_paths_info(
                 lakefs_repo=lakefs_repo,
                 revision=resolved_revision,
                 targets=targets,
+                repository=repo_row,
             )
         except Exception as error:
             if is_lakefs_not_found_error(error) and is_lakefs_revision_error(error):

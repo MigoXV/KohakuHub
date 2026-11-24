@@ -70,9 +70,9 @@ export default view(function Page_storage({
     return icons[type] || icons.model;
   }
   function getProgressColor(percentage) {
-    if (percentage >= 90) return "#f56c6c"; // Red
-    if (percentage >= 75) return "#e6a23c"; // Orange
-    return "#67c23a"; // Green
+    if (percentage >= 90) return "var(--av-danger)";
+    if (percentage >= 75) return "var(--av-warning)";
+    return "var(--av-success)";
   }
   function goToRepo(repo) {
     const [namespace, name] = repo.repo_id.split("/");

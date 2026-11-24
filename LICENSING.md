@@ -11,7 +11,7 @@ KohakuHub uses a **dual-licensing strategy** to balance open-source principles w
 | Component | License | Location | Commercial Use |
 |-----------|---------|----------|----------------|
 | **KohakuHub Core** | AGPL-3.0 | Root of repository | ✅ Unrestricted |
-| **Dataset Viewer Backend** | Kohaku Software License 1.0 | `src/kohakuhub/datasetviewer/` | ⚠️ Trial limits ($25k/3mo) |
+| **Dataset Viewer Backend** | Kohaku Software License 1.0 | `src/kohakuhub/datasetviewer/`, `src/kohakuhub/api/datasetviewer/` | ⚠️ Trial limits ($25k/3mo) |
 | **Dataset Viewer Frontend** | Kohaku Software License 1.0 | `src/kohaku-hub-ui/src/components/DatasetViewer/` | ⚠️ Trial limits ($25k/3mo) |
 | **Dataset Viewer Integration** | AGPL-3.0 | (Pages that use DatasetViewer) | ✅ Unrestricted |
 
@@ -31,7 +31,7 @@ KohakuHub uses a **dual-licensing strategy** to balance open-source principles w
 - ✅ No revenue restrictions
 
 **Files Included:**
-- All Python backend code (except `src/kohakuhub/datasetviewer/`)
+- All Python backend code (except `src/kohakuhub/datasetviewer/` and `src/kohakuhub/api/datasetviewer/`)
 - All frontend code (except `src/kohaku-hub-ui/src/components/DatasetViewer/`)
 - Database models, API routes, auth system, etc.
 
@@ -45,7 +45,8 @@ KohakuHub uses a **dual-licensing strategy** to balance open-source principles w
 ### 2. Dataset Viewer (Kohaku Software License 1.0)
 
 **Applies to:**
-- `src/kohakuhub/datasetviewer/` (Backend API)
+- `src/kohakuhub/datasetviewer/` (Backend parsers and rate limiting)
+- `src/kohakuhub/api/datasetviewer/` (Backend HTTP API; same license)
 - `src/kohaku-hub-ui/src/components/DatasetViewer/` (Frontend components)
 
 **Key Terms:**
@@ -149,9 +150,9 @@ KohakuHub uses a **dual-licensing strategy** to balance open-source principles w
 - No revenue restrictions
 
 **How to Remove Dataset Viewer:**
-1. Delete `src/kohakuhub/datasetviewer/` folder
+1. Delete `src/kohakuhub/datasetviewer/` and `src/kohakuhub/api/datasetviewer/` folders
 2. Delete `src/kohaku-hub-ui/src/components/DatasetViewer/` folder
-3. Remove Dataset Viewer imports from `main.py` and pages
+3. Disable Dataset Viewer in `api/router.py` via `disable_dataset_viewer`, and remove its page integration
 4. Run tests to ensure nothing breaks
 
 ---

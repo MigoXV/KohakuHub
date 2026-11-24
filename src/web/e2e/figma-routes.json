@@ -1,34 +1,60 @@
 {
   "fileKey": "rEf8Cq1VOGDWwBfYflOspn",
   "source": "https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn",
-  "authority": "审阅总览 38:2 优先；未覆盖的页面采用对应功能页。归档与备份页不属于实施范围。",
+  "authority": "首页采用四张正式稿。其他页面优先采用审阅总览 38:2，未覆盖的页面采用对应功能页。归档与备份页不属于实施范围。",
   "coverageNote": "以下记录节点到路由及界面状态的映射，不代表每个节点均有自动截图。自动截图范围见 capture-report.json，交互覆盖见 e2e/ui-states.spec.ts。",
   "frames": [
     {
-      "node": "186:12156",
+      "node": "6:3",
       "name": "01 · 首页 正式版 · 桌面 · 白垣 · 登录",
-      "page": "38:2",
+      "page": "1:2",
       "theme": "vallum",
       "viewport": {
         "width": 1440,
-        "height": 1057
+        "height": 900
       },
       "route": "/",
       "state": "01 · 首页 正式版 · 桌面 · 白垣 · 登录",
-      "authority": "review-overview"
+      "authority": "functional-page"
     },
     {
-      "node": "186:12384",
+      "node": "6:354",
       "name": "02 · 首页 正式版 · 桌面 · 苍渊 · 登录",
-      "page": "38:2",
+      "page": "1:2",
       "theme": "abyssus",
       "viewport": {
         "width": 1440,
-        "height": 1057
+        "height": 900
       },
       "route": "/",
       "state": "02 · 首页 正式版 · 桌面 · 苍渊 · 登录",
-      "authority": "review-overview"
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:705",
+      "name": "03 · 首页 正式版 · 移动 · 白垣 · 登录",
+      "page": "1:2",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/",
+      "state": "03 · 首页 正式版 · 移动 · 白垣 · 登录",
+      "authority": "functional-page"
+    },
+    {
+      "node": "6:1034",
+      "name": "04 · 首页 正式版 · 移动 · 苍渊 · 登录",
+      "page": "1:2",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/",
+      "state": "04 · 首页 正式版 · 移动 · 苍渊 · 登录",
+      "authority": "functional-page"
     },
     {
       "node": "186:12612",
@@ -351,7 +377,7 @@
         "width": 1440,
         "height": 900
       },
-      "route": "/organizations/KohakuLab/settings",
+      "route": "/organizations/KohakuLab/members",
       "state": "组织设置 · 成员",
       "authority": "review-overview"
     },
@@ -364,7 +390,7 @@
         "width": 1440,
         "height": 899
       },
-      "route": "/organizations/KohakuLab/settings",
+      "route": "/organizations/KohakuLab/members",
       "state": "组织设置 · 成员",
       "authority": "review-overview"
     },
@@ -1053,7 +1079,7 @@
         "width": 1440,
         "height": 900
       },
-      "route": "/organizations/KohakuLab/settings",
+      "route": "/organizations/KohakuLab/members",
       "state": "组织设置 · 成员",
       "authority": "functional-page"
     },
@@ -1066,7 +1092,7 @@
         "width": 1440,
         "height": 899
       },
-      "route": "/organizations/KohakuLab/settings",
+      "route": "/organizations/KohakuLab/members",
       "state": "组织设置 · 成员",
       "authority": "functional-page"
     },
@@ -1105,7 +1131,7 @@
         "width": 1440,
         "height": 900
       },
-      "route": "/organizations/KohakuLab/settings",
+      "route": "/organizations/KohakuLab/members",
       "state": "组织设置新实现 · Members",
       "authority": "functional-page"
     },
@@ -1118,7 +1144,7 @@
         "width": 1440,
         "height": 899
       },
-      "route": "/organizations/KohakuLab/settings",
+      "route": "/organizations/KohakuLab/members",
       "state": "组织设置新实现 · Members",
       "authority": "functional-page"
     },
@@ -1131,7 +1157,7 @@
         "width": 1440,
         "height": 900
       },
-      "route": "/organizations/KohakuLab/settings",
+      "route": "/organizations/KohakuLab/invitations",
       "state": "组织设置新实现 · Invitations",
       "authority": "functional-page"
     },
@@ -1144,7 +1170,7 @@
         "width": 1440,
         "height": 899
       },
-      "route": "/organizations/KohakuLab/settings",
+      "route": "/organizations/KohakuLab/invitations",
       "state": "组织设置新实现 · Invitations",
       "authority": "functional-page"
     },
@@ -1157,7 +1183,7 @@
         "width": 1440,
         "height": 900
       },
-      "route": "/organizations/KohakuLab/settings",
+      "route": "/organizations/KohakuLab/members",
       "state": "组织设置新实现 · 邀请成员",
       "authority": "functional-page"
     },
@@ -1170,7 +1196,7 @@
         "width": 1440,
         "height": 899
       },
-      "route": "/organizations/KohakuLab/settings",
+      "route": "/organizations/KohakuLab/members",
       "state": "组织设置新实现 · 邀请成员",
       "authority": "functional-page"
     },

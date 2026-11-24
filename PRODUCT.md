@@ -12,9 +12,9 @@ KohakuHub 是可自行部署的模型和数据集托管平台，现有前端也�
 
 产品实现与运行方式的依据是 [README.md](README.md)、[用户端路由](src/web/src/hub/routes.tsx)、[管理端路由](src/web/src/admin/routes.tsx) 及相应页面代码。用户内容和运行数据由实际实例提供，设计稿中的样例名称、数量与文案不构成生产数据。
 
-## 已接受的界面同步任务
+## 已完成的界面同步阶段
 
-将 [KohakuHub Figma 设计稿](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn) 同步到当前前端，优先对齐界面。范围包括现有公开界面和管理界面，以及浅色、深色两套主题；本次不实现新的后端能力。
+将 [KohakuHub Figma 设计稿](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn) 同步到当前前端，优先对齐界面。范围包括现有公开界面和管理界面，以及浅色、深色两套主题；该阶段没有新增后端能力。
 
 设计权威按以下顺序使用：
 
@@ -30,6 +30,14 @@ KohakuHub 是可自行部署的模型和数据集托管平台，现有前端也�
 - 采用苍渊·白垣双主题，保留已有 `localStorage.theme` 的 `light` / `dark` 偏好；具体视觉规范见 [DESIGN.md](DESIGN.md)。
 - 字体从本站提供 Noto Sans、Noto Sans SC 与 Roboto Mono；图标采用已导出的 Figma SVG，保留来源与许可说明。
 - 验证以桌面宽度（1440px）和移动宽度（390px）为主要目标，并检查窄屏（320px）和中间宽度（768px）的页面溢出。
-- 按功能增量提交，后端实现保持在本次任务范围之外。
+- 按功能增量提交，后端变更遵循当前已接受的兼容性与架构实施范围。
 
 实际验证范围及限制见 [界面同步验证记录](docs/validation/ui-sync.md)。
+
+## 当前兼容性与架构实施范围
+
+用户已明确要求合入上游、实现基础组织及五档角色，并梳理整个项目架构。当前范围包括后端、前端和独立 HF Mock：组织与仓库权限、版本正确性、提交隔离/恢复、物理清理、统一单服务夹具与真实回归。组织默认基准名称为 `eacsu`。
+
+组织工作空间与夹具均使用固定顶栏、单屏壳层、内部面板滚动及浅/暗主题，圆角采用用户要求的 3px。高级企业组织能力、Git push、PR 和 gated 当前明确不支持；官方成员变更验证不能替代独立账号与完整恢复快照。
+
+工程和架构的当前依据为 [架构入口](docs/architecture/README.md) 与 [实施验收](docs/reviews/implementation-2026-11-15.md)，前端同步阶段的旧范围不限制本轮已授权后端实现。

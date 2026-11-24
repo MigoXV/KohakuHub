@@ -1,30 +1,17 @@
-<svg width="512" height="512" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="mainGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#60a5fa;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
-    </linearGradient>
-  </defs>
-
-  <!-- Background circle -->
-  <circle cx="60" cy="60" r="58" fill="url(#mainGradient)" />
-
-  <!-- Connection lines extending from center (60,45) to outer nodes -->
-  <line x1="60" y1="45" x2="60" y2="20" stroke="white" stroke-width="2.5" opacity="0.75" stroke-linecap="round" />
-  <line x1="60" y1="45" x2="85" y2="35" stroke="white" stroke-width="2.5" opacity="0.75" stroke-linecap="round" />
-  <line x1="60" y1="45" x2="85" y2="65" stroke="white" stroke-width="2.5" opacity="0.75" stroke-linecap="round" />
-  <line x1="60" y1="45" x2="60" y2="80" stroke="white" stroke-width="2.5" opacity="0.75" stroke-linecap="round" />
-  <line x1="60" y1="45" x2="35" y2="65" stroke="white" stroke-width="2.5" opacity="0.75" stroke-linecap="round" />
-  <line x1="60" y1="45" x2="35" y2="35" stroke="white" stroke-width="2.5" opacity="0.75" stroke-linecap="round" />
-
-  <!-- Center hexagon with amber fill (regular hexagon: radius 10) -->
-  <path d="M 60 35 L 68.66 40 L 68.66 50 L 60 55 L 51.34 50 L 51.34 40 Z" fill="#FFBF00" fill-opacity="0.85" stroke="none" />
-
-  <!-- Outer nodes with solid white fill -->
-  <circle cx="60" cy="20" r="5" fill="white" />
-  <circle cx="85" cy="35" r="5" fill="white" />
-  <circle cx="85" cy="65" r="5" fill="white" />
-  <circle cx="60" cy="80" r="5" fill="white" />
-  <circle cx="35" cy="65" r="5" fill="white" />
-  <circle cx="35" cy="35" r="5" fill="white" />
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logo &#232;&#141;&#137;&#230;&#161;&#136; / &#230;&#181;&#143;&#232;&#167;&#136;&#229;&#153;&#168;&#230;&#160;&#135;&#231;&#173;&#190;&#233;&#161;&#181; 16 px">
+<circle id="&#229;&#156;&#134;&#229;&#189;&#162;&#229;&#186;&#149;&#232;&#137;&#178;" cx="8" cy="8" r="8" fill="#252A2A"/>
+<g id="&#229;&#133;&#173;&#229;&#144;&#145;&#232;&#191;&#158;&#231;&#186;&#191;" opacity="0.78">
+<path id="&#229;&#133;&#173;&#230;&#157;&#161;&#232;&#191;&#158;&#231;&#186;&#191;" d="M8 8V2.96M8 8L12.36 5.48M8 8L12.36 10.52M8 8V13.04M8 8L3.64 10.52M8 8L3.64 5.48" stroke-width="0.7" stroke-linecap="round" stroke="#F8F7F2"/>
+</g>
+<g id="&#228;&#184;&#173;&#229;&#191;&#131;&#229;&#133;&#173;&#232;&#190;&#185;&#229;&#189;&#162;">
+<path id="&#228;&#184;&#173;&#229;&#191;&#131;&#229;&#133;&#173;&#232;&#190;&#185;&#229;&#189;&#162;_2" d="M8 6.3L9.47 7.15V8.85L8 9.7L6.53 8.85V7.15L8 6.3Z" fill="#AFC2BC"/>
+</g>
+<circle id="&#229;&#164;&#150;&#229;&#156;&#136;&#232;&#138;&#130;&#231;&#130;&#185; 1" cx="8" cy="2.96" r="0.91" fill="#F8F7F2"/>
+<circle id="&#229;&#164;&#150;&#229;&#156;&#136;&#232;&#138;&#130;&#231;&#130;&#185; 2" cx="12.36" cy="5.48" r="0.91" fill="#F8F7F2"/>
+<circle id="&#229;&#164;&#150;&#229;&#156;&#136;&#232;&#138;&#130;&#231;&#130;&#185; 3" cx="12.36" cy="10.52" r="0.91" fill="#F8F7F2"/>
+<circle id="&#229;&#164;&#150;&#229;&#156;&#136;&#232;&#138;&#130;&#231;&#130;&#185; 4" cx="8" cy="13.04" r="0.91" fill="#F8F7F2"/>
+<circle id="&#229;&#164;&#150;&#229;&#156;&#136;&#232;&#138;&#130;&#231;&#130;&#185; 5" cx="3.64" cy="10.52" r="0.91" fill="#F8F7F2"/>
+<circle id="&#229;&#164;&#150;&#229;&#156;&#136;&#232;&#138;&#130;&#231;&#130;&#185; 6" cx="3.64" cy="5.48" r="0.91" fill="#F8F7F2"/>
+</g>
 </svg>

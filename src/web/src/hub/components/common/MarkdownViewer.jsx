@@ -1,7 +1,7 @@
 import { view, bindings, cell, derived, afterPaint, withDefaults, classes } from "@shared/state";
 import { copyToClipboard } from "@/utils/clipboard";
 import { renderMarkdown } from "@/utils/markdown";
-import { useThemeStore } from "@/stores/theme";
+import { useThemeStore } from "@shared/theme";
 import mermaid from "mermaid";
 import Panzoom from "panzoom";
 import "./MarkdownViewer.css";
@@ -71,14 +71,29 @@ export default view(function Page_MarkdownViewer({
   // Get theme from store (reactive)
   const isDark = derived(() => themeStore.isDark);
 
-  // Use Mermaid's built-in themes - they're designed properly
-  const getMermaidConfig = (dark) => ({
-    startOnLoad: false,
-    securityLevel: "loose",
-    fontFamily: "ui-sans-serif, system-ui, sans-serif",
-    theme: dark ? "dark" : "default",
-    logLevel: "fatal", // Only log fatal errors, suppress warnings
-  });
+  const getMermaidConfig = (dark) => {
+    const styles = getComputedStyle(document.documentElement);
+    const token = (name) => styles.getPropertyValue(name).trim();
+    return {
+      startOnLoad: false,
+      securityLevel: "loose",
+      fontFamily: token("--font-sans"),
+      theme: "base",
+      themeVariables: {
+        darkMode: dark,
+        background: token("--bg-primary"),
+        mainBkg: token("--surface"),
+        primaryColor: token("--surface"),
+        primaryBorderColor: token("--border-strong"),
+        primaryTextColor: token("--text-primary"),
+        secondaryColor: token("--surface-subtle"),
+        tertiaryColor: token("--selected"),
+        lineColor: token("--text-secondary"),
+        textColor: token("--text-primary"),
+      },
+      logLevel: "fatal",
+    };
+  };
 
   // Initialize Mermaid
   mermaid.initialize(getMermaidConfig(isDark.value));
@@ -105,28 +120,19 @@ export default view(function Page_MarkdownViewer({
         const block = mermaidBlocks[i];
         const code = block.textContent;
         const pre = block.parentElement;
+        const wrapper = document.createElement("div");
+        wrapper.className = "mermaid-wrapper";
+        wrapper.setAttribute("data-mermaid-code", code);
         try {
-          // Create wrapper for diagram + controls
-          const wrapper = document.createElement("div");
-          wrapper.className = "mermaid-wrapper";
-          wrapper.setAttribute("data-mermaid-code", code); // Store code for re-rendering
-
-          // Replace immediately
           pre.replaceWith(wrapper);
-
-          // Render diagram into wrapper
           await renderSingleDiagram(wrapper, code, i);
         } catch (err) {
           console.error("Mermaid rendering error:", err);
           const errorDiv = document.createElement("div");
           errorDiv.className = "mermaid-error";
-          errorDiv.innerHTML = `
-          <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-4 text-sm">
-            <div class="font-semibold text-red-600 dark:text-red-400 mb-2">Mermaid Rendering Error</div>
-            <div class="text-red-700 dark:text-red-300">${err.message}</div>
-          </div>
-        `;
-          pre.parentElement?.insertBefore(errorDiv, pre);
+          errorDiv.setAttribute("role", "status");
+          errorDiv.textContent = `无法渲染 Mermaid 图表。${err.message}`;
+          wrapper.replaceWith(errorDiv, pre);
         }
       }
     } else if (existingWrappers.length > 0) {
@@ -162,12 +168,8 @@ export default view(function Page_MarkdownViewer({
     } catch (err) {
       // Don't show Mermaid's error diagram, show our own error message
       console.error("Mermaid render error:", err);
-      container.innerHTML = `
-      <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-4 text-sm">
-        <div class="font-semibold text-red-600 dark:text-red-400 mb-2">Diagram Syntax Error</div>
-        <div class="text-red-700 dark:text-red-300 text-xs">This diagram has a syntax error and cannot be rendered.</div>
-      </div>
-    `;
+      container.classList.add("mermaid-error");
+      container.textContent = "Mermaid 图表的语法有误，无法渲染。";
       wrapper.appendChild(container);
       return; // Exit early
     }

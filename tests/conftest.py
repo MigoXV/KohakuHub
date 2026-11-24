@@ -7,8 +7,8 @@ from tempfile import TemporaryDirectory
 import pytest
 
 _data = TemporaryDirectory(prefix="kohaku-tests-")
-os.environ["KOHAKU_HUB_DB_BACKEND"] = "sqlite"
-os.environ["KOHAKU_HUB_DATABASE_URL"] = f"sqlite:///{Path(_data.name) / 'hub.db'}"
+os.environ["KOHAKU_HUB_DB_BACKEND"] = "postgres" if os.environ.get("KOHAKU_TEST_DATABASE_URL") else "sqlite"
+os.environ["KOHAKU_HUB_DATABASE_URL"] = os.environ.get("KOHAKU_TEST_DATABASE_URL", f"sqlite:///{Path(_data.name) / 'hub.db'}")
 os.environ["KOHAKU_HUB_LOG_DIR"] = _data.name
 os.environ["KOHAKU_HUB_LOG_FORMAT"] = "terminal"
 os.environ["KOHAKU_HUB_REQUIRE_EMAIL_VERIFICATION"] = "false"

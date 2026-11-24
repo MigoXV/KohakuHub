@@ -365,85 +365,30 @@ def hf_range_not_satisfiable(
     )
 
 
-async def collect_hf_siblings(
-    repo_row,
-    repo_type: str,
-    repo_id: str,
-    revision: str,
-) -> list[dict]:
-    """Collect repository files using the schema expected by `huggingface_hub`."""
-    from kohakuhub.db_operations import get_file, should_use_lfs
-    from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name
-
-    lakefs_repo = lakefs_repo_name(repo_type, repo_id)
+async def collect_hf_siblings(repo_row, repo_type: str, repo_id: str, revision: str) -> list[dict]:
+    from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name, resolve_revision
+    from kohakuhub.infrastructure.versions import file_snapshot
     client = get_lakefs_client()
-    all_results = []
-    after = ""
-
+    storage_repo = lakefs_repo_name(repo_type, repo_id)
+    commit_id, _ = await resolve_revision(client, storage_repo, revision)
+    objects, after = [], None
     while True:
-        result = await client.list_objects(
-            repository=lakefs_repo,
-            ref=revision,
-            prefix="",
-            delimiter="",
-            amount=1000,
-            after=after,
-        )
-
-        if isinstance(result, list):
-            all_results.extend(result)
-            break
-
-        all_results.extend(result.get("results", []))
-        pagination = result.get("pagination", {})
+        page = await client.list_objects(repository=storage_repo, ref=commit_id, prefix="", delimiter="", amount=1000, after=after)
+        objects.extend(page.get("results", []) if isinstance(page, dict) else page)
+        pagination = page.get("pagination", {}) if isinstance(page, dict) else {}
         if not pagination.get("has_more"):
             break
-
-        after = pagination.get("next_offset")
-        if not after:
-            break
-
-    file_objects = [obj for obj in all_results if obj.get("path_type") == "object"]
-    file_records = {}
-
-    for obj in file_objects:
-        path = obj["path"]
-        size = obj.get("size_bytes", 0)
-        if not should_use_lfs(repo_row, path, size):
-            continue
-
-        try:
-            record = get_file(repo_row, path)
-        except Exception:
-            record = None
-
-        if record is not None:
-            file_records[path] = record
-
+        after = pagination["next_offset"]
     siblings = []
-    for obj in file_objects:
-        path = obj["path"]
-        size = obj.get("size_bytes", 0)
-        sibling = {
-            "rfilename": path,
-            "size": size,
-        }
-
-        if should_use_lfs(repo_row, path, size):
-            file_record = file_records.get(path)
-            checksum = (
-                file_record.sha256
-                if file_record is not None and file_record.sha256
-                else obj.get("checksum", "")
-            )
-            sibling["lfs"] = {
-                "sha256": checksum,
-                "size": size,
-                "pointerSize": 134,
-            }
-
-        siblings.append(sibling)
-
+    for obj in objects:
+        if obj.get("path_type") != "object":
+            continue
+        snap = await file_snapshot(repo_row, storage_repo, commit_id, obj["path"], client, obj)
+        item = {"rfilename": obj["path"], "size": snap.size, "blobId": snap.blob_id}
+        if snap.lfs:
+            pointer = f"version https://git-lfs.github.com/spec/v1\noid sha256:{snap.etag}\nsize {snap.size}\n"
+            item["lfs"] = {"sha256": snap.etag, "size": snap.size, "pointerSize": len(pointer.encode())}
+        siblings.append(item)
     return siblings
 
 

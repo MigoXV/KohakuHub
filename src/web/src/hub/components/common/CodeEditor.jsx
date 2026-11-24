@@ -10,7 +10,7 @@ import {
 import * as UI from "@shared/ui";
 const { ElTag, ElButton } = UI;
 import { EditorView, basicSetup } from "codemirror";
-import { EditorState } from "@codemirror/state";
+import { Compartment, EditorState } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
 import { defaultKeymap, indentWithTab } from "@codemirror/commands";
 import { oneDark } from "@codemirror/theme-one-dark";
@@ -59,6 +59,9 @@ export default view(function Page_CodeEditor({
   const emit = __emit;
   const editorContainer = cell(null);
   const editor = cell(null);
+  const theme = new Compartment();
+  const editorTheme = () =>
+    document.documentElement.dataset.theme === "abyssus" ? oneDark : [];
   const originalContent = cell(props.modelValue);
   const currentContent = cell(props.modelValue);
   const saving = cell(false);
@@ -108,10 +111,6 @@ export default view(function Page_CodeEditor({
   function initEditor() {
     if (!editorContainer.value) return;
 
-    // Determine theme based on system preference
-    const isDark =
-      document.documentElement.classList.contains("dark") ||
-      window.matchMedia("(prefers-color-scheme: dark)").matches;
     const extensions = [
       basicSetup,
       keymap.of([
@@ -137,10 +136,8 @@ export default view(function Page_CodeEditor({
       }),
       EditorView.editable.of(!props.readOnly),
       getLanguageExtension(props.language),
+      theme.of(editorTheme()),
     ];
-    if (isDark) {
-      extensions.push(oneDark);
-    }
     const state = EditorState.create({
       doc: props.modelValue,
       extensions,
@@ -182,23 +179,7 @@ export default view(function Page_CodeEditor({
     }
   }
   function updateTheme() {
-    if (!editor.value) return;
-
-    // Recreate editor with new theme
-    const currentValue = editor.value.state.doc.toString();
-    editor.value.destroy();
-    initEditor();
-
-    // Restore content
-    if (currentValue !== props.modelValue) {
-      editor.value.dispatch({
-        changes: {
-          from: 0,
-          to: editor.value.state.doc.length,
-          insert: currentValue,
-        },
-      });
-    }
+    editor.value?.dispatch({ effects: theme.reconfigure(editorTheme()) });
   }
 
   // Watch for theme changes
@@ -225,7 +206,7 @@ export default view(function Page_CodeEditor({
     // Observe theme changes on document element
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class"],
+      attributeFilter: ["data-theme"],
     });
   });
   __life.onDispose(() => {

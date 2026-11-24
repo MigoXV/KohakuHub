@@ -1,0 +1,47 @@
+.home-flow {
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 15 / 11;
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home-flow-motion,
+.home-flow-static {
+  position: absolute;
+  inset: 0;
+}
+
+.home-flow-motion:not(:empty) + .home-flow-static {
+  visibility: hidden;
+}
+
+.home-flow-layer {
+  position: absolute;
+  top: 0;
+  left: -10.42%;
+  right: -8.42%;
+}
+
+.home-flow-secondary {
+  left: -10.44%;
+  right: -8.44%;
+}
+
+.home-flow-layer img,
+.home-flow-layer svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-flow-motion {
+    display: none;
+  }
+
+  .home-flow-motion:not(:empty) + .home-flow-static {
+    visibility: visible;
+  }
+}

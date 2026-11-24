@@ -10,31 +10,6 @@
   }
 }
 
-/* Custom button styling for revert button */
-.btn-revert[data-r9445fc62] {
-  background-color: var(--surface) !important;
-  border-color: var(--border) !important;
-  color: white !important;
-}
-.btn-revert[data-r9445fc62]:hover {
-  background-color: var(--surface) !important;
-  border-color: var(--border) !important;
-}
-.btn-revert[data-r9445fc62]:active {
-  background-color: var(--surface) !important;
-  border-color: var(--border) !important;
-}
-
-/* Dark mode */
-[data-r9445fc62] .dark .btn-revert {
-  background-color: var(--surface) !important;
-  border-color: var(--border) !important;
-}
-[data-r9445fc62] .dark .btn-revert:hover {
-  background-color: var(--surface) !important;
-  border-color: var(--border) !important;
-}
-
 /* Diff viewer styling */
 [data-r9445fc62] .commit-diff-collapse .el-collapse-item__header {
   font-family: inherit;
@@ -48,7 +23,7 @@
   padding: 0;
 }
 .diff-viewer[data-r9445fc62] {
-  font-family: "Courier New", monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -56,11 +31,18 @@
 /* Syntax highlighting for diff */
 .diff-viewer[data-r9445fc62] code {
   display: block;
+  min-width: max-content;
   white-space: pre;
   color: inherit;
 }
 
-/* Diff line colors */
-[data-r9445fc62] .diff-viewer code {
-  background: transparent !important;
+.diff-addition {
+  background: color-mix(in srgb, var(--av-success) 14%, var(--surface));
+}
+.diff-deletion {
+  background: color-mix(in srgb, var(--av-danger) 14%, var(--surface));
+}
+.diff-context {
+  color: var(--text-secondary);
+  font-weight: 500;
 }

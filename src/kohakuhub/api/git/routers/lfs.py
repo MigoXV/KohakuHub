@@ -31,7 +31,7 @@ from kohakuhub.utils.s3 import (
     get_object_metadata,
     object_exists,
 )
-from kohakuhub.api.quota.util import check_quota
+from kohakuhub.application.storage_accounting import check_quota
 
 logger = get_logger("LFS")
 router = APIRouter()

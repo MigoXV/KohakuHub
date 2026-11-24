@@ -412,7 +412,8 @@ def get_user_organization(user: User, org: User) -> UserOrganization | None:
 
 def create_user_organization(user: User, org: User, role: str) -> UserOrganization:
     """Create user-organization relationship with ForeignKeys."""
-    return UserOrganization.create(user=user, organization=org, role=role)
+    from kohakuhub.domain.identity import organization_role
+    return UserOrganization.create(user=user, organization=org, role=organization_role(role).value)
 
 
 def update_user_organization(user_org: UserOrganization, **fields) -> None:

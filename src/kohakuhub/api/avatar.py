@@ -1,5 +1,7 @@
 """Avatar management API endpoints."""
 
+from kohakuhub.domain.identity import is_admin as role_is_admin
+
 import io
 from datetime import datetime, timezone
 
@@ -298,7 +300,7 @@ async def upload_org_avatar(
 
     # Check if user is admin of the organization
     user_org = get_user_organization(user, org)
-    if not user_org or user_org.role not in ["admin", "super-admin"]:
+    if not user_org or not role_is_admin(user_org.role):
         raise HTTPException(403, detail="Not authorized to update organization avatar")
 
     # Validate content type
@@ -406,7 +408,7 @@ async def delete_org_avatar(
         raise HTTPException(404, detail=ERROR_ORG_NOT_FOUND)
 
     user_org = get_user_organization(user, org)
-    if not user_org or user_org.role not in ["admin", "super-admin"]:
+    if not user_org or not role_is_admin(user_org.role):
         raise HTTPException(403, detail="Not authorized to delete organization avatar")
 
     if not org.avatar:

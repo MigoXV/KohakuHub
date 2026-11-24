@@ -162,6 +162,9 @@ class Repository(BaseModel):
     owner = ForeignKeyField(
         User, backref="owned_repos", on_delete="CASCADE", index=True
     )
+    created_by = ForeignKeyField(
+        User, backref="created_repos", on_delete="SET NULL", null=True, index=False
+    )
 
     # Repository-specific quota (NULL = inherit from namespace)
     quota_bytes = BigIntegerField(
@@ -209,6 +212,33 @@ class File(BaseModel):
         indexes = ((("repository", "path_in_repo"), True),)
 
 
+class DiscoveryIndex(BaseModel):
+    repository = ForeignKeyField(Repository, primary_key=True, on_delete="CASCADE")
+    generation = CharField()
+    revision = CharField(null=True)
+    ready = BooleanField(default=False)
+    retry_at = DateTimeField()
+    failures = IntegerField(default=0)
+    modified_at = DateTimeField(null=True)
+    size = BigIntegerField(null=True, index=True)
+    dataset_config = CharField(null=True)
+
+    class Meta:
+        indexes = ((("ready", "retry_at"), False),)
+
+
+class DiscoveryFacet(BaseModel):
+    repository = ForeignKeyField(DiscoveryIndex, on_delete="CASCADE")
+    dimension = CharField()
+    value = CharField()
+
+    class Meta:
+        indexes = (
+            (("repository", "dimension", "value"), True),
+            (("dimension", "value", "repository"), False),
+        )
+
+
 class StagingUpload(BaseModel):
     id = AutoField()
     repository = ForeignKeyField(
@@ -241,7 +271,7 @@ class UserOrganization(BaseModel):
     organization = ForeignKeyField(
         User, backref="members", on_delete="CASCADE", index=True
     )
-    role = CharField(default="member")  # visitor, member, admin, super-admin
+    role = CharField(default="read")  # Canonical HF role; legacy values are migrated.
     created_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
 
     class Meta:
@@ -517,6 +547,67 @@ class ConfirmationToken(BaseModel):
         indexes = ((("action_type", "expires_at"), False),)  # For cleanup queries
 
 
+class SchemaMigration(BaseModel):
+    name = CharField(unique=True)
+    previous_values = TextField(default="{}")
+    applied_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+
+
+class WriteOperation(BaseModel):
+    """Durable publication/cleanup journal, containing no credentials or payloads."""
+    operation_id = CharField(unique=True)
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    branch = CharField()
+    base_commit = CharField()
+    staging_branch = CharField()
+    result_commit = CharField(null=True)
+    state = CharField(default="preparing")
+    error = TextField(null=True)
+    created_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+
+
+class CleanupTask(BaseModel):
+    """Survives repository deletion and retains the exact owned storage targets."""
+    task_id = CharField(unique=True)
+    repo_type = CharField()
+    full_id = CharField()
+    storage_repo = CharField()
+    bucket = CharField()
+    lfs_oids = TextField(default="[]")
+    requested_by_id = IntegerField(null=True)
+    state = CharField(default="prepared")
+    attempts = IntegerField(default=0)
+    error = TextField(null=True)
+    created_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+
+
+class FileSnapshot(BaseModel):
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    commit_id = CharField()
+    path = TextField()
+    size = BigIntegerField()
+    etag = CharField()
+    blob_id = CharField()
+    lfs = BooleanField(default=False)
+
+    @property
+    def sha256(self):
+        """Legacy serializer attribute; the snapshot remains version scoped."""
+        return self.etag
+
+    class Meta:
+        indexes = ((("repository", "commit_id", "path"), True),)
+
+
+class CommitIdentity(BaseModel):
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    public_id = CharField()
+    storage_id = CharField()
+
+    class Meta:
+        indexes = ((("repository", "public_id"), True), (("repository", "storage_id"), True))
+
+
 def init_db():
     db.connect(reuse_if_open=True)
     db.create_tables(
@@ -539,6 +630,16 @@ def init_db():
             DailyRepoStats,
             FallbackSource,
             ConfirmationToken,
+            SchemaMigration,
+            WriteOperation,
+            CleanupTask,
+            FileSnapshot,
+            CommitIdentity,
+            DiscoveryIndex,
+            DiscoveryFacet,
         ],
         safe=True,
     )
+    from kohakuhub.infrastructure.migrations import upgrade_identity, upgrade_repository_ownership
+    upgrade_identity()
+    upgrade_repository_ownership()
