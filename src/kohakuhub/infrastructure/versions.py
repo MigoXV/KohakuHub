@@ -1,7 +1,7 @@
 """不可变版本的元数据适配器；当前 File 投影不参与历史查询。"""
 
 from dataclasses import dataclass
-from kohakuhub.db import CommitIdentity, FileSnapshot
+from kohakuhub.db import CommitIdentity, File, FileSnapshot, LFSObjectHistory
 from kohakuhub.domain.commits import git_blob_id
 
 
@@ -15,10 +15,28 @@ def public_commit(repo, storage_id):
     return value
 
 
+def published_lfs_size(repo, oid, size=None):
+    current = File.select(File.size).where(
+        File.repository == repo, File.sha256 == oid, File.lfs, File.is_deleted == False
+    )
+    history = LFSObjectHistory.select(LFSObjectHistory.size).where(
+        LFSObjectHistory.repository == repo, LFSObjectHistory.sha256 == oid
+    )
+    if size is not None:
+        current = current.where(File.size == size)
+        history = history.where(LFSObjectHistory.size == size)
+    found = current.limit(1).scalar()
+    return history.limit(1).scalar() if found is None else found
+
+
 async def file_snapshot(repo, storage_repo, revision, path, client, obj=None):
     from kohakuhub.utils.lakefs import resolve_revision
 
     commit_id, _ = await resolve_revision(client, storage_repo, revision)
+    return await snapshot_at_commit(repo, storage_repo, commit_id, path, client, obj)
+
+
+async def snapshot_at_commit(repo, storage_repo, commit_id, path, client, obj=None):
     row = FileSnapshot.get_or_none(
         (FileSnapshot.repository == repo)
         & (FileSnapshot.commit_id == commit_id)

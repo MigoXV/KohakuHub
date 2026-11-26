@@ -9,6 +9,7 @@ from kohakuhub.api import (
     admin,
     avatar,
     branches,
+    buckets,
     files,
     likes,
     meta,
@@ -33,7 +34,6 @@ from kohakuhub.api.repo.routers import crud as repo_crud
 from kohakuhub.api.repo.routers import discovery
 from kohakuhub.api.repo.routers import info as repo_info
 from kohakuhub.api.repo.routers import tree as repo_tree
-from kohakuhub.api.xet.routers import cas as xet_cas
 from kohakuhub.api.xet.routers import xet as xet_token
 from kohakuhub.config import cfg
 from kohakuhub.logger import get_logger
@@ -48,6 +48,9 @@ def create_router() -> APIRouter:
     router.include_router(
         external_tokens.router, prefix=cfg.app.api_base, tags=["auth"]
     )
+    if cfg.xet.enabled:
+        router.include_router(buckets.router, prefix=cfg.app.api_base, tags=["buckets"])
+        router.include_router(buckets.download_router, tags=["buckets"])
     router.include_router(
         repo_crud.router, prefix=cfg.app.api_base, tags=["repositories"]
     )
@@ -80,8 +83,8 @@ def create_router() -> APIRouter:
     router.include_router(git_http.router, tags=["git"])
     router.include_router(ssh_keys.router, tags=["ssh-keys"])
     router.include_router(validation.router, tags=["validation"])
-    router.include_router(xet_token.router, prefix=cfg.app.api_base, tags=["xet"])
-    router.include_router(xet_cas.router, tags=["xet-cas"])
+    if cfg.xet.enabled:
+        router.include_router(xet_token.router, prefix=cfg.app.api_base, tags=["xet"])
 
     if not cfg.app.disable_dataset_viewer:
         from kohakuhub.api.datasetviewer.audio import router as dataset_audio

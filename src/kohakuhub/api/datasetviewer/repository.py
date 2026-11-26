@@ -3,7 +3,8 @@
 import csv
 import io
 import tarfile
-from contextlib import closing
+from contextlib import closing, nullcontext
+from functools import partial
 from threading import BoundedSemaphore
 
 import duckdb
@@ -36,6 +37,7 @@ from kohakuhub.datasetviewer.repository import (
 )
 from kohakuhub.db import User
 from kohakuhub.db_operations import get_repository
+from kohakuhub.infrastructure import xet
 from kohakuhub.infrastructure.versions import public_commit
 from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name, resolve_revision
 from kohakuhub.utils.s3 import get_s3_client, parse_s3_uri
@@ -104,7 +106,7 @@ def preview_entry(item):
     return None
 
 
-async def preview_sources(client, storage, commit):
+async def preview_sources(repo, client, storage, commit):
     page = await client.list_objects(repository=storage, ref=commit, amount=256)
     objects = {
         item["path"]: item
@@ -117,10 +119,14 @@ async def preview_sources(client, storage, commit):
         candidates = [item for item in candidates if item["format"] != "tar"]
     try:
         card = await read_repository_card(
-            RevisionReader(objects),
+            RevisionReader(
+                objects,
+                repo,
+                partial(client.stat_object, repository=storage, ref=commit),
+            ),
             {path: item["size_bytes"] for path, item in objects.items()},
         )
-    except (BotoCoreError, ClientError, OSError):
+    except (BotoCoreError, ClientError, OSError, xet.StorageUnavailable):
         card = {}
     return candidates, preview_subsets(card, candidates)
 
@@ -144,7 +150,7 @@ async def list_dataset_files(
     subsets = []
     try:
         if auto_preview and not folder and not cursor:
-            sources, subsets = await preview_sources(client, storage, commit)
+            sources, subsets = await preview_sources(repo, client, storage, commit)
             if sources:
                 suggested = sources[0]
                 if subsets:
@@ -178,20 +184,26 @@ async def list_dataset_files(
     }
 
 
-async def stored_file(client, storage, commit, path):
+async def stored_file(repo, client, storage, commit, path):
     stat = await client.stat_object(repository=storage, ref=commit, path=path)
     bucket, key = parse_s3_uri(stat["physical_address"])
     if bucket != cfg.s3.bucket or not key:
         raise HTTPException(503, "该文件的存储位置不可用于预览")
-    return bucket, key, stat["size_bytes"]
+    native = None
+    if xet.is_native_reference(stat):
+        blob = xet.native_reference(repo, stat)
+        native = xet.RepositoryFile(xet.repo_scope(repo), blob)
+    return bucket, key, stat["size_bytes"], native
 
 
-def read_audio_file(bucket, key, size):
+def read_audio_file(bucket, key, size, native):
     if size > MAX_MEMBER_BYTES:
         raise PreviewLimit("音频预览上限为 8 MiB")
     if not preview_slots.acquire(blocking=False):
         raise HTTPException(429, "查看器繁忙，请稍后重试")
     try:
+        if native:
+            return native.read(0, size)
         with (
             closing(get_s3_client()) as s3,
             ObjectReader(s3, bucket, key, size) as source,
@@ -201,12 +213,12 @@ def read_audio_file(bucket, key, size):
         preview_slots.release()
 
 
-async def audio_response(audio, client, storage, commit, table_path):
+async def audio_response(audio, repo, client, storage, commit, table_path):
     data = audio.data
     if not data:
         for path in repository_audio_paths(table_path, audio.path):
             try:
-                location = await stored_file(client, storage, commit, path)
+                location = await stored_file(repo, client, storage, commit, path)
             except httpx.HTTPStatusError as exc:
                 if exc.response.status_code != 404:
                     raise
@@ -227,12 +239,13 @@ async def audio_response(audio, client, storage, commit, table_path):
     )
 
 
-def load_rows(bucket, key, size, kind, request):
+def load_rows(bucket, key, size, native, kind, request):
     if not preview_slots.acquire(blocking=False):
         raise HTTPException(429, "查看器繁忙，请稍后重试")
     try:
-        with closing(get_s3_client()) as s3:
-            reader = ObjectReader(s3, bucket, key, size)
+        read_range = native.read if native else None
+        with nullcontext() if native else closing(get_s3_client()) as s3:
+            reader = ObjectReader(s3, bucket, key, size, read_range=read_range)
             # Parquet 的短范围读取交给 Arrow，避免在稀疏列投影时预读音频列。
             with (
                 reader
@@ -301,15 +314,23 @@ async def dataset_rows(
     limiter.check_rate_limit(request)
     identifier = limiter.start_request(request)
     try:
-        location = await stored_file(client, storage, commit, body.path)
+        location = await stored_file(repo, client, storage, commit, body.path)
         result = await run_in_threadpool(load_rows, *location, kind, body)
         if isinstance(result, AudioCell):
-            return await audio_response(result, client, storage, commit, body.path)
+            return await audio_response(
+                result, repo, client, storage, commit, body.path
+            )
     except httpx.HTTPStatusError as exc:
         if exc.response.status_code == 404:
             raise HTTPException(404, "当前版本没有此文件") from exc
         raise HTTPException(503, "版本存储暂不可用") from exc
-    except (BotoCoreError, ClientError, OSError, httpx.HTTPError) as exc:
+    except (
+        BotoCoreError,
+        ClientError,
+        OSError,
+        httpx.HTTPError,
+        xet.StorageUnavailable,
+    ) as exc:
         raise HTTPException(503, "无法从对象存储读取此文件") from exc
     except PreviewLimit as exc:
         raise HTTPException(413, str(exc)) from exc

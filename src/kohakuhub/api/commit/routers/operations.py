@@ -10,6 +10,7 @@ from kohakuhub.config import cfg
 from kohakuhub.db_operations import get_repository
 from kohakuhub.domain.commits import parse_commit, InvalidCommit, git_blob_id
 from kohakuhub.infrastructure.versions import public_commit
+from kohakuhub.infrastructure.xet import StorageUnavailable
 from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name
 
 router = APIRouter()
@@ -69,6 +70,8 @@ async def commit(
         raise HTTPException(400, detail={"error": str(exc)}) from exc
     except CommitConflict as exc:
         raise HTTPException(412, detail={"error": exc.message}) from exc
+    except StorageUnavailable as exc:
+        raise HTTPException(503, detail={"error": str(exc)}) from exc
     except httpx.HTTPStatusError as exc:
         if exc.response.status_code == 404:
             raise HTTPException(

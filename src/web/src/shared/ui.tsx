@@ -945,6 +945,7 @@ function Radio(p: Props) {
           button ? "el-radio-button__original-radio" : "el-radio__original"
         }
         type="radio"
+        name={group.name}
         checked={checked}
         disabled={p.disabled || group.disabled}
         onChange={() => {

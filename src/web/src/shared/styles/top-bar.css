@@ -140,10 +140,45 @@
 }
 
 .paper-account-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   list-style: none;
   padding: 8px 12px;
   color: var(--text-primary);
   overflow-wrap: anywhere;
+}
+
+.paper-account-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.paper-account-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.paper-account-avatar img[data-ready="true"] {
+  opacity: 1;
+}
+
+.paper-account-identity .paper-account-avatar {
+  width: 32px;
+  height: 32px;
 }
 
 .paper-account-identity small {
@@ -156,6 +191,18 @@
 .paper-header .react-dropdown-menu {
   top: calc(100% + 8px);
   min-width: 240px;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+}
+
+.paper-header .paper-account-dropdown .react-dropdown-menu {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.paper-account-dropdown .el-dropdown-menu {
+  background: transparent;
 }
 
 .mobile-menu-trigger {

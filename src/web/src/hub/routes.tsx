@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { Route } from "react-router-dom";
 import { NavigationProvider } from "@shared/router";
 import { HubLayout } from "./layout";
+const DatasetDetail = lazy(() => import("./features/dataset-detail/Route.jsx"));
 const Page0 = lazy(
   () =>
     import("./pages/[type]s/[namespace]/[name]/blob/[branch]/[...file].jsx"),
@@ -67,7 +68,11 @@ const Page32 = lazy(() => import("./pages/self-hosted.jsx"));
 const Page33 = lazy(() => import("./pages/settings.jsx"));
 const Page34 = lazy(() => import("./pages/spaces.jsx"));
 const Page35 = lazy(() => import("./pages/terms.jsx"));
+const BucketsDirectory = lazy(() => import("./features/buckets/Workspace").then((module) => ({ default: module.BucketsDirectory })));
+const BucketWorkspace = lazy(() => import("./features/buckets/Workspace").then((module) => ({ default: module.BucketWorkspace })));
 export const pages = [
+  <Route path="/buckets" element={<NavigationProvider><HubLayout><BucketsDirectory /></HubLayout></NavigationProvider>} />,
+  <Route path="/buckets/:namespace/:name" element={<NavigationProvider><HubLayout><BucketWorkspace /></HubLayout></NavigationProvider>} />,
   <Route
     path="/models/:namespace/:name/blob/:branch/*"
     element={
@@ -139,16 +144,6 @@ export const pages = [
     }
   />,
   <Route
-    path="/datasets/:namespace/:name/commits/:branch"
-    element={
-      <NavigationProvider repoType="dataset">
-        <HubLayout>
-          <Page2 />
-        </HubLayout>
-      </NavigationProvider>
-    }
-  />,
-  <Route
     path="/spaces/:namespace/:name/commits/:branch"
     element={
       <NavigationProvider repoType="space">
@@ -198,16 +193,11 @@ export const pages = [
       </NavigationProvider>
     }
   />,
-  <Route
-    path="/datasets/:namespace/:name"
-    element={
-      <NavigationProvider repoType="dataset">
-        <HubLayout>
-          <Page4 />
-        </HubLayout>
-      </NavigationProvider>
-    }
-  />,
+  <Route path="/datasets/:namespace/:name" element={<DatasetDetail />}>
+    <Route index element={<></>} />
+    <Route path="tree/:branch/*" element={<></>} />
+    <Route path="commits/:branch" element={<></>} />
+  </Route>,
   <Route
     path="/spaces/:namespace/:name"
     element={
@@ -259,16 +249,6 @@ export const pages = [
     }
   />,
   <Route
-    path="/datasets/:namespace/:name/tree/:branch/*"
-    element={
-      <NavigationProvider repoType="dataset" catchall="path">
-        <HubLayout>
-          <Page6 />
-        </HubLayout>
-      </NavigationProvider>
-    }
-  />,
-  <Route
     path="/spaces/:namespace/:name/tree/:branch/*"
     element={
       <NavigationProvider repoType="space" catchall="path">
@@ -282,16 +262,6 @@ export const pages = [
     path="/models/:namespace/:name/tree/:branch"
     element={
       <NavigationProvider repoType="model">
-        <HubLayout>
-          <Page7 />
-        </HubLayout>
-      </NavigationProvider>
-    }
-  />,
-  <Route
-    path="/datasets/:namespace/:name/tree/:branch"
-    element={
-      <NavigationProvider repoType="dataset">
         <HubLayout>
           <Page7 />
         </HubLayout>

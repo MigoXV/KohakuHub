@@ -188,6 +188,8 @@ export function designFixture(url: URL, method: string, authenticated = true) {
         spaces: designRepos.space,
       },
     };
+  if (path === "/api/datasets/kohaku/Kohaku-Corpus/readme")
+    return { body: readme, contentType: "text/plain" };
   if (path.includes("/resolve/"))
     return {
       body: path.endsWith(".md")

@@ -117,6 +117,12 @@ docker compose up -d --build
 | `KOHAKU_HUB_S3_BUCKET` | 对象存储桶 |
 | `KOHAKU_HUB_LAKEFS_ENDPOINT` | lakeFS 地址 |
 | `KOHAKU_HUB_LAKEFS_ACCESS_KEY` / `KOHAKU_HUB_LAKEFS_SECRET_KEY` | lakeFS 凭据 |
+| `KOHAKU_HUB_XET_ENDPOINT` | KohakuHub 访问 Shardline 的地址 |
+| `KOHAKU_HUB_XET_PUBLIC_ENDPOINT` | SDK 和浏览器访问 Shardline 的地址，默认使用内部地址 |
+| `KOHAKU_HUB_XET_SIGNING_KEY` | 与 Shardline 本地认证共享的签名密钥 |
+| `KOHAKU_HUB_XET_DEFER_LFS_MIRROR` | 启用后由 Shardline 保存新提交的 Xet 文件，兼容下载和数据预览通过 Xet 读取，默认关闭 |
+
+启用 `defer_lfs_mirror` 前，请确认 Shardline 在仓库作用域内校验 SHA-256，并将其数据卷纳入备份。该开关只影响新提交，之前已按此模式提交的文件仍需要 Shardline 提供读取。
 | `KOHAKU_HUB_SESSION_SECRET` | 用户会话密钥 |
 | `KOHAKU_HUB_ADMIN_SECRET_TOKEN` | 管理令牌 |
 | `KOHAKU_HUB_DATABASE_KEY` | 外部访问令牌加密密钥 |
@@ -124,6 +130,23 @@ docker compose up -d --build
 | `KOHAKU_HUB_DISABLE_DATASET_VIEWER` | 是否禁用数据集预览 |
 
 完整配置见 [config-example.toml](config-example.toml)。
+
+## Xet 与存储桶
+
+同时配置 Xet 地址和签名密钥后，站点开放 `/buckets`，模型和数据集也会向支持 Xet 的客户端提供原生传输。部署 Shardline 时使用 Xet 协议、本地签名认证和持久化索引，签名密钥与 `SHARDLINE_TOKEN_SIGNING_KEY` 一致。Shardline 需要包含 SHA-256 反查返回 `X-Xet-Hash` 的 KohakuHub 兼容补丁，仓库提交用该接口核验上传对象。使用 HTTPS 的站点应提供可从浏览器访问的 HTTPS Xet 地址。
+
+KohakuHub 管理存储桶名称、文件路径和访问权限，Shardline 保存分块数据，后端可使用 MinIO。存储桶的读写无需 lakeFS。模型和数据集继续由 lakeFS 管理版本，默认通过对象副本服务 Git LFS 和普通 HTTP 下载。启用 `defer_lfs_mirror` 后，新增原生 Xet 文件的兼容下载由 Shardline 提供。存储桶删除立即移除路径或桶元数据，底层分块空间由 Shardline 的回收流程管理。
+
+使用有权限的 KohakuHub 令牌登录后，可以用官方 `hf` 客户端操作存储桶。
+
+```bash
+export HF_ENDPOINT=http://127.0.0.1:48888
+poetry run hf buckets create my-name/artifacts --private
+poetry run hf sync ./artifacts hf://buckets/my-name/artifacts
+poetry run hf sync hf://buckets/my-name/artifacts ./downloaded
+```
+
+`scripts/migrate_dataset_xet.py backup` 下载数据集当前版本并保存 SHA-256 清单。`migrate` 在临时分支验证原生 Xet 下载和校验和，再带原始提交 ID 发布到 `main`。源提交仍可用于回退。两个命令均接收 `--endpoint`、`--repo` 和 `--directory`。迁移需要有仓库写权限的令牌，可用 `HF_TOKEN` 或 `--token-file` 提供。
 
 ## 模型与数据集发现
 
@@ -160,6 +183,21 @@ poetry run python scripts/benchmark_web.py --url http://127.0.0.1:48888 --concur
 ```
 
 基准记录首页、管理页、资源、健康检查、站点配置和未知 API 的状态码、吞吐量及延迟分位数。它不代表 Git/LFS、对象存储或 lakeFS 的性能。
+
+比较传输性能时，分别为基线代码和 Xet 代码启动独立实例，存储服务使用新的 Docker 命名卷。Xet 实例使用包含兼容补丁的 Shardline 镜像或本地二进制。使用本地二进制时，Shardline 监听回环地址，压测按进程采样其内存。
+
+```bash
+poetry run python scripts/verify_services.py --source /path/to/baseline --start-only --no-cache
+poetry run python scripts/verify_services.py --start-only --no-cache --xet-image shardline:kohakuhub
+# 在 Shardline 工作树中执行 cargo build --release -p shardline --bin shardline 后
+poetry run python scripts/verify_services.py --start-only --no-cache --xet-binary /path/to/shardline/target/release/shardline
+
+poetry run python scripts/benchmark_xet.py --instance /tmp/path-to-baseline --output /tmp/lfs-results --mode lfs-sweep --mib 64
+poetry run python scripts/benchmark_xet.py --instance /tmp/path-to-xet --output /tmp/xet-results --mode xet-sweep --mib 64
+poetry run python scripts/benchmark_xet.py --instance /tmp/path-to-xet --output /tmp/xet-soak --mode soak
+```
+
+传输基准采集 1、4、8、16 个并发任务的吞吐、P95 延迟和失败数。持续压测默认以 8 个任务运行 8 小时，每 30 秒采集内存，停止负载后再记录空闲内存。用 KohakuHub 进程组 USS 和 Shardline 匿名 RSS 观察内存趋势。摘要中的增长标记用于排查持续增长，具体判读还要结合文件描述符、错误、负载和空闲阶段的内存。
 
 ## 许可证
 

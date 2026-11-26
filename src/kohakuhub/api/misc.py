@@ -47,6 +47,7 @@ def get_site_config():
         "site_name": cfg.app.site_name,
         "invitation_only": cfg.auth.invitation_only,
         "require_email_verification": cfg.auth.require_email_verification,
+        "buckets_enabled": cfg.xet.enabled,
     }
 
 

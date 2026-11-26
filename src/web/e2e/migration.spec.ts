@@ -21,7 +21,7 @@ test("homepage, theme and navigation follow the Figma UI", async ({
   ).toHaveCount(0);
   const homeSearchBox = await search.boundingBox();
   const footer = page.getByRole("navigation", { name: "页脚导航" });
-  await expect(footer.getByRole("link")).toHaveCount(2);
+  await expect(footer.getByRole("link")).toHaveCount(3);
   await expect(footer.getByRole("link", { name: "GitHub" })).toBeVisible();
   await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -62,7 +62,11 @@ test("mobile homepage has one search field and keeps categories in the menu", as
     .boundingBox();
   expect(searchRow!.y).toBeGreaterThan(brand!.y + brand!.height);
   const footer = page.getByRole("navigation", { name: "页脚导航" });
-  await expect(footer.getByRole("link")).toHaveText(["文档", "关于"]);
+  await expect(footer.getByRole("link")).toHaveText([
+    "文档",
+    "关于",
+    "组织目录",
+  ]);
   await page.getByRole("button", { name: "菜单" }).click();
   const menu = page.getByRole("navigation", { name: "移动导航" });
   await expect(menu.getByRole("link", { name: "模型" })).toBeVisible();
@@ -82,6 +86,239 @@ test("mobile homepage has one search field and keeps categories in the menu", as
   await expect(page.getByRole("textbox", { name: "搜索数据集" })).toHaveValue(
     "demo",
   );
+});
+
+test("organization discovery stays public outside the primary navigation", async ({
+  page,
+  authenticate,
+}) => {
+  void authenticate;
+  await page.goto("/");
+  await expect(
+    page
+      .getByRole("navigation", { name: "主导航" })
+      .getByRole("link", { name: "组织", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "账户", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("navigation", { name: "页脚导航" })
+    .getByRole("link", { name: "组织目录" })
+    .click();
+  await expect(page).toHaveURL(/\/organizations$/);
+  await expect(
+    page.getByRole("heading", { name: "组织", exact: true }),
+  ).toBeVisible();
+});
+
+test("account menu groups documentation and creation, with public docs and a bucket icon", async ({
+  page,
+  authenticate,
+}) => {
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  const primary = page.getByRole("navigation", { name: "主导航" });
+  await expect(header.getByRole("link", { name: "文档" })).toHaveAttribute(
+    "href",
+    "/docs",
+  );
+  await expect(primary.getByRole("link", { name: "文档" })).toHaveCount(0);
+  await expect(primary.getByRole("link", { name: "存储桶" })).toHaveCount(0);
+
+  authenticate();
+  await page.route("**/api/site-config", (route) =>
+    route.fulfill({ json: { buckets_enabled: true } }),
+  );
+  await page.reload();
+  await expect(
+    primary
+      .getByRole("link", { name: "存储桶" })
+      .locator(".i-carbon-object-storage"),
+  ).toBeVisible();
+  await expect(header.getByRole("link", { name: "文档" })).toHaveCount(0);
+  await expect(
+    header.getByRole("button", { name: "新建", exact: true }),
+  ).toHaveCount(0);
+  const account = header.getByRole("button", { name: "账户", exact: true });
+  await account.click();
+  const menu = header.getByRole("menu");
+  await expect(menu.getByRole("menuitem")).toHaveText([
+    "个人主页",
+    "我的组织",
+    "设置",
+    "文档",
+    "新建模型",
+    "新建数据集",
+    "新建应用空间",
+    "新建组织",
+    "退出登录",
+  ]);
+  for (let step = 0; step < 3; step += 1)
+    await page.keyboard.press("ArrowDown");
+  await expect(menu.getByRole("menuitem", { name: "文档" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/docs\/?$/);
+  for (const [label, href] of [
+    ["新建模型", "/new?type=model"],
+    ["新建数据集", "/new?type=dataset"],
+    ["新建应用空间", "/new?type=space"],
+    ["新建组织", "/organizations/new"],
+  ]) {
+    await account.click();
+    await menu.getByRole("menuitem", { name: label, exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname + url.search === href);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await header.getByRole("button", { name: "菜单" }).click();
+  const mobile = page.getByRole("navigation", { name: "移动导航" });
+  await expect(
+    mobile
+      .getByRole("link", { name: "存储桶" })
+      .locator(".i-carbon-object-storage"),
+  ).toBeVisible();
+  await expect(mobile.getByRole("link", { name: "文档" })).toHaveAttribute(
+    "href",
+    "/docs",
+  );
+  await expect(mobile.getByRole("link", { name: "新建组织" })).toHaveAttribute(
+    "href",
+    "/organizations/new",
+  );
+});
+
+test("account avatar follows profile uploads and the dropdown uses the page surface", async ({
+  page,
+  authenticate,
+}) => {
+  authenticate();
+  let avatar: Buffer | undefined;
+  await page.route("**/api/users/alice/avatar?*", (route) =>
+    avatar
+      ? route.fulfill({ contentType: "image/png", body: avatar })
+      : route.fulfill({ status: 404, body: "" }),
+  );
+  let image: Buffer;
+  await page.route("**/api/users/alice/avatar", (route) => {
+    if (route.request().method() === "POST") avatar = image;
+    if (route.request().method() === "DELETE") avatar = undefined;
+    return route.fulfill({ json: { success: true } });
+  });
+  await page.goto("/settings");
+  const account = page.getByRole("button", { name: "账户", exact: true });
+  const triggerAvatar = account.locator(".paper-account-avatar");
+  await expect(triggerAvatar).toHaveText("A");
+  await expect(triggerAvatar.locator("img")).toHaveCount(0);
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#657A93";
+    ctx.fillRect(0, 0, 64, 64);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  image = Buffer.from(png, "base64");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "avatar.png",
+      mimeType: "image/png",
+      buffer: image,
+    });
+  const crop = page.getByRole("dialog", { name: "裁剪头像" });
+  await crop.getByRole("button", { name: "上传头像" }).click();
+  await expect(crop).toHaveCount(0);
+  await expect(triggerAvatar.locator("img")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  await account.click();
+  const menu = page.getByRole("menu");
+  const popup = page.locator(".paper-account-dropdown .react-dropdown-menu");
+  await expect(menu.locator(".paper-account-avatar img")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  await expect(popup).toHaveCSS("background-color", "rgb(248, 247, 242)");
+  await expect(popup).toHaveCSS("border-top-width", "1px");
+  await page.keyboard.press("Escape");
+  await expect(account).toBeFocused();
+  await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
+  await account.click();
+  await expect(popup).toHaveCSS("background-color", "rgb(8, 10, 13)");
+  await expect(popup).toHaveCSS("border-top-color", "rgb(39, 55, 70)");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "菜单", exact: true }).click();
+  await expect(
+    page
+      .getByRole("navigation", { name: "移动导航" })
+      .locator(".paper-account-avatar img"),
+  ).toHaveAttribute("data-ready", "true");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page
+    .locator(".avatar-upload-container")
+    .getByRole("button", { name: "删除", exact: true })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Confirm Delete" })
+    .getByRole("button", { name: "删除", exact: true })
+    .click();
+  await expect(triggerAvatar).toHaveText("A");
+  await expect(triggerAvatar.locator("img")).toHaveCount(0);
+});
+
+test("account organization entry focuses the existing list on desktop, mobile, and reload", async ({
+  page,
+  authenticate,
+}) => {
+  authenticate();
+  await page.goto("/models");
+  const account = page.getByRole("button", { name: "账户", exact: true });
+  const openOrganizations = async () => {
+    await account.click();
+    await page.getByRole("menuitem", { name: "我的组织" }).click();
+  };
+  const heading = page.getByRole("heading", { name: "我的组织" });
+  await openOrganizations();
+  await expect(page).toHaveURL(/\/settings\?focus=organizations$/);
+  await expect(heading).toBeFocused();
+  await expect(
+    page.getByRole("link", { name: "team", exact: true }),
+  ).toHaveAttribute("href", "/organizations/team");
+  await page.getByRole("tab", { name: "API 令牌" }).click();
+  await expect(heading).toHaveCount(0);
+  await openOrganizations();
+  await expect(heading).toBeFocused();
+  await page.route("**/api/whoami-v2", (route) =>
+    route.fulfill({
+      json: {
+        id: 1,
+        name: "alice",
+        email: "alice@example.com",
+        emailVerified: true,
+        orgs: [],
+      },
+    }),
+  );
+  await page.reload();
+  await expect(heading).toBeFocused();
+  await expect(page.getByText("暂无组织", { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "菜单" }).click();
+  const menu = page.getByRole("navigation", { name: "移动导航" });
+  await expect(
+    menu.getByRole("link", { name: "组织", exact: true }),
+  ).toHaveCount(0);
+  await expect(menu.getByRole("link", { name: "新建组织" })).toHaveAttribute(
+    "href",
+    "/organizations/new",
+  );
+  await menu.getByRole("link", { name: "我的组织" }).click();
+  await expect(heading).toBeFocused();
+  await expect(menu).toBeHidden();
 });
 
 test("homepage flow changes path geometry and respects reduced motion", async ({
@@ -138,6 +375,35 @@ test("login validates, submits and restores session state", async ({
   await expect(
     page.locator("header").getByText("账户", { exact: true }).first(),
   ).toBeVisible();
+});
+
+test("repository type keeps its selected state and submits its API value", async ({
+  page,
+  errors,
+  authenticate,
+}) => {
+  void errors;
+  authenticate();
+  await page.goto("/new?type=dataset");
+
+  const types = page.getByRole("radiogroup", { name: "仓库类型" });
+  const dataset = types.getByRole("radio", { name: "数据集" });
+  await expect(dataset).toBeChecked();
+  const label = types.getByText("数据集", { exact: true });
+  await expect(label).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(label).toHaveCSS("border-bottom-width", "2px");
+  await dataset.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(types.getByRole("radio", { name: "应用空间" })).toBeChecked();
+  await expect(dataset).not.toBeChecked();
+  await page.getByPlaceholder("my-awesome-space").fill("demo");
+
+  const [request] = await Promise.all([
+    page.waitForRequest("**/api/repos/create"),
+    page.getByRole("button", { name: "创建应用空间" }).click(),
+  ]);
+  expect(request.postDataJSON()).toMatchObject({ type: "space", name: "demo" });
+  await expect(page).toHaveURL(/\/spaces\/alice\/demo$/);
 });
 
 for (const path of [

@@ -4,6 +4,13 @@ const { ElForm, ElFormItem, ElRadioGroup, ElRadioButton, ElSelect, ElOption, ElI
 import { repoAPI } from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
 import { ElMessage } from "@shared/ui";
+
+const repositoryTypeLabels = {
+  model: "模型",
+  dataset: "数据集",
+  space: "应用空间",
+};
+
 export default view(function Page_new({
   props: __props,
   lifecycle: __life,
@@ -22,7 +29,9 @@ export default view(function Page_new({
   const formRef = cell(null);
   const creating = cell(false);
   const form = state({
-    type: route.query.type || "model",
+    type: Object.hasOwn(repositoryTypeLabels, route.query.type)
+      ? route.query.type
+      : "model",
     owner: currentUser.value,
     name: "",
     private: false,
@@ -60,14 +69,7 @@ export default view(function Page_new({
       },
     ],
   };
-  const typeLabel = derived(() => {
-    const labels = {
-      model: "模型",
-      dataset: "数据集",
-      space: "应用空间",
-    };
-    return labels[form.type] || "Repository";
-  });
+  const typeLabel = derived(() => repositoryTypeLabels[form.type]);
   function getTypeDescription(type) {
     const descriptions = {
       model: "Store and share machine learning models with the community",
@@ -118,7 +120,7 @@ export default view(function Page_new({
   __life.observe(
     () => route.query.type,
     (newType) => {
-      if (newType && ["model", "dataset", "space"].includes(newType)) {
+      if (Object.hasOwn(repositoryTypeLabels, newType)) {
         form.type = newType;
       }
     },
@@ -197,16 +199,14 @@ export default view(function Page_new({
           <ElFormItem label="仓库类型" prop="type">
             <ElRadioGroup
               className="creation-kind-tabs"
+              aria-label="仓库类型"
+              name="repository-type"
               modelValue={_ctx.form.type}
               onUpdateModelValue={(v) => {
                 _ctx.form.type = v;
               }}
             >
-              {[
-                ["模型", "模型"],
-                ["数据集", "数据集"],
-                ["应用空间", "应用空间"],
-              ].map(([value, label]) => (
+              {Object.entries(repositoryTypeLabels).map(([value, label]) => (
                 <ElRadioButton key={value} value={value}>
                   {label}
                 </ElRadioButton>

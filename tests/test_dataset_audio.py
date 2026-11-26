@@ -100,7 +100,7 @@ def test_media_routes_authorize_head_and_stream_only_requested_range(monkeypatch
         return SimpleNamespace(id=10), None, "repo", "saved-revision"
 
     async def stored(*_args):
-        return "bucket", "audio-object", 10
+        return "bucket", "audio-object", 10, None
 
     def stream(location, interval):
         requested.append((location, interval))

@@ -115,7 +115,9 @@ def preview_priority(path, kind):
 class ObjectReader(io.RawIOBase):
     """通过 SDK 按范围读取对象，跨 seek 累计限制传输量。"""
 
-    def __init__(self, client, bucket, key, size, *, budget=READ_BUDGET):
+    def __init__(
+        self, client, bucket, key, size, *, budget=READ_BUDGET, read_range=None
+    ):
         super().__init__()
         self.client = client
         self.bucket = bucket
@@ -124,6 +126,7 @@ class ObjectReader(io.RawIOBase):
         self.position = 0
         self.bytes_read = 0
         self.budget = budget
+        self.read_range = read_range
 
     def readable(self):
         return True
@@ -150,15 +153,18 @@ class ObjectReader(io.RawIOBase):
             raise PreviewLimit(
                 "本次预览达到 32 MiB 读取上限。可尝试 Parquet 或较小的分片。"
             )
-        response = self.client.get_object(
-            Bucket=self.bucket,
-            Key=self.key,
-            Range=f"bytes={self.position}-{self.position + count - 1}",
-        )
-        with closing(response["Body"]) as body:
-            if response["ContentLength"] != count:
-                raise OSError("对象的范围响应长度不匹配")
-            data = body.read(count)
+        if self.read_range:
+            data = self.read_range(self.position, count)
+        else:
+            response = self.client.get_object(
+                Bucket=self.bucket,
+                Key=self.key,
+                Range=f"bytes={self.position}-{self.position + count - 1}",
+            )
+            with closing(response["Body"]) as body:
+                if response["ContentLength"] != count:
+                    raise OSError("对象的范围响应长度不匹配")
+                data = body.read(count)
         if len(data) != count:
             raise OSError("对象的范围响应不完整")
         buffer[:count] = data

@@ -224,6 +224,7 @@ async def test_get_repo_info_covers_invalid_type_not_found_siblings_and_storage_
     repo_row = SimpleNamespace(
         id=1,
         namespace="alice",
+        repo_type="model",
         created_at=now,
         private=False,
         downloads=12,
@@ -243,6 +244,9 @@ async def test_get_repo_info_covers_invalid_type_not_found_siblings_and_storage_
     monkeypatch.setattr(repo_info, "check_repo_read_permission", lambda repo, user: None)
     monkeypatch.setattr(repo_info, "lakefs_repo_name", lambda repo_type, repo_id: f"{repo_type}:{repo_id}")
     monkeypatch.setattr(repo_info, "get_lakefs_client", lambda: client)
+    monkeypatch.setattr(repo_info, "public_commit", lambda _repo, commit: commit)
+    monkeypatch.setattr(repo_info.xet.cfg.xet, "endpoint", "http://xet.test")
+    monkeypatch.setattr(repo_info.xet.cfg.xet, "signing_key", "test")
     monkeypatch.setattr(repo_info, "format_hf_datetime", lambda value: "2024-01-02T00:00:00.000000Z")
 
     async def fake_collect_hf_siblings(repo, repo_type, repo_id, revision):
@@ -255,6 +259,7 @@ async def test_get_repo_info_covers_invalid_type_not_found_siblings_and_storage_
                 "rfilename": "weights.bin",
                 "size": 8,
                 "lfs": {"sha256": "db-sha", "size": 8, "pointerSize": 134},
+                "xetHash": "a" * 64,
             },
             {
                 "rfilename": "broken.bin",
@@ -302,6 +307,7 @@ async def test_get_repo_info_covers_invalid_type_not_found_siblings_and_storage_
         user=SimpleNamespace(username="alice"),
     )
     assert info["id"] == "alice/demo"
+    assert info["xetEnabled"] and info["hasXetFiles"]
     assert info["storage"]["quota_bytes"] == 100
     assert info["siblings"][1]["lfs"]["sha256"] == "db-sha"
     assert info["siblings"][2]["lfs"]["sha256"] == "sha256:broken"
@@ -325,6 +331,7 @@ async def test_get_repo_info_covers_invalid_type_not_found_siblings_and_storage_
         user=None,
     )
     assert info_without_siblings["siblings"] == []
+    assert info_without_siblings["xetEnabled"] and not info_without_siblings["hasXetFiles"]
 
     client.branch_error = RuntimeError("missing branch")
     client.list_error = None

@@ -6,6 +6,7 @@ All relationships now use proper ForeignKey constraints for data integrity.
 
 from datetime import datetime, timezone
 from functools import partial
+from uuid import uuid4
 
 from kohakuhub.constants import DB_ON_DELETE_SET_NULL
 from peewee import (
@@ -190,6 +191,47 @@ class Repository(BaseModel):
     class Meta:
         # Unique constraint on (repo_type, namespace, name) allows same name across types
         indexes = ((("repo_type", "namespace", "name"), True),)
+
+
+class RepositoryXetBlob(BaseModel):
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    sha256 = CharField()
+    xet_hash = CharField()
+    size = BigIntegerField()
+
+    class Meta:
+        indexes = ((("repository", "sha256"), True), (("repository", "xet_hash"), False))
+
+
+class Bucket(BaseModel):
+    storage_id = CharField(unique=True, default=lambda: uuid4().hex)
+    namespace = CharField(index=True)
+    name = CharField()
+    private = BooleanField(default=False)
+    owner = ForeignKeyField(User, on_delete="CASCADE")
+    created_by = ForeignKeyField(User, null=True, on_delete="SET NULL")
+    created_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+    repo_type = "bucket"
+
+    @property
+    def full_id(self):
+        return f"{self.namespace}/{self.name}"
+
+    class Meta:
+        indexes = ((("namespace", "name"), True),)
+
+
+class BucketFile(BaseModel):
+    bucket = ForeignKeyField(Bucket, on_delete="CASCADE")
+    path = TextField()
+    xet_hash = CharField(index=True)
+    size = BigIntegerField()
+    modified_at = DateTimeField()
+    uploaded_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+    content_type = CharField(default="application/octet-stream")
+
+    class Meta:
+        indexes = ((("bucket", "path"), True),)
 
 
 class File(BaseModel):
@@ -618,6 +660,9 @@ def init_db():
             Token,
             UserExternalToken,
             Repository,
+            RepositoryXetBlob,
+            Bucket,
+            BucketFile,
             File,
             StagingUpload,
             UserOrganization,

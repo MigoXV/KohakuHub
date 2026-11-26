@@ -4,8 +4,10 @@ import asyncio
 import uuid
 from dataclasses import dataclass
 
+import httpx
+
 from kohakuhub.domain.commits import CommitRequest, InvalidCommit
-from kohakuhub.infrastructure.write_guard import publication_guard
+from kohakuhub.infrastructure.write_guard import publication_guard, publication_session
 
 
 def actor_metadata(actor, extra=None):
@@ -26,51 +28,84 @@ class CommitConflict(Exception):
 async def execute_commit(
     repo, actor, storage_repo, branch, request: CommitRequest, client
 ):
-    operation_id = uuid.uuid4().hex
-    # A recovery worker can try this lock without disrupting an active upload.
-    async with publication_guard(repo.id, "operation:" + operation_id):
-        async with publication_guard(-2, repo.namespace):
-            return await _execute_commit(
-                repo, actor, storage_repo, branch, request, client, operation_id
-            )
-
-
-async def _execute_commit(
-    repo, actor, storage_repo, branch, request, client, operation_id
-):
-    from kohakuhub.config import cfg
-    from kohakuhub.db import WriteOperation
-    from kohakuhub.db_operations import should_use_lfs
-    from kohakuhub.utils.s3 import get_object_metadata
-
-    # Complete validation before staging, including storage prerequisites.
-    for operation in request.operations:
-        value = operation["value"]
-        if operation["key"] == "file" and should_use_lfs(
-            repo, value["path"], len(value["bytes"])
-        ):
-            raise InvalidCommit("This file must be uploaded using LFS")
-        if operation["key"] == "lfsFile":
-            oid = value["oid"]
-            metadata = await get_object_metadata(
-                cfg.s3.bucket, f"lfs/{oid[:2]}/{oid[2:4]}/{oid}"
-            )
-            if metadata["size"] != value["size"]:
-                raise InvalidCommit("LFS object size does not match commit")
     if branch.startswith("hf-txn-"):
         raise InvalidCommit("Reserved branch name")
-    base = (await client.get_branch(repository=storage_repo, branch=branch))[
-        "commit_id"
-    ]
-    parent = request.header.get("parentCommit")
-    if parent and not base.startswith(parent):
-        raise CommitConflict()
-    # Count growth against the namespace while its write lock is held. Existing
-    # regular bytes at the same target path are replaced rather than counted twice.
+    operation_id = uuid.uuid4().hex
+    with publication_session() as session:
+        # A recovery worker can try this lock without disrupting an active upload.
+        async with publication_guard(
+            repo.id, "operation:" + operation_id, session=session
+        ):
+            # Only requests for the same target branch must stage in order.
+            async with publication_guard(repo.id, "stage:" + branch, session=session):
+                return await _execute_commit(
+                    repo,
+                    actor,
+                    storage_repo,
+                    branch,
+                    request,
+                    client,
+                    operation_id,
+                    session,
+                )
+
+
+async def prepare_lfs_object(repo, oid, size, *, native=False):
+    from botocore.exceptions import ClientError
+
+    from kohakuhub.async_utils import run_in_s3_executor
+    from kohakuhub.config import cfg
+    from kohakuhub.db import RepositoryXetBlob
+    from kohakuhub.infrastructure import xet
+    from kohakuhub.utils.s3 import get_object_metadata
+
+    key = f"lfs/{oid[:2]}/{oid[2:4]}/{oid}"
+    identity = None
+    native_error = None
+    if native:
+        resource = xet.repo_scope(repo)
+        try:
+            identity = await xet.content_info(resource, oid, sha256=True)
+        except xet.StorageUnavailable as exc:
+            native_error = exc
+    deferred = bool(identity and cfg.xet.defer_lfs_mirror)
+    metadata = None
+    if not deferred:
+        try:
+            metadata = await get_object_metadata(cfg.s3.bucket, key)
+        except ClientError as exc:
+            if exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode") != 404:
+                raise xet.StorageUnavailable(
+                    "Could not verify the Git LFS object"
+                ) from exc
+    if metadata is not None and metadata["size"] != size:
+        raise InvalidCommit("LFS object size does not match commit")
+    if identity is None:
+        if metadata is None:
+            if native_error:
+                raise native_error
+            raise InvalidCommit("LFS object was not uploaded")
+        return False
+    file_id, native_size = identity
+    if native_size != size:
+        raise InvalidCommit("Xet object size does not match commit")
+    if metadata is None and not deferred:
+        await run_in_s3_executor(
+            xet.materialize_lfs, resource, file_id, oid, size, cfg.s3.bucket, key
+        )
+    RepositoryXetBlob.insert(
+        repository=repo, sha256=oid, xet_hash=file_id, size=size
+    ).on_conflict(
+        conflict_target=[RepositoryXetBlob.repository, RepositoryXetBlob.sha256],
+        update={RepositoryXetBlob.xet_hash: file_id, RepositoryXetBlob.size: size},
+    ).execute()
+    return deferred
+
+
+async def check_commit_quota(repo, storage_repo, base, request, client):
     from kohakuhub.application.storage_accounting import check_quota
-    from kohakuhub.infrastructure.versions import file_snapshot
+    from kohakuhub.infrastructure.versions import snapshot_at_commit
     from kohakuhub.db import LFSObjectHistory
-    import httpx
 
     growth = 0
     for op in request.operations:
@@ -91,7 +126,7 @@ async def _execute_commit(
         old_size = 0
         if op["key"] == "file":
             try:
-                old = await file_snapshot(
+                old = await snapshot_at_commit(
                     repo, storage_repo, base, value["path"], client
                 )
                 old_size = 0 if old.lfs else old.size
@@ -104,6 +139,46 @@ async def _execute_commit(
     )
     if not allowed:
         raise InvalidCommit(error or "Storage quota exceeded")
+
+
+async def _execute_commit(
+    repo, actor, storage_repo, branch, request, client, operation_id, session
+):
+    from kohakuhub.db import WriteOperation
+    from kohakuhub.db_operations import should_use_lfs
+    from kohakuhub.infrastructure import xet
+    from kohakuhub.infrastructure.versions import published_lfs_size
+
+    lfs_objects = set()
+    for operation in request.operations:
+        value = operation["value"]
+        if operation["key"] == "file" and should_use_lfs(
+            repo, value["path"], len(value["bytes"])
+        ):
+            raise InvalidCommit("This file must be uploaded using LFS")
+        if operation["key"] == "lfsFile":
+            if "size" not in value:
+                # The official SDK sends an OID alone when copying a published file.
+                size = published_lfs_size(repo, value["oid"])
+                if size is None:
+                    raise InvalidCommit(
+                        "LFS object is not published in this repository"
+                    )
+                value["size"] = size
+            lfs_objects.add((value["oid"], value["size"]))
+    base = (await client.get_branch(repository=storage_repo, branch=branch))[
+        "commit_id"
+    ]
+    parent = request.header.get("parentCommit")
+    if parent and not base.startswith(parent):
+        raise CommitConflict()
+    # Fail fast on an already exhausted quota. Recheck under the publication
+    # lock because other repositories can stage and publish concurrently.
+    await check_commit_quota(repo, storage_repo, base, request, client)
+    deferred = set()
+    for oid, size in lfs_objects:
+        if await prepare_lfs_object(repo, oid, size, native=xet.supports_repo(repo)):
+            deferred.add(oid)
     staging = "hf-txn-" + operation_id
     record = WriteOperation.create(
         operation_id=operation_id,
@@ -118,29 +193,54 @@ async def _execute_commit(
         await client.create_branch(repository=storage_repo, name=staging, source=base)
         created = True
         for operation in request.operations:
-            await apply_operation(client, storage_repo, staging, operation, base)
-        if not request.operations:
-            result = base
-        else:
-            prepared = await client.commit(
-                repository=storage_repo,
-                branch=staging,
-                message=request.header["summary"],
-                metadata={
-                    "hf-operation": operation_id,
-                    "author": actor.username,
-                    "description": request.header.get("description", ""),
-                },
+            await apply_operation(
+                client, storage_repo, staging, operation, base, deferred
             )
-            record.result_commit = prepared["id"]
-            record.state = "prepared"
-            record.save()
-            async with publication_guard(repo.id, branch):
+        prepared = None
+        if request.operations:
+            try:
+                prepared = await client.commit(
+                    repository=storage_repo,
+                    branch=staging,
+                    message=request.header["summary"],
+                    metadata={
+                        "hf-operation": operation_id,
+                        "author": actor.username,
+                        "description": request.header.get("description", ""),
+                    },
+                )
+            except httpx.HTTPStatusError as exc:
+                if exc.response.status_code != 400:
+                    raise
+                try:
+                    body = exc.response.json()
+                except ValueError:
+                    raise exc
+                if (
+                    not isinstance(body, dict)
+                    or body.get("message") != "commit: no changes"
+                ):
+                    raise
+                prepared = None
+            if prepared is not None:
+                record.result_commit = prepared["id"]
+                record.state = "prepared"
+                record.save()
+        # Stage creation, object writes and cleanup need only the operation
+        # journal and the staging lock. Serialize quota and publication here.
+        async with publication_guard(-2, repo.namespace, session=session):
+            await check_commit_quota(repo, storage_repo, base, request, client)
+            async with publication_guard(repo.id, branch, session=session):
                 current = (
                     await client.get_branch(repository=storage_repo, branch=branch)
                 )["commit_id"]
                 if current != base:
                     raise CommitConflict()
+                if prepared is None:
+                    record.result_commit = base
+                    record.state = "completed"
+                    record.save()
+                    return base
                 record.state = "publishing"
                 record.save()
                 # The destination is modified only by this atomic merge. All
@@ -159,27 +259,28 @@ async def _execute_commit(
                 )
                 result = merge["reference"]
                 published = True
-        record.result_commit = result
-        record.state = "published"
-        record.save()
-        try:
-            await project_commit(
-                repo, actor, storage_repo, branch, result, request, client
-            )
-        except Exception as exc:
-            # Projections are rebuildable. A successfully published commit is
-            # never falsely reported as a failed write because of indexing.
-            record.state = "projection_pending"
-            record.error = type(exc).__name__
-            record.save()
+                record.result_commit = result
+                record.state = "published"
+                record.save()
+                try:
+                    await project_commit(
+                        repo, actor, storage_repo, branch, result, request, client
+                    )
+                except Exception as exc:
+                    # The journal lets recovery finish a failed projection.
+                    record.state = "projection_pending"
+                    record.error = type(exc).__name__
+                    record.save()
         return result
     except BaseException as exc:
         if record.state == "publishing":
             # A timed-out merge may have succeeded remotely. Leave a durable
             # reconciliation record rather than publishing a second time.
             record.state = "publication_unknown"
-        else:
+        elif not published:
             record.state = "failed"
+        else:
+            record.state = "projection_pending"
         record.error = type(exc).__name__
         record.save()
         raise
@@ -199,8 +300,9 @@ async def _execute_commit(
                 record.save()
 
 
-async def apply_operation(client, repository, staging, operation, base):
+async def apply_operation(client, repository, staging, operation, base, deferred):
     from kohakuhub.config import cfg
+    from kohakuhub.infrastructure.xet import XET_ONLY_METADATA
 
     value, key = operation["value"], operation["key"]
     path = value["path"]
@@ -220,6 +322,7 @@ async def apply_operation(client, repository, staging, operation, base):
                 },
                 "checksum": "sha256:" + oid,
                 "size_bytes": value["size"],
+                "user_metadata": {XET_ONLY_METADATA: "1"} if oid in deferred else {},
             },
         )
     elif key == "copyFile":
@@ -242,6 +345,7 @@ async def apply_operation(client, repository, staging, operation, base):
                     "staging": {"physical_address": obj["physical_address"]},
                     "checksum": obj["checksum"],
                     "size_bytes": obj["size_bytes"],
+                    "user_metadata": obj.get("metadata") or {},
                 },
             )
         else:
@@ -282,6 +386,7 @@ async def apply_operation(client, repository, staging, operation, base):
 
 
 async def project_commit(repo, actor, storage_repo, branch, commit, request, client):
+    """Project a commit while the caller holds the branch publication lock."""
     from kohakuhub.db import Commit
     from kohakuhub.db_operations import create_commit
 
@@ -300,8 +405,7 @@ async def project_commit(repo, actor, storage_repo, branch, commit, request, cli
             message=request.header["summary"],
             description=request.header.get("description", ""),
         )
-    async with publication_guard(repo.id, branch):
-        await project_version(repo, storage_repo, branch, commit, client)
+    await project_version(repo, storage_repo, branch, commit, client)
 
 
 async def project_version(repo, storage_repo, branch, commit, client):
@@ -311,7 +415,7 @@ async def project_version(repo, storage_repo, branch, commit, client):
     owns the mutable File projection. No failed or side-branch upload can own it.
     """
     from kohakuhub.db import File, db
-    from kohakuhub.infrastructure.versions import file_snapshot
+    from kohakuhub.infrastructure.versions import snapshot_at_commit
     from kohakuhub.application.lfs_gc import track_lfs_object
     from kohakuhub.application.storage_accounting import (
         update_repository_storage,
@@ -353,7 +457,7 @@ async def project_version(repo, storage_repo, branch, commit, client):
         for obj in page.get("results", []):
             if obj.get("path_type") != "object":
                 continue
-            row = await file_snapshot(
+            row = await snapshot_at_commit(
                 repo, storage_repo, commit, obj["path"], client, obj=obj
             )
             snapshots.append(row)
@@ -398,9 +502,19 @@ async def project_version(repo, storage_repo, branch, commit, client):
                         File.is_deleted: False,
                     },
                 ).execute()
-    await update_repository_storage(repo)
+    current_branch = (
+        (
+            sum(row.size for row in snapshots),
+            sum(row.size for row in snapshots if row.lfs),
+        )
+        if branch == "main"
+        else None
+    )
+    storage_usage = await update_repository_storage(repo, current_branch=current_branch)
     await update_namespace_storage(
-        repo.namespace, get_organization(repo.namespace) is not None
+        repo.namespace,
+        get_organization(repo.namespace) is not None,
+        known_usage={repo.id: storage_usage["total_bytes"]},
     )
 
 

@@ -91,8 +91,10 @@ async def lifespan(app: FastAPI):
         # worker exits cleanly. Without this the keepalive sockets leak
         # at shutdown and can hold the process from terminating.
         from kohakuhub.lakefs_rest_client import close_lakefs_rest_client
+        from kohakuhub.infrastructure.xet import close_client as close_xet_client
 
         await close_lakefs_rest_client()
+        await close_xet_client()
         await _close_cache()
         if not db.is_closed():
             db.close()

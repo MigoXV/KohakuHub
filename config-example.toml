@@ -20,6 +20,13 @@ endpoint = "http://127.0.0.1:28000"
 # secret_key = "your-lakefs-secret-key"
 repo_namespace = "hf"
 
+[xet]
+# Shardline 的内部和客户端可访问地址。配置签名密钥后启用。
+endpoint = ""
+public_endpoint = ""
+# 推荐用 KOHAKU_HUB_XET_SIGNING_KEY 注入 Shardline 的本地签名密钥。
+defer_lfs_mirror = false
+
 [smtp]
 enabled = false
 host = "smtp.gmail.com"

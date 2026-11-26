@@ -1,8 +1,10 @@
 """数据集分页与只读查询的回归。"""
 
+import asyncio
 import io
 import tarfile
 import wave
+from types import SimpleNamespace
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -20,6 +22,37 @@ from kohakuhub.datasetviewer.repository import (
     repository_audio_paths,
 )
 from kohakuhub.datasetviewer.selection import preview_subsets
+from kohakuhub.infrastructure import xet
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("legacy_tail", [False, True])
+async def test_preview_batches_large_xet_ranges(monkeypatch, legacy_tail):
+    limit = xet.VERIFIED_RANGE_MAX_BYTES
+    content = b"m" * (limit + 2) + b"tail"
+    verified = []
+    sdk_reads = []
+
+    async def read_verified(resource, blob, start, end):
+        assert resource == "authorized-repo" and blob.xet_hash == "test-hash"
+        verified.append((start, end))
+        if legacy_tail and start > 2:
+            return None
+        return content[start:end]
+
+    def stream(resource, file_id, size, start, end):
+        assert (resource, file_id, size) == ("authorized-repo", "test-hash", len(content))
+        sdk_reads.append((start, end))
+        yield content[start:end]
+
+    monkeypatch.setattr(xet, "read_verified_range", read_verified)
+    monkeypatch.setattr(xet, "stream_content", stream)
+    native = xet.RepositoryFile(
+        "authorized-repo", SimpleNamespace(xet_hash="test-hash", size=len(content))
+    )
+    assert await asyncio.to_thread(native.read, 2, len(content) - 2) == content[2:]
+    assert verified == [(2, limit + 2), (limit + 2, len(content))]
+    assert sdk_reads == ([(limit + 2, len(content))] if legacy_tail else [])
 
 
 def test_preview_subsets_use_card_config_split_and_group_parquet_shards():

@@ -4,13 +4,21 @@ import type { ReactNode } from "react";
 import TheHeader from "./components/layout/TheHeader.jsx";
 import TheFooter from "./components/layout/TheFooter.jsx";
 
-export function HubLayout({ children }: { children: ReactNode }) {
+export function HubLayout({
+  children,
+  datasetDetail = false,
+}: {
+  children: ReactNode;
+  datasetDetail?: boolean;
+}) {
   const { pathname } = useLocation();
   const workspace =
     /^\/organizations\/[^/]+/.test(pathname) &&
     !/^\/organizations\/new\/?$/.test(pathname);
   return (
-    <div className={`hub-shell${workspace ? " hub-shell--workspace" : ""}`}>
+    <div
+      className={`hub-shell${workspace ? " hub-shell--workspace" : ""}${datasetDetail ? " hub-shell--dataset-detail" : ""}`}
+    >
       <TheHeader />
       <main className="hub-main">
         <Suspense

@@ -3,6 +3,7 @@
 import asyncio
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
+from functools import partial
 from uuid import uuid4
 
 from kohakuhub.config import cfg
@@ -19,6 +20,7 @@ from kohakuhub.domain.discovery import (
     model_size,
     parse_card,
 )
+from kohakuhub.infrastructure import xet
 from kohakuhub.infrastructure.write_guard import publication_guard
 from kohakuhub.logger import get_logger
 from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name
@@ -103,8 +105,11 @@ def _read_s3_range(bucket, key, size, start, length):
 
 
 class RevisionReader:
-    def __init__(self, objects):
+
+    def __init__(self, objects, repo=None, resolve_object=None):
         self.objects = objects
+        self.repo = repo
+        self.resolve_object = resolve_object
         self.used = 0
 
     async def read(self, path, start, length):
@@ -121,6 +126,18 @@ class RevisionReader:
         if bucket != cfg.s3.bucket or not key:
             raise UnknownSize()
         self.used += length
+        if key.startswith("lfs/") and self.repo and xet.supports_repo(self.repo):
+            if self.resolve_object and not object_info.get("metadata"):
+                object_info = await self.resolve_object(path=path)
+            if xet.is_native_reference(object_info):
+                blob = xet.native_reference(self.repo, object_info)
+                stream = partial(
+                    xet.stream_content,
+                    xet.repo_scope(self.repo),
+                    blob.xet_hash,
+                    blob.size,
+                )
+                return await asyncio.to_thread(xet.read_range, stream, start, length)
         return await asyncio.to_thread(_read_s3_range, bucket, key, size, start, length)
 
 
@@ -161,7 +178,9 @@ async def read_repository_card(reader, files):
 async def inspect_revision(repo, client, storage, revision):
     objects, complete = await _objects(client, storage, revision)
     files = {path: obj["size_bytes"] for path, obj in objects.items()}
-    reader = RevisionReader(objects)
+    reader = RevisionReader(
+        objects, repo, partial(client.stat_object, repository=storage, ref=revision)
+    )
     card = await read_repository_card(reader, files)
     count = config = None
     paths = files

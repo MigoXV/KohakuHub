@@ -183,6 +183,12 @@ export const repoAPI = {
   getInfo: (type, namespace, name) =>
     api.get(`/api/${type}s/${namespace}/${name}`),
 
+  getRevisionInfo: (type, namespace, name, revision, signal) =>
+    api.get(
+      `/api/${type}s/${[namespace, name].map(encodeURIComponent).join("/")}/revision/${encodeURIComponent(revision)}`,
+      { signal },
+    ),
+
   /**
    * List repositories
    * @param {string} type - Repository type (model/dataset/space)
@@ -214,6 +220,12 @@ export const repoAPI = {
   listTree: (type, namespace, name, revision, path, params) =>
     api.get(`/api/${type}s/${namespace}/${name}/tree/${revision}${path}`, {
       params,
+    }),
+
+  readDatasetReadme: (namespace, name, revision, filename) =>
+    api.get(`/api/datasets/${[namespace, name].map(encodeURIComponent).join("/")}/readme`, {
+      params: { revision, filename },
+      responseType: "text",
     }),
 
   /**

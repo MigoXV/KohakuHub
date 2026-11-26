@@ -91,10 +91,10 @@ def parse_commit(raw: bytes) -> CommitRequest:
             except (ValueError, UnicodeError) as exc:
                 raise InvalidCommit("Invalid file encoding") from exc
         elif key == "lfsFile":
+            size = value.get("size")
             if (
                 not re.fullmatch(r"[a-f0-9]{64}", str(value.get("oid", "")))
-                or not isinstance(value.get("size"), int)
-                or value["size"] < 0
+                or ("size" in value and (type(size) is not int or size < 0))
                 or value.get("algo", "sha256") != "sha256"
             ):
                 raise InvalidCommit("Invalid LFS operation")

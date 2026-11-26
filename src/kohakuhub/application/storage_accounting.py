@@ -96,9 +96,15 @@ async def calculate_repository_storage(repo: Repository) -> dict[str, int]:
         )
         raise
 
-    # Calculate non-LFS storage in current branch
-    current_branch_non_lfs_bytes = current_branch_bytes - current_branch_lfs_bytes
+    return repository_storage_totals(
+        repo, current_branch_bytes, current_branch_lfs_bytes
+    )
 
+
+def repository_storage_totals(
+    repo: Repository, current_branch_bytes: int, current_branch_lfs_bytes: int
+) -> dict[str, int]:
+    current_branch_non_lfs_bytes = current_branch_bytes - current_branch_lfs_bytes
     # Calculate LFS storage from history (all versions, including deleted).
     # SQL aggregation avoids pulling every history row into Python.
     lfs_total_bytes = (
@@ -139,7 +145,7 @@ async def calculate_repository_storage(repo: Repository) -> dict[str, int]:
 
 
 async def calculate_namespace_storage(
-    namespace: str, is_org: bool = False
+    namespace: str, is_org: bool = False, *, known_usage: dict[int, int] | None = None
 ) -> dict[str, int]:
     """Calculate total storage usage for a user or organization by privacy.
 
@@ -157,25 +163,16 @@ async def calculate_namespace_storage(
     # Get all repositories in this namespace
     repos = list(Repository.select().where(Repository.namespace == namespace))
 
-    # Separate repos by privacy
-    private_repos = [r for r in repos if r.private]
-    public_repos = [r for r in repos if not r.private]
+    usage = {} if known_usage is None else known_usage
 
-    # Calculate storage for all repos in parallel
-    private_bytes = 0
-    public_bytes = 0
+    async def repository_bytes(repo):
+        if repo.id in usage:
+            return usage[repo.id]
+        return (await calculate_repository_storage(repo))["total_bytes"]
 
-    if private_repos:
-        stats_list = await asyncio.gather(
-            *[calculate_repository_storage(repo) for repo in private_repos]
-        )
-        private_bytes = sum(stats["total_bytes"] for stats in stats_list)
-
-    if public_repos:
-        stats_list = await asyncio.gather(
-            *[calculate_repository_storage(repo) for repo in public_repos]
-        )
-        public_bytes = sum(stats["total_bytes"] for stats in stats_list)
+    totals = await asyncio.gather(*(repository_bytes(repo) for repo in repos))
+    private_bytes = sum(size for repo, size in zip(repos, totals) if repo.private)
+    public_bytes = sum(size for repo, size in zip(repos, totals) if not repo.private)
 
     total_bytes = private_bytes + public_bytes
 
@@ -192,7 +189,7 @@ async def calculate_namespace_storage(
 
 
 async def update_namespace_storage(
-    namespace: str, is_org: bool = False
+    namespace: str, is_org: bool = False, *, known_usage: dict[int, int] | None = None
 ) -> dict[str, int]:
     """Recalculate and update storage usage for a user or organization.
 
@@ -203,7 +200,9 @@ async def update_namespace_storage(
     Returns:
         Dict with updated storage usage (private_bytes, public_bytes, total_bytes)
     """
-    storage = await calculate_namespace_storage(namespace, is_org)
+    storage = await calculate_namespace_storage(
+        namespace, is_org, known_usage=known_usage
+    )
 
     # Update database - organizations are now users with is_org=True
     if is_org:
@@ -214,7 +213,7 @@ async def update_namespace_storage(
     if entity:
         entity.private_used_bytes = storage["private_bytes"]
         entity.public_used_bytes = storage["public_bytes"]
-        entity.save()
+        entity.save(only=[User.private_used_bytes, User.public_used_bytes])
 
     return storage
 
@@ -535,7 +534,9 @@ def set_repo_quota(
     return get_repo_storage_info(repo)
 
 
-async def update_repository_storage(repo: Repository) -> dict[str, int]:
+async def update_repository_storage(
+    repo: Repository, *, current_branch: tuple[int, int] | None = None
+) -> dict[str, int]:
     """Recalculate and update storage usage for a repository.
 
     Args:
@@ -544,12 +545,16 @@ async def update_repository_storage(repo: Repository) -> dict[str, int]:
     Returns:
         Dict with updated storage usage
     """
-    storage = await calculate_repository_storage(repo)
+    storage = (
+        await calculate_repository_storage(repo)
+        if current_branch is None
+        else repository_storage_totals(repo, *current_branch)
+    )
     total_bytes = storage["total_bytes"]
 
     # Update repository used_bytes
     repo.used_bytes = total_bytes
-    repo.save()
+    repo.save(only=[Repository.used_bytes])
 
     logger.info(f"Updated storage for repository {repo.full_id}: {total_bytes:,} bytes")
 

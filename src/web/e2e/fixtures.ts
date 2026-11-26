@@ -122,6 +122,8 @@ export function fixture(
       body: path.endsWith(".json") ? "{}" : "# Demo\n\nA test model.",
       contentType: "text/plain",
     };
+  if (path === "/api/datasets/alice/demo/readme")
+    return { body: "# Demo\n\nA test dataset.", contentType: "text/plain" };
   if (path.startsWith("/api/discovery/"))
     return {
       json: {

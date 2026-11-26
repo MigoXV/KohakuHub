@@ -1,6 +1,10 @@
 """File upload/download API endpoints (preupload, revision, download)."""
 
-from kohakuhub.infrastructure.versions import file_snapshot, public_commit
+from kohakuhub.infrastructure.versions import (
+    file_snapshot,
+    public_commit,
+    snapshot_at_commit,
+)
 import httpx
 
 import asyncio
@@ -34,7 +38,7 @@ from kohakuhub.auth.permissions import (
 from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name, resolve_revision
 from kohakuhub.utils.s3 import generate_download_presigned_url, parse_s3_uri
 from kohakuhub.api.fallback import with_repo_fallback
-from kohakuhub.api.xet import XET_ENABLE
+from kohakuhub.infrastructure import xet
 from kohakuhub.application.storage_accounting import check_quota
 from kohakuhub.api.utils.downloads import (
     get_or_create_tracking_cookie,
@@ -144,6 +148,7 @@ async def process_preupload_file(
     lakefs_repo: str,
     revision: str,
     threshold: int,  # Kept for backward compatibility, not used
+    force_xet: bool = False,
 ) -> dict:
     """Process single file for preupload check.
 
@@ -164,7 +169,7 @@ async def process_preupload_file(
     sample = file_info.get("sample", "")
 
     # Determine upload mode using repo-specific LFS rules (size AND/OR suffix)
-    upload_mode = "lfs" if should_use_lfs(repo, path, size) else "regular"
+    upload_mode = "lfs" if should_use_lfs(repo, path, size) or (force_xet and size > 0) else "regular"
     should_ignore = False
 
     # Check for existing file with same content
@@ -184,6 +189,9 @@ async def process_preupload_file(
         should_ignore = await check_file_by_sample(
             repo_id, path, sample, size, lakefs_repo, revision
         )
+
+    if force_xet:
+        should_ignore = False
 
     return {
         "path": path,
@@ -266,12 +274,13 @@ async def preupload(
     lakefs_repo = lakefs_repo_name(repo_type.value, repo_id)
     # Get effective LFS threshold for this repository
     threshold = get_effective_lfs_threshold(repo_row)
+    force_xet = xet.supports_repo(repo_row) and request.headers.get("X-Kohaku-Xet-Migration") == "1"
 
     # Process all files in parallel
     result_files = await asyncio.gather(
         *[
             process_preupload_file(
-                f, repo_row, repo_id, lakefs_repo, revision, threshold
+                f, repo_row, repo_id, lakefs_repo, revision, threshold, force_xet
             )
             for f in files
         ]
@@ -379,7 +388,8 @@ async def get_revision(
             "oid": public_commit(repo_row, commit_id),
             "date": commit_info.get("creation_date") if commit_info else None,
         },
-        "xetEnabled": False,
+        "xetEnabled": xet.supports_repo(repo_row),
+        "hasXetFiles": any(item.get("xetHash") for item in siblings),
     }
 
 
@@ -393,6 +403,10 @@ async def _get_file_metadata(
     revision: str,
     path: str,
     user: User | None,
+    *,
+    download: bool = True,
+    range_header: str = "",
+    if_range: str | None = None,
 ):
     """Shared logic to get file metadata for HEAD/GET requests."""
     repo_id = f"{namespace}/{name}"
@@ -429,28 +443,14 @@ async def _get_file_metadata(
         raise HTTPException(503, detail={"error": "Storage unavailable"}) from exc
     commit_hash = public_commit(repo_row, commit_id)
 
-    # Parse physical address to get S3 bucket and key
-    physical_address = obj_stat["physical_address"]
-
-    if not physical_address.startswith("s3://"):
-        raise HTTPException(500, detail={"error": "Unsupported storage backend"})
-
-    bucket, key = parse_s3_uri(physical_address)
-
-    # Generate presigned download URL
-    presigned_url = await generate_download_presigned_url(
-        bucket=bucket,
-        key=key,
-        expires_in=86400,  # 1 day
-        filename=path.split("/")[-1],  # Just the filename
-    )
-
     # Prepare headers required by HuggingFace client
     file_size = obj_stat["size_bytes"]
 
     # Get correct checksum from database
     # sha256 column stores: git blob SHA1 for non-LFS, SHA256 for LFS
-    file_record = await file_snapshot(repo_row, lakefs_repo, commit_id, path, client, obj_stat)
+    file_record = await snapshot_at_commit(
+        repo_row, lakefs_repo, commit_id, path, client, obj_stat
+    )
 
     # HuggingFace expects plain SHA256 hex (64 characters, unquoted)
     # For non-LFS: use git blob SHA1, for LFS: use SHA256
@@ -485,16 +485,44 @@ async def _get_file_metadata(
         "Content-Disposition": f"attachment; filename=\"{encoded_filename_ascii}\"; filename*=UTF-8''{encoded_filename_utf8}",
     }
 
-    if file_record and file_record.sha256 and file_record.lfs and XET_ENABLE:
-        # Try to enable xet here
-        logger.debug(
-            f"Enabling xet for {repo_type} {repo_id} {revision} {filename} with hash {file_record.sha256}"
-        )
-        response_headers["X-Xet-hash"] = file_record.sha256
-        response_headers["X-Xet-Refresh-Route"] = (
-            f"{cfg.app.base_url}/api/{repo_type}s/{repo_id}/xet-read-token/{revision}/{filename}"
+    native = None
+    if file_record and file_record.lfs and xet.supports_repo(repo_row):
+        native = xet.native_blob(repo_row, file_record.sha256, file_size)
+        if native:
+            response_headers["X-Xet-Hash"] = native.xet_hash
+            response_headers["X-Xet-Refresh-Route"] = (
+                f"{cfg.app.base_url}{cfg.app.api_base}/{repo_type}s/{repo_id}/xet-read-token/{quote(commit_hash, safe='')}"
+            )
+
+    if not download:
+        return None, response_headers
+    interval = (
+        xet.parse_byte_range(range_header, file_size)
+        if range_header and if_range in (None, response_headers["ETag"])
+        else None
+    )
+    small_native_range = (
+        native is not None
+        and interval is not None
+        and interval[1] - interval[0] <= xet.VERIFIED_RANGE_MAX_BYTES
+    )
+    if xet.is_native_reference(obj_stat) or small_native_range:
+        if not native:
+            raise HTTPException(503, detail={"error": "Xet storage unavailable"})
+        return (
+            xet.compatibility_url(
+                repo_row, file_record.sha256, filename, same_origin=bool(range_header)
+            ),
+            response_headers,
         )
 
+    physical_address = obj_stat["physical_address"]
+    if not physical_address.startswith("s3://"):
+        raise HTTPException(500, detail={"error": "Unsupported storage backend"})
+    bucket, key = parse_s3_uri(physical_address)
+    presigned_url = await generate_download_presigned_url(
+        bucket=bucket, key=key, expires_in=86400, filename=filename
+    )
     return presigned_url, response_headers
 
 
@@ -515,7 +543,7 @@ async def resolve_file_head(
     Returns only headers without body, for clients to check file info.
     """
     _, response_headers = await _get_file_metadata(
-        repo_type, namespace, name, revision, path, user
+        repo_type, namespace, name, revision, path, user, download=False
     )
 
     # Return metadata headers only, NO redirect
@@ -539,11 +567,18 @@ async def resolve_file_get(
 ):
     """Download file (GET request).
 
-    Returns 302 redirect to presigned S3 URL for actual download.
+    Returns a redirect to a signed object download URL.
     Also tracks download in background for statistics.
     """
     presigned_url, file_headers = await _get_file_metadata(
-        repo_type, namespace, name, revision, path, user
+        repo_type,
+        namespace,
+        name,
+        revision,
+        path,
+        user,
+        range_header=request.headers.get("Range", ""),
+        if_range=request.headers.get("If-Range"),
     )
 
     # Headers the huggingface_hub client reads off a 302 when

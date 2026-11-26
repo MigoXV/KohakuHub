@@ -48,6 +48,7 @@ from kohakuhub.application.storage_accounting import (
     update_repository_storage,
 )
 from kohakuhub.application.lfs_gc import cleanup_repository_storage
+from kohakuhub.infrastructure import xet
 from kohakuhub.api.fallback.cache import get_cache as get_fallback_cache
 from kohakuhub.api.validation import normalize_name
 
@@ -591,14 +592,7 @@ async def _migrate_lakefs_repository(repo_type: str, from_id: str, to_id: str) -
 
             for obj in result["results"]:
                 if obj["path_type"] == "object":
-                    objects_to_migrate.append(
-                        {
-                            "path": obj["path"],
-                            "size_bytes": obj.get("size_bytes", 0),
-                            "checksum": obj.get("checksum", ""),
-                            "physical_address": obj.get("physical_address", ""),
-                        }
-                    )
+                    objects_to_migrate.append(obj)
 
             if result.get("pagination") and result["pagination"].get("has_more"):
                 after = result["pagination"]["next_offset"]
@@ -623,7 +617,7 @@ async def _migrate_lakefs_repository(repo_type: str, from_id: str, to_id: str) -
 
         for obj in objects_to_migrate:
             obj_path = obj["path"]
-            size_bytes = obj["size_bytes"]
+            size_bytes = obj.get("size_bytes", 0)
 
             # Query File table to get LFS status (source of truth)
             # This handles dynamic LFS rules and ensures consistency
@@ -646,6 +640,10 @@ async def _migrate_lakefs_repository(repo_type: str, from_id: str, to_id: str) -
                     f"(size={size_bytes}, is_lfs={is_lfs})"
                 )
 
+            if is_lfs and not obj.get("metadata") and xet.supports_repo(from_repo):
+                obj = await client.stat_object(
+                    repository=from_lakefs_repo, ref="main", path=obj_path
+                )
             try:
                 if is_lfs:
                     # LFS file: Link to SAME global lfs/ address (no copy/upload)
@@ -657,6 +655,7 @@ async def _migrate_lakefs_repository(repo_type: str, from_id: str, to_id: str) -
                         ),
                         checksum=obj["checksum"],
                         size_bytes=size_bytes,
+                        user_metadata=obj.get("metadata") or {},
                     )
 
                     await client.link_physical_address(
@@ -696,6 +695,8 @@ async def _migrate_lakefs_repository(repo_type: str, from_id: str, to_id: str) -
                     )
 
             except Exception as e:
+                if xet.is_native_reference(obj):
+                    raise
                 logger.warning(f"Failed to migrate object {obj_path}: {e}")
                 # Continue with other objects
 
@@ -852,6 +853,11 @@ async def move_repo(
     from_id = payload.fromRepo
     to_id = payload.toRepo
     repo_type = payload.type
+
+    if repo_type == "bucket" and cfg.xet.enabled:
+        from kohakuhub.api.buckets import move_bucket
+
+        return move_bucket(from_id, to_id, user, is_admin)
 
     # Parse IDs
     from_parts = from_id.split("/", 1)

@@ -175,6 +175,63 @@ def test_parent_cas_pr_and_gated(storage_repo):
     )
 
 
+def test_parallel_commits_without_parent_keep_both_files(storage_repo):
+    api, rid, client = storage_repo
+
+    def submit(index):
+        return commit(client, rid, [file(f"{index}.txt", str(index).encode())])
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(submit, (1, 2)))
+    assert [response.status_code for response in responses] == [200, 200]
+    assert set(api.list_repo_files(rid)) == {"1.txt", "2.txt"}
+
+
+@pytest.mark.skipif(
+    not os.getenv("HF_VERIFY_SERVER_ENV"), reason="需要隔离服务的管理配置"
+)
+def test_parallel_staging_respects_shared_namespace_quota(storage_repo):
+    api, first, client = storage_repo
+    namespace = first.split("/", 1)[0]
+    second = f"{namespace}/quota-{uuid.uuid4().hex[:10]}"
+    api.create_repo(second, private=True)
+    settings = json.loads(Path(os.environ["HF_VERIFY_SERVER_ENV"]).read_text())
+    assert settings["KOHAKU_HUB_BASE_URL"] == api.endpoint
+    auth = {"X-Admin-Token": settings["KOHAKU_HUB_ADMIN_SECRET_TOKEN"]}
+    quota = f"/admin/api/quota/{namespace}"
+    update_quota = f"/admin/api/users/{namespace}/quota"
+    payload = b"quota-race-test"
+    previous = client.get(quota, headers=auth)
+    previous.raise_for_status()
+    original = {
+        name: previous.json()[name]
+        for name in ("private_quota_bytes", "public_quota_bytes")
+    }
+    try:
+        current = client.post(quota + "/recalculate", headers=auth)
+        current.raise_for_status()
+        start = current.json()["recalculated"]["private_bytes"]
+        client.put(
+            update_quota,
+            headers=auth,
+            json={**original, "private_quota_bytes": start + len(payload)},
+        ).raise_for_status()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(
+                pool.map(
+                    lambda rid: commit(client, rid, [file("quota.txt", payload)]),
+                    (first, second),
+                )
+            )
+        assert sorted(r.status_code for r in responses) == [200, 400]
+        assert (
+            sum("quota.txt" in api.list_repo_files(rid) for rid in (first, second)) == 1
+        )
+    finally:
+        client.put(update_quota, headers=auth, json=original).raise_for_status()
+        api.delete_repo(second, missing_ok=True)
+
+
 def test_lfs_unicode_and_tags(storage_repo):
     api, rid, c = storage_repo
     data = b"test LFS bytes" * 32

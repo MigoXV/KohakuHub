@@ -1,0 +1,105 @@
+.bucket-workspace {
+  width: min(100%, 1152px);
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  color: var(--text-primary);
+}
+.bucket-workspace h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.bucket-workspace nav {
+  margin-bottom: 12px;
+}
+.bucket-workspace a,
+.bucket-folder {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bucket-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.bucket-toolbar > span,
+.bucket-workspace p {
+  color: var(--text-secondary);
+}
+.bucket-workspace button,
+.bucket-workspace input:not([type="checkbox"]) {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-primary);
+  background: transparent;
+}
+.bucket-workspace .bucket-primary {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  border-color: var(--button-primary-bg);
+}
+.bucket-workspace button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.bucket-workspace button:focus-visible,
+.bucket-workspace a:focus-visible,
+.bucket-workspace input:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+.bucket-create {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.bucket-table {
+  overflow-x: auto;
+}
+.bucket-table table {
+  width: 100%;
+  min-width: 360px;
+  text-align: left;
+  border-collapse: collapse;
+}
+.bucket-table td,
+.bucket-table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.bucket-table td:first-child,
+.bucket-table th:first-child {
+  padding-left: 0;
+}
+.bucket-table thead {
+  color: var(--text-secondary);
+}
+.bucket-table .bucket-toolbar {
+  margin-bottom: 0;
+}
+.bucket-table .bucket-folder {
+  border-color: transparent;
+  padding-left: 0;
+}
+.bucket-path {
+  overflow-wrap: anywhere;
+}
+.bucket-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bucket-upload input {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .bucket-workspace {
+    padding: 24px 16px;
+  }
+}

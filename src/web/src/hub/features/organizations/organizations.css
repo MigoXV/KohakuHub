@@ -109,7 +109,9 @@
   overflow: auto;
   overscroll-behavior: contain;
   flex: 1;
-  padding: 8px 0 24px;
+  /* Give the 2px outline and its 3px offset room at the scrollport edge. */
+  margin-inline: -6px;
+  padding: 8px 6px 24px;
   scrollbar-gutter: stable;
 }
 .org-workspace :where(button:not(.el-button, .el-tabs__item)),
@@ -187,6 +189,73 @@
 }
 .org-form > button {
   align-self: flex-start;
+}
+.org-workspace.org-create {
+  gap: 24px;
+}
+.org-create .section-heading {
+  margin-bottom: 0;
+}
+.org-create .section-heading p,
+.org-create .creation-aside p {
+  font-size: 14px;
+  line-height: 20px;
+}
+.org-create-form.org-form {
+  max-width: none;
+  gap: 24px;
+}
+.org-create-field {
+  display: grid;
+  gap: 8px;
+}
+.org-create-field label {
+  display: block;
+  font-weight: 500;
+  line-height: 20px;
+}
+.org-create .org-create-field :is(input, textarea) {
+  border-color: var(--border);
+  padding-inline: 16px;
+}
+.org-create-field input {
+  min-height: 40px;
+}
+.org-create .org-create-field textarea {
+  min-height: 88px;
+  padding-block: 12px;
+}
+.org-create-field :is(input, textarea)::placeholder {
+  color: var(--text-secondary);
+}
+.org-create-field small {
+  line-height: 20px;
+}
+.org-create-form .form-actions {
+  margin-top: 0;
+}
+.org-create-form .form-actions :is(button, .org-button) {
+  min-height: 40px;
+  padding-inline: 16px;
+  font-weight: 500;
+}
+.org-create-form .form-actions button {
+  min-width: 167px;
+}
+.org-create-form .form-actions .org-button {
+  min-width: 80px;
+  border-color: var(--border);
+}
+.org-create .creation-aside h2 {
+  font-size: 20px;
+}
+.org-create .creation-aside p {
+  margin-bottom: 20px;
+}
+@media (min-width: 768px) {
+  .org-create .creation-grid {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 27fr);
+  }
 }
 .org-inline {
   margin: 16px 0;

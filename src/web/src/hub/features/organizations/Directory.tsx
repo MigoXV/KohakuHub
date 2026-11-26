@@ -93,16 +93,14 @@ export const CreateOrganization = observer(function CreateOrganization() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
-    <section className="org-workspace">
-      <header className="org-title">
-        <div>
-          <Link to="/organizations">组织 /</Link>
-          <h1>创建组织</h1>
-        </div>
+    <section className="org-workspace org-create">
+      <header className="section-heading">
+        <h1>新建组织</h1>
+        <p>协作管理仓库与团队权限。</p>
       </header>
-      <div className="org-panel">
+      <div className="creation-grid">
         <form
-          className="org-form"
+          className="org-form org-create-form"
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
@@ -118,37 +116,52 @@ export const CreateOrganization = observer(function CreateOrganization() {
             }
           }}
         >
-          <p>
-            组织为团队提供共享的模型、数据集和成员权限。创建后，你将成为管理员。
-          </p>
           {!auth.isAuthenticated ? (
             <Link to="/login">登录后创建组织</Link>
           ) : (
             <>
-              <label>
-                组织名称
+              <div className="org-create-field">
+                <label htmlFor="organization-name">
+                  组织名称 <span aria-hidden="true">*</span>
+                </label>
                 <input
+                  id="organization-name"
+                  aria-describedby="organization-name-help"
                   required
                   minLength={2}
                   maxLength={64}
                   autoComplete="off"
-                  pattern="[a-zA-Z0-9][a-zA-Z0-9_-]*"
+                  pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]*"
+                  placeholder="my-organization"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
-                <small>名称用于仓库地址，需与用户名称区分。</small>
-              </label>
-              <label>
-                简介
+                <small id="organization-name-help">
+                  允许使用字母、数字、连字符和下划线，首字符须为字母或数字。
+                </small>
+              </div>
+              <div className="org-create-field">
+                <label htmlFor="organization-description">说明</label>
                 <textarea
+                  id="organization-description"
+                  aria-describedby="organization-description-help"
+                  placeholder="介绍一下你的组织…"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
                 />
-              </label>
-              <button className="org-primary" disabled={busy}>
-                {busy ? "正在创建…" : "创建组织"}
-              </button>
+                <small id="organization-description-help">
+                  选填，可稍后更新。
+                </small>
+              </div>
+              <div className="form-actions">
+                <button type="submit" className="org-primary" disabled={busy}>
+                  {busy ? "正在创建…" : "创建组织"}
+                </button>
+                <Link className="org-button" to="/organizations">
+                  取消
+                </Link>
+              </div>
             </>
           )}
           {error && (
@@ -157,6 +170,12 @@ export const CreateOrganization = observer(function CreateOrganization() {
             </p>
           )}
         </form>
+        <aside className="creation-aside" aria-labelledby="about-organizations">
+          <h2 id="about-organizations">关于组织</h2>
+          <p>在组织命名空间下创建仓库。</p>
+          <p>为成员分配不同权限，统一管理仓库访问。</p>
+          <p>创建后，你将成为组织管理员，可在组织设置中更新详细介绍。</p>
+        </aside>
       </div>
     </section>
   );

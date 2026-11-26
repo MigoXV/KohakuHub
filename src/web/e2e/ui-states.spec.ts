@@ -295,6 +295,68 @@ test("metadata deep links load README metadata", async ({
     page.getByText("README.md 中未找到元数据", { exact: true }),
   ).toHaveCount(0);
 });
+test("organization creation follows the two-column design and keeps keyboard focus visible", async ({
+  page,
+  authenticate,
+}) => {
+  authenticate();
+  await page.goto("/organizations/new");
+  const name = page.getByRole("textbox", { name: "组织名称" });
+  const description = page.getByRole("textbox", { name: "说明" });
+  const submit = page.getByRole("button", { name: "创建组织" });
+  const cancel = page.getByRole("link", { name: "取消" });
+  const about = page.getByRole("complementary", { name: "关于组织" });
+  await expect(page.getByRole("heading", { name: "新建组织" })).toBeVisible();
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 460 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(about).toBeVisible();
+    const formBounds = (await name
+      .locator("xpath=ancestor::form")
+      .boundingBox())!;
+    const aboutBounds = (await about.boundingBox())!;
+    if (viewport.width === 1440) {
+      expect(formBounds.width).toBeCloseTo(736);
+      expect(aboutBounds.y).toBeCloseTo(formBounds.y);
+      expect(aboutBounds.x - formBounds.x - formBounds.width).toBeCloseTo(64);
+    } else {
+      expect(aboutBounds.x).toBeCloseTo(formBounds.x);
+      expect(aboutBounds.y).toBeGreaterThan(formBounds.y + formBounds.height);
+    }
+
+    await description.focus();
+    await page.keyboard.press("Shift+Tab");
+    for (const control of [name, description, submit, cancel]) {
+      await expect(control).toBeFocused();
+      await expect(control).toHaveCSS("outline-style", "solid");
+      const outlineFits = await control.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        const outline = getComputedStyle(element);
+        const radius =
+          parseFloat(outline.outlineWidth) + parseFloat(outline.outlineOffset);
+        return bounds.left >= radius && bounds.right + radius <= innerWidth;
+      });
+      expect(outlineFits).toBe(true);
+      if (control !== cancel) await page.keyboard.press("Tab");
+    }
+  }
+  await name.fill("-invalid");
+  expect(
+    await name.evaluate(
+      (field: HTMLInputElement) => field.validity.patternMismatch,
+    ),
+  ).toBe(true);
+  await name.fill("team_test-1");
+  expect(
+    await name.evaluate((field: HTMLInputElement) => field.validity.valid),
+  ).toBe(true);
+  await cancel.click();
+  await expect(page).toHaveURL(/\/organizations$/);
+});
+
 for (const path of [
   "/organizations/team/settings",
   "/organizations/team/members",

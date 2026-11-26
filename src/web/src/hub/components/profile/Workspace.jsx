@@ -1,5 +1,6 @@
 import { RouterLink } from "@shared/router";
 import { ElButton } from "@shared/ui";
+import { useBucketsEnabled } from "@/features/buckets/useBucketsEnabled";
 
 const types = [
   ["model", "模型"],
@@ -7,6 +8,7 @@ const types = [
   ["space", "应用空间"],
 ];
 export function ProfileTabs({ base, current = "", counts }) {
+  const bucketsEnabled = useBucketsEnabled();
   return (
     <nav className="profile-tabs" aria-label="资源导航">
       <RouterLink to={base} aria-current={!current ? "page" : undefined}>
@@ -22,6 +24,7 @@ export function ProfileTabs({ base, current = "", counts }) {
           {counts && <span> · {counts[type] || 0}</span>}
         </RouterLink>
       ))}
+      {bucketsEnabled && <RouterLink to={`/buckets?namespace=${encodeURIComponent(base.split("/").filter(Boolean).at(-1))}`}>存储桶</RouterLink>}
     </nav>
   );
 }

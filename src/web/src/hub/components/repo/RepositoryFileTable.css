@@ -1,0 +1,151 @@
+.repository-file-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.repository-file-table :is(th, td) {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+
+.repository-file-table thead {
+  color: var(--text-secondary);
+}
+
+.repository-file-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-subtle);
+  font-weight: 500;
+}
+
+.repository-file-table thead th:first-child {
+  width: 40%;
+}
+
+.repository-file-table tbody tr:hover {
+  background: var(--hover);
+}
+
+.repository-file-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 2px 0;
+  color: var(--text-primary);
+  font-weight: 500;
+  text-align: start;
+}
+
+.repository-file-name > :first-child {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.repository-file-truncate {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.repository-file-table a {
+  color: inherit;
+}
+
+.repository-file-table
+  :is(a.repository-file-truncate, .repository-file-name):hover {
+  color: var(--table-row-action);
+  text-decoration: underline;
+}
+
+.repository-file-table :is(.repository-file-size, .repository-file-time) {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.repository-file-size {
+  width: 162px;
+}
+
+.repository-file-time {
+  width: 100px;
+}
+
+.repository-file-table tbody td,
+.repository-file-compact-commit {
+  color: var(--text-secondary);
+}
+
+.repository-file-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.repository-file-actions .repo-xet-badge {
+  margin-inline-start: 0;
+}
+
+.repository-file-table .repository-file-download {
+  display: grid;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: var(--control-radius);
+  font-size: 16px;
+}
+
+.repository-file-table .repository-file-download:hover {
+  color: var(--table-row-action);
+  background: var(--surface);
+}
+
+.repository-file-compact-commit {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  .repository-file-table :is(th, td) {
+    padding-inline: 8px;
+    vertical-align: top;
+  }
+
+  .repository-file-table thead th:first-child {
+    width: auto;
+  }
+
+  .repository-file-table :is(.repository-file-commit, .repository-file-time) {
+    display: none;
+  }
+
+  .repository-file-size {
+    width: 144px;
+  }
+
+  .repository-file-compact-commit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin-block-start: 3px;
+    margin-inline-start: 24px;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .repository-file-compact-commit :is(.repository-file-truncate, time) {
+    max-width: 100%;
+  }
+}

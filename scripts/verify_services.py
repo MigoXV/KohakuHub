@@ -52,14 +52,31 @@ def main(
     lakefs_image: str = typer.Option(
         "treeverse/lakefs:1.88.0", envvar="KOHAKU_TEST_LAKEFS_IMAGE"
     ),
+    xet_image: str = typer.Option("", help="可选的 Shardline 镜像"),
+    xet_binary: Path | None = typer.Option(
+        None,
+        exists=True,
+        dir_okay=False,
+        resolve_path=True,
+        help="本地 Shardline 可执行文件",
+    ),
+    source: Path = typer.Option(ROOT, help="待验证的 KohakuHub checkout"),
+    start_only: bool = typer.Option(False, help="启动并保留实例，供持续压测使用"),
     keep: bool = typer.Option(False, help="保留本轮服务与私密运行目录，便于手动诊断"),
 ) -> None:
     if backend not in {"sqlite", "postgres"}:
         raise typer.BadParameter("backend 只能为 sqlite 或 postgres")
+    if xet_binary is not None:
+        if xet_image:
+            raise typer.BadParameter("--xet-binary 和 --xet-image 只能选择一个")
+        if not os.access(xet_binary, os.X_OK):
+            raise typer.BadParameter("--xet-binary 必须有执行权限")
     runtime = Path(tempfile.mkdtemp(prefix="khub-verify-"))
     network = "khub-verify-" + secrets.token_hex(6)
     names: list[str] = []
+    volumes: list[str] = []
     server = None
+    cas_process = None
     code = 1
 
     def docker(*args):
@@ -67,13 +84,34 @@ def main(
             ["docker", *args], check=True, capture_output=True, text=True
         )
 
-    def container(suffix, image, ports, env, command=()):
+    def container(suffix, image, ports, env, command=(), state=None, owner=None):
         name = network + "-" + suffix
         args = ["run", "-d", "--name", name, "--network", network]
         for host_port, internal in ports:
             args += ["-p", f"127.0.0.1:{host_port}:{internal}"]
         for key, value in env.items():
             args += ["-e", key + "=" + value]
+        if state:
+            docker("volume", "create", name)
+            volumes.append(name)
+            mount = f"type=volume,src={name},dst={state}"
+            if owner:
+                docker(
+                    "run",
+                    "--rm",
+                    "--network",
+                    "none",
+                    "--user",
+                    "0",
+                    "--mount",
+                    mount,
+                    "--entrypoint",
+                    "chown",
+                    image,
+                    owner,
+                    state,
+                )
+            args += ["--mount", mount]
         names.append(name)
         docker(*args, image, *command)
         return name
@@ -88,6 +126,7 @@ def main(
             [(s3_port, 9000)],
             {"MINIO_ROOT_USER": key, "MINIO_ROOT_PASSWORD": secret},
             ["server", "/data"],
+            state="/data",
         )
         container(
             "lakefs",
@@ -95,7 +134,7 @@ def main(
             [(lake_port, 28000)],
             {
                 "LAKEFS_DATABASE_TYPE": "local",
-                "LAKEFS_DATABASE_LOCAL_PATH": "/tmp/metadata",
+                "LAKEFS_DATABASE_LOCAL_PATH": "/var/lakefs/data/metadata",
                 "LAKEFS_LISTEN_ADDRESS": "0.0.0.0:28000",
                 "LAKEFS_BLOCKSTORE_TYPE": "s3",
                 "LAKEFS_BLOCKSTORE_S3_ENDPOINT": f"http://{s3_name}:9000",
@@ -107,6 +146,8 @@ def main(
                 "LAKEFS_LOGGING_LEVEL": "ERROR",
             },
             ["run"],
+            state="/var/lakefs/data",
+            owner="lakefs",
         )
         lake_url, s3_url, api_url = (
             f"http://127.0.0.1:{lake_port}",
@@ -151,19 +192,130 @@ def main(
                     "POSTGRES_USER": "verify",
                     "POSTGRES_PASSWORD": password,
                 },
+                state="/var/lib/postgresql/data",
             )
             for _ in range(100):
                 if (
                     subprocess.run(
-                        ["docker", "exec", pg, "pg_isready", "-U", "verify"],
+                        [
+                            "docker",
+                            "exec",
+                            pg,
+                            "pg_isready",
+                            "-h",
+                            "127.0.0.1",
+                            "-U",
+                            "verify",
+                        ],
                         capture_output=True,
                     ).returncode
                     == 0
                 ):
                     break
                 time.sleep(0.25)
+            else:
+                raise RuntimeError(
+                    "The isolated PostgreSQL service did not become ready"
+                )
             settings["KOHAKU_HUB_DATABASE_URL"] = (
                 f"postgresql://verify:{password}@127.0.0.1:{db_port}/verify"
+            )
+        if xet_image or xet_binary is not None:
+            import boto3
+
+            boto3.client(
+                "s3",
+                endpoint_url=s3_url,
+                region_name="us-east-1",
+                aws_access_key_id=key,
+                aws_secret_access_key=secret,
+            ).create_bucket(Bucket="khub-xet")
+            cas_port = port()
+            cas_url = f"http://127.0.0.1:{cas_port}"
+            signing_key = secrets.token_hex(32)
+            cas_env = {
+                "SHARDLINE_PUBLIC_BASE_URL": cas_url,
+                "SHARDLINE_TOKEN_SIGNING_KEY": signing_key,
+                "SHARDLINE_AUTH_PROVIDER": "local",
+                "SHARDLINE_SERVER_FRONTENDS": "xet",
+                "SHARDLINE_OBJECT_STORAGE_ADAPTER": "s3",
+                "SHARDLINE_S3_BUCKET": "khub-xet",
+                "SHARDLINE_S3_REGION": "us-east-1",
+                "SHARDLINE_S3_ENDPOINT": (
+                    s3_url if xet_binary is not None else f"http://{s3_name}:9000"
+                ),
+                "SHARDLINE_S3_ACCESS_KEY_ID": key,
+                "SHARDLINE_S3_SECRET_ACCESS_KEY": secret,
+                "SHARDLINE_S3_ALLOW_HTTP": "true",
+            }
+            if backend == "postgres":
+                docker("exec", pg, "createdb", "-U", "verify", "shardline")
+                cas_db = (
+                    f"127.0.0.1:{db_port}" if xet_binary is not None else f"{pg}:5432"
+                )
+                cas_env["SHARDLINE_INDEX_POSTGRES_URL"] = (
+                    f"postgresql://verify:{password}@{cas_db}/shardline"
+                )
+                if xet_binary is None:
+                    docker(
+                        "run",
+                        "--rm",
+                        "--network",
+                        network,
+                        "-e",
+                        "SHARDLINE_INDEX_POSTGRES_URL="
+                        + cas_env["SHARDLINE_INDEX_POSTGRES_URL"],
+                        xet_image,
+                        "db",
+                        "migrate",
+                        "up",
+                    )
+            if xet_binary is None:
+                container(
+                    "cas",
+                    xet_image,
+                    [(cas_port, 8080)],
+                    cas_env,
+                    state="/var/lib/shardline",
+                )
+            else:
+                cas_env.update(
+                    SHARDLINE_BIND_ADDR=f"127.0.0.1:{cas_port}",
+                    SHARDLINE_ROOT_DIR=str(runtime / "cas"),
+                    SHARDLINE_CHUNK_SIZE_BYTES="65536",
+                )
+                cas_environment = {
+                    key: value
+                    for key, value in os.environ.items()
+                    if not key.startswith("SHARDLINE_")
+                    or key
+                    in {"SHARDLINE_BUFFERED_UPLOADS", "SHARDLINE_HASHING_POOL_SIZE"}
+                }
+                cas_environment.update(cas_env)
+                with (runtime / "cas.log").open("w") as cas_log:
+                    if backend == "postgres":
+                        subprocess.run(
+                            [xet_binary, "db", "migrate", "up"],
+                            check=True,
+                            timeout=90,
+                            cwd=runtime,
+                            env=cas_environment,
+                            stdout=cas_log,
+                            stderr=cas_log,
+                        )
+                    cas_process = subprocess.Popen(
+                        [xet_binary, "serve"],
+                        cwd=runtime,
+                        env=cas_environment,
+                        stdout=cas_log,
+                        stderr=cas_log,
+                        start_new_session=True,
+                    )
+            ready(cas_url + "/readyz", cas_process)
+            settings.update(
+                KOHAKU_HUB_XET_ENDPOINT=cas_url,
+                KOHAKU_HUB_XET_PUBLIC_ENDPOINT=cas_url,
+                KOHAKU_HUB_XET_SIGNING_KEY=signing_key,
             )
         if cache:
             container("cache", "redis:6-alpine", [(cache_port, 6379)], {})
@@ -183,10 +335,11 @@ def main(
                 "--port",
                 str(api_port),
             ],
-            cwd=ROOT,
-            env={**os.environ, **settings},
+            cwd=source.resolve(),
+            env={**os.environ, **settings, "PYTHONPATH": str(source.resolve() / "src")},
             stdout=log,
             stderr=log,
+            start_new_session=True,
         )
         ready(api_url + "/health", server)
         actors = {}
@@ -210,6 +363,21 @@ def main(
                 token.raise_for_status()
                 actors[name] = {"username": name, "token": token.json()["token"]}
         private_json(runtime / "actors.json", actors)
+        private_json(
+            runtime / "instance.json",
+            {
+                "endpoint": api_url,
+                "pid": server.pid,
+                "network": network,
+                "containers": names,
+                "volumes": volumes,
+                "cas": settings.get("KOHAKU_HUB_XET_ENDPOINT"),
+                "cas_pid": cas_process.pid if cas_process is not None else None,
+            },
+        )
+        if start_only:
+            code = 0
+            return
         env = {
             **os.environ,
             "HF_HUB_DISABLE_XET": "1",
@@ -241,18 +409,22 @@ def main(
                 },
             ).returncode
     finally:
-        if keep:
+        if keep or (start_only and code == 0):
             typer.echo(f"本轮隔离服务与私密配置保留在 {runtime}")
         else:
-            if server is not None:
-                server.terminate()
+            for process in (server, cas_process):
+                if process is None:
+                    continue
+                process.terminate()
                 try:
-                    server.wait(timeout=10)
+                    process.wait(timeout=10)
                 except subprocess.TimeoutExpired:
-                    server.kill()
-                    server.wait()
+                    process.kill()
+                    process.wait()
             for name in reversed(names):
                 subprocess.run(["docker", "rm", "-f", "-v", name], capture_output=True)
+            for name in volumes:
+                subprocess.run(["docker", "volume", "rm", name], capture_output=True)
             subprocess.run(["docker", "network", "rm", network], capture_output=True)
             import shutil
 

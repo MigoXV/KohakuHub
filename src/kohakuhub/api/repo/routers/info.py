@@ -1,6 +1,7 @@
 """Repository information and listing endpoints."""
 
 from kohakuhub.infrastructure.versions import public_commit
+from kohakuhub.infrastructure import xet
 from kohakuhub.domain.identity import may_read_private
 
 from datetime import datetime
@@ -302,6 +303,8 @@ async def get_repo_info(
         "pipeline_tag": None,
         "library_name": None,
         "siblings": siblings,
+        "xetEnabled": xet.supports_repo(repo_row),
+        "hasXetFiles": any(item.get("xetHash") for item in siblings),
         "spaces": [],
         "models": [],
         "datasets": [],

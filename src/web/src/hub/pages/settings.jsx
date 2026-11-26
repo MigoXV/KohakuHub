@@ -6,6 +6,8 @@ import {
   storeFields,
   classes,
 } from "@shared/state";
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import * as UI from "@shared/ui";
 const { ElTabs, ElTabPane, ElForm, ElFormItem, ElInput, ElButton } = UI;
 import { useAuthStore } from "@/stores/auth";
@@ -19,6 +21,33 @@ import {
 import { ElMessage, ElMessageBox } from "@shared/ui";
 import dayjs from "dayjs";
 import AvatarUpload from "@/components/profile/AvatarUpload.jsx";
+
+function OrganizationSettingsFocus({ activeTab, tabName, enabled }) {
+  const { key, search } = useLocation();
+  const requested =
+    new URLSearchParams(search).get("focus") === "organizations";
+  const pending = useRef(false);
+
+  useEffect(() => {
+    pending.current = requested && enabled;
+    if (pending.current) activeTab.value = "profile";
+  }, [activeTab, enabled, key, requested]);
+
+  useEffect(() => {
+    if (!pending.current || tabName !== "profile") return;
+    const frame = requestAnimationFrame(() => {
+      const heading = document.getElementById("my-organizations");
+      if (!heading) return;
+      pending.current = false;
+      heading.scrollIntoView({ block: "start" });
+      heading.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [enabled, key, requested, tabName]);
+
+  return null;
+}
+
 export default view(function Page_settings({
   props: __props,
   lifecycle: __life,
@@ -42,7 +71,6 @@ export default view(function Page_settings({
   const tokens = cell([]);
   let tokenListRequest = 0;
   const userOrgs = cell([]);
-  const avatarKey = cell(0); // Force re-render avatar on upload/delete
   const profileForm = cell({
     email: "",
     full_name: "",
@@ -372,9 +400,6 @@ export default view(function Page_settings({
       get userOrgs() {
         return userOrgs;
       },
-      get avatarKey() {
-        return avatarKey;
-      },
       get profileForm() {
         return profileForm;
       },
@@ -488,6 +513,11 @@ export default view(function Page_settings({
         <h1 data-r337ef787={""} className={classes("text-3xl font-bold mb-6")}>
           {"账户设置"}
         </h1>
+        <OrganizationSettingsFocus
+          activeTab={activeTab}
+          tabName={_ctx.activeTab}
+          enabled={Boolean(_ctx.user)}
+        />
         <ElTabs
           data-r337ef787={""}
           modelValue={_ctx.activeTab ?? undefined}
@@ -580,16 +610,14 @@ export default view(function Page_settings({
                     entityName={_ctx.user?.username}
                     uploadFunction={_ctx.settingsAPI.uploadUserAvatar}
                     deleteFunction={_ctx.settingsAPI.deleteUserAvatar}
-                    onUploaded={() => {
-                      _ctx.avatarKey++;
-                    }}
-                    onDeleted={() => {
-                      _ctx.avatarKey++;
-                    }}
+                    onUploaded={() => _ctx.authStore.refreshAvatar()}
+                    onDeleted={() => _ctx.authStore.refreshAvatar()}
                   />
                 </section>
                 <section>
-                  <h2>组织</h2>
+                  <h2 id="my-organizations" tabIndex={-1}>
+                    我的组织
+                  </h2>
                   {_ctx.userOrgs.length ? (
                     _ctx.userOrgs.map((org) => (
                       <div className="account-organization" key={org.name}>

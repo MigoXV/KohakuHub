@@ -9,7 +9,15 @@ function formatTime(seconds) {
   return `${prefix}:${twoDigits(whole % 60)}`;
 }
 
-export function DatasetAudioControls({ source, label, focusPlayer, onError }) {
+export function DatasetAudioControls({
+  source,
+  preparing,
+  onActivate,
+  label,
+  focusPlayer,
+  onError,
+  inline = false,
+}) {
   const player = useRef(null);
   const playButton = useRef(null);
   const volumeButton = useRef(null);
@@ -21,10 +29,22 @@ export function DatasetAudioControls({ source, label, focusPlayer, onError }) {
   const [muted, setMuted] = useState(false);
   const [volumeOpen, setVolumeOpen] = useState(false);
   const silent = muted || volume === 0;
-  const elapsed = formatTime(position);
-  const total = duration ? formatTime(duration) : "–:–";
+  const elapsed = formatTime(source ? position : 0);
+  const canSeek = Boolean(source && duration);
+  const total = canSeek ? formatTime(duration) : "–:–";
+  const showVolume = Boolean(source && volumeOpen);
 
   useEffect(() => {
+    if (!source) {
+      scrubbing.current = null;
+      setPlaying(false);
+      setPosition(0);
+      setDuration(0);
+      setVolume(1);
+      setMuted(false);
+      setVolumeOpen(false);
+      return;
+    }
     const audio = player.current;
     audio.setAttribute("src", source);
     if (focusPlayer && document.activeElement === document.body) {
@@ -49,7 +69,11 @@ export function DatasetAudioControls({ source, label, focusPlayer, onError }) {
     }
   }
 
-  async function togglePlayback() {
+  async function togglePlayback(event) {
+    if (!source) {
+      if (!preparing) onActivate?.(event);
+      return;
+    }
     const audio = player.current;
     if (!audio.paused) {
       audio.pause();
@@ -58,12 +82,12 @@ export function DatasetAudioControls({ source, label, focusPlayer, onError }) {
     try {
       await audio.play();
     } catch (error) {
-      if (error.name !== "AbortError") onError();
+      if (player.current === audio && error.name !== "AbortError") onError();
     }
   }
 
   function finishScrubbing() {
-    if (scrubbing.current === null) return;
+    if (scrubbing.current === null || !player.current) return;
     player.current.currentTime = scrubbing.current;
     scrubbing.current = null;
   }
@@ -76,11 +100,15 @@ export function DatasetAudioControls({ source, label, focusPlayer, onError }) {
 
   return (
     <div
-      className="dataset-audio-player"
+      className={
+        inline
+          ? "dataset-audio-player dataset-audio-inline"
+          : "dataset-audio-player"
+      }
       role="group"
       aria-label={`音频播放器，${label}`}
       onKeyDown={(event) => {
-        if (volumeOpen && event.key === "Escape") {
+        if (showVolume && event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
           setVolumeOpen(false);
@@ -88,54 +116,71 @@ export function DatasetAudioControls({ source, label, focusPlayer, onError }) {
         }
       }}
     >
-      <audio
-        ref={player}
-        hidden
-        autoPlay
-        preload="metadata"
-        onLoadedMetadata={updateDuration}
-        onDurationChange={updateDuration}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-        onTimeUpdate={updatePosition}
-        onSeeked={updatePosition}
-        onVolumeChange={(event) => {
-          setVolume(event.currentTarget.volume);
-          setMuted(event.currentTarget.muted);
-        }}
-        onError={onError}
-      />
-      <div className="dataset-audio-controls">
+      {preparing && (
+        <span className="sr-only" role="status">
+          正在准备音频…
+        </span>
+      )}
+      {source && (
+        <audio
+          ref={player}
+          hidden
+          autoPlay
+          preload="metadata"
+          onLoadedMetadata={updateDuration}
+          onDurationChange={updateDuration}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+          onTimeUpdate={updatePosition}
+          onSeeked={updatePosition}
+          onVolumeChange={(event) => {
+            setVolume(event.currentTarget.volume);
+            setMuted(event.currentTarget.muted);
+          }}
+          onError={onError}
+        />
+      )}
+      <div
+        className="dataset-audio-controls"
+        data-volume-open={inline && showVolume ? "true" : undefined}
+      >
         <button
           type="button"
           className="dataset-audio-button"
           ref={playButton}
-          aria-label={playing ? "暂停" : "继续播放"}
+          aria-label={
+            source ? (playing ? "暂停" : "继续播放") : `播放音频，${label}`
+          }
+          aria-disabled={preparing || undefined}
           onClick={togglePlayback}
         >
           <span
             className={
-              playing ? "i-carbon-pause-filled" : "i-carbon-play-filled"
+              preparing
+                ? "i-carbon-circle-dash"
+                : source && playing
+                  ? "i-carbon-pause-filled"
+                  : "i-carbon-play-filled"
             }
             aria-hidden="true"
           />
         </button>
-        <span className="dataset-audio-time" aria-hidden="true">
+        <span className="dataset-audio-time" aria-hidden="true" title={elapsed}>
           {elapsed}
         </span>
         <input
           className="dataset-audio-range"
           aria-label="播放进度"
-          aria-valuetext={duration ? `${elapsed}，共 ${total}` : undefined}
+          aria-valuetext={canSeek ? `${elapsed}，共 ${total}` : undefined}
           type="range"
           min="0"
-          max={duration || 1}
+          max={canSeek ? duration : 1}
           step="any"
-          value={Math.min(position, duration)}
-          disabled={!duration}
+          value={canSeek ? Math.min(position, duration) : 0}
+          disabled={!canSeek}
           style={{
-            "--audio-progress": `${duration ? Math.min(100, (position / duration) * 100) : 0}%`,
+            "--audio-progress": `${canSeek ? Math.min(100, (position / duration) * 100) : 0}%`,
           }}
           onPointerDown={() => {
             scrubbing.current = player.current.currentTime;
@@ -144,7 +189,7 @@ export function DatasetAudioControls({ source, label, focusPlayer, onError }) {
           onBlur={finishScrubbing}
           onPointerCancel={() => {
             scrubbing.current = null;
-            setPosition(player.current.currentTime);
+            setPosition(player.current?.currentTime ?? 0);
           }}
           onChange={(event) => {
             const next = Number(event.target.value);
@@ -156,6 +201,7 @@ export function DatasetAudioControls({ source, label, focusPlayer, onError }) {
         <span
           className="dataset-audio-time dataset-audio-duration"
           aria-hidden="true"
+          title={total}
         >
           {total}
         </span>
@@ -164,16 +210,19 @@ export function DatasetAudioControls({ source, label, focusPlayer, onError }) {
           className="dataset-audio-button"
           ref={volumeButton}
           aria-label="调节音量"
-          aria-expanded={volumeOpen}
+          aria-expanded={showVolume}
+          disabled={!source}
           onClick={() => setVolumeOpen((open) => !open)}
         >
           <span
-            className={silent ? "i-carbon-volume-mute" : "i-carbon-volume-up"}
+            className={
+              source && silent ? "i-carbon-volume-mute" : "i-carbon-volume-up"
+            }
             aria-hidden="true"
           />
         </button>
       </div>
-      {volumeOpen && (
+      {showVolume && (
         <div className="dataset-audio-volume">
           <button
             type="button"

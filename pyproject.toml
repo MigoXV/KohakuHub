@@ -20,6 +20,7 @@ dependencies = [
     "duckdb",
     "fastapi>=0.156.0,<1.0",
     "fsspec",
+    "hf-xet>=1.7,<2",
     "httpx",
     "loguru",
     "numpy",

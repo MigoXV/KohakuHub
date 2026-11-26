@@ -6,7 +6,7 @@ import io
 import json
 import re
 import tarfile
-from contextlib import closing
+from contextlib import closing, nullcontext
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
@@ -26,6 +26,7 @@ from kohakuhub.datasetviewer.repository import (
     audio_struct,
     read_table,
 )
+from kohakuhub.infrastructure import xet
 from kohakuhub.utils.s3 import get_s3_client
 
 CACHE_PREFIX = "_dataset_viewer/audio/v1/"
@@ -164,14 +165,17 @@ def playable_audio(value):
 
 
 def read_audio_cell(location, kind, row, column, member=None, *, inspect=False):
-    bucket, key, size = location
+    bucket, key, size, native = location
     reader_args = (
         {"budget": MAX_AUDIO_COLUMN_BYTES + 8 * 1024**2}
         if kind == "parquet" and not inspect
         else {}
     )
-    with closing(get_s3_client()) as s3:
-        reader = ObjectReader(s3, bucket, key, size, **reader_args)
+    read_range = native.read if native else None
+    with nullcontext() if native else closing(get_s3_client()) as s3:
+        reader = ObjectReader(
+            s3, bucket, key, size, read_range=read_range, **reader_args
+        )
         if kind == "parquet":
             with reader:
                 return parquet_audio(reader, row, column, inspect=inspect)
@@ -200,7 +204,9 @@ def audio_error(exc):
         return HTTPException(404, "当前版本没有可播放的音频")
     if isinstance(exc, PreviewLimit):
         return HTTPException(413, str(exc))
-    if isinstance(exc, (httpx.HTTPError, BotoCoreError, ClientError, OSError)):
+    if isinstance(
+        exc, (httpx.HTTPError, BotoCoreError, ClientError, OSError, xet.StorageUnavailable)
+    ):
         return HTTPException(503, "无法从对象存储读取音频")
     if isinstance(exc, (ValueError, pa.ArrowException, csv.Error, tarfile.TarError)):
         return HTTPException(422, "无法读取音频字段")

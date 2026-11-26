@@ -365,15 +365,30 @@ def hf_range_not_satisfiable(
     )
 
 
-async def collect_hf_siblings(repo_row, repo_type: str, repo_id: str, revision: str) -> list[dict]:
-    from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name, resolve_revision
-    from kohakuhub.infrastructure.versions import file_snapshot
+async def collect_hf_siblings(
+    repo_row, repo_type: str, repo_id: str, revision: str
+) -> list[dict]:
+    from kohakuhub.infrastructure import xet
+    from kohakuhub.utils.lakefs import (
+        get_lakefs_client,
+        lakefs_repo_name,
+        resolve_revision,
+    )
+    from kohakuhub.infrastructure.versions import snapshot_at_commit
+
     client = get_lakefs_client()
     storage_repo = lakefs_repo_name(repo_type, repo_id)
     commit_id, _ = await resolve_revision(client, storage_repo, revision)
     objects, after = [], None
     while True:
-        page = await client.list_objects(repository=storage_repo, ref=commit_id, prefix="", delimiter="", amount=1000, after=after)
+        page = await client.list_objects(
+            repository=storage_repo,
+            ref=commit_id,
+            prefix="",
+            delimiter="",
+            amount=1000,
+            after=after,
+        )
         objects.extend(page.get("results", []) if isinstance(page, dict) else page)
         pagination = page.get("pagination", {}) if isinstance(page, dict) else {}
         if not pagination.get("has_more"):
@@ -383,12 +398,26 @@ async def collect_hf_siblings(repo_row, repo_type: str, repo_id: str, revision: 
     for obj in objects:
         if obj.get("path_type") != "object":
             continue
-        snap = await file_snapshot(repo_row, storage_repo, commit_id, obj["path"], client, obj)
+        snap = await snapshot_at_commit(
+            repo_row, storage_repo, commit_id, obj["path"], client, obj
+        )
         item = {"rfilename": obj["path"], "size": snap.size, "blobId": snap.blob_id}
         if snap.lfs:
             pointer = f"version https://git-lfs.github.com/spec/v1\noid sha256:{snap.etag}\nsize {snap.size}\n"
-            item["lfs"] = {"sha256": snap.etag, "size": snap.size, "pointerSize": len(pointer.encode())}
+            item["lfs"] = {
+                "sha256": snap.etag,
+                "size": snap.size,
+                "pointerSize": len(pointer.encode()),
+            }
         siblings.append(item)
+    hashes = xet.file_hashes(
+        repo_row, (item["lfs"]["sha256"] for item in siblings if "lfs" in item)
+    )
+    for item in siblings:
+        if "lfs" in item:
+            xet_hash = hashes.get((item["lfs"]["sha256"], item["size"]))
+            if xet_hash:
+                item["xetHash"] = xet_hash
     return siblings
 
 

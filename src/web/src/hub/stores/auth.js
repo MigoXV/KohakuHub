@@ -4,6 +4,7 @@ import { authAPI, settingsAPI } from "@/utils/api";
 export const useAuthStore = createStore("auth", {
   state: () => ({
     user: null,
+    avatarVersion: Date.now(),
     userOrganizations: [],
     token: localStorage.getItem("hf_token") || null,
     externalTokens: [],
@@ -19,6 +20,9 @@ export const useAuthStore = createStore("auth", {
       state.userOrganizations.map((org) => org.name),
   },
   actions: {
+    refreshAvatar() {
+      this.avatarVersion = Math.max(Date.now(), this.avatarVersion + 1);
+    },
     /**
      * Login user
      * @param {Object} credentials - {username, password}

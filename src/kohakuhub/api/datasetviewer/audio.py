@@ -7,7 +7,7 @@ from urllib.parse import quote, unquote, urlencode, urlsplit
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
@@ -37,6 +37,7 @@ from kohakuhub.datasetviewer.repository import (
     repository_audio_paths,
 )
 from kohakuhub.db import User
+from kohakuhub.infrastructure import xet
 from kohakuhub.infrastructure.versions import public_commit
 from kohakuhub.infrastructure.write_guard import publication_guard
 from kohakuhub.logger import get_logger
@@ -76,7 +77,7 @@ def playback_url(namespace, name, revision, locator=None, reference=None):
     return {"status": "ready", "src": f"{endpoint}?{urlencode(params)}"}
 
 
-async def stored_audio_reference(client, storage, commit, path, reference):
+async def stored_audio_reference(repo, client, storage, commit, path, reference):
     url = urlsplit(reference)
     if (
         url.scheme in {"https", "http"}
@@ -87,7 +88,7 @@ async def stored_audio_reference(client, storage, commit, path, reference):
         return reference
     for candidate in repository_audio_paths(path, reference):
         try:
-            await stored_file(client, storage, commit, candidate)
+            await stored_file(repo, client, storage, commit, candidate)
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code != 404:
                 raise
@@ -169,7 +170,7 @@ async def prepare_audio(
         if failed and monotonic() < failed[0]:
             raise HTTPException(failed[1], failed[2])
 
-        location = await stored_file(client, storage, commit, body.path)
+        location = await stored_file(repo, client, storage, commit, body.path)
         audio = await run_in_threadpool(
             read_audio_cell,
             location,
@@ -179,7 +180,7 @@ async def prepare_audio(
             body.member,
             inspect=True,
         )
-        source = (client, storage, commit)
+        source = (repo, client, storage, commit)
         if audio is not None and not audio.data:
             reference = await stored_audio_reference(*source, body.path, audio.path)
             return playback_url(namespace, name, revision, reference=reference)
@@ -220,21 +221,21 @@ async def stream_audio(
             audio = audio_cell(path)
             if not audio:
                 raise HTTPException(415, "此文件格式不支持音频预览")
-            location = await stored_file(client, storage, commit, path)
+            location = await stored_file(repo, client, storage, commit, path)
             media_type = audio.media_type
         elif row is not None and column is not None:
             key = cache_key(repo.id, commit, path, row, column, member)
             cached = await run_in_threadpool(cached_audio, key)
             if not cached or not cached.get("ContentLength"):
                 raise HTTPException(404, "音频播放资源尚未准备")
-            location = cfg.s3.bucket, key, cached["ContentLength"]
+            location = cfg.s3.bucket, key, cached["ContentLength"], None
             media_type = cached.get("ContentType")
             if media_type not in AUDIO_TYPES.values():
                 raise HTTPException(415, "此文件格式不支持音频预览")
         else:
             raise HTTPException(422, "缺少音频行列位置")
 
-        size = location[2]
+        size, native = location[2:]
         headers = {
             "Accept-Ranges": "bytes",
             "Cache-Control": "private, no-store",
@@ -252,7 +253,21 @@ async def stream_audio(
                     "Content-Length": str(end - start + 1),
                 }
             )
-        s3, body = await run_in_threadpool(open_audio_stream, location, interval)
+        if native:
+            start, stop = (interval[0], interval[1] + 1) if interval else (0, size)
+            if interval and stop - start <= xet.VERIFIED_RANGE_MAX_BYTES:
+                data = await native.verified_range(start, stop)
+                if data is not None:
+                    return Response(
+                        data, media_type=media_type, headers=headers, status_code=206
+                    )
+            return StreamingResponse(
+                native.stream(start, stop),
+                media_type=media_type,
+                headers=headers,
+                status_code=206 if interval else 200,
+            )
+        s3, body = await run_in_threadpool(open_audio_stream, location[:3], interval)
         return AudioStream(
             s3,
             body,

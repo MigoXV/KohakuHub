@@ -4,18 +4,24 @@ from kohakuhub.infrastructure.versions import file_snapshot, public_commit
 
 import asyncio
 from datetime import datetime, timezone
+from functools import partial
 from typing import Literal
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Form, Query, Request
-from fastapi.responses import JSONResponse
+import httpx
+from botocore.exceptions import BotoCoreError, ClientError
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi.responses import JSONResponse, Response
 
+from kohakuhub.application.discovery import RevisionReader
 from kohakuhub.config import cfg
 from kohakuhub.auth.dependencies import get_optional_user
 from kohakuhub.auth.permissions import check_repo_read_permission
 from kohakuhub.constants import DATETIME_FORMAT_ISO
 from kohakuhub.db import FileSnapshot, Repository, User
 from kohakuhub.db_operations import get_repository, should_use_lfs
+from kohakuhub.domain.discovery import FILE_LIMIT, UnknownSize
+from kohakuhub.infrastructure import xet
 from kohakuhub.lakefs_rest_client import get_lakefs_rest_client
 from kohakuhub.logger import get_logger
 from kohakuhub.utils.lakefs import (
@@ -207,6 +213,7 @@ def _make_tree_item(
     file_records: dict[str, FileSnapshot],
     expand: bool,
     last_commit: dict | None = None,
+    xet_hashes: dict[tuple[str, int], str] | None = None,
 ) -> dict:
     """Convert a LakeFS object/common_prefix to the HF tree wire format."""
     path = _normalize_repo_path(obj["path"])
@@ -239,6 +246,9 @@ def _make_tree_item(
 
         if is_lfs:
             file_obj["lfs"] = _build_lfs_payload(checksum, size_bytes)
+            xet_hash = (xet_hashes or {}).get((checksum, size_bytes))
+            if xet_hash:
+                file_obj["xetHash"] = xet_hash
 
         if expand:
             file_obj["lastCommit"] = last_commit
@@ -439,6 +449,61 @@ async def _process_single_path(
         return dir_info
 
 
+@router.get("/datasets/{namespace}/{repo_name}/readme")
+async def dataset_readme(
+    namespace: str,
+    repo_name: str,
+    revision: str = Query("main", min_length=1, max_length=255),
+    filename: str = Query("README.md", pattern=r"(?i)^readme\.md$"),
+    user: User | None = Depends(get_optional_user),
+):
+    """通过仓库权限读取有大小上限的 README，供同源页面渲染。"""
+    repo_id = f"{namespace}/{repo_name}"
+    repo = get_repository("dataset", namespace, repo_name)
+    if repo is None:
+        return hf_repo_not_found(repo_id, "dataset")
+    check_repo_read_permission(repo, user)
+
+    client = get_lakefs_client()
+    storage = lakefs_repo_name("dataset", repo_id)
+    try:
+        commit, _ = await resolve_revision(client, storage, revision)
+    except ValueError:
+        return hf_revision_not_found(repo_id, revision)
+    except httpx.HTTPError as error:
+        raise HTTPException(503, "版本存储暂不可用") from error
+
+    stat_object = partial(client.stat_object, repository=storage, ref=commit)
+    try:
+        stat = await stat_object(path=filename)
+        size = stat["size_bytes"]
+        if size > FILE_LIMIT:
+            raise HTTPException(413, "README 超过预览大小上限")
+        reader = RevisionReader({filename: stat}, repo, stat_object)
+        content = await reader.read(filename, 0, size) if size else b""
+    except httpx.HTTPError as error:
+        if is_lakefs_not_found_error(error):
+            return hf_entry_not_found(repo_id, filename, revision)
+        raise HTTPException(503, "无法读取 README") from error
+    except (
+        BotoCoreError,
+        ClientError,
+        OSError,
+        UnknownSize,
+        xet.StorageUnavailable,
+    ) as error:
+        raise HTTPException(503, "无法读取 README") from error
+
+    return Response(
+        content,
+        media_type="text/plain",
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
 @router.get("/{repo_type}s/{namespace}/{repo_name}/tree/{revision}{path:path}")
 @with_repo_fallback("tree")
 async def list_repo_tree(
@@ -559,6 +624,9 @@ async def list_repo_tree(
                 f"Failed to expand last commit data for {repo_id}/{revision}: {error}"
             )
 
+    xet_hashes = xet.file_hashes(
+        repo_row, (record.etag for record in file_records.values() if record.lfs)
+    )
     result_list = [
         _make_tree_item(
             obj=obj,
@@ -566,6 +634,7 @@ async def list_repo_tree(
             file_records=file_records,
             expand=expand,
             last_commit=last_commit_map.get(_normalize_repo_path(obj["path"])),
+            xet_hashes=xet_hashes,
         )
         for obj in page_results
     ]

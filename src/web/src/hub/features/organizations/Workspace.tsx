@@ -6,6 +6,7 @@ import { ElButton, ElDialog, ElMessage, ElTabs, ElTabPane } from "@shared/ui";
 import api, { quotaAPI } from "@/utils/api";
 import { copyToClipboard } from "@/utils/clipboard";
 import { useAuthStore } from "@/stores/auth";
+import { useBucketsEnabled } from "@/features/buckets/useBucketsEnabled";
 import {
   organizations,
   organizationRoles,
@@ -57,6 +58,7 @@ function RoleSelect({
 export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
   const { orgname = "", tab = "overview" } = useParams();
   const auth = useAuthStore();
+  const bucketsEnabled = useBucketsEnabled();
   const navigate = useNavigate();
   const [org, setOrg] = useState<Organization | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
@@ -178,6 +180,7 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
             {label}
           </Link>
         ))}
+        {bucketsEnabled && <Link to={`/buckets?namespace=${encodeURIComponent(orgname)}`}>存储桶</Link>}
       </nav>
       {(loading || status || (error && memberDialog !== "add")) && (
         <div className="org-status" role={error ? "alert" : "status"}>

@@ -6,8 +6,94 @@ from datetime import datetime
 from types import SimpleNamespace
 
 import pytest
+from peewee import SqliteDatabase
 
 import kohakuhub.api.repo.utils.hf as hf_utils
+
+
+@pytest.mark.asyncio
+async def test_siblings_and_tree_mark_only_files_with_matching_xet_storage(monkeypatch):
+    from kohakuhub.api.repo.routers.tree import _make_tree_item
+    from kohakuhub.db import Repository, RepositoryXetBlob
+    from kohakuhub.infrastructure import xet
+
+    repo = Repository(id=1, repo_type="dataset")
+    other_repo = Repository(id=2, repo_type="dataset")
+    native_hash = "a" * 64
+    entries = {
+        "data/native.parquet": ("1" * 64, 32, True),
+        "data/legacy.parquet": ("2" * 64, 16, True),
+        "data/wrong-size.parquet": ("3" * 64, 24, True),
+        "README.md": ("4" * 40, 8, False),
+    }
+    snapshots = {
+        path: SimpleNamespace(
+            etag=digest, sha256=digest, size=size, lfs=lfs, blob_id="blob"
+        )
+        for path, (digest, size, lfs) in entries.items()
+    }
+    objects = [
+        {"path_type": "object", "path": path, "size_bytes": snapshot.size}
+        for path, snapshot in snapshots.items()
+    ]
+
+    class Client:
+        async def list_objects(self, **kwargs):
+            assert kwargs["ref"] == "requested-commit"
+            return {"results": objects}
+
+    async def resolve(*_args):
+        return "requested-commit", None
+
+    async def snapshot(_repo, _storage, _revision, path, _client, _obj):
+        return snapshots[path]
+
+    monkeypatch.setattr("kohakuhub.utils.lakefs.get_lakefs_client", Client)
+    monkeypatch.setattr("kohakuhub.utils.lakefs.resolve_revision", resolve)
+    monkeypatch.setattr(
+        "kohakuhub.infrastructure.versions.snapshot_at_commit", snapshot
+    )
+    monkeypatch.setattr(xet.cfg.xet, "endpoint", "http://xet.test")
+    monkeypatch.setattr(xet.cfg.xet, "signing_key", "test")
+
+    database = SqliteDatabase(":memory:")
+    with database.bind_ctx([RepositoryXetBlob], bind_refs=False, bind_backrefs=False):
+        with database.connection_context():
+            database.create_tables([RepositoryXetBlob])
+            RepositoryXetBlob.create(
+                repository=repo, sha256="1" * 64, size=32, xet_hash=native_hash
+            )
+            RepositoryXetBlob.create(
+                repository=other_repo, sha256="2" * 64, size=16, xet_hash="b" * 64
+            )
+            RepositoryXetBlob.create(
+                repository=repo, sha256="3" * 64, size=6, xet_hash="c" * 64
+            )
+            siblings = await hf_utils.collect_hf_siblings(
+                repo, "dataset", "alice/demo", "dev"
+            )
+            assert [
+                (item["rfilename"], item["xetHash"])
+                for item in siblings
+                if "xetHash" in item
+            ] == [
+                ("data/native.parquet", native_hash),
+            ]
+            hashes = xet.file_hashes(repo, (item.etag for item in snapshots.values()))
+            tree = [
+                _make_tree_item(obj, repo, snapshots, False, xet_hashes=hashes)
+                for obj in objects
+            ]
+            assert [
+                (item["path"], item["xetHash"]) for item in tree if "xetHash" in item
+            ] == [
+                ("data/native.parquet", native_hash),
+            ]
+            monkeypatch.setattr(xet.cfg.xet, "endpoint", "")
+            siblings = await hf_utils.collect_hf_siblings(
+                repo, "dataset", "alice/demo", "dev"
+            )
+            assert all("xetHash" not in item for item in siblings)
 
 
 def test_hf_error_helpers_return_header_only_responses():

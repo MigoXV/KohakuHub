@@ -22,6 +22,7 @@ export default function TheFooter() {
             GitHub
           </a>
           <Link to="/about">关于</Link>
+          <Link to="/organizations">组织目录</Link>
         </div>
         {!home && (
           <div>

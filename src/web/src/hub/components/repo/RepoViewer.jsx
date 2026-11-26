@@ -1,6 +1,12 @@
 import { DesignIcon } from "@shared/DesignIcon";
 import { PaperBreadcrumb } from "@shared/PaperBreadcrumb";
 import "./RepoViewer.css";
+import "@/features/dataset-detail/detail.css";
+import DatasetRepositoryBar from "@/features/dataset-detail/RepositoryBar";
+import { DatasetMetadata, DatasetOverviewSidebar } from "@/features/dataset-detail/OverviewPanels";
+import DatasetVersions from "@/features/dataset-detail/Versions";
+import RevisionPicker from "@/features/dataset-detail/RevisionPicker";
+import DatasetReadingSurface from "@/features/dataset-detail/ReadingSurface";
 import { view, bindings, cell, derived, withDefaults, classes, display, each, withEvent } from "@shared/state";
 import { RouterLink } from "@shared/router";
 import * as UI from "@shared/ui";
@@ -13,6 +19,7 @@ import { useAuthStore } from "@/stores/auth";
 import { copyToClipboard } from "@/utils/clipboard";
 import { parseYAMLFrontmatter, normalizeMetadata } from "@/utils/yaml-parser";
 import { parseTags } from "@/utils/tag-parser";
+import { resolveRepoTreeEntryPath } from "@/utils/repo-paths";
 import { likesAPI, repoAPI } from "@/utils/api";
 import MarkdownViewer from "@/components/common/MarkdownViewer.jsx";
 import MetadataHeader from "@/components/repo/metadata/MetadataHeader.jsx";
@@ -21,6 +28,8 @@ import ReferencedDatasetsCard from "@/components/repo/metadata/ReferencedDataset
 import ArticleOutline from "@/components/repo/ArticleOutline";
 import SidebarRelationshipsCard from "@/components/repo/metadata/SidebarRelationshipsCard.jsx";
 import DatasetViewerTab from "@/components/repo/DatasetViewerTab.jsx";
+import RepositoryFileTable from "./RepositoryFileTable";
+import { FileXetBadge, RepositoryXetBadge } from "./XetBadge";
 export default view(function Page_RepoViewer({
   props: __props,
   lifecycle: __life,
@@ -82,8 +91,16 @@ export default view(function Page_RepoViewer({
   const commitsHasMore = cell(false);
   const commitsNextCursor = cell(null);
   const filesLoading = cell(true);
+  const filesError = cell("");
+  const nextFilePage = cell(null);
+  const commitsError = cell("");
+  const previewFacts = cell(null);
+  let treeRequest = 0;
+  let readmeRequest = 0;
+  let commitsRequest = 0;
   const readmeContent = cell("");
   const readmeLoading = cell(true);
+  const readmeError = cell("");
   const readmeMetadata = cell({});
   const showCloneDialog = cell(false);
   const fileSearchQuery = cell("");
@@ -95,6 +112,56 @@ export default view(function Page_RepoViewer({
 
   // Computed
   const activeTab = derived(() => props.tab);
+  const datasetDetail = derived(() => Boolean(props.datasetState));
+  const repositoryBase = () => `/${props.repoType}s/${encodeURIComponent(props.namespace)}/${encodeURIComponent(props.name)}`;
+  const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
+  const datasetTree = (path = "", revision = currentBranch.value) =>
+    `${repositoryBase()}/tree/${encodeURIComponent(revision)}${path ? "/" + encodePath(path) : ""}`;
+  const openDatasetFolder = (path) => router.push(datasetTree(path));
+
+  function previewReporter(state) {
+    return (facts) => recordPreview(facts, state);
+  }
+
+  function recordPreview(facts, state) {
+    if (state !== props.datasetState) return;
+    state.facts = facts;
+    previewFacts.value = facts;
+  }
+
+  function navigateDataset(tab) {
+    const state = props.datasetState;
+    if (activeTab.value === "files") state.filePath = props.currentPath;
+    if (tab === "files") return router.push(datasetTree(state.filePath));
+    if (tab === "commits") return router.push(`${repositoryBase()}/commits/${encodeURIComponent(currentBranch.value)}`);
+    return router.push({
+      path: repositoryBase(),
+      query: {
+        tab: tab === "card" ? undefined : tab,
+        revision: currentBranch.value === "main" ? undefined : currentBranch.value,
+      },
+    });
+  }
+
+  function openDatasetRow(target) {
+    if (props.datasetState) props.datasetState.viewer.rowTarget = target;
+    return navigateToTab("viewer");
+  }
+
+  function changeDatasetRevision(revision) {
+    if (revision === currentBranch.value) return;
+    const tab = activeTab.value;
+    if (tab === "files") {
+      return router.push(datasetTree(props.datasetSession.get(revision)?.filePath, revision));
+    }
+    if (tab === "commits") {
+      return router.push(`${repositoryBase()}/commits/${encodeURIComponent(revision)}`);
+    }
+    router.push({
+      path: repositoryBase(),
+      query: { tab: tab === "card" ? undefined : tab, revision: revision === "main" ? undefined : revision },
+    });
+  }
   const repoTypeLabel = derived(() => {
     const labels = {
       model: "模型",
@@ -119,6 +186,9 @@ export default view(function Page_RepoViewer({
   const gitCloneUrl = derived(() => {
     return `${baseUrl}/${props.namespace}/${props.name}.git`;
   });
+  const datasetCommands = derived(() =>
+    `export HF_ENDPOINT=${baseUrl}\nhuggingface-cli download ${props.namespace}/${props.name} --repo-type dataset`,
+  );
   const pathSegments = derived(() => {
     return props.currentPath
       ? props.currentPath.split("/").filter(Boolean)
@@ -228,6 +298,7 @@ export default view(function Page_RepoViewer({
     return parts[parts.length - 1] || path;
   }
   function navigateToTab(tab) {
+    if (datasetDetail.value) return navigateDataset(tab);
     switch (tab) {
       case "files":
         router.push(
@@ -265,21 +336,17 @@ export default view(function Page_RepoViewer({
     );
   }
   function navigateToUpload() {
+    if (datasetDetail.value) {
+      return router.push(`${repositoryBase()}/upload/${encodeURIComponent(currentBranch.value)}`);
+    }
     router.push(
       `/${props.repoType}s/${props.namespace}/${props.name}/upload/${currentBranch.value}`,
     );
   }
-  function viewCommit(commitId) {
-    router.push(
-      `/${props.repoType}s/${props.namespace}/${props.name}/commit/${commitId}`,
-    );
-  }
-  function handleBranchChange() {
-    if (activeTab.value === "files") {
-      router.push(
-        `/${props.repoType}s/${props.namespace}/${props.name}/tree/${currentBranch.value}`,
-      );
-    }
+  const commitUrl = (commitId) => `${repositoryBase()}/commit/${encodeURIComponent(commitId)}`;
+  const viewCommit = (commitId) => router.push(commitUrl(commitId));
+  function handleBranchChange(revision = currentBranch.value) {
+    router.push(`${repositoryBase()}/tree/${encodeURIComponent(revision)}`);
   }
   async function checkIfNamespaceIsOrg() {
     try {
@@ -368,124 +435,183 @@ export default view(function Page_RepoViewer({
       likingInProgress.value = false;
     }
   }
-  async function loadFileTree() {
+  async function loadFileTree({ cursor = null, force = false } = {}) {
+    const request = ++treeRequest;
+    const dataset = datasetDetail.value;
+    const path = props.currentPath;
+    const paginated = activeTab.value === "files" && (dataset || props.repoType === "model");
+    const folders = paginated && dataset ? props.datasetState.folders : null;
+    const folder = folders ? (folders.get(path) ?? {}) : null;
+    if (folder) folders.set(path, folder);
+    if (folder?.entries && !cursor && !force) {
+      fileTree.value = folder.entries;
+      nextFilePage.value = folder.nextCursor;
+      filesError.value = "";
+      filesLoading.value = false;
+      return;
+    }
+
     filesLoading.value = true;
+    filesError.value = "";
+    if (paginated && !cursor) {
+      fileTree.value = [];
+      nextFilePage.value = null;
+    }
+    const revision = encodeURIComponent(currentBranch.value);
+    const directory = path ? "/" + encodePath(path) : "";
+    const args = [props.repoType, props.namespace, props.name, revision, directory];
     try {
-      const { data } = await repoAPI.listTree(
-        props.repoType,
-        props.namespace,
-        props.name,
-        currentBranch.value,
-        props.currentPath ? `/${props.currentPath}` : "",
-        {
-          recursive: false,
-        },
-      );
-      fileTree.value = data.sort((a, b) => {
+      const { entries, nextCursor } = paginated
+        ? await repoAPI.listTreePage(...args, { cursor, expand: true })
+        : { entries: (await repoAPI.listTree(...args, { recursive: false })).data };
+      if (request !== treeRequest) return;
+      const merged = cursor ? [...fileTree.value, ...entries] : entries;
+      fileTree.value = merged.sort((a, b) => {
         if (a.type === "directory" && b.type !== "directory") return -1;
         if (a.type !== "directory" && b.type === "directory") return 1;
         return a.path.localeCompare(b.path);
       });
+      if (paginated) nextFilePage.value = nextCursor;
+      if (folder) {
+        folder.entries = fileTree.value;
+        folder.nextCursor = nextCursor;
+      }
     } catch (err) {
+      if (request !== treeRequest) return;
       console.error("Failed to load file tree:", err);
-      fileTree.value = [];
+      if (!cursor) {
+        fileTree.value = [];
+        nextFilePage.value = null;
+      }
+      filesError.value = cursor ? "无法加载更多文件。" : "无法读取这个版本的文件。";
     } finally {
-      filesLoading.value = false;
+      if (request === treeRequest) filesLoading.value = false;
     }
   }
+
+  function loadMoreRepositoryFiles() {
+    if (nextFilePage.value && !filesLoading.value) {
+      return loadFileTree({ cursor: nextFilePage.value });
+    }
+  }
+
   async function loadReadme() {
+    const request = ++readmeRequest;
     readmeLoading.value = true;
+    readmeError.value = "";
+    const sameOrigin = datasetDetail.value && !isExternalRepo.value;
     try {
       const readmeFile = fileTree.value.find(
-        (f) => f.type === "file" && f.path.toLowerCase().endsWith("readme.md"),
+        (f) => f.type === "file" && (sameOrigin
+          ? f.path.toLowerCase() === "readme.md"
+          : f.path.toLowerCase().endsWith("readme.md")),
       );
       if (!readmeFile) {
         readmeContent.value = "";
         readmeMetadata.value = {};
+        if (datasetDetail.value && filesError.value) readmeError.value = "暂时无法读取 README.md。";
         return;
       }
-      const downloadUrl = `/${props.repoType}s/${props.namespace}/${props.name}/resolve/${currentBranch.value}/${readmeFile.path}`;
-      const response = await fetch(downloadUrl);
-      if (response.ok) {
-        const rawContent = await response.text();
-
-        // Parse YAML frontmatter
-        const { metadata, content } = parseYAMLFrontmatter(rawContent);
-        readmeMetadata.value = normalizeMetadata(metadata);
-        readmeContent.value = content ? content : " "; // Content without frontmatter for display, single space if remainder empty
+      let rawContent;
+      if (sameOrigin) {
+        const { data } = await repoAPI.readDatasetReadme(
+          props.namespace, props.name, currentBranch.value, readmeFile.path,
+        );
+        rawContent = data;
+      } else {
+        const downloadUrl = datasetDetail.value
+          ? `${repositoryBase()}/resolve/${encodeURIComponent(currentBranch.value)}/${encodePath(readmeFile.path)}`
+          : `/${props.repoType}s/${props.namespace}/${props.name}/resolve/${currentBranch.value}/${readmeFile.path}`;
+        const response = await fetch(downloadUrl);
+        if (!response.ok) {
+          if (datasetDetail.value) throw new Error("README download failed");
+          return;
+        }
+        rawContent = await response.text();
       }
+      if (request !== readmeRequest) return;
+      const { metadata, content } = parseYAMLFrontmatter(rawContent);
+      readmeMetadata.value = normalizeMetadata(metadata);
+      readmeContent.value = content || " ";
     } catch (err) {
-      console.error("Failed to load README:", err);
+      if (request !== readmeRequest) return;
+      if (datasetDetail.value) {
+        readmeError.value = err.response?.status === 413
+          ? "README.md 超过预览大小上限。"
+          : "暂时无法读取 README.md。";
+      } else {
+        console.error("Failed to load README:", err);
+      }
       readmeContent.value = "";
       readmeMetadata.value = {};
     } finally {
-      readmeLoading.value = false;
+      if (request === readmeRequest) readmeLoading.value = false;
     }
   }
   async function loadCommits() {
+    const request = ++commitsRequest;
     commitsLoading.value = true;
+    commitsError.value = "";
     try {
       const { data } = await repoAPI.listCommits(
         props.repoType,
         props.namespace,
         props.name,
-        currentBranch.value,
+        datasetDetail.value ? encodeURIComponent(currentBranch.value) : currentBranch.value,
         {
           limit: 20,
         },
       );
+      if (request !== commitsRequest) return;
       commits.value = data.commits || [];
       commitsHasMore.value = data.hasMore || false;
       commitsNextCursor.value = data.nextCursor || null;
     } catch (err) {
+      if (request !== commitsRequest) return;
       console.error("Failed to load commits:", err);
       commits.value = [];
+      commitsHasMore.value = false;
+      commitsError.value = "无法读取这个版本的提交。";
     } finally {
-      commitsLoading.value = false;
+      if (request === commitsRequest) commitsLoading.value = false;
     }
   }
   async function loadMoreCommits() {
     if (!commitsHasMore.value || commitsLoading.value) return;
+    const request = ++commitsRequest;
     commitsLoading.value = true;
+    commitsError.value = "";
     try {
       const { data } = await repoAPI.listCommits(
         props.repoType,
         props.namespace,
         props.name,
-        currentBranch.value,
+        datasetDetail.value ? encodeURIComponent(currentBranch.value) : currentBranch.value,
         {
           limit: 20,
           after: commitsNextCursor.value,
         },
       );
+      if (request !== commitsRequest) return;
       commits.value.push(...(data.commits || []));
       commitsHasMore.value = data.hasMore || false;
       commitsNextCursor.value = data.nextCursor || null;
     } catch (err) {
+      if (request !== commitsRequest) return;
       console.error("Failed to load more commits:", err);
+      commitsError.value = "无法加载更多提交。";
     } finally {
-      commitsLoading.value = false;
+      if (request === commitsRequest) commitsLoading.value = false;
     }
+  }
+  function repositoryEntryUrl(file, action) {
+    const path = resolveRepoTreeEntryPath(props.currentPath, file.path);
+    return `${repositoryBase()}/${action}/${encodeURIComponent(currentBranch.value)}/${encodePath(path)}`;
   }
   function handleFileClick(file) {
-    if (file.type === "directory") {
-      // Navigate to folder using tree route
-      const newPath = props.currentPath
-        ? `${props.currentPath}/${file.path}`
-        : file.path;
-      router.push(
-        `/${props.repoType}s/${props.namespace}/${props.name}/tree/${currentBranch.value}/${newPath}`,
-      );
-    } else {
-      // Navigate to file viewer using blob route
-      const fullPath = props.currentPath
-        ? `${props.currentPath}/${file.path}`
-        : file.path;
-      router.push(
-        `/${props.repoType}s/${props.namespace}/${props.name}/blob/${currentBranch.value}/${fullPath}`,
-      );
-    }
+    router.push(repositoryEntryUrl(file, file.type === "directory" ? "tree" : "blob"));
   }
+  const downloadFileUrl = (file) => repositoryEntryUrl(file, "resolve");
   function downloadRepo() {
     ElMessage.info("Download functionality coming soon");
   }
@@ -523,6 +649,8 @@ export default view(function Page_RepoViewer({
       console.log("Commit result:", result);
       ElMessage.success("README.md created successfully");
 
+      if (datasetDetail.value) return loadDatasetView(true);
+
       // Reload file tree and README
       await loadFileTree();
       await loadReadme();
@@ -549,6 +677,13 @@ export default view(function Page_RepoViewer({
       ElMessage.success("Git clone URL copied to clipboard");
     } else {
       ElMessage.error("Failed to copy");
+    }
+  }
+  async function copyDatasetCommands() {
+    if (await copyToClipboard(datasetCommands.value)) {
+      ElMessage.success("命令已复制");
+    } else {
+      ElMessage.error("复制失败，请选中命令手动复制");
     }
   }
   async function copyRepoId() {
@@ -602,6 +737,10 @@ export default view(function Page_RepoViewer({
       const folderName = pathSegments.value[pathSegments.value.length - 1];
       ElMessage.success(`Folder "${folderName}" deleted successfully`);
 
+      if (datasetDetail.value) {
+        return openDatasetFolder(pathSegments.value.slice(0, -1).join("/"));
+      }
+
       // Navigate back to parent folder or repo root
       if (pathSegments.value.length > 1) {
         const parentPath = pathSegments.value.slice(0, -1).join("/");
@@ -623,11 +762,57 @@ export default view(function Page_RepoViewer({
     }
   }
 
+  let datasetViewRequest = 0;
+  let loadedReadmeBranch = null;
+  let loadedHistoryBranch = null;
+
+  async function loadDatasetView(force = false) {
+    const request = ++datasetViewRequest;
+    const branch = props.branch;
+    const tab = props.tab;
+    if (currentBranch.value !== branch) {
+      ++treeRequest;
+      ++readmeRequest;
+      ++commitsRequest;
+      loadedHistoryBranch = null;
+      commitsLoading.value = false;
+      currentBranch.value = branch;
+      previewFacts.value = props.datasetState.facts ?? null;
+      readmeContent.value = "";
+      readmeMetadata.value = {};
+      readmeLoading.value = true;
+    }
+    if (tab === "card" || tab === "metadata") {
+      if (!force && loadedReadmeBranch === branch && !readmeLoading.value && readmeContent.value) return;
+      readmeLoading.value = true;
+      await loadFileTree();
+      if (request !== datasetViewRequest) return;
+      await loadReadme();
+      if (request === datasetViewRequest) loadedReadmeBranch = branch;
+    } else if (tab === "files" || tab === "commits") {
+      if (tab === "files") props.datasetState.filePath = props.currentPath;
+      const tree = tab === "files" ? loadFileTree({ force }) : null;
+      if (!isExternalRepo.value && (force || loadedHistoryBranch !== branch)) {
+        loadedHistoryBranch = branch;
+        commits.value = [];
+        commitsHasMore.value = false;
+        await loadCommits();
+      }
+      await tree;
+    }
+  }
+
   // Watchers
+  __life.observe(
+    () => JSON.stringify([props.branch, props.currentPath, props.tab]),
+    () => {
+      if (datasetDetail.value && repoInfo.value) loadDatasetView();
+    },
+  );
   __life.observe(
     () => props.currentPath,
     () => {
-      if (activeTab.value === "files") {
+      if (!datasetDetail.value && activeTab.value === "files") {
         loadFileTree();
       }
     },
@@ -635,8 +820,9 @@ export default view(function Page_RepoViewer({
   __life.observe(
     () => props.branch,
     (newBranch) => {
+      if (datasetDetail.value) return;
       currentBranch.value = newBranch;
-      if (activeTab.value === "files") {
+      if (!datasetDetail.value && activeTab.value === "files") {
         loadFileTree();
       }
     },
@@ -644,7 +830,8 @@ export default view(function Page_RepoViewer({
   __life.observe(
     () => props.tab,
     async (newTab) => {
-      if (newTab === "files" && fileTree.value.length === 0) {
+      if (datasetDetail.value) return;
+      if (newTab === "files" && (props.repoType === "model" || fileTree.value.length === 0)) {
         await loadFileTree();
       } else if (
         (newTab === "card" || newTab === "metadata") &&
@@ -662,7 +849,7 @@ export default view(function Page_RepoViewer({
   __life.observe(
     fileTree,
     () => {
-      if (activeTab.value === "card" && !readmeContent.value) {
+      if (!datasetDetail.value && activeTab.value === "card" && !readmeContent.value) {
         loadReadme();
       }
     },
@@ -674,6 +861,7 @@ export default view(function Page_RepoViewer({
   // Lifecycle
   __life.onMount(async () => {
     await loadRepoInfo();
+    if (datasetDetail.value) return loadDatasetView();
     if (activeTab.value === "files") {
       await loadFileTree();
     } else if (activeTab.value === "card" || activeTab.value === "metadata") {
@@ -730,6 +918,9 @@ export default view(function Page_RepoViewer({
       get readmeLoading() {
         return readmeLoading;
       },
+      get readmeError() {
+        return readmeError;
+      },
       get readmeMetadata() {
         return readmeMetadata;
       },
@@ -754,6 +945,39 @@ export default view(function Page_RepoViewer({
       get baseUrl() {
         return baseUrl;
       },
+      get datasetState() {
+        return props.datasetState;
+      },
+      get previewFacts() {
+        return previewFacts;
+      },
+      get previewReporter() {
+        return previewReporter;
+      },
+      get nextFilePage() {
+        return nextFilePage;
+      },
+      get loadMoreRepositoryFiles() {
+        return loadMoreRepositoryFiles;
+      },
+      get filesError() {
+        return filesError;
+      },
+      get commitsError() {
+        return commitsError;
+      },
+      get openDatasetFolder() {
+        return openDatasetFolder;
+      },
+      get loadDatasetView() {
+        return loadDatasetView;
+      },
+      get datasetDetail() {
+        return datasetDetail;
+      },
+      get changeDatasetRevision() {
+        return changeDatasetRevision;
+      },
       get activeTab() {
         return activeTab;
       },
@@ -774,6 +998,15 @@ export default view(function Page_RepoViewer({
       },
       get gitCloneUrl() {
         return gitCloneUrl;
+      },
+      get datasetCommands() {
+        return datasetCommands;
+      },
+      get copyDatasetCommands() {
+        return copyDatasetCommands;
+      },
+      get openDatasetRow() {
+        return openDatasetRow;
       },
       get pathSegments() {
         return pathSegments;
@@ -837,6 +1070,12 @@ export default view(function Page_RepoViewer({
       },
       get viewCommit() {
         return viewCommit;
+      },
+      get commitUrl() {
+        return commitUrl;
+      },
+      get downloadFileUrl() {
+        return downloadFileUrl;
       },
       get handleBranchChange() {
         return handleBranchChange;
@@ -956,7 +1195,28 @@ export default view(function Page_RepoViewer({
   );
   return () => (
     <>
-      <div data-rafe6623f={""} className={classes("container-main repo-page")}>
+      <div data-rafe6623f={""} className={classes(["container-main repo-page", _ctx.datasetDetail && "dataset-detail"])}>
+        {_ctx.datasetDetail ? (
+          <DatasetRepositoryBar
+            namespace={_ctx.namespace}
+            namespaceLink={_ctx.namespaceLink}
+            name={_ctx.name}
+            tab={_ctx.activeTab}
+            onTab={_ctx.navigateToTab}
+            onCopy={_ctx.copyRepoId}
+            viewerAvailable={!_ctx.isExternalRepo}
+            filesBadge={
+              <RepositoryXetBadge
+                repo={_ctx.repoInfo}
+                type="dataset"
+                namespace={_ctx.namespace}
+                name={_ctx.name}
+                revision={_ctx.currentBranch}
+              />
+            }
+            onSettings={_ctx.isOwner && !_ctx.isExternalRepo ? _ctx.navigateToSettings : undefined}
+          />
+        ) : (
         <div className="repo-location">
           <PaperBreadcrumb
             label="仓库位置"
@@ -974,6 +1234,7 @@ export default view(function Page_RepoViewer({
             <span className="i-carbon-copy" aria-hidden="true" />
           </button>
         </div>
+        )}
         {_ctx.loading ? (
           <div data-rafe6623f={""} className={classes("text-center py-20")}>
             <ElIcon
@@ -1013,6 +1274,7 @@ export default view(function Page_RepoViewer({
           </div>
         ) : (
           <div className="repo-workspace">
+            {!_ctx.datasetDetail && <>
             <div className="repo-identity">
               <div>
                 <div className="repo-name-line">
@@ -1138,6 +1400,15 @@ export default view(function Page_RepoViewer({
                     }}
                   >
                     {" 文件 "}
+                    {_ctx.repoType === "model" && (
+                      <RepositoryXetBadge
+                        repo={_ctx.repoInfo}
+                        type="model"
+                        namespace={_ctx.namespace}
+                        name={_ctx.name}
+                        revision={_ctx.currentBranch}
+                      />
+                    )}
                   </button>
                   <button
                     data-rafe6623f={""}
@@ -1201,14 +1472,19 @@ export default view(function Page_RepoViewer({
                 </div>
               </div>
             </div>
+            </>}
             <div
-              className={
-                _ctx.activeTab === "viewer"
-                  ? "repo-body repo-body-wide"
-                  : "repo-body"
-              }
+              className={classes([
+                "repo-body",
+                (_ctx.activeTab === "viewer" || (_ctx.datasetDetail && ["files", "commits"].includes(_ctx.activeTab))) && "repo-body-wide",
+              ])}
             >
-              <main className="repo-reading-surface">
+              <DatasetReadingSurface
+                key={_ctx.datasetDetail ? JSON.stringify([_ctx.currentBranch, _ctx.activeTab]) : "repo"}
+                overview={_ctx.datasetDetail && _ctx.activeTab === "card"}
+                memory={_ctx.datasetState && (_ctx.activeTab === "card" ? _ctx.datasetState.overview : _ctx.activeTab === "metadata" ? (_ctx.datasetState.metadata ??= {}) : null)}
+                loading={_ctx.readmeLoading}
+              >
                 {_ctx.activeTab === "card" &&
                   _ctx.repoType === "dataset" &&
                   !_ctx.isExternalRepo && (
@@ -1218,6 +1494,9 @@ export default view(function Page_RepoViewer({
                       name={_ctx.name}
                       branch={_ctx.currentBranch}
                       onOpen={() => _ctx.navigateToTab("viewer")}
+                      onOpenRow={_ctx.openDatasetRow}
+                      viewState={_ctx.datasetState?.overview}
+                      onPreview={_ctx.datasetState ? _ctx.previewReporter(_ctx.datasetState) : undefined}
                     />
                   )}
                 {_ctx.activeTab === "card" ? (
@@ -1252,6 +1531,13 @@ export default view(function Page_RepoViewer({
                           >
                             {" Loading README... "}
                           </p>
+                        </div>
+                      ) : _ctx.readmeError ? (
+                        <div className="dataset-readme-error" role="alert">
+                          <p>{_ctx.readmeError}</p>
+                          <ElButton text onClick={() => _ctx.loadDatasetView(true)}>
+                            重试
+                          </ElButton>
                         </div>
                       ) : _ctx.readmeContent ? (
                         <div data-rafe6623f={""}>
@@ -1293,7 +1579,19 @@ export default view(function Page_RepoViewer({
                     </div>
                   </div>
                 ) : null}
-                {_ctx.activeTab === "metadata" ? (
+                {_ctx.activeTab === "metadata" && _ctx.datasetDetail ? (
+                  <DatasetMetadata
+                    key={_ctx.currentBranch}
+                    namespace={_ctx.namespace}
+                    name={_ctx.name}
+                    revision={_ctx.currentBranch}
+                    metadata={{ ...(_ctx.currentBranch === "main" ? _ctx.repoInfo?.cardData : {}), ..._ctx.readmeMetadata }}
+                    facts={_ctx.previewFacts}
+                    readmeLoading={_ctx.readmeLoading}
+                    readmeError={_ctx.readmeError}
+                    external={_ctx.isExternalRepo}
+                  />
+                ) : _ctx.activeTab === "metadata" ? (
                   <div data-rafe6623f={""}>
                     {_ctx.hasDetailedMetadata ? (
                       <DetailedMetadataPanel
@@ -1328,16 +1626,54 @@ export default view(function Page_RepoViewer({
                   </div>
                 ) : null}
                 {_ctx.activeTab === "viewer" && _ctx.repoType === "dataset" ? (
-                  <div data-rafe6623f={""}>
+                  <div className="dataset-full-viewer" data-rafe6623f={""}>
                     <DatasetViewerTab
                       data-rafe6623f={""}
                       namespace={_ctx.namespace}
                       name={_ctx.name}
                       branch={_ctx.currentBranch}
+                      viewState={_ctx.datasetState?.viewer}
+                      onRevisionChange={_ctx.changeDatasetRevision}
                     ></DatasetViewerTab>
                   </div>
                 ) : null}
-                {_ctx.activeTab === "files" ? (
+                {_ctx.datasetDetail && ["files", "commits"].includes(_ctx.activeTab) && (
+                  <DatasetVersions
+                    key={JSON.stringify([_ctx.currentBranch, _ctx.props.currentPath, _ctx.activeTab])}
+                    namespace={_ctx.namespace}
+                    name={_ctx.name}
+                    branch={_ctx.currentBranch}
+                    path={_ctx.props.currentPath}
+                    history={_ctx.activeTab === "commits"}
+                    external={_ctx.isExternalRepo}
+                    isOwner={_ctx.isOwner}
+                    state={_ctx.datasetState}
+                    files={_ctx.fileTree}
+                    filesLoading={_ctx.filesLoading}
+                    filesError={_ctx.filesError}
+                    hasMoreFiles={Boolean(_ctx.nextFilePage)}
+                    onMoreFiles={_ctx.loadMoreRepositoryFiles}
+                    commits={_ctx.commits}
+                    commitsLoading={_ctx.commitsLoading}
+                    commitsError={_ctx.commitsError}
+                    hasMore={_ctx.commitsHasMore}
+                    onBranch={_ctx.changeDatasetRevision}
+                    onRefresh={() => _ctx.loadDatasetView(true)}
+                    onHistory={() => _ctx.navigateToTab("commits")}
+                    onReturn={() => _ctx.navigateToTab("files")}
+                    onFolder={_ctx.openDatasetFolder}
+                    onFile={_ctx.handleFileClick}
+                    downloadHref={_ctx.downloadFileUrl}
+                    commitHref={_ctx.isExternalRepo ? undefined : _ctx.commitUrl}
+                    onCommit={_ctx.viewCommit}
+                    onMore={_ctx.loadMoreCommits}
+                    onUpload={_ctx.navigateToUpload}
+                    onDelete={_ctx.confirmDeleteFolder}
+                    deleting={_ctx.deletingFolder}
+                    formatSize={_ctx.formatSize}
+                  />
+                )}
+                {!_ctx.datasetDetail && _ctx.activeTab === "files" ? (
                   <div data-rafe6623f={""} className={classes("card")}>
                     <div
                       data-rafe6623f={""}
@@ -1349,33 +1685,39 @@ export default view(function Page_RepoViewer({
                         data-rafe6623f={""}
                         className={classes("flex items-center gap-2")}
                       >
-                        <ElSelect
-                          data-rafe6623f={""}
-                          modelValue={_ctx.currentBranch ?? undefined}
-                          onUpdateModelValue={($event) => {
-                            _ctx.currentBranch = $event;
-                          }}
-                          size={"small"}
-                          className={classes("w-full sm:w-37")}
-                          onChange={_ctx.handleBranchChange}
-                        >
-                          <ElOption
+                        {_ctx.repoType === "model" ? (
+                          <RevisionPicker
+                            repoType="model"
+                            namespace={_ctx.namespace}
+                            name={_ctx.name}
+                            revision={_ctx.currentBranch}
+                            onChange={_ctx.handleBranchChange}
+                          />
+                        ) : (
+                          <ElSelect
                             data-rafe6623f={""}
-                            label={"main"}
-                            value={"main"}
-                          ></ElOption>
-                        </ElSelect>
+                            modelValue={_ctx.currentBranch ?? undefined}
+                            onUpdateModelValue={($event) => {
+                              _ctx.currentBranch = $event;
+                            }}
+                            size={"small"}
+                            className={classes("w-full sm:w-37")}
+                            onChange={_ctx.handleBranchChange}
+                          >
+                            <ElOption
+                              data-rafe6623f={""}
+                              label={"main"}
+                              value={"main"}
+                            ></ElOption>
+                          </ElSelect>
+                        )}
                         <span
                           data-rafe6623f={""}
                           className={classes(
                             "text-sm text-muted dark:text-muted whitespace-nowrap",
                           )}
                         >
-                          {display(_ctx.fileTree.length)}
-
-                          {display(
-                            _ctx.fileTree.length === 1 ? "文件" : "文件",
-                          )}
+                          {_ctx.nextFilePage ? "已加载 " : ""}{_ctx.fileTree.length} 项
                         </span>
                       </div>
                       <div
@@ -1474,7 +1816,32 @@ export default view(function Page_RepoViewer({
                         "divide-y divide-line dark:divide-line",
                       )}
                     >
-                      {_ctx.filesLoading ? (
+                      {_ctx.repoType === "model" ? (
+                        <>
+                          {_ctx.filesError && <p role="alert" className="py-3">{_ctx.filesError}</p>}
+                          {_ctx.filesLoading && _ctx.fileTree.length === 0 ? (
+                            <p role="status" className="py-3">正在读取文件…</p>
+                          ) : (_ctx.fileTree.length > 0 || !_ctx.filesError) && (
+                            <RepositoryFileTable
+                              files={_ctx.filteredFiles}
+                              search={_ctx.fileSearchQuery}
+                              onFile={_ctx.handleFileClick}
+                              downloadHref={_ctx.downloadFileUrl}
+                              commitHref={_ctx.isExternalRepo ? undefined : _ctx.commitUrl}
+                              formatSize={_ctx.formatSize}
+                            />
+                          )}
+                          {_ctx.nextFilePage && (
+                            <ElButton
+                              className="my-2"
+                              disabled={_ctx.filesLoading}
+                              onClick={_ctx.loadMoreRepositoryFiles}
+                            >
+                              {_ctx.filesLoading ? "正在读取文件…" : "加载更多文件"}
+                            </ElButton>
+                          )}
+                        </>
+                      ) : _ctx.filesLoading ? (
                         <div
                           data-rafe6623f={""}
                           className={classes("py-12 text-center")}
@@ -1559,6 +1926,7 @@ export default view(function Page_RepoViewer({
                                     )}
                                   >
                                     {display(_ctx.formatSize(file.size))}
+                                    <FileXetBadge file={file} />
                                   </div>
                                   <div
                                     data-rafe6623f={""}
@@ -1598,7 +1966,7 @@ export default view(function Page_RepoViewer({
                     </div>
                   </div>
                 ) : null}
-                {_ctx.activeTab === "commits" ? (
+                {!_ctx.datasetDetail && _ctx.activeTab === "commits" ? (
                   <div data-rafe6623f={""}>
                     {_ctx.isExternalRepo ? (
                       <div
@@ -1817,8 +2185,21 @@ export default view(function Page_RepoViewer({
                     )}
                   </div>
                 ) : null}
-              </main>
-              {_ctx.activeTab !== "viewer" ? (
+              </DatasetReadingSurface>
+              {_ctx.datasetDetail && ["card", "metadata"].includes(_ctx.activeTab) ? (
+                <DatasetOverviewSidebar
+                  info={_ctx.repoInfo}
+                  metadata={{ ...(_ctx.currentBranch === "main" ? _ctx.repoInfo?.cardData : {}), ..._ctx.readmeMetadata }}
+                  facts={_ctx.previewFacts}
+                  tab={_ctx.activeTab}
+                  likes={_ctx.likesCount}
+                  liked={_ctx.isLiked}
+                  onLike={_ctx.toggleLike}
+                  onTab={_ctx.navigateToTab}
+                  onClone={() => { _ctx.showCloneDialog = true; }}
+                  onSource={_ctx.isExternalRepo && _ctx.repoInfo?._source_url ? _ctx.openExternalRepo : undefined}
+                />
+              ) : !_ctx.datasetDetail && _ctx.activeTab !== "viewer" ? (
                 <aside
                   data-rafe6623f={""}
                   className={classes(
@@ -2012,7 +2393,7 @@ export default view(function Page_RepoViewer({
                     "text-xs overflow-x-auto bg-surface dark:bg-page p-2 rounded mb-2 text-ink dark:text-ink",
                   )}
                 >
-                  {" Git 克隆 "}
+                  {"git clone "}
                   {display(_ctx.gitCloneUrl)}
                 </pre>
                 <p
@@ -2118,45 +2499,58 @@ export default view(function Page_RepoViewer({
                   "bg-page dark:bg-page p-4 rounded text-sm border border-line dark:border-line",
                 )}
               >
-                <p
-                  data-rafe6623f={""}
-                  className={classes("mb-2 text-muted dark:text-muted")}
-                >
-                  {" Set the endpoint: "}
-                </p>
-                <pre
-                  data-rafe6623f={""}
-                  className={classes(
-                    "text-xs overflow-x-auto bg-surface dark:bg-page p-2 rounded mb-3 text-ink dark:text-ink",
-                  )}
-                >
-                  {" export HF_ENDPOINT="}
-                  {display(_ctx.baseUrl)}
-                </pre>
-                <p
-                  data-rafe6623f={""}
-                  className={classes("text-muted dark:text-muted mb-1")}
-                >
-                  {" Download using "}
-                  <code
-                    data-rafe6623f={""}
-                    className={classes(
-                      "bg-surface dark:bg-page px-1 py-0.5 rounded",
-                    )}
-                  >
-                    {"huggingface-cli"}
-                  </code>
-                  {": "}
-                </p>
-                <pre
-                  data-rafe6623f={""}
-                  className={classes(
-                    "text-xs overflow-x-auto bg-surface dark:bg-page p-2 rounded text-ink dark:text-ink",
-                  )}
-                >
-                  {" huggingface-cli download "}
-                  {display(_ctx.repoInfo?.id)}
-                </pre>
+                {_ctx.repoType === "dataset" ? (
+                  <>
+                    <pre className="text-xs overflow-x-auto bg-surface dark:bg-page p-2 rounded mb-2 text-ink dark:text-ink">
+                      <code>{display(_ctx.datasetCommands)}</code>
+                    </pre>
+                    <ElButton size="small" onClick={_ctx.copyDatasetCommands}>
+                      复制命令
+                    </ElButton>
+                  </>
+                ) : (
+                  <>
+                    <p
+                      data-rafe6623f={""}
+                      className={classes("mb-2 text-muted dark:text-muted")}
+                    >
+                      {" Set the endpoint: "}
+                    </p>
+                    <pre
+                      data-rafe6623f={""}
+                      className={classes(
+                        "text-xs overflow-x-auto bg-surface dark:bg-page p-2 rounded mb-3 text-ink dark:text-ink",
+                      )}
+                    >
+                      {" export HF_ENDPOINT="}
+                      {display(_ctx.baseUrl)}
+                    </pre>
+                    <p
+                      data-rafe6623f={""}
+                      className={classes("text-muted dark:text-muted mb-1")}
+                    >
+                      {" Download using "}
+                      <code
+                        data-rafe6623f={""}
+                        className={classes(
+                          "bg-surface dark:bg-page px-1 py-0.5 rounded",
+                        )}
+                      >
+                        {"huggingface-cli"}
+                      </code>
+                      {": "}
+                    </p>
+                    <pre
+                      data-rafe6623f={""}
+                      className={classes(
+                        "text-xs overflow-x-auto bg-surface dark:bg-page p-2 rounded text-ink dark:text-ink",
+                      )}
+                    >
+                      {" huggingface-cli download "}
+                      {display(_ctx.repoInfo?.id)}
+                    </pre>
+                  </>
+                )}
               </div>
             </div>
           </div>
