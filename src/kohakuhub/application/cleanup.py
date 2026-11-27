@@ -5,9 +5,17 @@ import json
 import uuid
 
 from kohakuhub.config import cfg
-from kohakuhub.db import CleanupTask, File, LFSObjectHistory, Repository
+from kohakuhub.db import CleanupTask, DatasetCopyLfs, File, LFSObjectHistory, Repository
 from kohakuhub.utils.lakefs import get_lakefs_client
 from kohakuhub.utils.s3 import delete_objects_with_prefix
+
+
+async def wait_storage_deleted(client, storage_repo):
+    for _ in range(30):
+        if not await client.repository_exists(storage_repo):
+            return True
+        await asyncio.sleep(0.1)
+    return False
 
 
 def prepare_cleanup(repo, storage_repo, actor=None):
@@ -26,6 +34,7 @@ def prepare_cleanup(repo, storage_repo, actor=None):
         bucket=cfg.s3.bucket,
         lfs_oids=json.dumps(sorted(oids)),
         requested_by_id=actor.id if actor else None,
+        xet_scope=repo.xet_scope,
     )
 
 
@@ -40,15 +49,15 @@ async def _run_cleanup(task):
             task.state = "blocked"
             task.error = "Repository still exists"
             return
-        for attempt in range(30):
-            if not await get_lakefs_client().repository_exists(task.storage_repo):
-                break
-            await asyncio.sleep(0.1)
-        else:
+        if not await wait_storage_deleted(get_lakefs_client(), task.storage_repo):
             task.state = "pending"
             task.error = "Storage repository deletion is still pending"
             return
         await delete_objects_with_prefix(task.bucket, task.storage_repo + "/")
+        if task.xet_scope:
+            from kohakuhub.infrastructure.xet import drop_copy_references
+
+            await drop_copy_references(task.xet_scope)
         for oid in json.loads(task.lfs_oids):
             if len(oid) != 64 or any(c not in "0123456789abcdef" for c in oid):
                 raise ValueError("Invalid cleanup digest")
@@ -57,6 +66,7 @@ async def _run_cleanup(task):
                 or LFSObjectHistory.select()
                 .where(LFSObjectHistory.sha256 == oid)
                 .exists()
+                or DatasetCopyLfs.select().where(DatasetCopyLfs.sha256 == oid).exists()
             ):
                 continue
             await delete_objects_with_prefix(

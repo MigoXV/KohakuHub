@@ -12,6 +12,7 @@ import {
   labelFor,
 } from "./DiscoveryFilters";
 import "./DiscoveryPage.css";
+import "./ResourceDirectory.css";
 
 const sorts = [
   ["updated", "最近更新"],
@@ -102,41 +103,45 @@ function ResourceCard({ repo, kind }) {
           {repo.private && <span className="discovery-card-private">私有</span>}
         </div>
         <div className="discovery-card-meta">
-          {summary && (
-            <span className="discovery-card-topic" title={summary}>
-              {summary}
-            </span>
-          )}
-          {repo.size !== null && repo.size !== undefined && (
+          <div className="discovery-card-description">
+            {summary && (
+              <span className="discovery-card-topic" title={summary}>
+                {summary}
+              </span>
+            )}
+            {repo.size != null && (
+              <span
+                className="discovery-card-size"
+                title={
+                  repo.size.toLocaleString("zh-CN") + " " + sizeLabel + config
+                }
+              >
+                {formatCount(repo.size)} {sizeLabel}
+                {repo.dataset_config ? "（配置）" : ""}
+              </span>
+            )}
+          </div>
+          <div className="discovery-card-stats">
+            {date && !Number.isNaN(date.getTime()) && (
+              <time dateTime={date.toISOString()} title="最近更新">
+                {dateFormat.format(date)}
+              </time>
+            )}
             <span
-              className="discovery-card-size"
-              title={
-                repo.size.toLocaleString("zh-CN") + " " + sizeLabel + config
-              }
+              className="discovery-stat discovery-stat-downloads"
+              title={"下载 " + repo.downloads.toLocaleString("zh-CN")}
             >
-              {formatCount(repo.size)} {sizeLabel}
-              {repo.dataset_config ? "（配置）" : ""}
+              <DesignIcon name="resultDownload" />
+              {formatCount(repo.downloads)}
             </span>
-          )}
-          {date && !Number.isNaN(date.getTime()) && (
-            <time dateTime={date.toISOString()} title="最近更新">
-              {dateFormat.format(date)}
-            </time>
-          )}
-          <span
-            className="discovery-stat"
-            title={"下载 " + repo.downloads.toLocaleString("zh-CN")}
-          >
-            <DesignIcon name="resultDownload" />
-            {formatCount(repo.downloads)}
-          </span>
-          <span
-            className="discovery-stat"
-            title={"喜欢 " + repo.likes.toLocaleString("zh-CN")}
-          >
-            <DesignIcon name="resultLike" />
-            {formatCount(repo.likes)}
-          </span>
+            <span
+              className="discovery-stat discovery-stat-likes"
+              title={"喜欢 " + repo.likes.toLocaleString("zh-CN")}
+            >
+              <DesignIcon name="resultLike" />
+              {formatCount(repo.likes)}
+            </span>
+          </div>
         </div>
       </Link>
     </li>
@@ -264,7 +269,7 @@ export default observer(function DiscoveryPage({ kind }) {
   }
 
   return (
-    <div className="container-main hub-discovery">
+    <div className="container-main resource-directory hub-discovery">
       <aside className="hub-discovery-sidebar" aria-label={title + "筛选"}>
         <h2>筛选</h2>
         <DiscoveryFilters {...filters} />
@@ -273,7 +278,7 @@ export default observer(function DiscoveryPage({ kind }) {
         className="hub-discovery-results"
         aria-labelledby="hub-discovery-title"
       >
-        <div className="hub-discovery-toolbar">
+        <div className="resource-directory-toolbar">
           <div className="hub-discovery-title">
             <h1 id="hub-discovery-title">{title}</h1>
             {result && !failed && (
@@ -303,7 +308,7 @@ export default observer(function DiscoveryPage({ kind }) {
               }}
             />
           </label>
-          <div className="hub-discovery-actions">
+          <div className="resource-directory-actions hub-discovery-actions">
             <button
               type="button"
               className="hub-discovery-filter-trigger"
@@ -325,21 +330,24 @@ export default observer(function DiscoveryPage({ kind }) {
                 </option>
               ))}
             </select>
-            <Link className="hub-discovery-create" to={"/new?type=" + type}>
+            <Link
+              className="resource-directory-create"
+              to={"/new?type=" + type}
+            >
               新建{title}
             </Link>
           </div>
         </div>
         <div className="hub-discovery-content" aria-busy={fetching}>
           {failed ? (
-            <div className="hub-discovery-state" role="alert">
+            <div className="resource-directory-state" role="alert">
               <p>加载{title}失败。</p>
               <button type="button" onClick={() => setAttempt((n) => n + 1)}>
                 重试
               </button>
             </div>
           ) : !result && fetching ? (
-            <div className="hub-discovery-state" role="status">
+            <div className="resource-directory-state" role="status">
               正在加载{title}…
             </div>
           ) : result?.items?.length ? (
@@ -349,7 +357,7 @@ export default observer(function DiscoveryPage({ kind }) {
               ))}
             </ul>
           ) : (
-            <div className="hub-discovery-state">
+            <div className="resource-directory-state">
               <p>
                 {count || params.has("search")
                   ? "没有符合条件的" + title

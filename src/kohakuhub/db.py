@@ -172,6 +172,7 @@ class Repository(BaseModel):
         null=True
     )  # NULL = no specific limit, inherit from namespace
     used_bytes = BigIntegerField(default=0)
+    xet_scope = CharField(null=True)
 
     # LFS settings (NULL = use server defaults from config)
     lfs_threshold_bytes = IntegerField(
@@ -201,6 +202,17 @@ class RepositoryXetBlob(BaseModel):
 
     class Meta:
         indexes = ((("repository", "sha256"), True), (("repository", "xet_hash"), False))
+
+
+class XetMigrationFailure(BaseModel):
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    sha256 = CharField()
+    attempts = IntegerField()
+    retry_at = DateTimeField(null=True)
+    reason = CharField()
+
+    class Meta:
+        indexes = ((("repository", "sha256"), True),)
 
 
 class Bucket(BaseModel):
@@ -618,9 +630,26 @@ class CleanupTask(BaseModel):
     lfs_oids = TextField(default="[]")
     requested_by_id = IntegerField(null=True)
     state = CharField(default="prepared")
+    xet_scope = CharField(null=True)
     attempts = IntegerField(default=0)
     error = TextField(null=True)
     created_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+
+
+class DatasetCopy(BaseModel):
+    """Reserved destination while the snapshot is staged outside public listings."""
+
+    storage_repo = CharField(primary_key=True)
+    storage_prefix = CharField()
+    xet_scope = CharField(null=True)
+
+
+class DatasetCopyLfs(BaseModel):
+    copy = ForeignKeyField(DatasetCopy, on_delete="CASCADE")
+    sha256 = CharField(index=True)
+
+    class Meta:
+        indexes = ((("copy", "sha256"), True),)
 
 
 class FileSnapshot(BaseModel):
@@ -661,6 +690,7 @@ def init_db():
             UserExternalToken,
             Repository,
             RepositoryXetBlob,
+            XetMigrationFailure,
             Bucket,
             BucketFile,
             File,
@@ -678,6 +708,8 @@ def init_db():
             SchemaMigration,
             WriteOperation,
             CleanupTask,
+            DatasetCopy,
+            DatasetCopyLfs,
             FileSnapshot,
             CommitIdentity,
             DiscoveryIndex,

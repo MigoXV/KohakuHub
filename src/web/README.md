@@ -20,10 +20,12 @@ pnpm run dev
 ```bash
 pnpm run lint
 pnpm run test
-pnpm run build
+pnpm run test:server
+pnpm run build:release
+pnpm run start
 ```
 
-`lint` 同时运行 ESLint 与 TypeScript 检查。产物固定输出到 `dist`，由 `kohakuhub.main:app` 提供。构建前会复制根目录文档到 `public/documentation` 并生成目录索引；本站品牌资源位于 `public/images`。
+`lint` 同时运行 ESLint 与 TypeScript 检查。React 和 Fastify 分别构建到 `dist` 和 `dist-server`。Fastify 默认监听 `8080`，把 API 请求转发至 `KOHAKU_WEB_API_UPSTREAM`。构建前会复制根目录文档到 `public/documentation` 并生成目录索引。本站品牌资源位于 `public/images`。
 
 ## 工程与主题维护
 
@@ -61,7 +63,7 @@ KOHAKU_WEB_TEST_URL=http://127.0.0.1:5173 pnpm run test:e2e
 
 `e2e/figma-routes.json` 记录设计画板与路由、状态的对应关系；映射数量不等于已逐一验证的页面数量。`e2e/design-fixtures.ts` 是截图专用的合成样例，模拟时间与内容，不参与生产代码。
 
-开发服务或 FastAPI 生产构建运行后，在当前目录执行以下命令。
+Vite 或 Fastify Web 服务运行后，在当前目录执行以下命令。
 
 ```bash
 node scripts/compare-ui.mjs

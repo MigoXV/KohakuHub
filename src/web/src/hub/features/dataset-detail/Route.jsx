@@ -4,7 +4,7 @@ import { HubLayout } from "@/layout";
 import RepoViewer from "@/components/repo/RepoViewer.jsx";
 import { NavigationProvider } from "@shared/router";
 
-function DatasetRepository() {
+export default function DatasetDetailRoute() {
   const { namespace, name } = useParams();
   const [query] = useSearchParams();
   const tree = useMatch("/datasets/:namespace/:name/tree/:branch/*");
@@ -28,25 +28,22 @@ function DatasetRepository() {
     if (session.size > 12) session.delete(session.keys().next().value);
   }
   return (
-    <RepoViewer
-      key={JSON.stringify([namespace, name])}
-      repoType="dataset"
-      namespace={namespace}
-      name={name}
-      branch={branch}
-      currentPath={tree?.params["*"] || ""}
-      tab={tab}
-      datasetState={session.get(branch)}
-      datasetSession={session}
-    />
-  );
-}
-
-export default function DatasetDetailRoute() {
-  return (
     <NavigationProvider repoType="dataset" catchall="path">
-      <HubLayout datasetDetail>
-        <DatasetRepository />
+      <HubLayout
+        datasetDetail
+        datasetReading={tab === "card" || tab === "metadata"}
+      >
+        <RepoViewer
+          key={JSON.stringify([namespace, name])}
+          repoType="dataset"
+          namespace={namespace}
+          name={name}
+          branch={branch}
+          currentPath={tree?.params["*"] || ""}
+          tab={tab}
+          datasetState={session.get(branch)}
+          datasetSession={session}
+        />
       </HubLayout>
     </NavigationProvider>
   );

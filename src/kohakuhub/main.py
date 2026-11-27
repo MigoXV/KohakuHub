@@ -1,4 +1,4 @@
-"""KohakuHub ASGI 应用组装、连接生命周期与前端托管。"""
+"""KohakuHub API 应用组装与连接生命周期。"""
 
 import asyncio
 import uuid
@@ -47,12 +47,14 @@ async def lifespan(app: FastAPI):
     await init_cache()
     from kohakuhub.application.commits import recover_operations
     from kohakuhub.application.cleanup import retry_cleanup
+    from kohakuhub.application.dataset_copy import recover_dataset_copies
     from kohakuhub.application.discovery import reindex_discovery
 
     async def reconcile():
         while True:
             try:
                 await recover_operations()
+                await recover_dataset_copies()
                 await retry_cleanup()
             except Exception as exc:
                 logger.error(f"Storage reconciliation failed: {type(exc).__name__}")
@@ -70,6 +72,12 @@ async def lifespan(app: FastAPI):
 
     discovery_task = asyncio.create_task(refresh_discovery(), name="discovery-index")
     maintenance_tasks = [repair_task, discovery_task]
+    if cfg.xet.enabled and cfg.xet.auto_migrate_lfs:
+        from kohakuhub.application.xet_migration import maintain_xet_migrations
+
+        maintenance_tasks.append(
+            asyncio.create_task(maintain_xet_migrations(), name="xet-lfs-migration")
+        )
     if not cfg.app.disable_dataset_viewer:
         from kohakuhub.api.datasetviewer.audio import (
             maintain_audio_cache,
@@ -211,9 +219,6 @@ def create_app() -> FastAPI:
     async def organization_conflict_handler(request, exc):
         return JSONResponse({"error": str(exc)}, status_code=409)
 
-    from kohakuhub.web.frontend import configure_frontend
-
-    configure_frontend(app)
     return app
 
 

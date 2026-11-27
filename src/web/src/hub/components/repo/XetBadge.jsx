@@ -5,9 +5,6 @@ import "./XetBadge.css";
 function XetBadge({ title }) {
   return (
     <span className="repo-xet-badge" title={title}>
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-        <path d="M3 3l10 10M13 3l-3.5 3.5M6.5 9.5L3 13" />
-      </svg>
       Xet
     </span>
   );

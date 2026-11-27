@@ -1,8 +1,9 @@
 {
   "version": "0.2.0",
   "configurations": [
-    {"name": "KohakuHub 服务", "type": "debugpy", "request": "launch", "module": "uvicorn", "args": ["kohakuhub.main:app", "--host", "127.0.0.1", "--port", "48888"], "envFile": "${workspaceFolder}/.env", "preLaunchTask": "web: build", "justMyCode": true},
-    {"name": "KohakuHub CLI", "type": "debugpy", "request": "launch", "module": "commands.app", "args": ["--help"], "envFile": "${workspaceFolder}/.env", "justMyCode": true},
+    {"name": "KohakuHub API", "type": "debugpy", "request": "launch", "module": "uvicorn", "args": ["kohakuhub.main:app", "--host", "127.0.0.1", "--port", "48888"], "envFile": "${workspaceFolder}/.env", "justMyCode": true},
+    {"name": "KohakuHub Web", "type": "node", "request": "launch", "program": "${workspaceFolder}/src/web/dist-server/main.js", "cwd": "${workspaceFolder}/src/web", "envFile": "${workspaceFolder}/.env", "preLaunchTask": "web: build"},
+    {"name": "KohakuHub CLI", "type": "debugpy", "request": "launch", "module": "kohakuhub.commands.app", "args": ["--help"], "envFile": "${workspaceFolder}/.env", "justMyCode": true},
     {"name": "KohakuHub 测试", "type": "debugpy", "request": "launch", "module": "pytest", "args": ["tests", "-v"], "envFile": "${workspaceFolder}/.env", "justMyCode": true}
   ]
 }

@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
@@ -46,6 +47,80 @@ def hf(env, *args):
     )
     assert result.returncode == 0, result.stdout + result.stderr
     return result.stdout
+
+
+@pytest.mark.skipif(
+    os.getenv("HF_VERIFY_XET_MIGRATION") != "1",
+    reason="验证实例需要启用自动 LFS 到 Xet 迁移",
+)
+@pytest.mark.parametrize(
+    ("kind", "filename"), [("model", "weights.bin"), ("dataset", "data.parquet")]
+)
+def test_legacy_objects_gain_xet_without_changing_commits(
+    instance, tmp_path, kind, filename
+):
+    endpoint, owner, _, env = instance
+    api = HfApi(endpoint=endpoint, token=owner["token"])
+    repo = f"{owner['username']}/legacy-xet-{uuid4().hex[:12]}"
+    repo_path = repo if kind == "model" else f"datasets/{repo}"
+    legacy = {**env, "HF_HUB_DISABLE_XET": "1"}
+    headers = {"Authorization": f"Bearer {owner['token']}"}
+    api.create_repo(repo, repo_type=kind, private=True)
+    try:
+        readme = tmp_path / "README.md"
+        readme.write_text("# Legacy uploads\n")
+        old_api = HfApi(
+            endpoint=endpoint,
+            token=owner["token"],
+            headers={"X-Kohaku-Xet-Migration": "1"},
+        )
+        old_api.upload_file(
+            repo_id=repo,
+            repo_type=kind,
+            path_or_fileobj=readme,
+            path_in_repo="README.md",
+        )
+        source = tmp_path / filename
+        versions = {}
+        for prefix in (b"old", b"new"):
+            content = (prefix + repo.encode()) * 8000
+            source.write_bytes(content)
+            hf(legacy, "upload", repo, str(source), filename, "--type", kind)
+            versions[api.repo_info(repo, repo_type=kind).sha] = content
+        current = next(reversed(versions))
+        deadline = time.monotonic() + 60
+        with httpx.Client(
+            headers=headers, follow_redirects=True, trust_env=False
+        ) as client:
+            for revision, content in versions.items():
+                url = f"{endpoint}/{repo_path}/resolve/{revision}/{filename}"
+                while True:
+                    metadata = client.head(url).raise_for_status()
+                    if metadata.headers.get("X-Xet-Hash"):
+                        break
+                    assert (
+                        time.monotonic() < deadline
+                    ), f"LFS object at {revision} never gained an Xet mapping"
+                    time.sleep(0.5)
+                assert (
+                    metadata.headers["X-Linked-Etag"]
+                    == hashlib.sha256(content).hexdigest()
+                )
+                assert client.get(url).raise_for_status().content == content
+                partial = client.get(url, headers={"Range": "bytes=2-8"})
+                assert partial.status_code == 206 and partial.content == content[2:9]
+            regular = client.head(
+                f"{endpoint}/{repo_path}/resolve/main/README.md"
+            ).raise_for_status()
+            assert "X-Xet-Hash" not in regular.headers
+            entries = {
+                item.path: item for item in api.list_repo_tree(repo, repo_type=kind)
+            }
+            assert entries["README.md"].lfs is None
+            assert entries[filename].lfs is not None
+            assert api.repo_info(repo, repo_type=kind).sha == current
+    finally:
+        api.delete_repo(repo, repo_type=kind)
 
 
 def test_bucket_cli_and_permissions(instance, tmp_path):

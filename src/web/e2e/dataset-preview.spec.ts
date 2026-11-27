@@ -8,7 +8,7 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
   void authenticate;
   void errors;
   const api = "/api/dataset-viewer/alice/demo";
-  const rowCount = 151;
+  let rowCount = 151;
   const file = { path: "data/full.parquet", format: "parquet", size: 400 };
   await page.route(`**${api}/files?*`, (route) =>
     route.fulfill({
@@ -173,8 +173,56 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
         ];
       });
   await expect(play).toBeVisible();
+  const rows = page.locator(".dataset-table-scroll tbody tr");
+  const audioBackground = (index: number) =>
+    rows
+      .nth(index)
+      .locator(".dataset-audio-inline")
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+  const expectColumnRules = async () => {
+    const [headers, cells] = await rows
+      .first()
+      .evaluate((row: HTMLTableRowElement) => {
+        const table = row.closest("table")!;
+        return [table.tHead!.rows[0], row].map(({ cells }) =>
+          Array.from(cells, (cell) => {
+            const { boxShadow, borderBottomColor } = getComputedStyle(cell);
+            return {
+              boxShadow,
+              borderBottomColor,
+              right: cell.getBoundingClientRect().right,
+            };
+          }),
+        );
+      });
+    for (const [index, { boxShadow, borderBottomColor, right }] of cells
+      .slice(0, -1)
+      .entries()) {
+      expect(boxShadow).toContain(borderBottomColor);
+      expect(boxShadow).toContain("inset");
+      expect(headers[index].boxShadow).toBe(boxShadow);
+      expect(headers[index].right).toBeCloseTo(right, 1);
+    }
+    expect(cells.at(-1)?.boxShadow).toBe("none");
+    expect(headers.at(-1)?.boxShadow).toBe("none");
+  };
+  for (const theme of ["苍渊深色", "白垣浅色"]) {
+    const odd = await audioBackground(0);
+    const even = await audioBackground(1);
+    expect(odd).not.toBe(even);
+    expect(await audioBackground(2)).toBe(odd);
+    await rows.nth(1).hover();
+    const hovered = await audioBackground(1);
+    expect(hovered).not.toBe(even);
+    await rows.first().hover();
+    expect(await audioBackground(0)).toBe(hovered);
+    await expectColumnRules();
+    await page.getByRole("button", { name: `切换${theme}主题` }).click();
+  }
   const baseline = await geometry();
-  expect(baseline.slice(3, 5)).toEqual([224, 40]);
+  expect(baseline.slice(3, 5)).toEqual([248, 44]);
+  await expect(play).toHaveCSS("width", "36px");
+  await expect(play).toHaveCSS("height", "36px");
   const expectStable = async () => {
     for (const [index, measured] of (await geometry()).entries()) {
       expect(Math.abs(measured - baseline[index])).toBeLessThanOrEqual(1);
@@ -292,6 +340,7 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
     0,
   );
   expect((await audioHeader.boundingBox())!.width).toBeCloseTo(audioWidth, 0);
+  await expectColumnRules();
   await handle.focus();
   await page.keyboard.press("ArrowLeft");
   expect((await textHeader.boundingBox())!.width).toBeCloseTo(
@@ -365,6 +414,16 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
       ),
     )
     .toBeLessThanOrEqual(1);
+  await expectColumnRules();
+  rowCount = 31;
+  await page.goto("/datasets/alice/demo");
+  await expect(pager).toContainText("1–31 行");
+  await expect(previous).toHaveCount(0);
+  await expect(next).toHaveCount(0);
+  await page.getByRole("button", { name: "完整查看器" }).click();
+  await expect(pager).toContainText("1–31 行");
+  await expect(previous).toHaveCount(0);
+  await expect(next).toHaveCount(0);
 });
 
 test("dataset overview and full viewer select nested training data and render embedded images", async ({
@@ -379,7 +438,12 @@ test("dataset overview and full viewer select nested training data and render em
   await page.route("**/api/datasets/alice/demo/readme?*", (route) =>
     route.fulfill({
       contentType: "text/plain",
-      body: "# Demo\n\n正文和 [文档](/docs)。\n\n| 字段 | 说明 |\n| --- | --- |\n| label | 标签 |",
+      body:
+        "# Demo\n\n正文和 [文档](/docs)。\n\n| 字段 | 说明 |\n| --- | --- |\n| label | 标签 |" +
+        Array.from(
+          { length: 20 },
+          (_, index) => `\n\n说明段落 ${index + 1}。`,
+        ).join(""),
     }),
   );
   const file = (path: string) => ({
@@ -509,29 +573,82 @@ test("dataset overview and full viewer select nested training data and render em
   expect(await height()).toBeCloseTo(461, 0);
   expect(await footerTop()).toBeCloseTo(reservedFooterTop, 0);
   releaseRows();
+  const main = page.getByRole("main", { name: "数据集详情内容" });
   const overview = page.getByRole("region", { name: "数据集概览内容" });
-  await expect(overview).toHaveCSS("scrollbar-width", "none");
+  const aside = page.locator(".dataset-overview-sidebar");
+  await expect(main).toHaveCSS("overflow-y", "auto");
+  await expect(overview).toHaveCSS("overflow-y", "visible");
+  await expect(aside).toHaveCSS("overflow-y", "visible");
+  expect((await main.boundingBox())!.width).toBe(1440);
   await expect(viewer.getByLabel("数据预览")).not.toHaveCSS(
     "scrollbar-width",
     "none",
   );
+  const [pageScrollbar, overviewScrollbar, previewScrollbar] =
+    await page.evaluate(() =>
+      [
+        document.documentElement,
+        document.querySelector(".hub-main--dataset-reading")!,
+        document.querySelector(".dataset-table-scroll")!,
+      ].map((element) => {
+        const bar = getComputedStyle(element, "::-webkit-scrollbar");
+        const thumb = getComputedStyle(element, "::-webkit-scrollbar-thumb");
+        return [
+          bar.width,
+          thumb.backgroundColor,
+          thumb.borderLeftWidth,
+          thumb.borderRadius,
+        ];
+      }),
+    );
+  expect(pageScrollbar[0]).toBe("10px");
+  expect(overviewScrollbar).toEqual(pageScrollbar);
+  expect(previewScrollbar).toEqual(pageScrollbar);
   await expect(viewer.getByLabel("数据分页")).toContainText("1–50 行");
   expect(await height()).toBeCloseTo(461, 0);
   expect(await footerTop()).toBeCloseTo(reservedFooterTop, 0);
-  const position = () => overview.evaluate((region) => region.scrollTop);
+  const position = () => main.evaluate((region) => region.scrollTop);
+  const asidePosition = () =>
+    aside.evaluate((element) => element.getBoundingClientRect().top);
+  const initialAsideTop = await asidePosition();
+  await aside.getByRole("heading", { name: "数据集信息" }).hover();
+  await page.mouse.wheel(0, 90);
+  await expect.poll(position).toBeGreaterThan(0);
+  expect(initialAsideTop - (await asidePosition())).toBeCloseTo(
+    await position(),
+    0,
+  );
+  await main.evaluate((element) => {
+    element.scrollTop = 0;
+  });
   await viewer.getByRole("button", { name: "样本预览" }).hover();
   await page.mouse.wheel(0, 120);
   await expect.poll(position).toBeGreaterThan(0);
-  await overview.focus();
+  expect(initialAsideTop - (await asidePosition())).toBeCloseTo(
+    await position(),
+    0,
+  );
+  await main.focus();
   await page.keyboard.press("End");
   await expect
     .poll(() =>
-      overview.evaluate(
+      main.evaluate(
         (region) =>
           region.scrollHeight - region.clientHeight - region.scrollTop,
       ),
     )
     .toBeLessThanOrEqual(1);
+  const savedPosition = await position();
+  await page.getByRole("button", { name: "数据工作台" }).click();
+  await expect(page).toHaveURL(/tab=viewer$/);
+  const overviewTab = page.getByRole("button", { name: "概览", exact: true });
+  await overviewTab.press("Enter");
+  await expect(overviewTab).toBeFocused();
+  await expect(overviewTab).toHaveCSS("outline-style", "solid");
+  await expect(overviewTab).toHaveCSS("outline-width", "2px");
+  await expect(overviewTab).toHaveCSS("outline-offset", "-2px");
+  await expect.poll(position).toBe(savedPosition);
+  await main.focus();
   await page.keyboard.press("Home");
   await expect.poll(position).toBe(0);
   const table = viewer.getByRole("table");
@@ -571,12 +688,13 @@ test("dataset overview and full viewer select nested training data and render em
     .evaluateAll((rows) =>
       rows.map((row) => getComputedStyle(row).backgroundColor),
     );
-  const [base, stripe] = backgrounds;
+  const [stripe, base] = backgrounds;
   expect(base).toBe("rgba(0, 0, 0, 0)");
   expect(stripe).toBe("rgb(243, 241, 234)");
   expect(backgrounds).toEqual(
-    Array.from({ length: 50 }, (_, index) => (index % 2 === 0 ? base : stripe)),
+    Array.from({ length: 50 }, (_, index) => (index % 2 === 0 ? stripe : base)),
   );
+  await expect(header).toHaveCSS("background-color", "rgb(252, 251, 248)");
   const readme = page.getByRole("heading", { name: "Demo", exact: true });
   await expect(readme).toBeVisible();
   await page.evaluate(() => {
@@ -609,8 +727,50 @@ test("dataset overview and full viewer select nested training data and render em
   );
   await page.keyboard.press("Escape");
   await expect(usage).toHaveCount(0);
-  const aside = page.locator(".dataset-overview-sidebar");
-  expect((await aside.boundingBox())!.width).toBeCloseTo(304, 0);
+  for (const [width, maxOuterWidth, sidebarWidth] of [
+    [768, 768, 256],
+    [1024, 1024, 320],
+    [1440, 1280, 384],
+    [1600, 1536, 384],
+    [1920, 1536, 384],
+  ]) {
+    await page.setViewportSize({ width, height: 768 });
+    const contentWidth = await main.evaluate((element) => element.clientWidth);
+    const outerWidth = Math.min(maxOuterWidth, contentWidth);
+    const trackWidth = (outerWidth - 32 - 11 * 24) / 12;
+    const left = (contentWidth - outerWidth) / 2 + 16;
+    const [reading, sidebar, actions] = await Promise.all([
+      overview.boundingBox(),
+      aside.boundingBox(),
+      aside.locator(".dataset-overview-actions").boundingBox(),
+    ]);
+    expect(reading!.x).toBeCloseTo(left, 0);
+    expect(reading!.width).toBeCloseTo(trackWidth * 8 + 24 * 7, 0);
+    expect(sidebar!.x - (reading!.x + reading!.width)).toBeCloseTo(24, 0);
+    expect(sidebar!.width).toBeCloseTo(
+      Math.min(sidebarWidth, contentWidth - sidebar!.x),
+      0,
+    );
+    expect(actions!.x - sidebar!.x).toBeCloseTo(25, 0);
+    expect(sidebar!.y).toBeCloseTo(reading!.y, 0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await page.setViewportSize({ width: 390, height: 768 });
+  const [mobileReading, mobileSidebar] = await Promise.all([
+    overview.boundingBox(),
+    aside.boundingBox(),
+  ]);
+  expect(mobileReading!.x).toBe(16);
+  expect(mobileSidebar!.x).toBe(mobileReading!.x);
+  expect(mobileSidebar!.y).toBeGreaterThan(
+    mobileReading!.y + mobileReading!.height,
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 1440, height: 768 });
   const settings = page.getByRole("button", { name: "设置", exact: true });
   await expect(settings).toBeVisible();
   expect((await settings.boundingBox())!.x).toBeGreaterThan(
@@ -635,7 +795,7 @@ test("dataset overview and full viewer select nested training data and render em
   };
   await checkReadme("rgb(37, 42, 42)", "rgb(93, 112, 108)");
   await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
-  await expect(viewer.locator("tbody tr").nth(1)).toHaveCSS(
+  await expect(viewer.locator("tbody tr").first()).toHaveCSS(
     "background-color",
     "rgb(17, 24, 32)",
   );
@@ -643,7 +803,53 @@ test("dataset overview and full viewer select nested training data and render em
   expect((await viewer.boundingBox())!.y).toBeLessThan(
     (await readme.boundingBox())!.y,
   );
-  await viewer.getByRole("combobox", { name: "数据划分" }).selectOption("test");
+  const split = viewer.getByRole("combobox", { name: "数据划分" });
+  const toolbar = viewer.locator(".dataset-standard-toolbar");
+  const splitArea = split.locator("..");
+  await expect(splitArea).toHaveCSS("height", "49px");
+  for (const line of [splitArea.locator(":scope > span"), split]) {
+    await expect(line).toHaveCSS("font-family", /Noto Sans/);
+    await expect(line).toHaveCSS("font-size", "14px");
+    await expect(line).toHaveCSS("font-weight", "400");
+    await expect(line).toHaveCSS("line-height", "20px");
+  }
+  await expect(header).toHaveCSS("background-color", "rgb(11, 15, 19)");
+  expect((await splitArea.boundingBox())!.width).toBeCloseTo(
+    ((await toolbar.boundingBox())!.width - 2) / 2,
+    0,
+  );
+  const tableBackground = await viewport.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  await expect(toolbar).toHaveCSS("background-color", tableBackground);
+  await split.press("Space");
+  await expect
+    .poll(() => split.evaluate((element) => element.matches(":open")))
+    .toBe(true);
+  await expect(split.locator('option[value="test"]')).toHaveCSS(
+    "color",
+    "rgb(231, 238, 244)",
+  );
+  await expect(split.locator('option[value="test"]')).toHaveCSS(
+    "background-color",
+    tableBackground,
+  );
+  await expect(split.locator('option[value="test"]')).toHaveCSS(
+    "font-size",
+    "16px",
+  );
+  await expect(split.locator('option[value="test"]')).toHaveCSS(
+    "line-height",
+    "24px",
+  );
+  expect(
+    await split.evaluate(
+      (element) =>
+        getComputedStyle(element, "::picker(select)").backgroundColor,
+    ),
+  ).toBe(tableBackground);
+  await page.keyboard.press("Escape");
+  await split.selectOption("test");
   await expect(viewer.getByText("共 10,000 行", { exact: true })).toBeVisible();
   await expect(
     viewer.getByRole("cell", { name: "7", exact: true }),
@@ -658,6 +864,10 @@ test("dataset overview and full viewer select nested training data and render em
   expect(await height()).toBeCloseTo(461, 0);
   releaseShortRows();
   await expect(viewer.getByText("other / eval", { exact: true })).toBeVisible();
+  await expect(viewer.getByText("other / eval", { exact: true })).toHaveCSS(
+    "font-weight",
+    "400",
+  );
   await expect(
     viewer.getByRole("cell", { name: "11", exact: true }),
   ).toBeVisible();
@@ -709,6 +919,12 @@ test("dataset overview and full viewer select nested training data and render em
   await viewer.getByRole("button", { name: "完整查看器" }).click();
   await expect(page).toHaveURL(/tab=viewer$/);
   await expect(viewer.getByText("共 60,000 行", { exact: true })).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(header).toHaveCSS("background-color", "rgb(11, 15, 19)");
+  await expect(viewer.locator("tbody tr").first()).toHaveCSS(
+    "background-color",
+    "rgb(17, 24, 32)",
+  );
   await expect(
     viewer.getByRole("navigation", { name: "数据文件路径" }),
   ).toHaveCount(0);
@@ -762,6 +978,8 @@ test("dataset overview and full viewer select nested training data and render em
     viewer.getByRole("button", { name: "查看第 4 行详情" }),
   ).toBeVisible();
   await expect(table.locator('tr[aria-expanded="true"]')).toHaveCount(0);
+  await expect(firstRow).toHaveCSS("background-color", "rgb(17, 24, 32)");
+  await expect(secondRow).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await page.getByRole("button", { name: "概览", exact: true }).click();
   await expect(viewer.getByRole("combobox", { name: "子集" })).toHaveValue(
     "other",

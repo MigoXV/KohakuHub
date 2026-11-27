@@ -1,4 +1,8 @@
 .dataset-workbench {
+  --dataset-row-rule: color-mix(in srgb, var(--border) 32%, var(--surface));
+  --dataset-inline-player-width: 248px;
+  --dataset-inline-player-height: 44px;
+
   display: grid;
   color: var(--text-primary);
   min-width: 0;
@@ -17,7 +21,12 @@
   border-radius: var(--control-radius);
   padding: 0 10px;
 }
-.dataset-source-picker > span,
+.dataset-source-picker > :is(span, select, strong) {
+  font: 400 14px / 20px var(--font-sans);
+}
+.dataset-source-picker > span {
+  color: var(--text-secondary);
+}
 .dataset-source-count {
   color: var(--text-secondary);
   font-size: 13px;
@@ -36,12 +45,32 @@
   border: 0;
   background: transparent;
   color: var(--text-primary);
-  font-size: 14px;
+}
+.dataset-source-picker option {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: 400 16px / 24px var(--font-sans);
+}
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .dataset-source-picker select,
+  .dataset-source-picker select::picker(select) {
+    appearance: base-select;
+  }
+  .dataset-source-picker option {
+    min-height: 32px;
+    padding: 4px 12px;
+  }
+  .dataset-source-picker select::picker(select) {
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+  }
+  .dataset-source-picker option:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--hover) 48%, var(--bg-primary));
+  }
 }
 .dataset-source-picker strong {
-  line-height: 28px;
-  font-size: 14px;
-  font-weight: 500;
   overflow-wrap: anywhere;
 }
 .dataset-workbench :focus-visible {
@@ -50,6 +79,7 @@
 }
 .dataset-table-scroll {
   --dataset-table-header-height: 53px;
+  --dataset-table-header-background: var(--surface);
   --dataset-row-stripe: var(--bg-secondary);
   background: var(--bg-primary);
   container: dataset-records / inline-size;
@@ -57,6 +87,7 @@
   min-height: 0;
 }
 :where([data-theme="abyssus"]) .dataset-table-scroll {
+  --dataset-table-header-background: var(--bg-secondary);
   --dataset-row-stripe: var(--surface);
 }
 .dataset-sql-results {
@@ -65,55 +96,12 @@
   min-height: 0;
 }
 :is(.dataset-table-scroll, .dataset-sql-results) {
-  --dataset-row-rule: color-mix(in srgb, var(--border) 32%, var(--surface));
   overflow: auto;
 }
 .dataset-scrollbar {
-  --dataset-scroll-track: color-mix(in srgb, var(--border) 42%, transparent);
-  --dataset-scroll-thumb: color-mix(
-    in srgb,
-    var(--text-secondary) 58%,
-    transparent
-  );
+  --scrollbar-background: var(--surface);
+  --scrollbar-track-start: calc(var(--dataset-table-header-height) + 4px);
   scrollbar-gutter: stable;
-  scrollbar-color: var(--dataset-scroll-thumb) var(--surface);
-  scrollbar-width: thin;
-}
-@supports selector(::-webkit-scrollbar) {
-  .dataset-scrollbar {
-    scrollbar-color: auto;
-    scrollbar-width: auto;
-  }
-  .dataset-scrollbar::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-    background: var(--surface);
-  }
-  .dataset-scrollbar::-webkit-scrollbar-button {
-    display: none;
-  }
-  .dataset-scrollbar::-webkit-scrollbar-track {
-    background: var(--dataset-scroll-track);
-    background-clip: padding-box;
-    border: 3px solid transparent;
-    border-radius: 5px;
-  }
-  .dataset-scrollbar::-webkit-scrollbar-track:vertical {
-    margin-top: calc(var(--dataset-table-header-height, 0px) + 4px);
-    margin-bottom: 4px;
-  }
-  .dataset-scrollbar::-webkit-scrollbar-thumb {
-    background: var(--dataset-scroll-thumb);
-    background-clip: padding-box;
-    border: 2px solid transparent;
-    border-radius: 5px;
-  }
-  .dataset-scrollbar::-webkit-scrollbar-thumb:vertical {
-    border-block: 0;
-  }
-  .dataset-scrollbar::-webkit-scrollbar-corner {
-    background: var(--surface);
-  }
 }
 .dataset-pager,
 .dataset-pager > div {
@@ -174,7 +162,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--surface);
+  background: var(--dataset-table-header-background);
   height: var(--dataset-table-header-height);
   padding-block: 8px 7px;
   border-bottom: 1px solid var(--dataset-row-rule);
@@ -215,21 +203,23 @@
   touch-action: none;
   user-select: none;
 }
-.dataset-column-resize::after {
-  position: absolute;
-  inset-block: 4px;
-  inset-inline-end: 1px;
-  width: 1px;
-  background: var(--border);
-  content: "";
-}
 .dataset-column-resize:is(:hover, :focus-visible, :active)::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 1px;
   background: var(--accent-strong);
+  content: "";
 }
 .dataset-table-scroll tbody tr:not(:last-child) > :is(th, td) {
   border-bottom: 1px solid var(--dataset-row-rule);
 }
+.dataset-table-scroll :is(thead, tbody) tr > :is(th, td):not(:last-child) {
+  box-shadow: inset -1px 0 var(--dataset-row-rule);
+}
 .dataset-table-scroll tbody tr {
+  --dataset-row-background: var(--bg-primary);
+
   height: 47px;
 }
 .dataset-table-scroll td {
@@ -241,7 +231,7 @@
   width: 92px;
 }
 .dataset-table-scroll .dataset-audio-column {
-  width: 248px;
+  width: calc(var(--dataset-inline-player-width) + 24px);
 }
 @container dataset-records (min-width: 560px) {
   .dataset-table-two-fields:not(:has(.dataset-cell-audio)) {
@@ -276,18 +266,24 @@
 .dataset-cell-empty {
   color: var(--text-secondary);
 }
-.dataset-table-scroll tbody tr:where(:nth-child(even)) {
-  background: var(--dataset-row-stripe);
+.dataset-table-scroll tbody tr:where(:nth-child(odd)) {
+  --dataset-row-background: var(--dataset-row-stripe);
+
+  background: var(--dataset-row-background);
 }
 .dataset-table-scroll tbody tr:focus-within,
 .dataset-table-scroll tbody tr:hover {
-  background: var(--hover);
+  --dataset-row-background: var(--hover);
+
+  background: var(--dataset-row-background);
 }
 .dataset-table-scroll tbody tr[tabindex] {
   cursor: pointer;
 }
 .dataset-table-scroll tbody tr[aria-expanded="true"] {
-  background: var(--selected);
+  --dataset-row-background: var(--selected);
+
+  background: var(--dataset-row-background);
 }
 .dataset-table-scroll tbody tr[aria-expanded="true"] > :is(th, td) {
   vertical-align: top;
@@ -330,8 +326,8 @@
 .dataset-cell-audio {
   display: flex;
   align-items: center;
-  width: 224px;
-  height: 40px;
+  width: var(--dataset-inline-player-width);
+  height: var(--dataset-inline-player-height);
   white-space: normal;
 }
 .dataset-cell-audio > * {
@@ -342,7 +338,7 @@
   align-items: center;
   gap: 4px;
   width: 100%;
-  min-height: 40px;
+  min-height: 100%;
   padding-inline: 4px;
   color: var(--text-secondary);
   font-size: 13px;
@@ -456,15 +452,43 @@
   padding: 0 8px 4px 4px;
 }
 .dataset-audio-inline {
+  --dataset-inline-audio-button-size: 36px;
+
   position: relative;
   width: 100%;
   height: 100%;
 }
+.dataset-table-scroll :is(.dataset-audio-inline, .dataset-audio-inline-state) {
+  border-radius: var(--control-radius);
+  background: color-mix(
+    in srgb,
+    var(--dataset-row-background) 94%,
+    var(--text-primary)
+  );
+}
+.dataset-table-scroll
+  :is(
+    .dataset-audio-inline .dataset-audio-duration,
+    .dataset-audio-inline-state
+  ) {
+  color: var(--text-primary);
+}
 .dataset-audio-inline .dataset-audio-controls {
-  grid-template-columns: 32px 6ch minmax(24px, 1fr) 6ch 32px;
+  grid-template-columns:
+    var(--dataset-inline-audio-button-size) 7ch minmax(24px, 1fr)
+    7ch var(--dataset-inline-audio-button-size);
   gap: 4px;
+  height: 100%;
+}
+.dataset-audio-inline .dataset-audio-button {
+  width: var(--dataset-inline-audio-button-size);
+  height: var(--dataset-inline-audio-button-size);
+}
+.dataset-audio-inline .dataset-audio-button > span {
+  font-size: 18px;
 }
 .dataset-audio-inline .dataset-audio-time {
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -475,8 +499,10 @@
 }
 .dataset-audio-inline .dataset-audio-volume {
   position: absolute;
-  inset: 0 36px;
-  grid-template-columns: 32px minmax(24px, 1fr) auto;
+  inset: 0 calc(var(--dataset-inline-audio-button-size) + 4px);
+  grid-template-columns:
+    var(--dataset-inline-audio-button-size) minmax(24px, 1fr)
+    auto;
   width: auto;
   margin: 0;
   padding: 0 4px;

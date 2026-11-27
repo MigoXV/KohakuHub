@@ -57,9 +57,9 @@ async def prepare_lfs_object(repo, oid, size, *, native=False):
     from kohakuhub.config import cfg
     from kohakuhub.db import RepositoryXetBlob
     from kohakuhub.infrastructure import xet
-    from kohakuhub.utils.s3 import get_object_metadata
+    from kohakuhub.utils.s3 import get_lfs_key, get_object_metadata
 
-    key = f"lfs/{oid[:2]}/{oid[2:4]}/{oid}"
+    key = get_lfs_key(oid)
     identity = None
     native_error = None
     if native:

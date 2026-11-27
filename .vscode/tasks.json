@@ -3,7 +3,7 @@
   "tasks": [{
     "label": "web: build",
     "type": "shell",
-    "command": "pnpm run build",
+    "command": "pnpm run build:release",
     "options": {"cwd": "${workspaceFolder}/src/web"},
     "problemMatcher": []
   }]

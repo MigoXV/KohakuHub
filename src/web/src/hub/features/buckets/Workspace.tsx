@@ -10,6 +10,7 @@ import { observer } from "mobx-react-lite";
 import { ElMessageBox } from "@shared/ui";
 import api from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
+import "@/components/pages/ResourceDirectory.css";
 import "./buckets.css";
 
 type Bucket = {
@@ -100,15 +101,24 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
   }
 
   return (
-    <section className="bucket-workspace" aria-labelledby="bucket-directory">
-      <div className="bucket-toolbar">
+    <section
+      className="container-main resource-directory bucket-workspace"
+      aria-labelledby="bucket-directory"
+    >
+      <div className="resource-directory-toolbar">
         <h1 id="bucket-directory">
           {namespace ? `${namespace} 的存储桶` : "存储桶"}
         </h1>
         {auth.isAuthenticated && !creating && (
-          <button className="bucket-primary" onClick={() => setCreating(true)}>
-            新建存储桶
-          </button>
+          <div className="resource-directory-actions">
+            <button
+              type="button"
+              className="resource-directory-create"
+              onClick={() => setCreating(true)}
+            >
+              新建存储桶
+            </button>
+          </div>
         )}
       </div>
       {creating && (
@@ -143,8 +153,16 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
         </form>
       )}
       {error && <p role="alert">{error}</p>}
-      {buckets === null && !error && <p role="status">正在加载存储桶…</p>}
-      {buckets?.length === 0 && <p role="status">这里还没有存储桶。</p>}
+      {buckets === null && !error && (
+        <div className="resource-directory-state" role="status">
+          正在加载存储桶…
+        </div>
+      )}
+      {buckets?.length === 0 && (
+        <div className="resource-directory-state" role="status">
+          这里还没有存储桶。
+        </div>
+      )}
       {!!buckets?.length && (
         <div className="bucket-table">
           <table>

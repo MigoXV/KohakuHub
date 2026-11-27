@@ -8,6 +8,7 @@ test("desktop discovery cards, metadata filters and pagination share the URL", a
   void authenticate;
   void errors;
   const requests: URLSearchParams[] = [];
+  const longTask = "long-task-".repeat(9);
   await page.route("**/api/discovery/models*", async (route) => {
     const query = new URL(route.request().url()).searchParams;
     requests.push(query);
@@ -19,13 +20,13 @@ test("desktop discovery cards, metadata filters and pagination share the URL", a
         : "alice/model-with-a-very-long-name-for-testing-its-two-line-card-layout";
     await route.fulfill({
       json: {
-        items: [id, "bob/other-model"].map((id) => ({
+        items: [id, "bob/other-model"].map((id, index) => ({
           id,
           size: 8800000000,
-          downloads: 100,
-          likes: 5,
-          updated_at: "2026-10-01",
-          metadata: { task: ["text-generation"] },
+          downloads: index === 0 ? 100 : 9876543210,
+          likes: index === 0 ? 5 : 123456789,
+          updated_at: index === 0 ? "2026-10-01" : null,
+          metadata: { task: [index === 0 ? "text-generation" : longTask] },
           private: false,
         })),
         total: narrowed ? 2 : 26,
@@ -49,12 +50,34 @@ test("desktop discovery cards, metadata filters and pagination share the URL", a
   expect(first?.y).toEqual(second?.y);
   expect(second?.x).toBeGreaterThan(first!.x);
   expect(first?.height).toBe(64);
+  const topic = cards.nth(1).locator(".discovery-card-topic");
+  await expect(topic).toHaveAttribute("title", longTask);
+  expect(await topic.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    true,
+  );
+  await expect(cards.nth(1).locator("time")).toHaveCount(0);
+  for (const selector of [
+    ".discovery-stat-downloads",
+    ".discovery-stat-likes",
+  ]) {
+    const [firstInset, secondInset] = await cards.evaluateAll(
+      (elements, sel) =>
+        elements.map(
+          (card) =>
+            card.getBoundingClientRect().right -
+            card.querySelector(sel)!.getBoundingClientRect().right,
+        ),
+      selector,
+    );
+    expect(firstInset).toBeCloseTo(secondInset, 1);
+  }
   await page.getByRole("button", { name: "下一页" }).click();
   await expect(page).toHaveURL(/page=2$/);
   await expect(
     page.getByRole("link", { name: "alice/page-two" }),
   ).toBeVisible();
   const text = page.getByRole("button", { name: /文本生成/ });
+  await expect(text).toHaveCSS("border-radius", "8px");
   await text.click();
   await expect(page).toHaveURL(/task=text-generation$/);
   await expect(text).toHaveAttribute("aria-pressed", "true");
@@ -134,11 +157,30 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
   expect((await cards.nth(0).boundingBox())?.x).toEqual(
     (await cards.nth(1).boundingBox())?.x,
   );
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const card = cards.first();
+    const description = (await card
+      .locator(".discovery-card-description")
+      .boundingBox())!;
+    const stats = (await card.locator(".discovery-card-stats").boundingBox())!;
+    const bounds = (await card.boundingBox())!;
+    expect(stats.y).toBeGreaterThanOrEqual(description.y + description.height);
+    expect(stats.x).toBeGreaterThan(bounds.x);
+    expect(bounds.x + bounds.width - stats.x - stats.width).toBeCloseTo(13, 0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   const trigger = page.getByRole("button", { name: "筛选", exact: true });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "数据集筛选" });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: /音频/ }).click();
+  const audio = dialog.getByRole("button", { name: /音频/ });
+  await expect(audio).toHaveCSS("border-radius", "8px");
+  await audio.press("Enter");
+  await expect(audio).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/modality=audio$/);
   await dialog.press("Escape");
   await expect(dialog).toHaveCount(0);
@@ -147,4 +189,104 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
+});
+
+test("resource directories share the primary create action and bucket creation stays inline", async ({
+  page,
+  authenticate,
+  errors,
+}) => {
+  authenticate();
+  void errors;
+  await page.route("**/api/buckets", (route) => route.fulfill({ json: [] }));
+  const bucket = { id: "alice/example", private: true, size: 0, totalFiles: 0 };
+  let created = false;
+  await page.route("**/api/buckets/alice/example", async (route) => {
+    if (route.request().method() === "POST") {
+      expect(route.request().postDataJSON()).toEqual({ private: true });
+      created = true;
+    }
+    await route.fulfill({ json: bucket });
+  });
+  await page.route("**/api/buckets/alice/example/tree", (route) =>
+    route.fulfill({ json: [] }),
+  );
+
+  const directories = [
+    { path: "/models", title: "模型", href: "/new?type=model" },
+    { path: "/datasets", title: "数据集", href: "/new?type=dataset" },
+    { path: "/buckets", title: "存储桶" },
+  ];
+  for (const theme of ["vallum", "abyssus"]) {
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      let modelStyle: Record<string, string> | undefined;
+      let desktopTop: number | undefined;
+      for (const { path, title, href } of directories) {
+        await page.goto(path);
+        if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
+          const target = theme === "abyssus" ? "苍渊深色主题" : "白垣浅色主题";
+          await page.getByRole("button", { name: "切换" + target }).click();
+        }
+        const action = page.getByRole(href ? "link" : "button", {
+          name: "新建" + title,
+          exact: true,
+        });
+        await expect(action).toBeVisible();
+        await expect(action).toHaveCSS("height", "36px");
+        await expect(action).toHaveCSS("font-size", "13px");
+        if (href) await expect(action).toHaveAttribute("href", href);
+        const toolbar = page.locator(".resource-directory-toolbar");
+        const [buttonBox, toolbarBox] = await Promise.all([
+          action.boundingBox(),
+          toolbar.boundingBox(),
+        ]);
+        expect(buttonBox!.x + buttonBox!.width).toBeCloseTo(
+          toolbarBox!.x + toolbarBox!.width,
+          0,
+        );
+        if (width === 1440) {
+          desktopTop ??= buttonBox!.y;
+          expect(buttonBox!.y).toBeCloseTo(desktopTop, 0);
+        }
+        const style = await action.evaluate((node) => {
+          const css = getComputedStyle(node);
+          const {
+            backgroundColor,
+            color,
+            borderRadius,
+            paddingInline,
+            fontFamily,
+          } = css;
+          return {
+            backgroundColor,
+            color,
+            borderRadius,
+            paddingInline,
+            fontFamily,
+          };
+        });
+        modelStyle ??= style;
+        expect(style).toEqual(modelStyle);
+      }
+    }
+  }
+
+  const empty = page
+    .getByRole("status")
+    .filter({ hasText: "这里还没有存储桶。" });
+  await expect(empty).toHaveCSS("justify-content", "center");
+  const create = page.getByRole("button", { name: "新建存储桶", exact: true });
+  const name = page.getByLabel("桶名称");
+  await create.press("Enter");
+  await expect(name).toBeVisible();
+  await page.getByRole("button", { name: "取消", exact: true }).click();
+  await expect(name).toHaveCount(0);
+  await expect(create).toBeVisible();
+  await create.click();
+  await name.fill("example");
+  await page.getByRole("button", { name: "创建", exact: true }).click();
+  await expect(page).toHaveURL(/\/buckets\/alice\/example$/);
+  await expect(page.getByText("这个目录还没有文件。")).toBeVisible();
+  expect(created).toBe(true);
 });

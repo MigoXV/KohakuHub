@@ -2,17 +2,15 @@
 
 KohakuHub 是可自行部署的模型和数据集托管平台，支持 Hugging Face Hub 兼容 API、Git/LFS、版本管理、组织协作、存储配额和数据集预览。
 
-前端采用 React、TypeScript、Vite 和 pnpm，后端采用 FastAPI 与 Poetry。用户界面与管理界面共用 64px 顶栏、苍渊·白垣主题与基础控件，在同一工程中构建，由 FastAPI 同源提供页面与 API。
+React 用户界面和管理界面由 Node.js 上的 Fastify 服务 `hub-web` 提供。Fastify 将同源请求转发给 `hub-api`，由 FastAPI 处理认证、仓库与存储。两个服务在同一仓库内开发，可分别构建、部署和回退。
 
 ## 工程结构
 
 ```text
 src/
-├── commands/           # Typer 命令行适配层
-│   └── app.py          # serve、build-web、repair-storage
 ├── kohakuhub/           # Python 后端
-│   ├── main.py          # ASGI 组装、资源生命周期和前端托管
-│   ├── web/             # FastAPI 静态托管
+│   ├── commands/        # Typer 命令行适配层
+│   ├── main.py          # API 组装与资源生命周期
 │   ├── api/             # HTTP 接口与协议适配
 │   │   ├── router.py    # 路由注册总入口
 │   │   ├── auth/        # 账户、会话与访问令牌接口
@@ -24,18 +22,20 @@ src/
 │   ├── infrastructure/  # 迁移、发布锁与不可变版本适配
 │   ├── auth/            # 认证和权限
 │   └── datasetviewer/   # 数据集解析
-└── web/                 # React 前端
+└── web/                 # React 界面与 Web 服务
+    ├── server/          # Fastify 静态托管与协议转发
     ├── src/hub/         # 用户界面
     ├── src/admin/       # 管理界面
     ├── src/shared/      # 状态模型、路由、React 控件、顶栏与主题
     ├── public/          # 品牌资源与文档
     ├── e2e/             # Playwright 浏览器回归
-    └── dist/            # 构建产物
+    ├── dist/            # 浏览器构建产物
+    └── dist-server/     # Fastify 构建产物
 ```
 
 首页和管理登录页直接加载，其他页面按路由延迟加载。文件上传、CodeMirror、Markdown、Mermaid、数据集预览与管理操作继续使用既有业务协议。
 
-当前 API 不增加 `v1` 目录或 URL 前缀。HF SDK、Git/LFS 和管理端已有各自的固定路径，统一由 `api/router.py` 注册；出现需要并行维护的第二版协议时，再明确版本边界。`auth/` 保留认证与权限实现，数据集解析仍由 `datasetviewer/` 拥有。CLI 通过 `src/commands` 调用业务包，不承担业务规则。
+当前 API 不增加 `v1` 目录或 URL 前缀。HF SDK、Git/LFS 和管理端已有各自的固定路径，统一由 `api/router.py` 注册；出现需要并行维护的第二版协议时，再明确版本边界。`auth/` 保留认证与权限实现，数据集解析仍由 `datasetviewer/` 拥有。`kohakuhub.commands` 负责命令行参数与输出，业务规则由各领域模块负责。
 
 ## 安装与启动
 
@@ -45,20 +45,20 @@ src/
 poetry env use python3.10
 poetry install
 pnpm --dir src/web install --frozen-lockfile
-pnpm --dir src/web run build
+pnpm --dir src/web run build:release
 ```
 
-复制 `config-example.toml` 为 `config.toml`，配置 S3、lakeFS、数据库和认证参数。数据库迁移和启动均在 Poetry 环境运行：
+复制 `config-example.toml` 为 `config.toml`，配置 S3、lakeFS、数据库和认证参数。迁移数据库后启动 API，本地 Fastify 地址使用 `http://127.0.0.1:8080`。
 
 ```bash
 poetry run python scripts/run_migrations.py
-poetry run kohaku-hub serve --host 0.0.0.0 --port 48888
+KOHAKU_HUB_BASE_URL=http://127.0.0.1:8080 poetry run kohaku-hub serve --host 127.0.0.1 --port 48888
 ```
 
-也可使用原有 ASGI 入口：
+另开终端启动 Fastify。
 
 ```bash
-poetry run uvicorn kohakuhub.main:app --host 0.0.0.0 --port 48888
+KOHAKU_WEB_HOST=127.0.0.1 pnpm --dir src/web run start
 ```
 
 | 地址 | 用途 |
@@ -69,13 +69,14 @@ poetry run uvicorn kohakuhub.main:app --host 0.0.0.0 --port 48888
 | `/api/docs` | Swagger 接口文档 |
 | `/api/redoc` | ReDoc 接口文档 |
 | `/openapi.json` | OpenAPI 描述 |
-| `/health` | 健康检查 |
+| `/healthz` | Web 进程健康检查 |
+| `/health` | API 健康检查，经 Web 转发 |
 
-标准运行入口是后端。启动前必须存在 `src/web/dist/index.html`；构建缺失时服务会明确提示修复命令。直接刷新仓库、文件和管理页时返回 React 页面；不存在的 API 和静态资源保持 404。
+API 也可用 `poetry run uvicorn kohakuhub.main:app` 独立启动。Fastify 提供浏览器路由刷新和静态资源缓存。客户端可继续使用同一个公开地址访问 Hub API、Git/LFS 和 Xet 接口。
 
 ## 开发与调试
 
-VS Code 中选择 `.venv/bin/python` 为解释器。“KohakuHub 服务”调试配置会先执行 `web: build`，所有调试配置均读取根目录 `.env`。
+VS Code 中选择 `.venv/bin/python` 为解释器。“KohakuHub API”与“KohakuHub Web”分别调试两个进程，均读取根目录 `.env`。Web 调试会先执行 `web: build`。
 
 需要前端热更新时另行启动 Vite：
 
@@ -83,26 +84,26 @@ VS Code 中选择 `.venv/bin/python` 为解释器。“KohakuHub 服务”调试
 pnpm --dir src/web run dev
 ```
 
-开发代理将 API、组织接口、Git/LFS 和文件下载转发到 `http://127.0.0.1:48888`。生产和常规后端调试使用构建后的页面。
+Vite 默认在 `5173` 提供页面，并把 API、组织接口、Git/LFS 和文件下载转发到 `http://127.0.0.1:48888`。使用 Vite 联调时可将 API 的 `KOHAKU_HUB_BASE_URL` 设为 Vite 地址。
 
 ```bash
 poetry run kohaku-hub --help
-poetry run python -m commands.app --help
+poetry run python -m kohakuhub.commands.app --help
 poetry run kohaku-hub build-web
 ```
 
 ## Docker 部署
 
-镜像通过多阶段构建生成 React 前端，使用 Poetry 安装后端，并将 `src/web/dist` 一起打包。应用仅需一个 FastAPI 服务。
+`Dockerfile` 构建 Python API 镜像，`Dockerfile.web` 构建 Fastify 和 React 镜像。
 
 ```bash
 poetry run python scripts/generate_docker_compose.py
 docker compose up -d --build
 ```
 
-也可复制 `docker-compose.example.yml` 为 `docker-compose.yml` 并修改配置。应用端口 `28080` 映射到容器内的 `48888`，访问 `http://localhost:28080` 与 `http://localhost:28080/admin/`。
+也可复制 `docker-compose.example.yml` 为 `docker-compose.yml` 并修改配置。公开端口 `28080` 映射到 `hub-web:8080`，API 在容器网络的 `hub-api:48888` 提供服务。只更新 Web 时运行 `docker compose up -d --no-deps --build hub-web`。
 
-容器继续负责等待 lakeFS、初始化凭据和执行数据库迁移。`KOHAKU_HUB_WORKERS` 控制服务进程数，Uvicorn 直接接收容器停止信号。
+API 容器继续负责等待 lakeFS、初始化凭据和执行数据库迁移。`KOHAKU_HUB_WORKERS` 控制 API 进程数。 [部署手册](docs/deployment.md)
 
 ## 配置
 
@@ -111,6 +112,8 @@ docker compose up -d --build
 | 环境变量 | 用途 |
 | --- | --- |
 | `KOHAKU_HUB_BASE_URL` | 公开应用地址 |
+| `KOHAKU_HUB_INTERNAL_BASE_URL` | API 自身读取文件使用的内部地址 |
+| `KOHAKU_WEB_API_UPSTREAM` | Fastify 转发目标，Compose 使用 `http://hub-api:48888` |
 | `KOHAKU_HUB_DB_BACKEND` / `KOHAKU_HUB_DATABASE_URL` | SQLite 或 PostgreSQL 配置 |
 | `KOHAKU_HUB_S3_ENDPOINT` / `KOHAKU_HUB_S3_PUBLIC_ENDPOINT` | 后端与客户端访问的 S3 地址 |
 | `KOHAKU_HUB_S3_ACCESS_KEY` / `KOHAKU_HUB_S3_SECRET_KEY` | S3 凭据 |
@@ -121,8 +124,7 @@ docker compose up -d --build
 | `KOHAKU_HUB_XET_PUBLIC_ENDPOINT` | SDK 和浏览器访问 Shardline 的地址，默认使用内部地址 |
 | `KOHAKU_HUB_XET_SIGNING_KEY` | 与 Shardline 本地认证共享的签名密钥 |
 | `KOHAKU_HUB_XET_DEFER_LFS_MIRROR` | 启用后由 Shardline 保存新提交的 Xet 文件，兼容下载和数据预览通过 Xet 读取，默认关闭 |
-
-启用 `defer_lfs_mirror` 前，请确认 Shardline 在仓库作用域内校验 SHA-256，并将其数据卷纳入备份。该开关只影响新提交，之前已按此模式提交的文件仍需要 Shardline 提供读取。
+| `KOHAKU_HUB_XET_AUTO_MIGRATE_LFS` | 后台迁移模型和数据集已发布的 Git LFS 对象，默认关闭 |
 | `KOHAKU_HUB_SESSION_SECRET` | 用户会话密钥 |
 | `KOHAKU_HUB_ADMIN_SECRET_TOKEN` | 管理令牌 |
 | `KOHAKU_HUB_DATABASE_KEY` | 外部访问令牌加密密钥 |
@@ -137,10 +139,18 @@ docker compose up -d --build
 
 KohakuHub 管理存储桶名称、文件路径和访问权限，Shardline 保存分块数据，后端可使用 MinIO。存储桶的读写无需 lakeFS。模型和数据集继续由 lakeFS 管理版本，默认通过对象副本服务 Git LFS 和普通 HTTP 下载。启用 `defer_lfs_mirror` 后，新增原生 Xet 文件的兼容下载由 Shardline 提供。存储桶删除立即移除路径或桶元数据，底层分块空间由 Shardline 的回收流程管理。
 
+启用 `defer_lfs_mirror` 前，请确认 Shardline 在仓库作用域内校验 SHA-256，并将其数据卷纳入备份。该开关只影响新提交，之前已按此模式提交的文件仍需要 Shardline 提供读取。
+
+数据集概览页的「复制数据集」会把所选版本保存为目标仓库 `main` 的一次内容提交。可选择个人空间或有创建权限的组织。副本默认继承源可见性，有源读取权限的登录用户可以主动选择公开副本。CLI 入口为 `hf repos duplicate <源仓库> <目标仓库> --type dataset`，默认复制源 `main`。
+
+Xet 文件通过 Shardline 登记目标仓库的存储引用并复用已有分块，传统 Git LFS 文件复用已有对象。部署时先升级支持 `/v1/hub/xet-copy-references` 的 Shardline，再升级 KohakuHub。可用 `poetry run python scripts/benchmark_dataset_copy.py <隔离实例目录> --output dataset-copy.jsonl` 复测三种复制路径。
+
+设置 `KOHAKU_HUB_XET_AUTO_MIGRATE_LFS=true` 后，后台逐个校验并迁移已发布的 Git LFS 对象。普通文件继续按原有规则上传。迁移保留仓库版本和 S3 原件。运行 `poetry run kohaku-hub xet-migration-status` 可查看已映射、待迁移、重试及因源对象缺失或校验失败而阻塞的对象。
+
 使用有权限的 KohakuHub 令牌登录后，可以用官方 `hf` 客户端操作存储桶。
 
 ```bash
-export HF_ENDPOINT=http://127.0.0.1:48888
+export HF_ENDPOINT=http://127.0.0.1:8080
 poetry run hf buckets create my-name/artifacts --private
 poetry run hf sync ./artifacts hf://buckets/my-name/artifacts
 poetry run hf sync hf://buckets/my-name/artifacts ./downloaded
@@ -163,7 +173,8 @@ poetry run kohaku-hub reindex-discovery --batch-size 12
 ```bash
 poetry check --lock
 pnpm --dir src/web run lint
-pnpm --dir src/web run build
+pnpm --dir src/web run test:server
+pnpm --dir src/web run build:release
 poetry run pytest tests -q
 pnpm --dir src/web exec playwright install chromium
 ```
@@ -174,12 +185,12 @@ pnpm --dir src/web exec playwright install chromium
 KOHAKU_WEB_TEST_URL=http://127.0.0.1:5173 pnpm --dir src/web run test:e2e
 ```
 
-浏览器回归使用固定 API 数据验证页面和交互。后端测试使用临时 SQLite，跳过外部 S3 初始化，检查实际认证接口、路由和静态托管。
+浏览器回归使用固定 API 数据验证页面和交互。后端测试使用临时 SQLite 检查认证与 API 路由。运行 `poetry run python scripts/verify_services.py --web` 可在隔离存储环境验证真实代理链路。
 
 对运行中的实例执行只读并发测试：
 
 ```bash
-poetry run python scripts/benchmark_web.py --url http://127.0.0.1:48888 --concurrency 16 --requests 1000 --seconds 60
+poetry run python scripts/benchmark_web.py --url http://127.0.0.1:8080 --concurrency 16 --requests 1000 --seconds 60
 ```
 
 基准记录首页、管理页、资源、健康检查、站点配置和未知 API 的状态码、吞吐量及延迟分位数。它不代表 Git/LFS、对象存储或 lakeFS 的性能。

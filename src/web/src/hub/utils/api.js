@@ -166,6 +166,13 @@ export const repoAPI = {
    */
   create: (data) => api.post("/api/repos/create", data),
 
+  duplicateDataset: (namespace, name, data) =>
+    api.post(
+      `/api/datasets/${[namespace, name].map(encodeURIComponent).join("/")}/duplicate`,
+      data,
+      { timeout: 300000 },
+    ),
+
   /**
    * Delete a repository
    * @param {Object} data - { type: string, name: string, organization?: string }

@@ -142,7 +142,7 @@ def cleanup_lfs_object(sha256: str, repo: Optional[Repository] = None) -> bool:
 
     Args:
         sha256: LFS object hash
-        repo: Optional Repository FK - restrict check to specific repo
+        repo: Optional repository whose expired history is being collected.
 
     Returns:
         True if deleted, False if still in use or deletion failed
@@ -151,9 +151,6 @@ def cleanup_lfs_object(sha256: str, repo: Optional[Repository] = None) -> bool:
     query = File.select().where(
         (File.sha256 == sha256) & (File.lfs == True) & (File.is_deleted == False)
     )
-    if repo:
-        query = query.where(File.repository == repo)
-
     current_uses = query.count()
 
     if current_uses > 0:
@@ -162,18 +159,13 @@ def cleanup_lfs_object(sha256: str, repo: Optional[Repository] = None) -> bool:
         )
         return False
 
-    # Check if this object is referenced in any commit history (other repos might use it)
-    if not repo:
-        # Global check across all repos
-        history_uses = (
-            LFSObjectHistory.select().where(LFSObjectHistory.sha256 == sha256).count()
-        )
+    from kohakuhub.db import DatasetCopyLfs
 
-        if history_uses > 0:
-            logger.debug(
-                f"LFS object {sha256[:8]} in history ({history_uses} references), keeping"
-            )
-            return False
+    history = LFSObjectHistory.select().where(LFSObjectHistory.sha256 == sha256)
+    if repo:
+        history = history.where(LFSObjectHistory.repository != repo)
+    if history.exists() or DatasetCopyLfs.select().where(DatasetCopyLfs.sha256 == sha256).exists():
+        return False
 
     # Safe to delete from S3
     try:

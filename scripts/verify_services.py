@@ -46,6 +46,7 @@ def ready(url: str, process=None) -> None:
 def main(
     backend: str = typer.Option("postgres", help="sqlite 或 postgres"),
     cache: bool = typer.Option(True, help="启用独立 Redis，并验证上游缓存测试"),
+    web: bool = typer.Option(False, help="通过已构建的 Fastify Web 服务验证 HTTP 接口"),
     minio_image: str = typer.Option(
         "minio/minio:RELEASE.2024-08-29T01-40-52Z", envvar="KOHAKU_TEST_MINIO_IMAGE"
     ),
@@ -76,6 +77,7 @@ def main(
     names: list[str] = []
     volumes: list[str] = []
     server = None
+    frontend = None
     cas_process = None
     code = 1
 
@@ -149,11 +151,13 @@ def main(
             state="/var/lakefs/data",
             owner="lakefs",
         )
-        lake_url, s3_url, api_url = (
+        lake_url, s3_url, backend_url = (
             f"http://127.0.0.1:{lake_port}",
             f"http://127.0.0.1:{s3_port}",
             f"http://127.0.0.1:{api_port}",
         )
+        web_port = port() if web else None
+        api_url = f"http://127.0.0.1:{web_port}" if web else backend_url
         ready(lake_url + "/_health")
         setup = httpx.post(
             lake_url + "/api/v1/setup_lakefs", json={"username": "verify"}, timeout=15
@@ -162,6 +166,7 @@ def main(
         credentials = setup.json().get("credentials", setup.json())
         settings = {
             "KOHAKU_HUB_BASE_URL": api_url,
+            "KOHAKU_HUB_INTERNAL_BASE_URL": backend_url,
             "KOHAKU_HUB_DB_BACKEND": backend,
             "KOHAKU_HUB_DATABASE_URL": "sqlite:///" + str(runtime / "hub.db"),
             "KOHAKU_HUB_S3_ENDPOINT": s3_url,
@@ -328,12 +333,14 @@ def main(
             [
                 sys.executable,
                 "-m",
-                "commands.app",
-                "serve",
+                "uvicorn",
+                "kohakuhub.main:app",
                 "--host",
                 "127.0.0.1",
                 "--port",
                 str(api_port),
+                "--workers",
+                os.getenv("KOHAKU_HUB_WORKERS", "1"),
             ],
             cwd=source.resolve(),
             env={**os.environ, **settings, "PYTHONPATH": str(source.resolve() / "src")},
@@ -341,7 +348,26 @@ def main(
             stderr=log,
             start_new_session=True,
         )
-        ready(api_url + "/health", server)
+        ready(backend_url + "/health", server)
+        if web:
+            web_dir = source.resolve() / "src" / "web"
+            with (runtime / "web.log").open("w") as web_log:
+                os.chmod(runtime / "web.log", 0o600)
+                frontend = subprocess.Popen(
+                    ["node", "dist-server/main.js"],
+                    cwd=web_dir,
+                    env={
+                        **os.environ,
+                        "KOHAKU_WEB_HOST": "127.0.0.1",
+                        "KOHAKU_WEB_PORT": str(web_port),
+                        "KOHAKU_WEB_API_UPSTREAM": backend_url,
+                    },
+                    stdout=web_log,
+                    stderr=web_log,
+                    start_new_session=True,
+                )
+            ready(api_url + "/healthz", frontend)
+            ready(api_url + "/health", frontend)
         actors = {}
         for name in ["verify-admin", "verify-member", "verify-outsider"]:
             with httpx.Client(base_url=api_url, timeout=15) as client:
@@ -368,6 +394,7 @@ def main(
             {
                 "endpoint": api_url,
                 "pid": server.pid,
+                "web_pid": frontend.pid if frontend is not None else None,
                 "network": network,
                 "containers": names,
                 "volumes": volumes,
@@ -386,6 +413,10 @@ def main(
             "HF_VERIFY_SERVER_ENV": str(runtime / "server-env.json"),
         }
         tests = ["tests/test_storage_http.py", "tests/test_storage_recovery.py"]
+        if web and settings.get("KOHAKU_HUB_XET_ENDPOINT"):
+            env["HF_VERIFY_XET_INSTANCE"] = str(runtime)
+            env["HF_VERIFY_DATASET_COPY_INSTANCE"] = str(runtime)
+            tests.extend(["tests/test_xet_http.py", "tests/test_dataset_copy_http.py"])
         result = subprocess.run(
             [sys.executable, "-m", "pytest", *tests, "-q", "--tb=short"],
             cwd=ROOT,
@@ -412,7 +443,7 @@ def main(
         if keep or (start_only and code == 0):
             typer.echo(f"本轮隔离服务与私密配置保留在 {runtime}")
         else:
-            for process in (server, cas_process):
+            for process in (frontend, server, cas_process):
                 if process is None:
                     continue
                 process.terminate()

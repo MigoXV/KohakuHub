@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import UnoCSS from "unocss/vite";
+import { backendRoutes } from "./server/routes";
 
 const dependencies = Object.keys(
   JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"))
     .dependencies,
-);
+).filter((name) => name !== "fastify" && !name.startsWith("@fastify/"));
 
 export default defineConfig({
   plugins: [
@@ -81,18 +82,12 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: Object.fromEntries(
-      [
-        "/api",
-        "^/org(?:[/?]|$)",
-        "/admin/api",
-        "/health",
-        "/openapi.json",
-        "^/.*\\.git/",
-        "^/(models|datasets|spaces)/.+/resolve/",
-        "^/[^/]+/[^/]+/resolve/",
-      ].map((path) => [
-        path,
-        { target: "http://127.0.0.1:48888", changeOrigin: true },
+      backendRoutes(process.env.KOHAKU_HUB_API_BASE).map((route) => [
+        route.source,
+        {
+          target: process.env.KOHAKU_WEB_API_UPSTREAM ?? "http://127.0.0.1:48888",
+          changeOrigin: true,
+        },
       ]),
     ),
   },

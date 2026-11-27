@@ -97,7 +97,7 @@ Update the following variables in your `docker-compose.yml` with the generated s
 
 The Docker Compose setup includes the following services:
 
-- **hub-ui**: Nginx server for the frontend application (port `28080`).
+- **hub-web**: Fastify serves the frontend and proxies Hub protocols (host port `28080`, container port `8080`).
 - **hub-api**: The main FastAPI backend (port `48888`).
 - **postgres**: PostgreSQL database for metadata (port `5432`).
 - **lakefs**: LakeFS for data versioning (port `28000`). Pinned to

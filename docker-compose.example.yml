@@ -2,12 +2,24 @@
 # Copy this to docker-compose.yml and customize for your deployment
 
 services:
+  hub-web:
+    image: registry.cn-hangzhou.aliyuncs.com/migo-dl/kohakuhub-web:local
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    restart: always
+    ports:
+      - "28080:8080"
+    depends_on:
+      - hub-api
+    environment:
+      - KOHAKU_WEB_API_UPSTREAM=http://hub-api:48888
+
   hub-api:
+    image: registry.cn-hangzhou.aliyuncs.com/migo-dl/kohakuhub-api:local
     build: .
     container_name: hub-api
     restart: always
-    ports:
-      - "28080:48888" # FastAPI serves the UI, admin portal and API
     depends_on:
       - postgres
       - lakefs
@@ -17,6 +29,7 @@ services:
       ## ===== CRITICAL: Endpoint Configuration (MUST CHANGE) =====
       ## These determine how users access your KohakuHub instance
       - KOHAKU_HUB_BASE_URL=http://127.0.0.1:28080 # Change to your public URL (e.g., https://hub.example.com)
+      - KOHAKU_HUB_INTERNAL_BASE_URL=http://127.0.0.1:48888
       - KOHAKU_HUB_S3_PUBLIC_ENDPOINT=http://127.0.0.1:29001 # Change to your S3 public URL
 
       ## ===== CRITICAL: Security Configuration (MUST CHANGE) =====

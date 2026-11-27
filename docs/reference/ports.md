@@ -10,12 +10,13 @@ Quick reference for all ports.
 
 ## User-Facing
 
-- **28080** - nginx (main entry, HTTP)
-- **443** - nginx (HTTPS, production)
+- **28080** - hub-web main entry via Docker Compose
+- **443** - optional HTTPS termination
 
 ## Internal Services
 
 - **48888** - kohaku-hub FastAPI backend
+- **8080** - Fastify Web service
 - **5432** - PostgreSQL database
 - **28000** - LakeFS API
 - **9000** - MinIO S3 API
@@ -23,8 +24,7 @@ Quick reference for all ports.
 
 ## Development
 
-- **5173** - Vite dev server (UI)
-- **5174** - Vite dev server (Admin)
+- **5173** - Vite dev server for both React entries
 
 ## Public Endpoints
 

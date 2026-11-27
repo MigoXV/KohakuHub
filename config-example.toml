@@ -26,6 +26,8 @@ endpoint = ""
 public_endpoint = ""
 # 推荐用 KOHAKU_HUB_XET_SIGNING_KEY 注入 Shardline 的本地签名密钥。
 defer_lfs_mirror = false
+# 后台迁移已发布的模型和数据集 Git LFS 对象，并保留原 S3 对象。
+auto_migrate_lfs = false
 
 [smtp]
 enabled = false
@@ -62,7 +64,7 @@ max_concurrent_requests = 5
 # sources = []  # JSON list of fallback sources (optional)
 
 [app]
-base_url = "http://127.0.0.1:28080"  # Use nginx port (28080), not direct backend (48888)
+base_url = "http://127.0.0.1:28080"  # Public hub-web URL
 internal_base_url = "http://127.0.0.1:48888"  # Optional: backend self-calls use this instead of base_url
 api_base = "/api"
 db_backend = "postgres"  # or "sqlite"

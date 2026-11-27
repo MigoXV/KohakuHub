@@ -2197,6 +2197,11 @@ export default view(function Page_RepoViewer({
                   onLike={_ctx.toggleLike}
                   onTab={_ctx.navigateToTab}
                   onClone={() => { _ctx.showCloneDialog = true; }}
+                  copySource={_ctx.isExternalRepo ? undefined : {
+                    namespace: _ctx.namespace,
+                    name: _ctx.name,
+                    revision: _ctx.currentBranch,
+                  }}
                   onSource={_ctx.isExternalRepo && _ctx.repoInfo?._source_url ? _ctx.openExternalRepo : undefined}
                 />
               ) : !_ctx.datasetDetail && _ctx.activeTab !== "viewer" ? (

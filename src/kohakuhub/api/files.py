@@ -148,7 +148,6 @@ async def process_preupload_file(
     lakefs_repo: str,
     revision: str,
     threshold: int,  # Kept for backward compatibility, not used
-    force_xet: bool = False,
 ) -> dict:
     """Process single file for preupload check.
 
@@ -169,7 +168,7 @@ async def process_preupload_file(
     sample = file_info.get("sample", "")
 
     # Determine upload mode using repo-specific LFS rules (size AND/OR suffix)
-    upload_mode = "lfs" if should_use_lfs(repo, path, size) or (force_xet and size > 0) else "regular"
+    upload_mode = "lfs" if should_use_lfs(repo, path, size) else "regular"
     should_ignore = False
 
     # Check for existing file with same content
@@ -189,9 +188,6 @@ async def process_preupload_file(
         should_ignore = await check_file_by_sample(
             repo_id, path, sample, size, lakefs_repo, revision
         )
-
-    if force_xet:
-        should_ignore = False
 
     return {
         "path": path,
@@ -274,13 +270,12 @@ async def preupload(
     lakefs_repo = lakefs_repo_name(repo_type.value, repo_id)
     # Get effective LFS threshold for this repository
     threshold = get_effective_lfs_threshold(repo_row)
-    force_xet = xet.supports_repo(repo_row) and request.headers.get("X-Kohaku-Xet-Migration") == "1"
 
     # Process all files in parallel
     result_files = await asyncio.gather(
         *[
             process_preupload_file(
-                f, repo_row, repo_id, lakefs_repo, revision, threshold, force_xet
+                f, repo_row, repo_id, lakefs_repo, revision, threshold
             )
             for f in files
         ]

@@ -1,13 +1,19 @@
 .bucket-workspace {
+  color: var(--text-primary);
+}
+.bucket-workspace:not(.resource-directory) {
   width: min(100%, 1152px);
   margin: 0 auto;
   padding: 32px 24px 48px;
-  color: var(--text-primary);
 }
-.bucket-workspace h1 {
+.bucket-workspace:not(.resource-directory) h1 {
   margin: 0;
   font-size: 28px;
   font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.bucket-workspace .resource-directory-toolbar h1 {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 .bucket-workspace nav {
@@ -29,7 +35,7 @@
 .bucket-workspace p {
   color: var(--text-secondary);
 }
-.bucket-workspace button,
+.bucket-workspace button:not(.resource-directory-create),
 .bucket-workspace input:not([type="checkbox"]) {
   min-height: 32px;
   padding: 4px 8px;
@@ -47,7 +53,7 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
-.bucket-workspace button:focus-visible,
+.bucket-workspace button:not(.resource-directory-create):focus-visible,
 .bucket-workspace a:focus-visible,
 .bucket-workspace input:focus-visible {
   outline: 2px solid var(--accent-strong);
@@ -99,7 +105,7 @@
   max-width: 100%;
 }
 @media (max-width: 600px) {
-  .bucket-workspace {
+  .bucket-workspace:not(.resource-directory) {
     padding: 24px 16px;
   }
 }

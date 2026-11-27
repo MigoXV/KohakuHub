@@ -1,6 +1,6 @@
 # 部署 KohakuHub
 
-用户界面、管理界面与 API 由同一个 FastAPI 服务提供。React 前端位于 `src/web`，构建产物为 `src/web/dist`。Python 依赖由 Poetry 管理，前端依赖由 pnpm 管理。
+`hub-web` 是 Fastify 服务，托管用户与管理界面并转发同源请求。`hub-api` 是 FastAPI 服务，负责业务、协议和存储访问。两者独立构建和发布。
 
 ## Docker
 
@@ -15,9 +15,9 @@ docker compose up -d --build
 
 也可复制 `docker-compose.example.yml`，根据环境调整数据库、S3、lakeFS、公开地址与密钥。
 
-Docker 使用多阶段构建：Node 阶段执行冻结依赖安装与前端构建；Python 阶段使用 Poetry 锁文件安装后端，并复制前端产物。宿主机不需要手动生成或挂载 `dist`。
+API 镜像从 `Dockerfile` 构建。Web 镜像从 `Dockerfile.web` 构建，包含 React 的 `dist` 与 Fastify 的 `dist-server`。
 
-应用服务名仍为 `hub-api`，对外映射 `28080:48888`。其他基础服务为 PostgreSQL、lakeFS 和 MinIO，或配置对应的外部服务。
+Compose 把 `28080` 映射到 `hub-web:8080`。同一网络内的 `hub-api:48888` 可供 Web 转发或内部 SDK 调用。
 
 | 入口 | 地址 |
 | --- | --- |
@@ -25,12 +25,19 @@ Docker 使用多阶段构建：Node 阶段执行冻结依赖安装与前端构�
 | 管理界面 | `http://localhost:28080/admin/` |
 | 用户文档 | `http://localhost:28080/docs` |
 | Swagger | `http://localhost:28080/api/docs` |
-| 健康检查 | `http://localhost:28080/health` |
+| Web 健康检查 | `http://localhost:28080/healthz` |
+| API 健康检查 | `http://localhost:28080/health` |
 
-容器启动时继续等待 lakeFS、初始化凭据和执行数据库迁移。`KOHAKU_HUB_WORKERS` 指定 Uvicorn 进程数；启动脚本用当前 Python 解释器直接进入 Uvicorn，使停止信号能够到达服务进程。
+API 容器启动时等待 lakeFS、初始化凭据和执行数据库迁移。`KOHAKU_HUB_WORKERS` 指定 Uvicorn 进程数。日志可按服务查询。
 
 ```bash
-docker compose logs -f hub-api
+docker compose logs -f hub-web hub-api
+```
+
+单独发布 Web 时，可以保留运行中的 API。
+
+```bash
+docker compose up -d --no-deps --build hub-web
 ```
 
 ## 本地运行
@@ -41,14 +48,20 @@ docker compose logs -f hub-api
 poetry env use python3.10
 poetry install
 pnpm --dir src/web install --frozen-lockfile
-pnpm --dir src/web run build
+pnpm --dir src/web run build:release
 poetry run python scripts/run_migrations.py
-poetry run kohaku-hub serve --host 127.0.0.1 --port 48888
+KOHAKU_HUB_BASE_URL=http://127.0.0.1:8080 poetry run kohaku-hub serve --host 127.0.0.1 --port 48888
+```
+
+在另一个终端启动 Web。
+
+```bash
+KOHAKU_WEB_HOST=127.0.0.1 pnpm --dir src/web run start
 ```
 
 启动前根据 `config-example.toml` 配置可访问的数据库、S3 和 lakeFS。默认配置文件为 `config.toml`，`HUB_CONFIG` 可指定其他文件。`KOHAKU_HUB_*` 环境变量优先于文件。
 
-需要前端热更新时，可以另行运行 `pnpm --dir src/web run dev`。开发代理转发至 `http://127.0.0.1:48888`；标准运行和后端调试均先构建前端。VS Code 的服务调试配置会自动执行构建任务。
+前端热更新使用 `pnpm --dir src/web run dev`，Vite 默认监听 `5173` 并转发到 `http://127.0.0.1:48888`。VS Code 提供独立的 API 和 Web 调试入口。
 
 ## 客户端
 
@@ -60,7 +73,9 @@ from huggingface_hub import HfApi
 api = HfApi(endpoint="http://localhost:28080")
 ```
 
-`KOHAKU_HUB_BASE_URL` 应设为客户端实际访问的应用地址；`KOHAKU_HUB_S3_PUBLIC_ENDPOINT` 应设为客户端可访问的对象存储地址。大文件下载和 LFS 可能直接使用 S3 的预签名地址。
+`KOHAKU_HUB_BASE_URL` 是客户端实际访问的应用地址。`KOHAKU_HUB_INTERNAL_BASE_URL` 用于 API 的内部文件读取，Compose 默认为 `http://127.0.0.1:48888`。`KOHAKU_HUB_S3_PUBLIC_ENDPOINT` 是客户端可访问的对象存储地址。大文件下载和 LFS 可能直接使用 S3 的预签名地址。
+
+`KOHAKU_WEB_API_UPSTREAM` 是 Fastify 转发使用的 HTTP 地址。`KOHAKU_WEB_HOST` 和 `KOHAKU_WEB_PORT` 默认分别为 `0.0.0.0` 和 `8080`。设置自定义 `KOHAKU_HUB_API_BASE` 时，两个服务使用相同的值。若前面还有 TLS 代理，用 `KOHAKU_WEB_TRUST_PROXY` 指定可信代理的 IP 或 CIDR，多个地址用逗号分隔。
 
 ## 路由与缓存
 
@@ -73,9 +88,11 @@ api = HfApi(endpoint="http://localhost:28080")
 ```bash
 poetry check --lock
 pnpm --dir src/web run lint
-pnpm --dir src/web run build
+pnpm --dir src/web run test:server
+pnpm --dir src/web run build:release
 poetry run pytest tests -q
+poetry run python scripts/verify_services.py --web
 poetry run python scripts/benchmark_web.py --url http://localhost:28080 --seconds 60
 ```
 
-前端产物缺失时，后端会在启动阶段提示构建命令。页面使用旧资源时先重新构建，并确认运行的是当前镜像；API 返回 404 时检查实际接口路径和方法。S3 或 lakeFS 初始化失败应检查地址、凭据和服务日志。
+Web 启动时校验两个 React 入口。若 `/healthz` 返回 200 而 `/health` 返回 502，检查 `KOHAKU_WEB_API_UPSTREAM`、网络和 API 日志。S3 或 lakeFS 初始化失败时检查地址、凭据和服务日志。

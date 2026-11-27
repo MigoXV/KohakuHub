@@ -65,6 +65,8 @@ def get_token_headers(resource, user, *, write=False):
 
 
 def repo_scope(repo):
+    if scope := getattr(repo, "xet_scope", None):
+        return scope
     created = repo.created_at
     created = (
         created.replace(tzinfo=timezone.utc)
@@ -181,6 +183,34 @@ def bucket_scope(bucket):
 def internal_headers(resource):
     token, _ = token_for(resource, "kohakuhub")
     return {"Authorization": f"Bearer {token}"}
+
+
+async def copy_references(source, target, blobs):
+    source_headers = internal_headers(source)
+    target_token, _ = token_for(target, "kohakuhub", write=True)
+    headers = {
+        "Authorization": f"Bearer {target_token}",
+        "X-Source-Authorization": source_headers["Authorization"],
+    }
+    try:
+        for batch in chunked(blobs, 32):
+            response = await client().post(
+                "/v1/hub/xet-copy-references", headers=headers, json=list(batch), timeout=60
+            )
+            response.raise_for_status()
+    except httpx.HTTPError as exc:
+        raise StorageUnavailable("Xet storage could not copy the references") from exc
+
+
+async def drop_copy_references(scope):
+    token, _ = token_for(scope, "kohakuhub", write=True)
+    try:
+        response = await client().delete(
+            "/v1/hub/xet-copy-references", headers={"Authorization": f"Bearer {token}"}
+        )
+        response.raise_for_status()
+    except httpx.HTTPError as exc:
+        raise StorageUnavailable("Xet storage could not release the references") from exc
 
 
 @lru_cache(maxsize=1)
@@ -326,14 +356,15 @@ def copy_content(source, target, file_id, size):
         return upload_file(target, destination.name)
 
 
-def upload_file(resource, path):
+def upload_file(resource, path, *, with_sha256=False):
     import hf_xet
 
     token, expires = token_for(resource, "kohakuhub", write=True)
     with native_session().new_upload_commit(
         endpoint=cfg.xet.endpoint, token=token, token_expiry_unix_secs=expires
     ) as commit:
-        upload = commit.start_upload_file(path, sha256=hf_xet.SKIP_SHA256)
+        digest_mode = hf_xet.COMPUTE_SHA256 if with_sha256 else hf_xet.SKIP_SHA256
+        upload = commit.start_upload_file(path, sha256=digest_mode)
     return upload.result().xet_info.hash
 
 

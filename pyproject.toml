@@ -22,6 +22,7 @@ dependencies = [
     "fsspec",
     "hf-xet>=1.7,<2",
     "httpx",
+    "huggingface_hub>=0.20.0",
     "loguru",
     "numpy",
     "pandas",
@@ -47,7 +48,6 @@ urls = { "Homepage" = "https://kblueleaf.net/Kohaku-Hub" }
 [dependency-groups]
 dev = [
     "black>=25.1,<27",
-    "huggingface_hub>=0.20.0",
     "pytest>=7.0.0",
     "pytest-asyncio>=0.21.0",
     "pytest-cov>=4.0.0",
@@ -62,11 +62,10 @@ dev = [
 [tool.poetry]
 packages = [
     {include = "kohakuhub", from = "src"},
-    {include = "commands", from = "src"},
 ]
 
 [tool.poetry.scripts]
-kohaku-hub = "commands.app:app"
+kohaku-hub = "kohakuhub.commands.app:app"
 
 [[tool.poetry.source]]
 name = "tuna"

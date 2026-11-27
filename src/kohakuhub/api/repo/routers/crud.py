@@ -2,16 +2,22 @@
 
 import asyncio
 import json
+import re
 import uuid
+from contextlib import AsyncExitStack
 from typing import Literal, Optional
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
+from huggingface_hub.utils import HFValidationError, validate_repo_id
 from pydantic import BaseModel
 
 from kohakuhub.config import cfg
+from kohakuhub.infrastructure.write_guard import publication_guard
 from kohakuhub.async_utils import run_in_s3_executor
 from kohakuhub.db import (
+    DatasetCopy,
     File,
     Repository,
     StagingUpload,
@@ -73,6 +79,7 @@ def _repo_exists_response(
     still get a structured error code.
     """
     body_message = message or f"Repository {full_id} already exists"
+    header_message = body_message if body_message.isascii() else "Repository already exists"
     body = json.dumps(
         {
             "url": f"{cfg.app.base_url}/{repo_type}s/{full_id}",
@@ -86,7 +93,7 @@ def _repo_exists_response(
         media_type="application/json",
         headers={
             "X-Error-Code": HFErrorCode.REPO_EXISTS,
-            "X-Error-Message": body_message,
+            "X-Error-Message": header_message,
         },
     )
 
@@ -270,10 +277,11 @@ async def create_repo(
     full_id = f"{namespace}/{payload.name}"
     lakefs_repo = lakefs_repo_name(payload.type, full_id)
 
-    from kohakuhub.infrastructure.write_guard import publication_guard
-
-    async with publication_guard(-1, lakefs_repo):
+    async with publication_guard(-1, lakefs_repo), publication_guard(-2, namespace):
         from kohakuhub.db import CleanupTask
+
+        if DatasetCopy.get_or_none(DatasetCopy.storage_repo == lakefs_repo):
+            raise HTTPException(409, "Repository copy is pending; retry later")
 
         if (
             CleanupTask.select()
@@ -393,6 +401,57 @@ async def create_repo(
         }
 
 
+class DuplicateDatasetPayload(BaseModel):
+    repository: str
+    visibility: Literal["public", "private"] | None = None
+    private: bool | None = None
+    revision: str = "main"
+
+
+@router.post("/datasets/{namespace}/{name}/duplicate")
+async def duplicate_dataset_route(
+    namespace: str, name: str, payload: DuplicateDatasetPayload,
+    user: User = Depends(get_current_user),
+):
+    from kohakuhub.application.dataset_copy import duplicate_dataset
+    from kohakuhub.auth.permissions import check_repo_read_permission
+    source = get_repository("dataset", namespace, name)
+    if source is None:
+        return hf_repo_not_found(f"{namespace}/{name}", "dataset")
+    check_repo_read_permission(source, user)
+    try:
+        validate_repo_id(payload.repository)
+    except HFValidationError as exc:
+        raise HTTPException(400, "目标数据集名称无效") from exc
+    if "/" not in payload.repository:
+        raise HTTPException(400, "目标数据集需要指定所有者")
+    if payload.visibility is not None and payload.private is not None:
+        raise HTTPException(400, "请只指定一种可见性参数")
+    if not re.fullmatch(r"[\w./-]{1,255}", payload.revision) or any(
+        segment in {"", ".", ".."} for segment in payload.revision.split("/")
+    ):
+        raise HTTPException(400, "源数据集版本无效")
+    target_namespace, target_name = payload.repository.split("/")
+    private = payload.private if payload.visibility is None else payload.visibility == "private"
+    try:
+        target = await duplicate_dataset(
+            user, source, target_namespace, target_name, private, payload.revision
+        )
+    except HTTPException as exc:
+        if exc.status_code == 409:
+            return _repo_exists_response("dataset", payload.repository, message=exc.detail)
+        raise
+    except (TimeoutError, httpx.HTTPError, xet.StorageUnavailable) as exc:
+        logger.warning(f"Dataset duplication unavailable: {type(exc).__name__}")
+        raise HTTPException(503, "数据集存储暂时不可用，请稍后重试") from exc
+    get_fallback_cache().invalidate_repo("dataset", target.namespace, target.name)
+    return {
+        "url": f"{cfg.app.base_url}/datasets/{target.full_id}",
+        "repo_id": target.full_id,
+        "filesCopyPending": False,
+    }
+
+
 class DeleteRepoPayload(BaseModel):
     """Payload for repository deletion."""
 
@@ -435,49 +494,50 @@ async def delete_repo(
     full_id = f"{namespace}/{payload.name}"
     lakefs_repo = lakefs_repo_name(repo_type, full_id)
 
-    # 1. Check if repository exists in database
-    repo_row = get_repository(repo_type, namespace, payload.name)
+    async with publication_guard(-1, lakefs_repo):
+        # 1. Check if repository exists in database
+        repo_row = get_repository(repo_type, namespace, payload.name)
 
-    if not repo_row:
-        return hf_repo_not_found(full_id, repo_type)
+        if not repo_row:
+            return hf_repo_not_found(full_id, repo_type)
 
-    # 2. Check if user has permission to delete this repository (admin bypasses)
-    check_repo_delete_permission(repo_row, user, is_admin=is_admin)
+        # 2. Check if user has permission to delete this repository (admin bypasses)
+        check_repo_delete_permission(repo_row, user, is_admin=is_admin)
 
-    from kohakuhub.application.cleanup import prepare_cleanup, run_cleanup
+        from kohakuhub.application.cleanup import prepare_cleanup, run_cleanup
 
-    task = prepare_cleanup(repo_row, lakefs_repo, user)
+        task = prepare_cleanup(repo_row, lakefs_repo, user)
 
-    # 3. Delete LakeFS repository metadata first to avoid leaving orphan repos behind.
-    client = get_lakefs_client()
-    try:
-        # Note: Deleting a LakeFS repo is generally fast as it only deletes metadata
-        await client.delete_repository(repository=lakefs_repo, force=True)
-        logger.success(f"Successfully deleted LakeFS repository: {lakefs_repo}")
-    except Exception as e:
-        # LakeFS returns 404 if repo doesn't exist, which is fine
-        if not is_lakefs_not_found_error(e):
-            # If LakeFS deletion fails for other reasons, fail the whole operation
-            task.state = "cancelled"
-            task.error = type(e).__name__
-            task.save()
-            logger.exception(f"LakeFS repository deletion failed for {lakefs_repo}", e)
-            return hf_server_error(f"LakeFS repository deletion failed: {str(e)}")
-        logger.info(f"LakeFS repository {lakefs_repo} not found/already deleted (OK)")
+        # 3. Delete LakeFS repository metadata first to avoid leaving orphan repos behind.
+        client = get_lakefs_client()
+        try:
+            # Note: Deleting a LakeFS repo is generally fast as it only deletes metadata
+            await client.delete_repository(repository=lakefs_repo, force=True)
+            logger.success(f"Successfully deleted LakeFS repository: {lakefs_repo}")
+        except Exception as e:
+            # LakeFS returns 404 if repo doesn't exist, which is fine
+            if not is_lakefs_not_found_error(e):
+                # If LakeFS deletion fails for other reasons, fail the whole operation
+                task.state = "cancelled"
+                task.error = type(e).__name__
+                task.save()
+                logger.exception(f"LakeFS repository deletion failed for {lakefs_repo}", e)
+                return hf_server_error(f"LakeFS repository deletion failed: {str(e)}")
+            logger.info(f"LakeFS repository {lakefs_repo} not found/already deleted (OK)")
 
-    # 5. Delete related metadata from database (CASCADE will handle related records)
-    try:
-        with db.atomic():
-            # ForeignKey CASCADE will automatically delete:
-            # - All files (File.repository)
-            # - All commits (Commit.repository)
-            # - All staging uploads (StagingUpload.repository)
-            # - All LFS history (LFSObjectHistory.repository)
-            repo_row.delete_instance()
-        logger.success(f"Successfully deleted database records for: {full_id}")
-    except Exception as e:
-        logger.exception(f"Database deletion failed for {full_id}", e)
-        return hf_server_error(f"Database deletion failed for {full_id}: {str(e)}")
+        # 5. Delete related metadata from database (CASCADE will handle related records)
+        try:
+            with db.atomic():
+                # ForeignKey CASCADE will automatically delete:
+                # - All files (File.repository)
+                # - All commits (Commit.repository)
+                # - All staging uploads (StagingUpload.repository)
+                # - All LFS history (LFSObjectHistory.repository)
+                repo_row.delete_instance()
+            logger.success(f"Successfully deleted database records for: {full_id}")
+        except Exception as e:
+            logger.exception(f"Database deletion failed for {full_id}", e)
+            return hf_server_error(f"Database deletion failed for {full_id}: {str(e)}")
 
     await run_cleanup(task)
 
@@ -872,9 +932,19 @@ async def move_repo(
             400, HFErrorCode.INVALID_REPO_ID, "Invalid destination repository ID"
         )
 
-    from_namespace, from_name = from_parts
-    to_namespace, to_name = to_parts
+    from_lakefs_repo = lakefs_repo_name(repo_type, from_id)
+    to_lakefs_repo = lakefs_repo_name(repo_type, to_id)
+    async with AsyncExitStack() as locks:
+        for key in sorted({from_lakefs_repo, to_lakefs_repo}):
+            await locks.enter_async_context(publication_guard(-1, key))
+        if DatasetCopy.get_or_none(DatasetCopy.storage_repo == to_lakefs_repo):
+            raise HTTPException(409, "Repository copy is pending; retry later")
+        return await _move_repo_locked(repo_type, from_id, to_id, from_lakefs_repo, user, is_admin)
 
+
+async def _move_repo_locked(repo_type, from_id, to_id, from_lakefs_repo, user, is_admin):
+    from_namespace, from_name = from_id.split("/", 1)
+    to_namespace, to_name = to_id.split("/", 1)
     # Check if source repository exists
     repo_row = get_repository(repo_type, from_namespace, from_name)
     if not repo_row:
@@ -934,8 +1004,6 @@ async def move_repo(
 
     # Migrate LakeFS repository FIRST (before updating DB)
     # This ensures File table queries use correct from_id
-    from_lakefs_repo = lakefs_repo_name(repo_type, from_id)
-
     await _migrate_lakefs_repository(
         repo_type=repo_type,
         from_id=from_id,

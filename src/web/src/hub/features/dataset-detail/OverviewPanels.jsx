@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ElButton } from "@shared/ui";
 import DetailedMetadataPanel from "@/components/repo/metadata/DetailedMetadataPanel.jsx";
 import api from "@/utils/api";
+import DatasetCopy from "./DatasetCopy";
 import { datasetSources, selectDatasetSource } from "./sources";
 
 export function DatasetOverviewSidebar({
@@ -15,6 +16,7 @@ export function DatasetOverviewSidebar({
   onTab,
   onClone,
   onSource,
+  copySource,
 }) {
   const license = metadata.license;
   const languages = metadata.language;
@@ -29,6 +31,13 @@ export function DatasetOverviewSidebar({
         <ElButton type="primary" onClick={onClone}>
           使用数据集
         </ElButton>
+        {copySource && (
+          <DatasetCopy
+            {...copySource}
+            isPrivate={info.private}
+            hasXet={copySource.revision === "main" && info.hasXetFiles === true}
+          />
+        )}
         {onSource && (
           <button
             type="button"

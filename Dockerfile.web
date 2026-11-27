@@ -1,0 +1,20 @@
+FROM node:24-bookworm-slim AS base
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@10.33.0 --activate
+COPY src/web/package.json src/web/pnpm-lock.yaml src/web/pnpm-workspace.yaml ./src/web/
+
+FROM base AS build
+RUN pnpm --dir src/web install --frozen-lockfile
+COPY src/web ./src/web
+COPY docs ./docs
+COPY CONTRIBUTING.md LICENSING.md ./
+RUN pnpm --dir src/web run build:release
+
+FROM base AS runtime
+RUN pnpm --dir src/web install --prod --frozen-lockfile
+COPY --from=build /app/src/web/dist ./src/web/dist
+COPY --from=build /app/src/web/dist-server ./src/web/dist-server
+WORKDIR /app/src/web
+USER node
+EXPOSE 8080
+CMD ["node", "dist-server/main.js"]

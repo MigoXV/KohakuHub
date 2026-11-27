@@ -21,7 +21,7 @@ def serve(
         1, envvar="KOHAKU_HUB_WORKERS", min=1, help="服务进程数量"
     ),
 ) -> None:
-    """启动 API 和前端静态资源服务；请先构建 src/web。"""
+    """启动 KohakuHub API 服务。"""
     import uvicorn
 
     logger.info("启动 KohakuHub：http://%s:%s", host, port)
@@ -30,9 +30,9 @@ def serve(
 
 @app.command("build-web")
 def build_web() -> None:
-    """构建 React 前端到 src/web/dist。"""
-    web_dir = Path(__file__).resolve().parents[1] / "web"
-    subprocess.run(["pnpm", "run", "build"], cwd=web_dir, check=True)
+    """构建 React 页面与 Fastify Web 服务。"""
+    web_dir = Path(__file__).resolve().parents[2] / "web"
+    subprocess.run(["pnpm", "run", "build:release"], cwd=web_dir, check=True)
 
 
 @app.command("repair-storage")
@@ -71,6 +71,19 @@ def repair_storage() -> None:
             }
         )
     )
+
+
+@app.command("xet-migration-status")
+def xet_migration_status(
+    limit: int = typer.Option(50, min=0, max=1000, help="最多列出的失败记录数"),
+) -> None:
+    """查看已发布 LFS 对象的 Xet 迁移状态。"""
+    import json
+    from kohakuhub.application.xet_migration import migration_status
+    from kohakuhub.db import db
+
+    with db.connection_context():
+        typer.echo(json.dumps(migration_status(limit), default=str, ensure_ascii=False))
 
 
 @app.command("reindex-discovery")

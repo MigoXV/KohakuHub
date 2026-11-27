@@ -102,6 +102,7 @@ test("Xet badges describe the active version and its stored files", async ({
       .getByRole("row")
       .filter({ has: page.getByRole("button", { name, exact: true }) });
   await expect(filesTab.locator(badge)).toHaveText("Xet");
+  await expect(filesTab.locator(`${badge} > *`)).toHaveCount(0);
   await expect(table.getByRole("columnheader")).toHaveText([
     "名称",
     "大小与下载",
@@ -137,14 +138,14 @@ test("Xet badges describe the active version and its stored files", async ({
   await expect(row(nestedName).locator(badge)).toHaveText("Xet");
   await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
   await page.setViewportSize({ width: 390, height: 844 });
-  const icon = row(nestedName).locator(`${badge} svg`);
-  await expect(icon).toHaveCSS("width", "12px");
+  const fileBadge = row(nestedName).locator(badge);
+  await expect(fileBadge).toHaveText("Xet");
+  await expect(fileBadge.locator(":scope > *")).toHaveCount(0);
   await expect(row(nestedName).getByRole("cell").first()).toHaveCSS(
     "white-space",
     "nowrap",
   );
-  await expect(icon).toHaveCSS("stroke", "rgb(170, 183, 195)");
-  await expect(icon).toHaveCSS("fill", "none");
+  await expect(fileBadge).toHaveCSS("color", "rgb(170, 183, 195)");
   await expect(
     row(nestedName).getByRole("link", { name: folderCommit.title }),
   ).toBeVisible();

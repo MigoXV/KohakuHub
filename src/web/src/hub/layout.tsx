@@ -7,9 +7,11 @@ import TheFooter from "./components/layout/TheFooter.jsx";
 export function HubLayout({
   children,
   datasetDetail = false,
+  datasetReading = false,
 }: {
   children: ReactNode;
   datasetDetail?: boolean;
+  datasetReading?: boolean;
 }) {
   const { pathname } = useLocation();
   const workspace =
@@ -20,7 +22,11 @@ export function HubLayout({
       className={`hub-shell${workspace ? " hub-shell--workspace" : ""}${datasetDetail ? " hub-shell--dataset-detail" : ""}`}
     >
       <TheHeader />
-      <main className="hub-main">
+      <main
+        className={`hub-main${datasetReading ? " hub-main--dataset-reading subtle-scrollbar" : ""}`}
+        aria-label={datasetReading ? "数据集详情内容" : undefined}
+        tabIndex={datasetReading ? 0 : undefined}
+      >
         <Suspense
           fallback={
             <div role="status" className="container-main py-8">

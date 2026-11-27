@@ -37,6 +37,7 @@ class XetConfig(BaseModel):
     public_endpoint: str = ""
     signing_key: str = ""
     defer_lfs_mirror: bool = False
+    auto_migrate_lfs: bool = False
 
     @property
     def enabled(self) -> bool:
@@ -346,7 +347,13 @@ def load_config(path: str = None) -> Config:
 
     xet_env = {
         field: os.environ[envvar]
-        for field in ("endpoint", "public_endpoint", "signing_key", "defer_lfs_mirror")
+        for field in (
+            "endpoint",
+            "public_endpoint",
+            "signing_key",
+            "defer_lfs_mirror",
+            "auto_migrate_lfs",
+        )
         if (envvar := f"KOHAKU_HUB_XET_{field.upper()}") in os.environ
     }
     if xet_env:

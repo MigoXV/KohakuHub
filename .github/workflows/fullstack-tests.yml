@@ -29,17 +29,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - run: corepack enable
       - run: python -m pip install poetry
       - run: poetry install
       - run: poetry run python -m pip install huggingface-hub==${{ matrix.sdk }}
-      - run: pnpm --dir src/web install --frozen-lockfile
-      - run: pnpm --dir src/web run lint
-      - run: pnpm --dir src/web run test
-      - run: pnpm --dir src/web run build
       - run: poetry run python scripts/generate_contracts.py
       - run: git diff --exit-code -- src/web/src/shared/contracts.generated.ts
       - run: poetry run pytest tests -q
@@ -59,5 +51,8 @@ jobs:
       - run: python -m pip install poetry
       - run: poetry install
       - run: pnpm --dir src/web install --frozen-lockfile
-      - run: pnpm --dir src/web run build
-      - run: poetry run python scripts/verify_services.py
+      - run: pnpm --dir src/web run lint
+      - run: pnpm --dir src/web run test
+      - run: pnpm --dir src/web run test:server
+      - run: pnpm --dir src/web run build:release
+      - run: poetry run python scripts/verify_services.py --web

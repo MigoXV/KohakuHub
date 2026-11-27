@@ -442,7 +442,7 @@ function SampleSql({ api, file, snapshot, draft, onDraft, enabled }) {
                 <p>查询没有匹配的结果</p>
               ) : (
                 <div
-                  className="dataset-sql-results dataset-scrollbar"
+                  className="dataset-sql-results dataset-scrollbar subtle-scrollbar"
                   tabIndex={0}
                   aria-label="SQL 查询结果"
                 >
@@ -540,6 +540,8 @@ export default function RepositoryViewer({
   const shards = selection?.split.files ?? [];
   const shardIndex = shards.indexOf(file?.path);
   const nextShard = shardIndex < 0 ? null : shards[shardIndex + 1];
+  const hasPreviousPage = previousPages.length > 0;
+  const hasNextPage = Boolean(result?.has_more || nextShard);
   const countKey = JSON.stringify([
     api,
     snapshot,
@@ -918,7 +920,7 @@ export default function RepositoryViewer({
             {file || (compact && waitingForFiles) ? (
               <div className="dataset-standard-card">
                 <div
-                  className={`dataset-table-scroll dataset-scrollbar${reservePreview ? " dataset-table-loading" : ""}`}
+                  className={`dataset-table-scroll dataset-scrollbar subtle-scrollbar${reservePreview ? " dataset-table-loading" : ""}`}
                   tabIndex={0}
                   aria-label="数据预览"
                   aria-busy={isPaging}
@@ -1016,7 +1018,7 @@ export default function RepositoryViewer({
                                   index={index + 1}
                                   minWidth={
                                     media === "dataset-audio-column"
-                                      ? 248
+                                      ? 272
                                       : media === "dataset-image-column"
                                         ? 88
                                         : 80
@@ -1189,22 +1191,26 @@ export default function RepositoryViewer({
                           </ElButton>
                         </>
                       )}
-                      <ElButton
-                        text
-                        size="small"
-                        disabled={isPaging || previousPages.length === 0}
-                        onClick={previousPage}
-                      >
-                        上一页
-                      </ElButton>
-                      <ElButton
-                        text
-                        size="small"
-                        disabled={isPaging || (!result.has_more && !nextShard)}
-                        onClick={nextPage}
-                      >
-                        下一页
-                      </ElButton>
+                      {(hasPreviousPage || hasNextPage) && (
+                        <>
+                          <ElButton
+                            text
+                            size="small"
+                            disabled={isPaging || !hasPreviousPage}
+                            onClick={previousPage}
+                          >
+                            上一页
+                          </ElButton>
+                          <ElButton
+                            text
+                            size="small"
+                            disabled={isPaging || !hasNextPage}
+                            onClick={nextPage}
+                          >
+                            下一页
+                          </ElButton>
+                        </>
+                      )}
                     </div>
                   </footer>
                 )}

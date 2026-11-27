@@ -75,7 +75,55 @@
   --shadow-sm: none;
   --shadow-md: var(--el-box-shadow-light);
   --shadow-lg: var(--el-box-shadow);
-  scrollbar-color: var(--border-strong) var(--bg-primary);
+  --scrollbar-track: color-mix(in srgb, var(--border) 42%, transparent);
+  --scrollbar-thumb: color-mix(in srgb, var(--text-secondary) 42%, transparent);
+}
+:where(:root[data-theme], .subtle-scrollbar) {
+  scrollbar-color: var(--scrollbar-thumb)
+    var(--scrollbar-background, var(--bg-primary));
+  scrollbar-width: thin;
+}
+@supports selector(::-webkit-scrollbar) {
+  :where(:root[data-theme], .subtle-scrollbar) {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+  :where(:root[data-theme], .subtle-scrollbar)::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: var(--scrollbar-background, var(--bg-primary));
+  }
+  :where(:root[data-theme], .subtle-scrollbar)::-webkit-scrollbar-button {
+    display: none;
+  }
+  :where(:root[data-theme], .subtle-scrollbar)::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 5px;
+  }
+  :where(
+      :root[data-theme],
+      .subtle-scrollbar
+    )::-webkit-scrollbar-track:vertical {
+    margin-top: var(--scrollbar-track-start, 4px);
+    margin-bottom: 4px;
+  }
+  :where(:root[data-theme], .subtle-scrollbar)::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 5px;
+  }
+  :where(
+      :root[data-theme],
+      .subtle-scrollbar
+    )::-webkit-scrollbar-thumb:vertical {
+    border-block: 0;
+  }
+  :where(:root[data-theme], .subtle-scrollbar)::-webkit-scrollbar-corner {
+    background: var(--scrollbar-background, var(--bg-primary));
+  }
 }
 *,
 *::before,

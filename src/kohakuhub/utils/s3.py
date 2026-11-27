@@ -101,6 +101,11 @@ MULTIPART_THRESHOLD = property(lambda self: get_multipart_threshold())
 MULTIPART_CHUNK_SIZE = property(lambda self: get_multipart_chunk_size())
 
 
+def get_lfs_key(oid: str) -> str:
+    """Return the object key for a Git LFS SHA-256 digest."""
+    return f"lfs/{oid[:2]}/{oid[2:4]}/{oid}"
+
+
 def get_s3_client(*, connect_timeout=None, read_timeout=None, retries=None):
     """Create configured S3 client with configurable signature version.
 

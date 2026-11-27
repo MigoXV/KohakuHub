@@ -26,6 +26,7 @@ from kohakuhub.utils.s3 import (
     generate_download_presigned_url,
     generate_multipart_upload_urls,
     generate_upload_presigned_url,
+    get_lfs_key,
     get_multipart_chunk_size,
     get_multipart_threshold,
     get_object_metadata,
@@ -82,18 +83,6 @@ class LFSBatchResponse(BaseModel):
     transfer: str = "basic"
     objects: list[LFSObjectResponse]
     hash_algo: str = "sha256"
-
-
-def get_lfs_key(oid: str) -> str:
-    """Generate S3 key for LFS object.
-
-    Args:
-        oid: SHA256 hash
-
-    Returns:
-        S3 key with balanced directory structure
-    """
-    return f"lfs/{oid[:2]}/{oid[2:4]}/{oid}"
 
 
 async def process_upload_object(

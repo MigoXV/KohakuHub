@@ -1,0 +1,76 @@
+.container-main.resource-directory {
+  max-width: 1504px;
+  padding: 28px 32px 48px;
+}
+
+.resource-directory-toolbar,
+.resource-directory-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.resource-directory-toolbar {
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.resource-directory-toolbar h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: 500;
+}
+
+.resource-directory-actions {
+  margin-inline-start: auto;
+  gap: 8px;
+}
+
+.resource-directory-create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--button-primary-bg);
+  border-radius: var(--control-radius);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.resource-directory-create:hover {
+  filter: brightness(1.06);
+}
+
+.resource-directory-create:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.resource-directory-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 120px;
+  border-block-start: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1099px) {
+  .container-main.resource-directory {
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .container-main.resource-directory {
+    padding: 20px 16px 32px;
+  }
+}
