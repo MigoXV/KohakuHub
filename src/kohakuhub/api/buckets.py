@@ -23,7 +23,9 @@ from kohakuhub.auth.permissions import (
 from kohakuhub.config import cfg
 from kohakuhub.db import Bucket, BucketFile, Repository, RepositoryXetBlob, User, db
 from kohakuhub.infrastructure import xet
+from kohakuhub.logger import get_logger
 
+logger = get_logger("BUCKETS")
 router = APIRouter()
 download_router = APIRouter()
 
@@ -474,10 +476,15 @@ async def upload_from_browser(
         async for chunk in request.stream():
             await run_in_threadpool(payload.write, chunk)
         await run_in_threadpool(payload.flush)
+        stage = "commit"
         try:
             file_hash = await run_in_threadpool(
-                xet.upload_file, xet.bucket_scope(bucket), payload.name
+                xet.upload_file,
+                xet.bucket_scope(bucket),
+                payload.name,
+                isolate_staging=True,
             )
+            stage = "register"
             await apply_batch_operation(
                 bucket,
                 Operation(
@@ -490,6 +497,10 @@ async def upload_from_browser(
                 admin,
             )
         except (xet.StorageUnavailable, OSError, RuntimeError) as exc:
+            logger.error(
+                f"Bucket upload failed during Xet {stage} for {bucket.full_id}: "
+                f"{type(exc).__name__}"
+            )
             raise HTTPException(503, "Unable to upload to Xet storage") from exc
     return {"ok": True}
 

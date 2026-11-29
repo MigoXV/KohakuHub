@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import {
@@ -10,6 +9,7 @@ import {
 import { PaperTopBar } from "@shared/PaperTopBar";
 import { DesignIcon } from "@shared/DesignIcon";
 import { useAuthStore } from "@/stores/auth";
+import AccountAvatar from "@/components/profile/AccountAvatar";
 import { useBucketsEnabled } from "@/features/buckets/useBucketsEnabled";
 
 const github = "https://github.com/KohakuBlueleaf/KohakuHub";
@@ -26,24 +26,6 @@ const createLinks = [
   ["/organizations/new", "新建组织"],
 ];
 
-function AccountAvatar({ username, src }) {
-  const [status, setStatus] = useState("loading");
-  return (
-    <span className="paper-account-avatar" aria-hidden="true">
-      {status !== "ready" && (Array.from(username)[0]?.toUpperCase() || "?")}
-      {status !== "failed" && (
-        <img
-          src={src}
-          alt=""
-          data-ready={status === "ready"}
-          onLoad={() => setStatus("ready")}
-          onError={() => setStatus("failed")}
-        />
-      )}
-    </span>
-  );
-}
-
 export default observer(function TheHeader() {
   const auth = useAuthStore();
   const bucketsEnabled = useBucketsEnabled();
@@ -54,13 +36,13 @@ export default observer(function TheHeader() {
   const accountEntry =
     pathname === "/login" ? ["/register", "注册"] : ["/login", "登录"];
   const profile = `/${auth.username}`;
-  const avatarSrc =
-    showAccount && auth.username
-      ? `/api/users/${encodeURIComponent(auth.username)}/avatar?fallback=false&v=${auth.avatarVersion}`
-      : null;
   const accountAvatar = () =>
-    avatarSrc && (
-      <AccountAvatar key={avatarSrc} username={auth.username} src={avatarSrc} />
+    showAccount && auth.username && (
+      <AccountAvatar
+        namespace={auth.username}
+        namespaceLink={profile}
+        className="paper-account-avatar"
+      />
     );
 
   function openSearch(query = "") {

@@ -196,6 +196,18 @@ export const repoAPI = {
       { signal },
     ),
 
+  getSummary: (type, namespace, name, revision, signal) =>
+    api.get(
+      `/api/${type}s/${[namespace, name].map(encodeURIComponent).join("/")}/summary`,
+      { params: { revision }, signal },
+    ),
+
+  getSafetensorsPreview: (type, namespace, name, revision, path, signal) =>
+    api.get(
+      `/api/${type}s/${[namespace, name].map(encodeURIComponent).join("/")}/safetensors-preview`,
+      { params: { revision, path }, signal },
+    ),
+
   /**
    * List repositories
    * @param {string} type - Repository type (model/dataset/space)
@@ -1053,9 +1065,10 @@ export const statsAPI = {
    * @param {number} days - Number of days to retrieve
    * @returns {Promise} - { stats: Array, period: Object }
    */
-  getRecentStats: (repoType, namespace, name, days = 30) =>
-    api.get(`/api/${repoType}s/${namespace}/${name}/stats/recent`, {
+  getRecentStats: (repoType, namespace, name, days = 30, signal) =>
+    api.get(`/api/${repoType}s/${[namespace, name].map(encodeURIComponent).join("/")}/stats/recent`, {
       params: { days },
+      signal,
     }),
 
   /**

@@ -2915,6 +2915,162 @@
       "route": "/",
       "state": "KohakuHub",
       "authority": "functional-page"
+    },
+    {
+      "node": "449:7047",
+      "name": "存储桶 · 列表 / 桌面 / 白垣",
+      "page": "460:7772",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "route": "/buckets",
+      "state": "列表",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7112",
+      "name": "存储桶 · 对象浏览 / 桌面 / 白垣",
+      "page": "460:7772",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "route": "/buckets/demo/audio-samples?prefix=samples%2Fsession-01",
+      "state": "对象浏览",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7214",
+      "name": "存储桶 · 对象详情 / 桌面 / 白垣",
+      "page": "460:7772",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "route": "/buckets/demo/audio-samples?prefix=samples%2Fsession-01",
+      "state": "对象详情 · 打开示例音频",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7341",
+      "name": "存储桶 · 列表 / 桌面 / 苍渊",
+      "page": "460:7772",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "route": "/buckets",
+      "state": "列表",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7406",
+      "name": "存储桶 · 对象浏览 / 桌面 / 苍渊",
+      "page": "460:7772",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "route": "/buckets/demo/audio-samples?prefix=samples%2Fsession-01",
+      "state": "对象浏览",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7508",
+      "name": "存储桶 · 对象详情 / 桌面 / 苍渊",
+      "page": "460:7772",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "route": "/buckets/demo/audio-samples?prefix=samples%2Fsession-01",
+      "state": "对象详情 · 打开示例音频",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7635",
+      "name": "存储桶 · 列表 / 移动 / 白垣",
+      "page": "460:7772",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/buckets",
+      "state": "列表",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7654",
+      "name": "存储桶 · 对象浏览 / 移动 / 白垣",
+      "page": "460:7772",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/buckets/demo/audio-samples?prefix=samples%2Fsession-01",
+      "state": "对象浏览",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7683",
+      "name": "存储桶 · 对象详情 / 移动 / 白垣",
+      "page": "460:7772",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/buckets/demo/audio-samples?prefix=samples%2Fsession-01",
+      "state": "对象详情 · 打开示例音频",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7734",
+      "name": "存储桶 · 列表 / 移动 / 苍渊",
+      "page": "460:7772",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/buckets",
+      "state": "列表",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7753",
+      "name": "存储桶 · 对象浏览 / 移动 / 苍渊",
+      "page": "460:7772",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/buckets/demo/audio-samples?prefix=samples%2Fsession-01",
+      "state": "对象浏览",
+      "authority": "functional-page"
+    },
+    {
+      "node": "449:7782",
+      "name": "存储桶 · 对象详情 / 移动 / 苍渊",
+      "page": "460:7772",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/buckets/demo/audio-samples?prefix=samples%2Fsession-01",
+      "state": "对象详情 · 打开示例音频",
+      "authority": "functional-page"
     }
   ]
 }

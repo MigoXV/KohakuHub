@@ -141,7 +141,7 @@ class RevisionReader:
         return await asyncio.to_thread(_read_s3_range, bucket, key, size, start, length)
 
 
-async def _objects(client, storage, revision):
+async def revision_objects(client, storage, revision):
     objects = {}
     after = ""
     while True:
@@ -176,7 +176,7 @@ async def read_repository_card(reader, files):
 
 
 async def inspect_revision(repo, client, storage, revision):
-    objects, complete = await _objects(client, storage, revision)
+    objects, complete = await revision_objects(client, storage, revision)
     files = {path: obj["size_bytes"] for path, obj in objects.items()}
     reader = RevisionReader(
         objects, repo, partial(client.stat_object, repository=storage, ref=revision)

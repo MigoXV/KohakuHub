@@ -1,3 +1,4 @@
+import { Navigate } from "react-router-dom";
 import { view, bindings, derived } from "@shared/state";
 import RepoViewer from "@/components/repo/RepoViewer.jsx";
 export default view(function Page_index({
@@ -49,15 +50,26 @@ export default view(function Page_index({
       $refs,
     },
   );
-  return () => (
-    <>
+  return () => {
+    if (_ctx.repoType === "model" && _ctx.currentTab === "metadata") {
+      const url = new URL(_ctx.route.fullPath, window.location.origin);
+      url.searchParams.delete("tab");
+      return (
+        <Navigate
+          replace
+          to={{ pathname: url.pathname, search: url.search, hash: url.hash }}
+        />
+      );
+    }
+
+    return (
       <RepoViewer
-        data-r6e58fe79={""}
+        key={JSON.stringify([_ctx.repoType, _ctx.namespace, _ctx.name])}
         repoType={_ctx.repoType}
         namespace={_ctx.namespace}
         name={_ctx.name}
         tab={_ctx.currentTab}
-      ></RepoViewer>
-    </>
-  );
+      />
+    );
+  };
 });

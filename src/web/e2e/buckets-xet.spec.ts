@@ -48,12 +48,16 @@ test("通过浏览器创建 Bucket，上传、下载和删除文件", async ({ p
       buffer: source,
     });
     await publication;
+    await page
+      .getByRole("button", { name: "payload.txt", exact: true })
+      .click();
+    const detail = page.getByRole("complementary", { name: "对象详情" });
     const downloading = page.waitForEvent("download");
-    await page.getByRole("link", { name: "下载", exact: true }).click();
+    await detail.getByRole("link", { name: "下载", exact: true }).click();
     const download = await downloading;
     expect(download.suggestedFilename()).toBe("payload.txt");
     expect(await readFile(await download.path())).toEqual(source);
-    await page.getByRole("button", { name: "删除", exact: true }).click();
+    await detail.getByRole("button", { name: "删除", exact: true }).click();
     await page.getByRole("button", { name: "确认", exact: true }).click();
     await expect(page.getByText("这个目录还没有文件。")).toBeVisible();
   } finally {

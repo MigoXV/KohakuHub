@@ -37,13 +37,13 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
     }
     return route.fulfill({
       json: {
-        columns: ["audio", "text", "source_id"],
+        columns: ["audio", "text", "tts_voice_file"],
         rows: Array.from(
           { length: Math.min(limit, rowCount - offset) },
           (_, i) => [
             { type: "audio", path: `${offset + i}.wav`, deferred: true },
             "这是用来核对相邻列位置的样本文本。",
-            `source-${offset + i}`,
+            `audio/${1383 + offset + i}.wav`,
           ],
         ),
         format: "parquet",
@@ -137,6 +137,9 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
   });
   await page.goto("/datasets/alice/demo");
   const play = page.getByRole("button", { name: "播放音频，第 2 行，audio" });
+  await expect(
+    page.locator(".dataset-overview-sidebar .dataset-facts"),
+  ).toContainText("音频 · 文本");
   const player = page.locator("td audio");
   const controls = page.getByRole("group", {
     name: "音频播放器，第 2 行，audio",
@@ -174,6 +177,14 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
       });
   await expect(play).toBeVisible();
   const rows = page.locator(".dataset-table-scroll tbody tr");
+  await expect(
+    page.getByRole("columnheader", { name: "tts_voice_file" }),
+  ).toContainText("string");
+  const reference = rows
+    .nth(2)
+    .getByRole("cell", { name: "audio/1385.wav", exact: true });
+  await expect(reference).toHaveText("audio/1385.wav");
+  await expect(reference.getByRole("button")).toHaveCount(0);
   const audioBackground = (index: number) =>
     rows
       .nth(index)
@@ -299,7 +310,13 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
   await expect(player).toHaveCount(1);
   await expectStable();
   await page.getByRole("button", { name: "查看第 2 行详情" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByText("audio/1384.wav", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "播放音频", exact: true }),
+  ).toHaveCount(1);
   await page.getByRole("button", { name: "关闭", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   const pager = page.getByLabel("数据分页");
@@ -681,6 +698,7 @@ test("dataset overview and full viewer select nested training data and render em
     "1px",
   );
   await expect(viewer.getByText("共 60,000 行", { exact: true })).toBeVisible();
+  await expect(aside.locator(".dataset-row-count")).toContainText("60,000");
   await expect(table).toHaveCSS("table-layout", "fixed");
   expect(await labelOffset()).toBeCloseTo(0.55, 2);
   const backgrounds = await viewer
@@ -731,8 +749,8 @@ test("dataset overview and full viewer select nested training data and render em
     [768, 768, 256],
     [1024, 1024, 320],
     [1440, 1280, 384],
-    [1600, 1536, 384],
-    [1920, 1536, 384],
+    [1600, 1400, 384],
+    [1920, 1400, 384],
   ]) {
     await page.setViewportSize({ width, height: 768 });
     const contentWidth = await main.evaluate((element) => element.clientWidth);
@@ -742,7 +760,7 @@ test("dataset overview and full viewer select nested training data and render em
     const [reading, sidebar, actions] = await Promise.all([
       overview.boundingBox(),
       aside.boundingBox(),
-      aside.locator(".dataset-overview-actions").boundingBox(),
+      page.locator(".repo-identity-actions").boundingBox(),
     ]);
     expect(reading!.x).toBeCloseTo(left, 0);
     expect(reading!.width).toBeCloseTo(trackWidth * 8 + 24 * 7, 0);
@@ -751,7 +769,7 @@ test("dataset overview and full viewer select nested training data and render em
       Math.min(sidebarWidth, contentWidth - sidebar!.x),
       0,
     );
-    expect(actions!.x - sidebar!.x).toBeCloseTo(25, 0);
+    expect(actions!.x).toBeGreaterThan(reading!.x + reading!.width / 2);
     expect(sidebar!.y).toBeCloseTo(reading!.y, 0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -760,11 +778,17 @@ test("dataset overview and full viewer select nested training data and render em
   await page.setViewportSize({ width: 390, height: 768 });
   const [mobileReading, mobileSidebar] = await Promise.all([
     overview.boundingBox(),
-    aside.boundingBox(),
+    aside.locator(".dataset-summary-group").boundingBox(),
   ]);
   expect(mobileReading!.x).toBe(16);
   expect(mobileSidebar!.x).toBe(mobileReading!.x);
-  expect(mobileSidebar!.y).toBeGreaterThan(
+  expect(mobileReading!.y).toBeGreaterThan(
+    mobileSidebar!.y + mobileSidebar!.height,
+  );
+  const mobileRepositoryDetails = await aside
+    .locator(".repo-details")
+    .boundingBox();
+  expect(mobileRepositoryDetails!.y).toBeGreaterThanOrEqual(
     mobileReading!.y + mobileReading!.height,
   );
   expect(
@@ -851,6 +875,9 @@ test("dataset overview and full viewer select nested training data and render em
   await page.keyboard.press("Escape");
   await split.selectOption("test");
   await expect(viewer.getByText("共 10,000 行", { exact: true })).toBeVisible();
+  await expect(aside.locator(".dataset-row-count")).toHaveText(
+    /default \/ test.*10,000/,
+  );
   await expect(
     viewer.getByRole("cell", { name: "7", exact: true }),
   ).toBeVisible();
@@ -1141,6 +1168,15 @@ test("metadata, workbench and file history keep version-specific state", async (
   await viewer.getByRole("button", { name: "样本预览" }).click();
 
   await page.goto(`${root}/tree/v1/data`);
+  const folderPath = page.getByRole("navigation", { name: "目录位置" });
+  await expect(folderPath.getByText("data", { exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await folderPath.getByRole("button", { name: "文件", exact: true }).click();
+  await expect(page).toHaveURL(/tree\/v1$/);
+  await page.getByRole("button", { name: "data", exact: true }).click();
+  await expect(page).toHaveURL(/tree\/v1\/data$/);
   await expect(page.getByRole("button", { name: "archive.tar" })).toBeVisible();
   await page.getByRole("button", { name: "加载更多文件" }).click();
   await expect(page.getByRole("button", { name: "extra.csv" })).toBeVisible();

@@ -1,8 +1,10 @@
-import { view, bindings, cell, derived, classes, styleObject, display, each } from "@shared/state";
+import { view, bindings, cell, derived, classes, styleObject, display } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElBreadcrumb, ElBreadcrumbItem, ElIcon, ElButton, ElTag, ElRadioGroup, ElRadioButton } = UI;
+import { PaperBreadcrumb } from "@shared/PaperBreadcrumb";
+const { ElIcon, ElButton, ElRadioGroup, ElRadioButton } = UI;
 import MarkdownViewer from "@/components/common/MarkdownViewer.jsx";
 import CodeViewer from "@/components/common/CodeViewer.jsx";
+import SafetensorsFilePreview from "@/components/repo/SafetensorsFilePreview";
 import { copyToClipboard } from "@/utils/clipboard";
 import { ElMessage, ElMessageBox } from "@shared/ui";
 import { useAuthStore } from "@/stores/auth";
@@ -66,6 +68,9 @@ export default view(function Page_____file_({
   const pathSegments = derived(() => {
     return filePath.value ? filePath.value.split("/").filter(Boolean) : [];
   });
+  const treePath = derived(() =>
+    `/${repoType.value}s/${namespace.value}/${name.value}/tree/${encodeURIComponent(branch.value)}`,
+  );
   const fileUrl = derived(() => {
     return `/${repoType.value}s/${namespace.value}/${name.value}/resolve/${branch.value}/${filePath.value}`;
   });
@@ -318,12 +323,6 @@ export default view(function Page_____file_({
       ElMessage.error("Failed to copy");
     }
   }
-  function navigateToFolder(folderPath) {
-    // Navigate back to tree viewer with the folder path
-    router.push(
-      `/${repoType.value}s/${namespace.value}/${name.value}/tree/${branch.value}/${folderPath}`,
-    );
-  }
   function editFile() {
     router.push(
       `/${repoType.value}s/${namespace.value}/${name.value}/edit/${branch.value}/${filePath.value}`,
@@ -513,8 +512,8 @@ export default view(function Page_____file_({
       get copyContent() {
         return copyContent;
       },
-      get navigateToFolder() {
-        return navigateToFolder;
+      get treePath() {
+        return treePath;
       },
       get editFile() {
         return editFile;
@@ -557,47 +556,18 @@ export default view(function Page_____file_({
   return () => (
     <>
       <div data-r31691f21={""} className={classes("container-main")}>
-        <ElBreadcrumb
-          data-r31691f21={""}
-          separator={"/"}
-          className={classes("mb-6 text-ink dark:text-muted")}
-        >
-          <ElBreadcrumbItem
-            data-r31691f21={""}
-            to={{
-              path: "/",
-            }}
-          >
-            {"首页"}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-r31691f21={""}
-            to={{
-              path: `/${_ctx.repoType}s`,
-            }}
-          >
-            {display(_ctx.repoTypeLabel)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-r31691f21={""}
-            to={{
-              path: `/${_ctx.namespace}`,
-            }}
-          >
-            {display(_ctx.namespace)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-r31691f21={""}
-            to={{
-              path: `/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}`,
-            }}
-          >
-            {display(_ctx.name)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem data-r31691f21={""}>
-            {display(_ctx.fileName)}
-          </ElBreadcrumbItem>
-        </ElBreadcrumb>
+        <div className="mb-6">
+          <PaperBreadcrumb
+            label="仓库位置"
+            items={[
+              { label: "首页", to: "/" },
+              { label: _ctx.repoTypeLabel, to: `/${_ctx.repoType}s` },
+              { label: _ctx.namespace, to: `/${_ctx.namespace}` },
+              { label: _ctx.name, to: `/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}` },
+              { label: _ctx.fileName },
+            ]}
+          />
+        </div>
         {_ctx.loading ? (
           <div data-r31691f21={""} className={classes("text-center py-20")}>
             <ElIcon
@@ -673,7 +643,7 @@ export default view(function Page_____file_({
                         "text-xs sm:text-sm text-muted dark:text-muted mt-1",
                       )}
                     >
-                      {display(_ctx.formatSize(_ctx.fileSize))}
+                      {_ctx.fileExtension !== "safetensors" && display(_ctx.formatSize(_ctx.fileSize))}
 
                       {_ctx.fileSize ? (
                         <span data-r31691f21={""} className={classes("mx-2")}>
@@ -776,64 +746,32 @@ export default view(function Page_____file_({
                   "mt-4 pt-4 border-t border-line dark:border-line",
                 )}
               >
-                <div
-                  data-r31691f21={""}
-                  className={classes("flex items-center gap-2 text-sm")}
-                >
-                  <ElTag data-r31691f21={""} size={"small"}>
-                    {display(_ctx.branch)}
-                  </ElTag>
-                  <span
-                    data-r31691f21={""}
-                    className={classes("text-muted dark:text-muted")}
-                  >
-                    {"/"}
-                  </span>
-                  <ElBreadcrumb
-                    data-r31691f21={""}
-                    separator={"/"}
-                    className={classes("text-ink dark:text-muted")}
-                  >
-                    <>
-                      {each(
-                        _ctx.pathSegments,
-                        (segment, idx) => (
-                          <ElBreadcrumbItem data-r31691f21={""} key={idx}>
-                            {idx < _ctx.pathSegments.length - 1 ? (
-                              <a
-                                data-r31691f21={""}
-                                onClick={(_$event) => {
-                                  _ctx.navigateToFolder(
-                                    _ctx.pathSegments
-                                      .slice(0, idx + 1)
-                                      .join("/"),
-                                  );
-                                }}
-                                className={classes(
-                                  "cursor-pointer text-accent dark:text-accent hover:underline",
-                                )}
-                              >
-                                {display(segment)}
-                              </a>
-                            ) : (
-                              <span
-                                data-r31691f21={""}
-                                className={classes("text-ink dark:text-muted")}
-                              >
-                                {display(segment)}
-                              </span>
-                            )}
-                          </ElBreadcrumbItem>
-                        ),
-                        undefined,
-                      )}
-                    </>
-                  </ElBreadcrumb>
-                </div>
+                <PaperBreadcrumb
+                  label="仓库文件路径"
+                  items={[
+                    { label: _ctx.branch, to: _ctx.treePath },
+                    ..._ctx.pathSegments.map((segment, index) => ({
+                      label: segment,
+                      to: `${_ctx.treePath}/${_ctx.pathSegments
+                        .slice(0, index + 1)
+                        .map(encodeURIComponent)
+                        .join("/")}`,
+                    })),
+                  ]}
+                />
               </div>
             </div>
             <div data-r31691f21={""} className={classes("card")}>
-              {_ctx.isImage ? (
+              {_ctx.fileExtension === "safetensors" ? (
+                <SafetensorsFilePreview
+                  key={_ctx.fileUrl}
+                  type={_ctx.repoType}
+                  namespace={_ctx.namespace}
+                  name={_ctx.name}
+                  revision={_ctx.branch}
+                  path={_ctx.filePath}
+                />
+              ) : _ctx.isImage ? (
                 <div data-r31691f21={""} className={classes("text-center")}>
                   <img
                     data-r31691f21={""}

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -8,7 +9,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { createWebServer } from "./app.ts";
 
-async function fixture(t: TestContext) {
+async function fixture(t: TestContext, directIngress = false) {
   const dist = await mkdtemp(join(tmpdir(), "kohaku-web-"));
   t.after(() => rm(dist, { recursive: true, force: true }));
   for (const dir of ["admin", "assets", "documentation"]) {
@@ -21,8 +22,14 @@ async function fixture(t: TestContext) {
   await writeFile(join(dist, ".env"), "PRIVATE=fixture");
 
   let calls = 0;
+  const streamClosed = Promise.withResolvers<void>();
   const upstream = createServer(async (request, response) => {
     calls++;
+    if (request.url === "/api/live-stream") {
+      response.write("first chunk");
+      response.once("close", streamClosed.resolve);
+      return;
+    }
     if (request.url?.startsWith("/api/unavailable")) {
       response.writeHead(503).end("retry later");
       return;
@@ -74,12 +81,22 @@ async function fixture(t: TestContext) {
   const address = upstream.address() as AddressInfo;
   const app = await createWebServer({
     dist,
-    upstream: `http://127.0.0.1:${address.port}`,
+    upstream: directIngress
+      ? "http://127.0.0.1:1"
+      : `http://127.0.0.1:${address.port}`,
     apiBase: "/alternate",
   });
   t.after(() => app.close());
   const origin = await app.listen({ host: "127.0.0.1", port: 0 });
-  return { origin, app, upstream, calls: () => calls, dist };
+  return {
+    origin,
+    app,
+    upstream,
+    calls: () => calls,
+    dist,
+    apiPort: address.port,
+    streamClosed: streamClosed.promise,
+  };
 }
 
 test("serves both SPA roots and preserves asset cache, ranges, and 404s", async (t) => {
@@ -142,8 +159,7 @@ test("serves both SPA roots and preserves asset cache, ranges, and 404s", async 
   assert.equal(calls(), 0);
 });
 
-test("preserves protocol paths, auth headers, redirects, ranges, and large bodies", async (t) => {
-  const { origin, calls } = await fixture(t);
+async function verifyProtocol(origin: string, calls: () => number) {
   for (const path of [
     "/api/missing",
     "/admin/api/missing",
@@ -215,12 +231,114 @@ test("preserves protocol paths, auth headers, redirects, ranges, and large bodie
     headers: { "Content-Type": "application/x-ndjson" },
   });
   assert.equal((await commit.json()).body, commitBody);
+  const batch = await fetch(
+    origin + "/datasets/team/data.git/info/lfs/objects/batch",
+    {
+      method: "POST",
+      headers: { "content-type": "application/vnd.git-lfs+json" },
+      body: '{"operation":"download","objects":[]}',
+    },
+  );
+  assert.equal(
+    (await batch.json()).body,
+    '{"operation":"download","objects":[]}',
+  );
   const before = calls();
   const unavailable = await fetch(origin + "/api/unavailable");
   assert.equal(unavailable.status, 503);
   assert.equal(await unavailable.text(), "retry later");
   assert.equal(calls(), before + 1);
+}
+
+test("preserves protocol paths, auth headers, redirects, ranges, and large bodies", async (t) => {
+  const { origin, calls } = await fixture(t);
+  await verifyProtocol(origin, calls);
 });
+
+test(
+  "nginx routes the same protocols directly and leaves SPA paths on Web",
+  {
+    skip: !process.env.KOHAKU_TEST_NGINX,
+    timeout: 15000,
+  },
+  async (t) => {
+    const { origin, calls, apiPort, streamClosed } = await fixture(t, true);
+    const dir = await mkdtemp(join(tmpdir(), "kohaku-ingress-"));
+    await mkdir(join(dir, "logs"));
+    const user =
+      process.getuid?.() === 0
+        ? `user nobody ${execFileSync("id", ["-gn", "nobody"], { encoding: "utf8" }).trim()};`
+        : "";
+    const locations = execFileSync(
+      process.execPath,
+      ["server/nginx-ingress.ts"],
+      {
+        encoding: "utf8",
+        env: { ...process.env, KOHAKU_HUB_API_BASE: "/alternate" },
+      },
+    );
+    const listener = createServer();
+    listener.listen(0, "127.0.0.1");
+    await once(listener, "listening");
+    const port = (listener.address() as AddressInfo).port;
+    await new Promise<void>((resolve) => listener.close(() => resolve()));
+    await writeFile(
+      join(dir, "nginx.conf"),
+      `
+    ${user}
+    daemon off;
+    master_process off;
+    pid nginx.pid;
+    error_log stderr error;
+    events {}
+    http {
+      access_log off;
+      client_body_temp_path client;
+      proxy_temp_path proxy;
+      fastcgi_temp_path fastcgi;
+      uwsgi_temp_path uwsgi;
+      scgi_temp_path scgi;
+      upstream hub_api { server 127.0.0.1:${apiPort}; keepalive 8; }
+      upstream hub_web { server ${new URL(origin).host}; keepalive 8; }
+      server { listen 127.0.0.1:${port}; ${locations} }
+    }
+  `,
+    );
+    const args = ["-p", dir, "-e", "stderr", "-c", "nginx.conf"];
+    const nginx = process.env.KOHAKU_TEST_NGINX!;
+    execFileSync(nginx, [...args, "-t"]);
+    const child = spawn(nginx, args, { stdio: "ignore" });
+    const exited = once(child, "exit");
+    t.after(async () => {
+      child.kill();
+      await exited;
+      await rm(dir, { recursive: true, force: true });
+    });
+    const publicUrl = `http://127.0.0.1:${port}`;
+    let ready = false;
+    for (let attempt = 0; attempt < 100 && !ready; attempt++) {
+      try {
+        ready = (await fetch(publicUrl + "/healthz")).ok;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+    }
+    assert.ok(ready);
+    const page = await fetch(publicUrl + "/datasets/team/data", {
+      headers: { Accept: "text/html" },
+    });
+    assert.equal(await page.text(), "<title>Hub</title>");
+    await verifyProtocol(publicUrl, calls);
+    const controller = new AbortController();
+    const stream = await fetch(publicUrl + "/api/live-stream", {
+      signal: controller.signal,
+    });
+    const first = await stream.body!.getReader().read();
+    assert.equal(new TextDecoder().decode(first.value), "first chunk");
+    controller.abort();
+    await streamClosed;
+  },
+);
 
 test("reports an upstream outage only on proxied routes and requires both build entries", async (t) => {
   const { app, origin, upstream, dist } = await fixture(t);

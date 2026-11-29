@@ -23,7 +23,7 @@ test("真实会话、令牌、上传与后台仓库查询", async ({ page, reque
   await page.getByPlaceholder("请输入密码").fill("Testing-React-123");
   await page.getByPlaceholder("请输入密码").press("Enter");
   await expect(
-    page.locator("header").getByText("账户", { exact: true }).first(),
+    page.getByRole("banner").getByRole("button", { name: "账户", exact: true }),
   ).toBeVisible();
   await page.goto("/settings");
   await expect(page).toHaveURL(/\/settings$/);
@@ -32,7 +32,7 @@ test("真实会话、令牌、上传与后台仓库查询", async ({ page, reque
     page.getByRole("heading", { name: "账户设置", exact: true }),
   ).toBeVisible();
   await expect(
-    page.locator("header").getByText("账户", { exact: true }).first(),
+    page.getByRole("banner").getByRole("button", { name: "账户", exact: true }),
   ).toBeVisible();
   const me = await page.request.get("/api/auth/me");
   expect((await me.json()).username).toBe(username);

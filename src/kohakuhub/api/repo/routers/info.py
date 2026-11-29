@@ -7,7 +7,9 @@ from kohakuhub.domain.identity import may_read_private
 from datetime import datetime
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, Query, Request
+import httpx
+from botocore.exceptions import BotoCoreError, ClientError
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from peewee import JOIN, fn
 
 from kohakuhub.config import cfg
@@ -24,7 +26,12 @@ from kohakuhub.auth.permissions import (
     check_repo_read_permission,
     check_repo_write_permission,
 )
-from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name
+from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name, resolve_revision
+from kohakuhub.application.repository_summary import (
+    repository_file_safetensors,
+    repository_revision_summary,
+)
+from kohakuhub.domain.discovery import UnknownSize
 from kohakuhub.api.fallback import (
     with_list_aggregation,
     with_repo_fallback,
@@ -36,14 +43,98 @@ from kohakuhub.api.repo.utils.hf import (
     HFErrorCode,
     collect_hf_siblings,
     format_hf_datetime,
+    hf_entry_not_found,
     hf_error_response,
     hf_repo_not_found,
+    hf_revision_not_found,
 )
 
 logger = get_logger("REPO")
 router = APIRouter()
 
 RepoType = Literal["model", "dataset", "space"]
+
+
+@router.get("/{repo_type}s/{namespace}/{repo_name}/summary")
+async def get_repository_summary(
+    repo_type: Literal["model", "dataset"],
+    namespace: str,
+    repo_name: str,
+    response: Response,
+    revision: str = Query("main", min_length=1, max_length=255),
+    user: User | None = Depends(get_optional_user),
+):
+    repo = get_repository(repo_type, namespace, repo_name)
+    if not repo:
+        return hf_repo_not_found(f"{namespace}/{repo_name}", repo_type)
+    check_repo_read_permission(repo, user)
+    client = get_lakefs_client()
+    storage = lakefs_repo_name(repo_type, repo.full_id)
+    try:
+        commit, _ = await resolve_revision(client, storage, revision)
+    except ValueError:
+        return hf_revision_not_found(repo.full_id, revision)
+    except httpx.HTTPError as exc:
+        raise HTTPException(503, "暂时无法读取仓库版本") from exc
+    try:
+        summary = await repository_revision_summary(repo, client, storage, commit)
+    except (
+        httpx.HTTPError,
+        ClientError,
+        BotoCoreError,
+        OSError,
+        xet.StorageUnavailable,
+    ) as exc:
+        raise HTTPException(503, "暂时无法读取仓库摘要") from exc
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"revision": public_commit(repo, commit), **summary}
+
+
+@router.get("/{repo_type}s/{namespace}/{repo_name}/safetensors-preview")
+async def get_safetensors_preview(
+    repo_type: RepoType,
+    namespace: str,
+    repo_name: str,
+    response: Response,
+    path: str = Query(..., min_length=1, max_length=512),
+    revision: str = Query("main", min_length=1, max_length=255),
+    user: User | None = Depends(get_optional_user),
+):
+    repo = get_repository(repo_type, namespace, repo_name)
+    if not repo:
+        return hf_repo_not_found(f"{namespace}/{repo_name}", repo_type)
+    check_repo_read_permission(repo, user)
+    if (
+        not path.lower().endswith(".safetensors")
+        or any(segment in {"", ".", ".."} for segment in path.split("/"))
+        or any(character in path for character in ("\\", ":", "\0"))
+    ):
+        raise HTTPException(422, "无效的 Safetensors 文件路径")
+
+    client = get_lakefs_client()
+    storage = lakefs_repo_name(repo_type, repo.full_id)
+    try:
+        commit, _ = await resolve_revision(client, storage, revision)
+    except ValueError:
+        return hf_revision_not_found(repo.full_id, revision)
+    except httpx.HTTPError as exc:
+        raise HTTPException(503, "暂时无法读取仓库版本") from exc
+    try:
+        preview = await repository_file_safetensors(repo, client, storage, commit, path)
+    except FileNotFoundError:
+        return hf_entry_not_found(repo.full_id, path, revision)
+    except UnknownSize as exc:
+        raise HTTPException(422, "无法读取 Safetensors 文件头") from exc
+    except (
+        httpx.HTTPError,
+        ClientError,
+        BotoCoreError,
+        OSError,
+        xet.StorageUnavailable,
+    ) as exc:
+        raise HTTPException(503, "暂时无法读取 Safetensors 预览") from exc
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"revision": public_commit(repo, commit), **preview}
 
 
 def _latest_main_commits(repo_ids: list[int]) -> dict[int, tuple[str, datetime]]:

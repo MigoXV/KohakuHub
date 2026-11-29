@@ -4,6 +4,7 @@ from kohakuhub.domain.identity import is_admin as role_is_admin
 
 import io
 from datetime import datetime, timezone
+from html import escape
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
@@ -31,6 +32,38 @@ AVATAR_SIZE = 1024  # Output size (1024x1024)
 AVATAR_MAX_INPUT_SIZE = 10 * 1000 * 1000  # 10MB max input
 AVATAR_JPEG_QUALITY = 95
 ALLOWED_MIME_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"]
+
+
+def avatar_response(account: User) -> Response:
+    if account.avatar:
+        headers = {
+            "Cache-Control": "public, max-age=86400",
+            "X-Avatar-Source": "custom",
+        }
+        if account.avatar_updated_at:
+            headers["Last-Modified"] = account.avatar_updated_at.strftime(
+                "%a, %d %b %Y %H:%M:%S GMT"
+            )
+        return Response(account.avatar, media_type="image/jpeg", headers=headers)
+
+    initial = escape((account.username[:1] or "?").upper())
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<style>
+circle{{fill:#eeece5}}text{{fill:#252a2a}}
+@media(prefers-color-scheme:dark){{circle{{fill:#151e27}}text{{fill:#e7eef4}}}}
+</style>
+<circle cx="32" cy="32" r="32"/>
+<text x="32" y="33" dominant-baseline="central" text-anchor="middle"
+ font-family="system-ui,sans-serif" font-size="32">{initial}</text>
+</svg>"""
+    return Response(
+        svg,
+        media_type="image/svg+xml",
+        headers={
+            "Cache-Control": "public, no-cache",
+            "X-Avatar-Source": "default",
+        },
+    )
 
 
 def process_avatar_image(image_bytes: bytes) -> bytes:
@@ -198,6 +231,7 @@ async def upload_user_avatar(
 
 
 @router.get("/users/{username}/avatar")
+@router.head("/users/{username}/avatar", include_in_schema=False)
 @with_user_fallback("avatar")
 async def get_user_avatar(
     username: str,
@@ -214,31 +248,16 @@ async def get_user_avatar(
         _user: Optional authenticated user (for logging)
 
     Returns:
-        JPEG image (can be from local or fallback source)
+        A custom JPEG or the account's default SVG avatar.
 
     Raises:
-        HTTPException: If user not found or no avatar
+        HTTPException: If the user does not exist.
     """
     user = get_user_by_username(username)
     if not user:
         raise HTTPException(404, detail=ERROR_USER_NOT_FOUND)
 
-    if not user.avatar:
-        raise HTTPException(404, detail="No avatar set")
-
-    # Return image with cache headers
-    return Response(
-        content=user.avatar,
-        media_type="image/jpeg",
-        headers={
-            "Cache-Control": "public, max-age=86400",  # 24 hour cache
-            "Last-Modified": (
-                user.avatar_updated_at.strftime("%a, %d %b %Y %H:%M:%S GMT")
-                if user.avatar_updated_at
-                else ""
-            ),
-        },
-    )
+    return avatar_response(user)
 
 
 @router.delete("/users/{username}/avatar")
@@ -346,6 +365,7 @@ async def upload_org_avatar(
 
 
 @router.get("/organizations/{org_name}/avatar")
+@router.head("/organizations/{org_name}/avatar", include_in_schema=False)
 @with_user_fallback("avatar")
 async def get_org_avatar(
     org_name: str,
@@ -362,31 +382,16 @@ async def get_org_avatar(
         _user: Optional authenticated user (for logging)
 
     Returns:
-        JPEG image (can be from local or fallback source)
+        A custom JPEG or the organization's default SVG avatar.
 
     Raises:
-        HTTPException: If organization not found or no avatar
+        HTTPException: If the organization does not exist.
     """
     org = get_organization(org_name)
     if not org:
         raise HTTPException(404, detail=ERROR_ORG_NOT_FOUND)
 
-    if not org.avatar:
-        raise HTTPException(404, detail="No avatar set")
-
-    # Return image with cache headers
-    return Response(
-        content=org.avatar,
-        media_type="image/jpeg",
-        headers={
-            "Cache-Control": "public, max-age=86400",  # 24 hour cache
-            "Last-Modified": (
-                org.avatar_updated_at.strftime("%a, %d %b %Y %H:%M:%S GMT")
-                if org.avatar_updated_at
-                else ""
-            ),
-        },
-    )
+    return avatar_response(org)
 
 
 @router.delete("/organizations/{org_name}/avatar")

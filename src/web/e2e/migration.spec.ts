@@ -267,6 +267,16 @@ test("account avatar follows profile uploads and the dropdown uses the page surf
     .click();
   await expect(triggerAvatar).toHaveText("A");
   await expect(triggerAvatar.locator("img")).toHaveCount(0);
+
+  await page.goto("/models");
+  const author = page.locator(".discovery-card .repo-avatar").first();
+  await expect(author).toHaveText("A");
+  await expect(author.locator("img")).toHaveCount(0);
+  await expect(author).toHaveCSS(
+    "background-color",
+    await triggerAvatar.evaluate((element) => getComputedStyle(element).backgroundColor),
+  );
+  await expect(author).toHaveCSS("border-radius", "50%");
 });
 
 test("account organization entry focuses the existing list on desktop, mobile, and reload", async ({

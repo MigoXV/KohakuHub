@@ -3,6 +3,7 @@ import { RouterLink } from "@shared/router";
 import { DesignIcon } from "@shared/DesignIcon";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import AccountAvatar from "@/components/profile/AccountAvatar";
 import "./RepoList.css";
 
 dayjs.extend(relativeTime);
@@ -14,16 +15,6 @@ const taskLabels = {
   "text-to-image": "文生图",
   "automatic-speech-recognition": "语音识别",
 };
-function taskIcon(repo) {
-  const task =
-    repo.pipeline_tag ||
-    repo.cardData?.pipeline_tag ||
-    repo.tags?.find((tag) => tag in taskLabels);
-  if (task === "text-generation") return "text";
-  if (task === "feature-extraction") return "embedding";
-  if (task === "image-classification") return "image";
-  return null;
-}
 export default view(function Page_RepoList({ props }) {
   return () => (
     <div
@@ -42,35 +33,16 @@ export default view(function Page_RepoList({ props }) {
               ].filter(Boolean),
             ),
           ];
-          const icon = taskIcon(repo),
-            type = props.type || "model";
+          const type = props.type || "model";
           return (
             <RouterLink
               key={repo.id}
               to={`/${type}s/${repo.id}`}
               className="repo-result"
             >
-              <span className="repo-task-icon">
-                <span className="repo-generic-icon">
-                  <DesignIcon name="model" />
-                </span>
-                <span className="repo-pipeline-icon">
-                  {icon ? (
-                    <DesignIcon name={icon} />
-                  ) : (
-                    <span
-                      className={
-                        type === "dataset"
-                          ? "i-carbon-data-table"
-                          : type === "space"
-                            ? "i-carbon-application"
-                            : "i-carbon-model"
-                      }
-                      aria-hidden="true"
-                    />
-                  )}
-                </span>
-              </span>
+              {props.variant !== "summary" && (
+                <AccountAvatar namespace={repo.author || namespace} loading="lazy" />
+              )}
               <div className="repo-result-content">
                 <h3>
                   <span className="repo-namespace">

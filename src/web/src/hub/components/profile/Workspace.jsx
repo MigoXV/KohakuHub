@@ -1,5 +1,6 @@
 import { RouterLink } from "@shared/router";
 import { ElButton } from "@shared/ui";
+import AccountAvatar from "./AccountAvatar";
 import { useBucketsEnabled } from "@/features/buckets/useBucketsEnabled";
 
 const types = [
@@ -33,18 +34,18 @@ export function ProfileIdentity({
   fullName,
   joined,
   avatar,
-  onAvatarError,
   description,
   children,
 }) {
   return (
     <div className="profile-identity">
       <div className="profile-identity-name">
-        {avatar ? (
-          <img src={avatar} alt={`${name} 的头像`} onError={onAvatarError} />
-        ) : (
-          <span className="i-carbon-user-avatar" aria-hidden="true" />
-        )}
+        <AccountAvatar
+          namespace={name}
+          namespaceLink={`/${name}`}
+          className="profile-avatar"
+          src={avatar}
+        />
         <div>
           <h1>{name}</h1>
           <p>{fullName || "用户"}</p>

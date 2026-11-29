@@ -7,7 +7,7 @@ import {
   exactPreviewCount,
   selectDatasetSource,
 } from "@/features/dataset-detail/sources";
-import { DatasetAudioControls } from "./DatasetAudioControls";
+import { AudioControls } from "@/components/common/AudioControls.jsx";
 import DatasetColumnResize from "./DatasetColumnResize";
 import "./RepositoryViewer.css";
 
@@ -44,11 +44,10 @@ function cellText(value) {
 }
 
 function audioLink(value, inRepository) {
-  if (value?.type === "audio" && value.deferred)
+  const typedAudio = value?.type === "audio";
+  if (typedAudio && (value.deferred || value.embedded))
     return inRepository ? { directUrl: "" } : null;
-  if (value?.type === "audio" && value.embedded)
-    return inRepository ? { directUrl: "" } : null;
-  const path = value?.type === "audio" ? value.path : value;
+  const path = typedAudio ? value.path : value;
   if (typeof path !== "string") return null;
   const file = /\.(?:wav|flac|mp3|ogg|opus|m4a|aac|weba)$/i;
   if (!file.test(path.split(/[?#]/, 1)[0])) return null;
@@ -58,7 +57,8 @@ function audioLink(value, inRepository) {
       ? { directUrl: url.href }
       : null;
   } catch {
-    return inRepository &&
+    return typedAudio &&
+      inRepository &&
       !path.startsWith("//") &&
       !path.includes("\\") &&
       file.test(path)
@@ -184,7 +184,7 @@ function AudioPreview({
     );
   if (!inline && !source) return <p role="status">正在准备音频…</p>;
   return (
-    <DatasetAudioControls
+    <AudioControls
       source={active ? source : ""}
       preparing={active && !source}
       onActivate={onActivate}
@@ -740,7 +740,7 @@ export default function RepositoryViewer({
     for (const row of result?.rows ?? []) {
       for (const value of row) {
         if (embeddedImage(value)) modalities.add("图像");
-        else if (audioLink(value, true)) modalities.add("语音");
+        else if (audioLink(value, true)) modalities.add("音频");
         else if (typeof value === "string" && value.trim())
           modalities.add("文本");
       }
@@ -752,7 +752,7 @@ export default function RepositoryViewer({
       file,
       totalRows,
       columns: result?.columns,
-      modalities: ["图像", "语音", "文本"].filter((value) =>
+      modalities: ["图像", "音频", "文本"].filter((value) =>
         modalities.has(value),
       ),
     });

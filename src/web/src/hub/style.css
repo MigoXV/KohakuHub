@@ -317,15 +317,10 @@
   align-items: center;
   gap: 16px;
 }
-.profile-identity-name > img {
+.profile-identity-name > .profile-avatar {
   width: 56px;
   height: 56px;
-  object-fit: cover;
-  border-radius: 50%;
-}
-.profile-identity-name > .i-carbon-user-avatar {
-  font-size: 56px;
-  color: var(--text-secondary);
+  font-size: 24px;
 }
 .profile-identity h1 {
   font-size: 20px;

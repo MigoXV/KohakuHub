@@ -1,0 +1,62 @@
+.breadcrumb-steps {
+  --breadcrumb-point: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 2px;
+  min-width: 0;
+  padding-inline-end: var(--breadcrumb-point);
+}
+
+.breadcrumb-step {
+  --breadcrumb-notch: var(--breadcrumb-point);
+  --breadcrumb-tip: var(--breadcrumb-point);
+  --breadcrumb-fill: var(--surface);
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.breadcrumb-step:where(:first-child) {
+  --breadcrumb-notch: 0px;
+  --breadcrumb-fill: var(--bg-primary);
+}
+
+/* Keep the outline behind the controls so dropdowns and focus rings stay visible. */
+.breadcrumb-step::before,
+.breadcrumb-step::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--breadcrumb-tip)) 0,
+    100% 50%,
+    calc(100% - var(--breadcrumb-tip)) 100%,
+    0 100%,
+    var(--breadcrumb-notch) 50%
+  );
+}
+
+.breadcrumb-step::before {
+  z-index: -2;
+  inset: 0;
+  inset-inline-end: calc(-1 * var(--breadcrumb-tip));
+  background: var(--border-strong);
+}
+
+.breadcrumb-step::after {
+  z-index: -1;
+  inset: 1px;
+  inset-inline-end: calc(1px - var(--breadcrumb-tip));
+  background: var(--breadcrumb-fill);
+}
+
+.breadcrumb-step:first-child::before {
+  border-radius: 3px 0 0 3px;
+}
+
+.breadcrumb-step:first-child::after {
+  border-radius: 2px 0 0 2px;
+}

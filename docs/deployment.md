@@ -19,6 +19,8 @@ API 镜像从 `Dockerfile` 构建。Web 镜像从 `Dockerfile.web` 构建，包�
 
 Compose 把 `28080` 映射到 `hub-web:8080`。同一网络内的 `hub-api:48888` 可供 Web 转发或内部 SDK 调用。
 
+已有 Nginx 入口时，可以让页面和静态资源进入 Fastify，让 API、Git/LFS 和大文件流量从同一域名直接进入 FastAPI。路由配置由当前 Web 构建生成。[生产入口配置](deployment/production.md#ssl--domain)
+
 | 入口 | 地址 |
 | --- | --- |
 | 用户界面 | `http://localhost:28080/` |
@@ -94,5 +96,7 @@ poetry run pytest tests -q
 poetry run python scripts/verify_services.py --web
 poetry run python scripts/benchmark_web.py --url http://localhost:28080 --seconds 60
 ```
+
+同源入口的大文件基准覆盖单机回环和独立千兆客户端，记录上传、下载、首字节、CPU 和小请求尾延迟。[分流实测与复测方法](validation/web-split-ingress.md)
 
 Web 启动时校验两个 React 入口。若 `/healthz` 返回 200 而 `/health` 返回 502，检查 `KOHAKU_WEB_API_UPSTREAM`、网络和 API 日志。S3 或 lakeFS 初始化失败时检查地址、凭据和服务日志。

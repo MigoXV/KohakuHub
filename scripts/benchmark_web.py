@@ -17,8 +17,22 @@ import typer
 app = typer.Typer()
 
 
+def percentiles(samples):
+    ordered = sorted(samples)
+    return {
+        name: round(ordered[math.ceil(len(ordered) * ratio) - 1], 2)
+        for name, ratio in (("p95", 0.95), ("p99", 0.99))
+    }
+
+
 async def benchmark(
-    url: str, concurrency: int, requests: int, seconds: float, pid: int = 0
+    url: str,
+    concurrency: int,
+    requests: int,
+    seconds: float,
+    pid: int = 0,
+    api_only: bool = False,
+    rate: float = 0,
 ) -> dict:
     async with httpx.AsyncClient(
         base_url=url,
@@ -26,25 +40,30 @@ async def benchmark(
         trust_env=False,
         limits=httpx.Limits(max_connections=concurrency),
     ) as client:
-        html = await client.get("/", headers={"Accept": "text/html"})
-        html.raise_for_status()
-        import re
+        if api_only:
+            paths = ["/health", "/api/site-config", "/api/does-not-exist"]
+        else:
+            html = await client.get("/", headers={"Accept": "text/html"})
+            html.raise_for_status()
+            import re
 
-        assets = list(
-            dict.fromkeys(
-                re.findall(r'(?:src|href)="(/assets/[^\"]+\.(?:js|css))"', html.text)
+            assets = list(
+                dict.fromkeys(
+                    re.findall(
+                        r'(?:src|href)="(/assets/[^\"]+\.(?:js|css))"', html.text
+                    )
+                )
             )
-        )
-        if not assets:
-            raise RuntimeError("首页未包含生产构建的 JavaScript 资源")
-        paths = [
-            "/",
-            "/admin/users",
-            "/health",
-            "/api/site-config",
-            *assets,
-            "/api/does-not-exist",
-        ]
+            if not assets:
+                raise RuntimeError("首页未包含生产构建的 JavaScript 资源")
+            paths = [
+                "/",
+                "/admin/users",
+                "/health",
+                "/api/site-config",
+                *assets,
+                "/api/does-not-exist",
+            ]
         # Warm the paths before comparing retained memory and file descriptors.
         await asyncio.gather(
             *(
@@ -67,18 +86,27 @@ async def benchmark(
 
         before_state = process_state()
         samples: list[float] = []
+        by_path = {path: [] for path in paths}
         errors: list[dict] = []
         count = 0
         started = time.perf_counter()
         deadline = started + seconds
+        scheduled_count = max(requests, math.ceil(rate * seconds))
 
         async def worker():
             nonlocal count
-            while count < requests or time.perf_counter() < deadline:
+            while count < scheduled_count or (
+                not rate and time.perf_counter() < deadline
+            ):
                 index = count
                 count += 1
                 path = paths[index % len(paths)]
-                before = time.perf_counter()
+                if rate:
+                    # Include queueing after the scheduled arrival in latency.
+                    before = started + index / rate
+                    await asyncio.sleep(max(0, before - time.perf_counter()))
+                else:
+                    before = time.perf_counter()
                 try:
                     response = await client.get(path, headers={"Accept": "text/html"})
                     expected = 404 if path.startswith("/api/does-not") else 200
@@ -101,24 +129,22 @@ async def benchmark(
                         errors.append({"path": path, "content_type": content_type})
                 except httpx.HTTPError as exc:
                     errors.append({"path": path, "error": str(exc)})
-                samples.append((time.perf_counter() - before) * 1000)
+                duration = (time.perf_counter() - before) * 1000
+                samples.append(duration)
+                by_path[path].append(duration)
 
         await asyncio.gather(*(worker() for _ in range(concurrency)))
         elapsed = time.perf_counter() - started
-        ordered = sorted(samples)
-        percentile = lambda ratio: ordered[
-            min(len(ordered) - 1, math.ceil(len(ordered) * ratio) - 1)
-        ]
         return {
             "url": url,
             "concurrency": concurrency,
+            "offered_requests_per_second": rate or None,
             "requests": len(samples),
             "elapsed_seconds": round(elapsed, 3),
             "requests_per_second": round(len(samples) / elapsed, 2),
             "latency_ms": {
                 "median": round(statistics.median(samples), 2),
-                "p95": round(percentile(0.95), 2),
-                "p99": round(percentile(0.99), 2),
+                **percentiles(samples),
                 "max": round(max(samples), 2),
             },
             "errors": len(errors),
@@ -126,6 +152,9 @@ async def benchmark(
             "process_before": before_state,
             "process_after": process_state(),
             "paths": paths,
+            "latency_ms_by_path": {
+                path: percentiles(values) for path, values in by_path.items() if values
+            },
         }
 
 
@@ -136,9 +165,13 @@ def main(
     requests: int = typer.Option(1000, min=1),
     seconds: float = typer.Option(30, min=0),
     output: Path = typer.Option(Path("/tmp/kohaku-web-benchmark.json")),
+    api_only: bool = typer.Option(False, help="仅测试 API，支持直接连接后端"),
     pid: int = typer.Option(0, min=0, help="可选：服务 PID，用于记录内存和文件描述符"),
+    rate: float = typer.Option(0, min=0, help="每秒计划到达数，默认以给定并发持续请求"),
 ):
-    result = asyncio.run(benchmark(url, concurrency, requests, seconds, pid))
+    result = asyncio.run(
+        benchmark(url, concurrency, requests, seconds, pid, api_only, rate)
+    )
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
     if result["errors"]:

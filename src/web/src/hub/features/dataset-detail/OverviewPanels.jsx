@@ -1,139 +1,108 @@
 import { useEffect, useState } from "react";
-import { ElButton } from "@shared/ui";
+import ArticleOutline from "@/components/repo/ArticleOutline";
 import DetailedMetadataPanel from "@/components/repo/metadata/DetailedMetadataPanel.jsx";
+import SidebarRelationshipsCard from "@/components/repo/metadata/SidebarRelationshipsCard.jsx";
+import { RepositoryDownloadTrend, useRepositorySummary } from "@/components/repo/RepositorySummary";
+import RepositoryStorage from "@/components/repo/RepositoryStorage";
 import api from "@/utils/api";
-import DatasetCopy from "./DatasetCopy";
 import { datasetSources, selectDatasetSource } from "./sources";
 
 export function DatasetOverviewSidebar({
+  namespace,
+  namespaceLink,
+  name,
+  revision,
   info,
   metadata,
   facts,
+  readmeContent,
   tab,
-  likes,
-  liked,
-  onLike,
   onTab,
-  onClone,
-  onSource,
-  copySource,
 }) {
-  const license = metadata.license;
-  const languages = metadata.language;
-  const tags = metadata.tags;
-  const formatSize = (bytes) =>
-    bytes < 1024 ** 2
-      ? `${(bytes / 1024).toFixed(1)} KiB`
-      : `${(bytes / 1024 ** 2).toFixed(1)} MiB`;
+  const summary = useRepositorySummary("dataset", namespace, name, revision);
+  const defaults = summary?.default_row_count;
+  const preview =
+    facts && (!summary?.revision || facts.revision === summary.revision)
+      ? facts
+      : null;
+  const matchesDefault =
+    preview?.split != null || defaults?.split != null
+      ? preview?.split === defaults?.split && preview?.subset === defaults?.subset
+      : preview?.file?.path === defaults?.file;
+  const rowCount = preview
+    ? (matchesDefault ? defaults?.rows : null) ?? preview.totalRows
+    : defaults?.rows;
+  const scope = preview
+    ? [preview.subset, preview.split].filter(Boolean).join(" / ") || preview.file?.path
+    : [defaults?.subset, defaults?.split].filter(Boolean).join(" / ") || defaults?.file;
+  const sha =
+    summary?.revision ?? preview?.revision ?? (revision === "main" ? info.sha : undefined);
   return (
     <aside className="dataset-overview-sidebar">
-      <div className="dataset-overview-actions">
-        <ElButton type="primary" onClick={onClone}>
-          使用数据集
-        </ElButton>
-        {copySource && (
-          <DatasetCopy
-            {...copySource}
-            isPrivate={info.private}
-            hasXet={copySource.revision === "main" && info.hasXetFiles === true}
-          />
-        )}
-        {onSource && (
-          <button
-            type="button"
-            className="dataset-quiet-button"
-            onClick={onSource}
-          >
-            查看来源
-          </button>
-        )}
+      <div className="dataset-summary-group">
+        <section className="dataset-overview-info">
+          <div className="dataset-section-heading">
+            <h2>数据集信息</h2>
+            <button
+              type="button"
+              className="dataset-name-button"
+              onClick={() => onTab(tab === "metadata" ? "card" : "metadata")}
+            >
+              {tab === "metadata" ? "返回概览" : "查看完整元数据"}
+            </button>
+          </div>
+          <div className="repo-summary-metric dataset-row-count">
+            <span>行数{scope ? ` · ${scope}` : ""}</span>
+            <strong className="repo-summary-number">
+              {rowCount?.toLocaleString("zh-CN") ?? "—"}
+            </strong>
+          </div>
+          <dl className="dataset-facts">
+            {preview?.modalities?.length > 0 && (
+              <div>
+                <dt>样本模态</dt>
+                <dd>{preview.modalities.join(" · ")}</dd>
+              </div>
+            )}
+            <div>
+              <dt>数据集总大小</dt>
+              <dd>{formatDatasetSize(summary?.dataset_size_bytes)}</dd>
+            </div>
+          </dl>
+          <RepositoryDownloadTrend type="dataset" namespace={namespace} name={name} />
+          <div className="dataset-identity-facts">
+            <button type="button" onClick={() => onTab("files")}>
+              浏览文件
+            </button>
+          </div>
+        </section>
       </div>
-      <section className="dataset-overview-info">
-        <div className="dataset-section-heading">
-          <h2>数据集信息</h2>
-          <button
-            type="button"
-            className="dataset-name-button"
-            onClick={() => onTab(tab === "metadata" ? "card" : "metadata")}
-          >
-            {tab === "metadata" ? "返回概览" : "查看完整元数据"}
-          </button>
-        </div>
-        <dl className="dataset-facts">
-          {facts?.modalities?.length > 0 && (
-            <div>
-              <dt>样本模态</dt>
-              <dd>{facts.modalities.join(" · ")}</dd>
-            </div>
-          )}
-          {facts?.totalRows != null && (
-            <div>
-              <dt>{facts.split || facts.subset || "当前文件"}行数</dt>
-              <dd>{facts.totalRows.toLocaleString("zh-CN")} 行</dd>
-            </div>
-          )}
-          {typeof facts?.file?.size === "number" && (
-            <div>
-              <dt>预览文件大小</dt>
-              <dd>{formatSize(facts.file.size)}</dd>
-            </div>
-          )}
-          {typeof info.downloads === "number" && (
-            <div>
-              <dt>下载量</dt>
-              <dd>{info.downloads.toLocaleString("zh-CN")} 次</dd>
-            </div>
-          )}
-          {license && (
-            <div>
-              <dt>许可证</dt>
-              <dd>{String(license)}</dd>
-            </div>
-          )}
-          {languages && (
-            <div>
-              <dt>语言</dt>
-              <dd>{[languages].flat().join("、")}</dd>
-            </div>
-          )}
-          {typeof info.storage?.used_bytes === "number" && (
-            <div>
-              <dt>存储用量</dt>
-              <dd>{formatSize(info.storage.used_bytes)}</dd>
-            </div>
-          )}
-          {info.lastModified && (
-            <div>
-              <dt>最近更新</dt>
-              <dd>{new Date(info.lastModified).toLocaleDateString("zh-CN")}</dd>
-            </div>
-          )}
-        </dl>
-        <div className="dataset-identity-facts">
-          <span>{info.private ? "私有" : "公开"}</span>
-          <button type="button" aria-pressed={liked} onClick={onLike}>
-            <span
-              className={
-                liked ? "i-carbon-favorite-filled" : "i-carbon-favorite"
-              }
-              aria-hidden="true"
-            />
-            {likes.toLocaleString("zh-CN")} 点赞
-          </button>
-          <button type="button" onClick={() => onTab("files")}>
-            浏览文件
-          </button>
-        </div>
-        {tags?.length > 0 && (
-          <ul className="dataset-tags" aria-label="标签">
-            {[tags].flat().map((tag) => (
-              <li key={tag}>{tag}</li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <div className="dataset-repository-sections">
+        <SidebarRelationshipsCard
+          namespace={namespace}
+          namespaceLink={namespaceLink}
+          metadata={metadata}
+          metadataInHeader
+          sha={sha}
+          repoType="dataset"
+        />
+        {tab === "card" && <ArticleOutline content={readmeContent} />}
+        <RepositoryStorage storage={info.storage} namespace={namespace} />
+      </div>
     </aside>
   );
+}
+
+function formatDatasetSize(bytes) {
+  if (bytes == null) return "—";
+  let size = bytes;
+  const units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
+  let unit = 0;
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024;
+    unit += 1;
+  }
+  return `${size.toLocaleString("zh-CN", { maximumFractionDigits: 1 })} ${units[unit]}`;
 }
 
 function describeType(feature) {

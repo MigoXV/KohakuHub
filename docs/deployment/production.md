@@ -20,30 +20,55 @@ Deploy KohakuHub for production use.
 
 ## SSL & Domain
 
-**nginx config:**
+When nginx terminates TLS, it can send the Hub API, Git/LFS, Xet and
+`/resolve` requests straight to `hub-api`. Pages and assets go to Fastify.
+Both services share one public origin, including the host used for session
+cookies. The Web build generates the nginx locations from its own route table.
+
+Generate the include from the Web release you are deploying. The example runs
+on the Docker host and assumes nginx has the snippet directory mounted at the
+same path and can reach both services on the Compose network.
+
+```bash
+mkdir -p /etc/nginx/kohakuhub
+docker compose exec -T hub-web node dist-server/nginx-ingress.js \
+  > /etc/nginx/kohakuhub/routes.conf.new &&
+  mv /etc/nginx/kohakuhub/routes.conf.new /etc/nginx/kohakuhub/routes.conf
+```
+
+Add both upstreams inside nginx's `http` context and include the routes in the
+TLS server. The include streams requests and responses, preserves the original
+URI and signed redirects, and disables retries of uploads.
+
 ```nginx
+upstream hub_web {
+    server hub-web:8080;
+    keepalive 64;
+}
+upstream hub_api {
+    server hub-api:48888;
+    keepalive 64;
+}
 server {
-    listen 443 ssl http2;
+    listen 443 ssl;
     server_name hub.yourdomain.com;
     ssl_certificate /path/to/cert.pem;
     ssl_certificate_key /path/to/key.pem;
-
-    # Fastify serves both React entries and forwards API and storage protocols.
-    location / {
-        proxy_pass http://hub-web:8080;
-        proxy_http_version 1.1;
-        proxy_request_buffering off;
-        proxy_buffering off;
-        proxy_set_header Host $http_host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
+    include /etc/nginx/kohakuhub/routes.conf;
 }
 ```
 
-Configure `KOHAKU_WEB_TRUST_PROXY` on `hub-web` with the IP or CIDR of the TLS proxy.
+Configure `FORWARDED_ALLOW_IPS` on the API and `KOHAKU_WEB_TRUST_PROXY` on Web
+with their trusted proxy peers. The edge writes the public host, scheme and
+client IP. If another proxy terminates TLS, configure the trusted hop at that
+boundary so HTTPS links and client addresses use the public values. Keep
+`hub-api:48888` private.
+
+Regenerate the include when upgrading Web or changing `KOHAKU_HUB_API_BASE`
+(set it on both services). Run `nginx -t && nginx -s reload` in the nginx
+environment, then check `/health`, `/healthz` and a dataset page through the public
+host. To roll back the route split, send all paths to the original Fastify
+upstream using the same streaming and forwarded-header settings.
 
 **Update base URL:**
 ```yaml

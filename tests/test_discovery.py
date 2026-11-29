@@ -3,6 +3,7 @@
 import asyncio
 import io
 import json
+import struct
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from uuid import uuid4
@@ -14,9 +15,11 @@ import pytest
 from kohakuhub.domain.discovery import (
     UnknownSize,
     card_facets,
+    dataset_data_bytes,
     dataset_files,
     dataset_size,
     model_size,
+    model_weights_summary,
     parse_card,
 )
 
@@ -32,21 +35,155 @@ def content_reader(files, requests):
     return read
 
 
-def weights(name, dimensions):
-    size = 4
+def weights(name, dimensions, dtype="F32"):
+    size = {"F32": 4, "BF16": 2, "F8_E4M3": 1}[dtype]
     for dimension in dimensions:
         size *= dimension
     header = json.dumps(
-        {name: {"dtype": "F32", "shape": dimensions, "data_offsets": [0, size]}}
+        {name: {"dtype": dtype, "shape": dimensions, "data_offsets": [0, size]}}
     ).encode()
     return len(header).to_bytes(8, "little") + header + bytes(size)
+
+
+def packed_fixture():
+    spec = {
+        "layer.weight_shape": ("I64", [2], struct.pack("<qq", 2, 9)),
+        "other.weight_shape": ("I64", [2], struct.pack("<qq", 1, 8)),
+        "layer.weight_packed": ("I32", [2, 2], bytes(16)),
+        "other.weight_packed": ("I32", [1, 1], bytes(4)),
+        "layer.weight_scale": ("BF16", [2, 1], bytes(4)),
+        "layer.bias": ("BF16", [2], bytes(4)),
+    }
+    header = {"__metadata__": {"format": "pt"}}
+    payload = bytearray()
+    for name, (dtype, shape, data) in spec.items():
+        start = len(payload)
+        payload.extend(data)
+        header[name] = {
+            "dtype": dtype,
+            "shape": shape,
+            "data_offsets": [start, len(payload)],
+        }
+    raw = json.dumps(header).encode()
+    index = {name: "model.safetensors" for name in spec}
+    index["mtp.weight"] = "model_mtp.safetensors"
+    return {
+        "model.safetensors": len(raw).to_bytes(8, "little") + raw + bytes(payload),
+        "model_mtp.safetensors": weights("mtp.weight", [2, 3], "BF16"),
+        "model.safetensors.index.json": json.dumps({"weight_map": index}).encode(),
+        "config.json": json.dumps(
+            {
+                "quantization_config": {
+                    "quant_method": "compressed-tensors",
+                    "format": "pack-quantized",
+                    "config_groups": {
+                        "group": {"weights": {"type": "int", "num_bits": 4}}
+                    },
+                },
+            }
+        ).encode(),
+    }
+
+
+@pytest.mark.asyncio
+async def test_packed_weights_use_original_dimensions_and_one_batched_shape_read():
+    files = packed_fixture()
+    sizes = {path: len(data) for path, data in files.items()}
+    reads = []
+    assert await model_weights_summary(sizes, content_reader(files, reads)) == {
+        "total": 34,
+        "parameters": {"I32": 26, "BF16": 8},
+    }
+    assert await model_size(sizes, content_reader(files, [])) == 34
+    path = "model.safetensors"
+    data_start = 8 + int.from_bytes(files[path][:8], "little")
+    assert [r for r in reads if r[0] == path and r[1] >= data_start] == [
+        (path, data_start, 32),
+    ]
+
+    files[path] = (
+        files[path][:data_start]
+        + struct.pack("<qq", 2, 17)
+        + files[path][data_start + 16 :]
+    )
+    with pytest.raises(UnknownSize):
+        await model_weights_summary(sizes, content_reader(files, []))
+
+
+def test_safetensors_preview_checks_permissions_and_keeps_raw_shapes(
+    client, app, monkeypatch
+):
+    from kohakuhub.api.repo.routers import info
+    from kohakuhub.application.repository_summary import RevisionReader
+    from kohakuhub.auth.dependencies import get_optional_user
+
+    owner = account("preview-" + uuid4().hex[:10])
+    repo = repository(owner, "packed", private=True)
+    files = packed_fixture()
+    requests = []
+    reads = []
+
+    class Storage:
+        async def stat_object(self, *, repository, ref, path):
+            assert ref == "a" * 64
+            requests.append(path)
+            return {"size_bytes": len(files[path])}
+
+    async def resolve(storage_client, storage, revision):
+        assert revision == "release"
+        return "a" * 64, None
+
+    async def read(self, path, start, length):
+        return await content_reader(files, reads)(path, start, length)
+
+    monkeypatch.setattr(info, "get_lakefs_client", Storage)
+    monkeypatch.setattr(info, "resolve_revision", resolve)
+    monkeypatch.setattr(RevisionReader, "read", read)
+    url = f"/api/models/{repo.full_id}/safetensors-preview"
+    params = {"revision": "release", "path": "model.safetensors"}
+    app.dependency_overrides[get_optional_user] = lambda: None
+    try:
+        assert client.get(url, params=params).status_code == 404
+        assert requests == []
+        app.dependency_overrides[get_optional_user] = lambda: owner
+        response = client.get(url, params=params)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "private, no-store"
+        body = response.json()
+        assert body["revision"] == "a" * 40
+        assert body["metadata"] == {"format": "pt"}
+        assert body["logical_parameters"] == 28
+        assert requests == ["model.safetensors", "config.json"]
+        assert body["tensors"]["layer.weight_packed"] == {
+            "dtype": "I32",
+            "shape": [2, 2],
+            "data_offsets": [32, 48],
+            "logical_parameters": 18,
+            "logical_shape": [2, 9],
+        }
+        assert body["tensors"]["layer.weight_scale"]["logical_parameters"] == 0
+
+        files["config.json"] = b'{"quantization": {"bits": 8}}'
+        body = client.get(url, params=params).json()
+        assert body["logical_parameters"] is None
+        assert body["tensors"]["layer.weight_packed"]["shape"] == [2, 2]
+        assert "logical_parameters" not in body["tensors"]["layer.weight_packed"]
+        assert (
+            client.get(
+                url, params={**params, "path": "../model.safetensors"}
+            ).status_code
+            == 422
+        )
+    finally:
+        app.dependency_overrides.pop(get_optional_user, None)
+        owner.delete_instance()
 
 
 @pytest.mark.asyncio
 async def test_safetensors_counts_one_complete_weight_set_without_reading_tensors():
     files = {
         "part-1.safetensors": weights("first", [2, 3]),
-        "part-2.safetensors": weights("second", [4]),
+        "part-2.safetensors": weights("second", [4], "BF16"),
         "duplicate.safetensors": weights("first", [2, 3]),
     }
     files["model.safetensors.index.json"] = json.dumps(
@@ -54,7 +191,11 @@ async def test_safetensors_counts_one_complete_weight_set_without_reading_tensor
     ).encode()
     requests = []
     sizes = {path: len(data) for path, data in files.items()}
-    assert await model_size(sizes, content_reader(files, requests)) == 10
+    assert await model_weights_summary(sizes, content_reader(files, requests)) == {
+        "total": 10,
+        "parameters": {"F32": 6, "BF16": 4},
+    }
+    assert await model_size(sizes, content_reader(files, [])) == 10
     assert len(requests) == 5
     assert all(not path.startswith("duplicate") for path, _, _ in requests)
     assert all(
@@ -66,6 +207,62 @@ async def test_safetensors_counts_one_complete_weight_set_without_reading_tensor
     del sizes["part-2.safetensors"]
     with pytest.raises(UnknownSize):
         await model_size(sizes, content_reader(files, []))
+
+
+@pytest.mark.asyncio
+async def test_standalone_weights_summary_rejects_truncated_file():
+    path = "model.safetensors"
+    files = {path: weights("one", [3], "F8_E4M3")}
+    sizes = {path: len(files[path])}
+    assert await model_weights_summary(sizes, content_reader(files, [])) == {
+        "total": 3,
+        "parameters": {"F8_E4M3": 3},
+    }
+    sizes[path] -= 2
+    with pytest.raises(UnknownSize):
+        await model_weights_summary(sizes, content_reader(files, []))
+
+
+@pytest.mark.asyncio
+async def test_weights_summary_resolves_nested_shards_and_rejects_ambiguous_sets():
+    index = "weights/encoder.safetensors.index.json"
+    files = {
+        index: json.dumps({"weight_map": {"one": "part.safetensors"}}).encode(),
+        "weights/part.safetensors": weights("one", [5]),
+        "other/standalone.safetensors": weights("one", [4]),
+    }
+    sizes = {path: len(data) for path, data in files.items()}
+    assert await model_weights_summary(sizes, content_reader(files, [])) == {
+        "total": 5,
+        "parameters": {"F32": 5},
+    }
+    del sizes[index]
+    with pytest.raises(UnknownSize):
+        await model_weights_summary(sizes, content_reader(files, []))
+
+
+def test_dataset_bytes_include_all_configs_and_deduplicate_paths():
+    card = {
+        "configs": [
+            {"config_name": "default", "data_files": {"train": "data/train.parquet"}},
+            {
+                "config_name": "other",
+                "data_files": ["data/*.parquet", "audio/test.wav"],
+            },
+        ]
+    }
+    files = {
+        "data/train.parquet": 64,
+        "data/test.parquet": 32,
+        "audio/test.wav": 8,
+        "README.md": 1000,
+        "examples/screenshot.png": 1000,
+    }
+    assert dataset_data_bytes(card, files) == 104
+    assert dataset_data_bytes({}, files) == 104
+    del files["audio/test.wav"]
+    with pytest.raises(UnknownSize):
+        dataset_data_bytes(card, files)
 
 
 @pytest.mark.asyncio
@@ -153,6 +350,68 @@ def indexed(repo, size, **dimensions):
     for dim, values in dimensions.items():
         for value in values:
             DiscoveryFacet.create(repository=repo.id, dimension=dim, value=value)
+
+
+def test_revision_summary_resolves_snapshot_and_checks_private_read(
+    client, app, monkeypatch
+):
+    from kohakuhub.api.repo.routers import info
+    from kohakuhub.auth.dependencies import get_optional_user
+
+    owner = account("summary-" + uuid4().hex[:10])
+    repo = repository(owner, "samples", private=True, kind="dataset")
+    calls = []
+
+    class Storage:
+        async def list_objects(self, *, repository, ref, amount, after):
+            calls.append((repository, ref, after))
+            if after:
+                return {
+                    "results": [
+                        {
+                            "path": "data/test.zip",
+                            "path_type": "object",
+                            "size_bytes": 64,
+                        }
+                    ]
+                }
+            return {
+                "results": [
+                    {"path": "data/train.zip", "path_type": "object", "size_bytes": 128}
+                ],
+                "pagination": {"has_more": True, "next_offset": "next"},
+            }
+
+        async def stat_object(self, **kwargs):
+            pytest.fail("Dataset byte totals should only use the file listing")
+
+    async def resolve(storage_client, storage, revision):
+        assert revision == "release"
+        return "a" * 64, None
+
+    monkeypatch.setattr(info, "get_lakefs_client", Storage)
+    monkeypatch.setattr(info, "resolve_revision", resolve)
+    url = f"/api/datasets/{repo.full_id}/summary?revision=release"
+    app.dependency_overrides[get_optional_user] = lambda: None
+    try:
+        assert client.get(url).status_code == 404
+        assert calls == []
+        app.dependency_overrides[get_optional_user] = lambda: owner
+        response = client.get(url)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "private, no-store"
+        assert response.json() == {
+            "revision": "a" * 40,
+            "dataset_size_bytes": 192,
+            "default_row_count": None,
+        }
+        assert [(ref, after) for _, ref, after in calls] == [
+            ("a" * 64, ""),
+            ("a" * 64, "next"),
+        ]
+    finally:
+        app.dependency_overrides.pop(get_optional_user, None)
+        owner.delete_instance()
 
 
 def test_discovery_applies_permissions_to_cards_ranges_and_disjunctive_facets(
@@ -318,6 +577,9 @@ async def test_revision_inspection_and_storage_failure_retry(client, monkeypatch
                 ]
             }
 
+        async def stat(**kwargs):
+            pytest.fail("Regular S3 objects should use the manifest's address")
+
         def unavailable(*args):
             raise OSError("test outage")
 
@@ -329,7 +591,7 @@ async def test_revision_inspection_and_storage_failure_retry(client, monkeypatch
             discovery,
             "get_lakefs_client",
             lambda: SimpleNamespace(
-                get_branch=head, get_commit=commit, list_objects=ls
+                get_branch=head, get_commit=commit, list_objects=ls, stat_object=stat
             ),
         )
         monkeypatch.setattr(discovery, "_read_s3_range", unavailable)

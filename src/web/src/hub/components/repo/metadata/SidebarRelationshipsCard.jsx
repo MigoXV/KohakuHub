@@ -1,6 +1,7 @@
 import { view, bindings, cell, derived, withDefaults } from "@shared/state";
 import { getLicenseName, getLanguageName } from "@/utils/metadata-helpers";
 import { RouterLink } from "@shared/router";
+import AccountAvatar from "@/components/profile/AccountAvatar";
 export default view(function Page_SidebarRelationshipsCard({
   props: __props,
   lifecycle: ___life,
@@ -33,7 +34,7 @@ export default view(function Page_SidebarRelationshipsCard({
   const baseModelsExpanded = cell(false);
   const datasetsExpanded = cell(false);
   const allBaseModels = derived(() => {
-    if (!props.metadata.base_model) return [];
+    if (props.repoType === "dataset" || !props.metadata.base_model) return [];
     return Array.isArray(props.metadata.base_model)
       ? props.metadata.base_model
       : [props.metadata.base_model];
@@ -54,7 +55,7 @@ export default view(function Page_SidebarRelationshipsCard({
     return allBaseModels.value.length - INITIAL_SHOW;
   });
   const allDatasets = derived(() => {
-    if (!props.metadata.datasets) return [];
+    if (props.repoType === "dataset" || !props.metadata.datasets) return [];
     return Array.isArray(props.metadata.datasets)
       ? props.metadata.datasets
       : [props.metadata.datasets];
@@ -128,26 +129,24 @@ export default view(function Page_SidebarRelationshipsCard({
     <section className="repo-details">
       <h3>仓库详情</h3>
       <RouterLink to={_ctx.namespaceLink} className="repo-author">
-        <span className="repo-author-letter">
-          {_ctx.namespace?.slice(0, 1)}
-        </span>
+        <AccountAvatar namespace={_ctx.namespace} namespaceLink={_ctx.namespaceLink} />
         <span>
           <strong>{_ctx.namespace}</strong>
           <small>作者</small>
         </span>
       </RouterLink>
       <dl>
-        {_ctx.metadata.license && (
+        {!_ctx.metadataInHeader && _ctx.metadata.license && (
           <div>
             <dt>许可证</dt>
             <dd>
               {_ctx.metadata.license === "apache-2.0"
                 ? "Apache 2.0"
-                : getLicenseName(_ctx.metadata.license)}
+                : getLicenseName(String(_ctx.metadata.license))}
             </dd>
           </div>
         )}
-        {_ctx.metadata.library_name && (
+        {!_ctx.metadataInHeader && _ctx.repoType !== "dataset" && _ctx.metadata.library_name && (
           <div>
             <dt>框架</dt>
             <dd>
@@ -157,7 +156,7 @@ export default view(function Page_SidebarRelationshipsCard({
             </dd>
           </div>
         )}
-        {_ctx.metadata.language?.length > 0 && (
+        {_ctx.repoType !== "dataset" && _ctx.metadata.language?.length > 0 && (
           <div>
             <dt>语言</dt>
             <dd>

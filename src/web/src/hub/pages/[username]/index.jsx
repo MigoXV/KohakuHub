@@ -35,7 +35,6 @@ export default view(function Page_index({
   const userCard = cell("");
   const userNotFound = cell(false);
   const quotaInfo = cell(null);
-  const hasAvatar = cell(true); // Assume avatar exists, will be set to false on error
   const sortBy = cell("recent"); // Sort option
 
   const MAX_DISPLAYED = 6; // 2 per row × 3 rows
@@ -299,9 +298,6 @@ export default view(function Page_index({
       get quotaInfo() {
         return quotaInfo;
       },
-      get hasAvatar() {
-        return hasAvatar;
-      },
       get sortBy() {
         return sortBy;
       },
@@ -417,15 +413,7 @@ export default view(function Page_index({
               _ctx.userInfo?.created_at &&
               _ctx.formatDate(_ctx.userInfo.created_at)
             }
-            avatar={
-              _ctx.hasAvatar
-                ? _ctx.externalAvatarUrl ||
-                  "/api/users/" + _ctx.username + "/avatar"
-                : null
-            }
-            onAvatarError={() => {
-              _ctx.hasAvatar = false;
-            }}
+            avatar={_ctx.externalAvatarUrl}
             description={_ctx.profileInfo?.bio}
           >
             {_ctx.profileInfo?.website && (

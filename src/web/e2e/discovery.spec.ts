@@ -9,6 +9,12 @@ test("desktop discovery cards, metadata filters and pagination share the URL", a
   void errors;
   const requests: URLSearchParams[] = [];
   const longTask = "long-task-".repeat(9);
+  const avatar = {
+    contentType: "image/svg+xml",
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><rect width="12" height="12"/></svg>',
+  };
+  await page.route("**/api/users/alice/avatar", (route) => route.fulfill(avatar));
+  await page.route("**/api/organizations/bob/avatar", (route) => route.fulfill(avatar));
   await page.route("**/api/discovery/models*", async (route) => {
     const query = new URL(route.request().url()).searchParams;
     requests.push(query);
@@ -45,6 +51,9 @@ test("desktop discovery cards, metadata filters and pagination share the URL", a
   await page.goto("/models");
   const cards = page.locator(".discovery-card");
   await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0).locator(".repo-avatar img[data-ready=true]")).toHaveAttribute("src", "/api/users/alice/avatar");
+  await expect(cards.nth(1).locator(".repo-avatar img[data-ready=true]")).toHaveAttribute("src", "/api/organizations/bob/avatar");
+
   const first = await cards.nth(0).boundingBox();
   const second = await cards.nth(1).boundingBox();
   expect(first?.y).toEqual(second?.y);

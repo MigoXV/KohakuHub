@@ -24,27 +24,35 @@ for (const theme of ["light", "dark"]) {
       (value) => localStorage.setItem("theme", value),
       theme,
     );
+    const readmeRequests: string[] = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.endsWith("/resolve/main/README.md"))
+        readmeRequests.push(request.url());
+    });
     await page.goto("/models/alice/demo");
     await expect(
       page.getByRole("button", { name: "模型说明", exact: true }),
     ).toBeVisible();
     await expect(page.locator(".markdown-body")).toContainText("A test model.");
+    const cardReadmeRequests = readmeRequests.length;
     await page.getByRole("button", { name: "文件", exact: true }).click();
     await expect(page).toHaveURL(/\/tree\/main$/);
     await expect(
       page.getByText("README.md", { exact: true }).first(),
     ).toBeVisible();
+    expect(readmeRequests).toHaveLength(cardReadmeRequests);
     await page.getByText("config.json", { exact: true }).first().click();
     await expect(page).toHaveURL(/\/blob\/main\/config.json$/);
-    await page.goto("/models/alice/demo");
-    await page.getByRole("button", { name: "元数据", exact: true }).click();
-    await expect(page).toHaveURL(/\?tab=metadata$/);
-    await expect(
-      page.getByText("README.md 中未找到元数据", { exact: true }),
-    ).toBeVisible();
+    await page.goto("/models/alice/demo?tab=metadata");
+    await expect(page).toHaveURL(/\/models\/alice\/demo$/);
+    await expect(page.locator(".repo-tabs button")).toHaveCount(3);
+    await expect(page.locator(".markdown-body")).toContainText("A test model.");
+    await expect(page.locator(".repo-card-metadata")).toHaveCount(0);
+    const redirectedReadmeRequests = readmeRequests.length;
     await page.getByRole("button", { name: "提交", exact: true }).click();
     await expect(page).toHaveURL(/\/commits\/main$/);
     await expect(page.locator("main").first()).toContainText("暂无提交");
+    expect(readmeRequests).toHaveLength(redirectedReadmeRequests);
   });
 }
 test("source dialogs preserve create and edit API modes", async ({
@@ -274,7 +282,7 @@ test("create user submits fields and verification state", async ({
   });
 });
 
-test("metadata deep links load README metadata", async ({
+test("legacy model metadata links return to the card with additional details", async ({
   page,
   authenticate,
   errors,
@@ -283,17 +291,19 @@ test("metadata deep links load README metadata", async ({
   authenticate();
   await page.route("**/resolve/main/README.md", (route) =>
     route.fulfill({
-      body: "---\nlicense: mit\nlanguage: en\n---\n# Demo\n\nA test model.",
+      body: "---\nlicense: mit\nlanguage: en\nmetrics: [accuracy]\n---\n# Demo\n\nA test model.",
       contentType: "text/plain",
     }),
   );
-  await page.goto("/models/alice/demo?tab=metadata");
-  await expect(
-    page.getByText("MIT License", { exact: true }).first(),
-  ).toBeVisible();
-  await expect(
-    page.getByText("README.md 中未找到元数据", { exact: true }),
-  ).toHaveCount(0);
+  await page.goto("/models/alice/demo?tab=metadata&source=old#demo");
+  await expect(page).toHaveURL(/\/models\/alice\/demo\?source=old#demo$/);
+  const tags = page.getByRole("list", { name: "仓库标签" });
+  await expect(tags.getByText("MIT License", { exact: true })).toBeVisible();
+  const details = page.locator(".repo-card-metadata");
+  await expect(details.getByText("accuracy", { exact: true })).toBeHidden();
+  await details.locator("summary").click();
+  await expect(details.getByText("accuracy", { exact: true })).toBeVisible();
+  await expect(details.getByText("MIT License", { exact: true })).toHaveCount(0);
 });
 test("organization creation follows the two-column design and keeps keyboard focus visible", async ({
   page,

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import "./AudioControls.css";
 
 function formatTime(seconds) {
   const whole = Math.floor(seconds);
@@ -9,7 +10,19 @@ function formatTime(seconds) {
   return `${prefix}:${twoDigits(whole % 60)}`;
 }
 
-export function DatasetAudioControls({
+/**
+ * @param {{
+ *   source: string,
+ *   preparing?: boolean,
+ *   onActivate?: (event: import("react").MouseEvent<HTMLButtonElement>) => void,
+ *   label: string,
+ *   focusPlayer?: boolean,
+ *   onError: () => void,
+ *   inline?: boolean,
+ *   objectPreview?: boolean,
+ * }} props
+ */
+export function AudioControls({
   source,
   preparing,
   onActivate,
@@ -17,6 +30,7 @@ export function DatasetAudioControls({
   focusPlayer,
   onError,
   inline = false,
+  objectPreview = false,
 }) {
   const player = useRef(null);
   const playButton = useRef(null);
@@ -28,6 +42,7 @@ export function DatasetAudioControls({
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [volumeOpen, setVolumeOpen] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
   const silent = muted || volume === 0;
   const elapsed = formatTime(source ? position : 0);
   const canSeek = Boolean(source && duration);
@@ -43,6 +58,7 @@ export function DatasetAudioControls({
       setVolume(1);
       setMuted(false);
       setVolumeOpen(false);
+      setPlaybackRate(1);
       return;
     }
     const audio = player.current;
@@ -166,8 +182,12 @@ export function DatasetAudioControls({
             aria-hidden="true"
           />
         </button>
-        <span className="dataset-audio-time" aria-hidden="true" title={elapsed}>
-          {elapsed}
+        <span
+          className="dataset-audio-time"
+          aria-hidden="true"
+          title={objectPreview ? `${elapsed} / ${total}` : elapsed}
+        >
+          {objectPreview ? `${elapsed} / ${total}` : elapsed}
         </span>
         <input
           className="dataset-audio-range"
@@ -198,13 +218,15 @@ export function DatasetAudioControls({
             else scrubbing.current = next;
           }}
         />
-        <span
-          className="dataset-audio-time dataset-audio-duration"
-          aria-hidden="true"
-          title={total}
-        >
-          {total}
-        </span>
+        {!objectPreview && (
+          <span
+            className="dataset-audio-time dataset-audio-duration"
+            aria-hidden="true"
+            title={total}
+          >
+            {total}
+          </span>
+        )}
         <button
           type="button"
           className="dataset-audio-button"
@@ -221,6 +243,25 @@ export function DatasetAudioControls({
             aria-hidden="true"
           />
         </button>
+        {objectPreview && (
+          <select
+            className="audio-playback-rate"
+            aria-label="播放速度"
+            value={playbackRate}
+            disabled={!source}
+            onChange={(event) => {
+              const next = Number(event.currentTarget.value);
+              player.current.playbackRate = next;
+              setPlaybackRate(next);
+            }}
+          >
+            {[0.5, 0.75, 1, 1.25, 1.5, 2].map((rate) => (
+              <option key={rate} value={rate}>
+                {rate}×
+              </option>
+            ))}
+          </select>
+        )}
       </div>
       {showVolume && (
         <div className="dataset-audio-volume">

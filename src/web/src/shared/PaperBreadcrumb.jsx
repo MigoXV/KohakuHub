@@ -1,21 +1,29 @@
 import { RouterLink } from "./router";
+import "./styles/breadcrumb-steps.css";
 import "./styles/paper-breadcrumb.css";
 
 export function PaperBreadcrumb({ label, items }) {
   return (
     <nav className="paper-breadcrumb" aria-label={label}>
-      <ol role="list">
-        {items.map(({ label: name, to, onClick }, index) => {
+      <ol className="breadcrumb-steps" role="list">
+        {items.map(({ label: name, to, onClick, icon }, index) => {
           const current = index === items.length - 1;
           return (
-            <li key={index}>
+            <li className="breadcrumb-step" key={index}>
               {current ? (
                 <span aria-current="page" title={name}>
                   {name}
                 </span>
               ) : to ? (
                 <RouterLink to={to} title={name}>
-                  {name}
+                  {icon ? (
+                    <>
+                      {icon}
+                      <span>{name}</span>
+                    </>
+                  ) : (
+                    name
+                  )}
                 </RouterLink>
               ) : (
                 <button type="button" onClick={onClick} title={name}>

@@ -16,17 +16,10 @@
 .repo-result:hover {
   background: var(--hover);
 }
-.repo-task-icon {
+.repo-result > .repo-avatar {
   width: 40px;
   height: 40px;
-  background: var(--selected);
-  color: var(--accent-strong);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 3px;
-  font-size: 22px;
+  font-size: 16px;
 }
 .repo-result-content {
   flex: 1;
@@ -107,12 +100,6 @@
   color: var(--text-secondary);
   padding: 32px 0;
 }
-.design-icon-text,
-.design-icon-embedding,
-.design-icon-image {
-  width: 22px;
-  height: 22px;
-}
 .design-icon-resultDownload,
 .design-icon-resultLike {
   width: 14px;
@@ -130,18 +117,13 @@
     min-height: 172px;
     border: 0;
   }
-  .repo-task-icon {
-    display: inline-flex;
-    width: 20px;
-    height: 24px;
-    background: transparent;
-    position: absolute;
-    top: 24px;
-    left: 4px;
-  }
-  .repo-task-icon .design-icon {
+  .repo-result > .repo-avatar {
     width: 20px;
     height: 20px;
+    position: absolute;
+    top: 26px;
+    left: 4px;
+    font-size: 11px;
   }
   .repo-result h3 {
     padding-left: 28px;
@@ -201,11 +183,10 @@
   padding-block: 16px;
   gap: 8px;
 }
-.repo-list-compact .repo-task-icon {
+.repo-list-compact .repo-result > .repo-avatar {
   width: 24px;
   height: 24px;
-  background: transparent;
-  font-size: 20px;
+  font-size: 12px;
 }
 .repo-list-compact .repo-result h3 {
   font-size: 16px;
@@ -233,7 +214,6 @@
 .repo-list-compact .repo-description {
   display: none;
 }
-.repo-list-summary .repo-task-icon,
 .repo-list-summary .repo-result-arrow {
   display: none;
 }
@@ -255,24 +235,18 @@
     margin-left: 0;
     margin-top: 0;
   }
-  .repo-list-compact .repo-task-icon {
+  .repo-list-compact .repo-result > .repo-avatar {
     top: 16px;
   }
 }
 
-.repo-generic-icon,
 .repo-tag-small,
 .repo-stat-mobile {
   display: none;
 }
-.repo-pipeline-icon,
 .repo-stat-desktop {
   display: inline-flex;
 }
-.repo-list-compact .repo-generic-icon {
-  display: inline-flex;
-}
-.repo-list-compact .repo-pipeline-icon,
 .repo-list-compact .repo-tag-desktop {
   display: none;
 }
@@ -287,8 +261,6 @@
   border-radius: 3px;
   color: var(--text-primary);
 }
-.repo-list-dataset .repo-task-icon,
-.repo-list-space .repo-task-icon,
 .repo-list-dataset .repo-result-arrow,
 .repo-list-space .repo-result-arrow,
 .repo-list-dataset .repo-description,
@@ -301,21 +273,15 @@
   background: transparent;
 }
 @media (max-width: 767px) {
-  .repo-generic-icon,
   .repo-stat-mobile {
     display: inline-flex;
   }
-  .repo-pipeline-icon,
   .repo-stat-desktop,
   .repo-tag-desktop {
     display: none;
   }
   .repo-tag-small {
     display: inline;
-  }
-  .repo-list-dataset .repo-result h3,
-  .repo-list-space .repo-result h3 {
-    padding-left: 0;
   }
   .repo-list-dataset .repo-tag,
   .repo-list-space .repo-tag {

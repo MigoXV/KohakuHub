@@ -3,7 +3,9 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { DesignIcon } from "@shared/DesignIcon";
 import { ElDialog } from "@shared/ui";
+import AccountAvatar from "@/components/profile/AccountAvatar";
 import api from "@/utils/api";
+import { formatHumanReadable } from "@/utils/safetensors";
 import { useAuthStore } from "@/stores/auth";
 import {
   DiscoveryFilters,
@@ -91,14 +93,7 @@ function ResourceCard({ repo, kind }) {
         aria-label={repo.id + (repo.private ? "，私有" : "")}
       >
         <div className="discovery-card-title">
-          {model ? (
-            <DesignIcon name="model" />
-          ) : (
-            <span
-              className="i-carbon-data-table discovery-card-icon"
-              aria-hidden="true"
-            />
-          )}
+          <AccountAvatar namespace={repo.author || repo.id.split("/")[0]} loading="lazy" />
           <span className="discovery-card-name">{title}</span>
           {repo.private && <span className="discovery-card-private">私有</span>}
         </div>
@@ -116,7 +111,7 @@ function ResourceCard({ repo, kind }) {
                   repo.size.toLocaleString("zh-CN") + " " + sizeLabel + config
                 }
               >
-                {formatCount(repo.size)} {sizeLabel}
+                {model ? formatHumanReadable(repo.size) : formatCount(repo.size)} {sizeLabel}
                 {repo.dataset_config ? "（配置）" : ""}
               </span>
             )}

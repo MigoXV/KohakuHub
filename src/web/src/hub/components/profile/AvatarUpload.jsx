@@ -7,11 +7,37 @@ import {
   classes,
   styleObject,
 } from "@shared/state";
+import { useEffect, useState } from "react";
 import * as UI from "@shared/ui";
 const { ElButton, ElDialog } = UI;
 import "cropperjs";
 import { ElMessage, ElMessageBox } from "@shared/ui";
 import "./AvatarUpload.css";
+
+function DeleteCustomAvatar({ avatarUrl, onDelete }) {
+  const [customUrl, setCustomUrl] = useState("");
+  useEffect(() => {
+    if (!avatarUrl) return;
+    const controller = new AbortController();
+    fetch(avatarUrl, { method: "HEAD", signal: controller.signal })
+      .then((response) => {
+        if (response.ok && response.headers.get("X-Avatar-Source") === "custom") {
+          setCustomUrl(avatarUrl);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [avatarUrl]);
+
+  if (!avatarUrl || customUrl !== avatarUrl) return null;
+  return (
+    <ElButton size="small" type="danger" onClick={onDelete}>
+      <div aria-hidden="true" className="i-carbon-trash-can mr-1" />
+      删除
+    </ElButton>
+  );
+}
+
 export default view(function Page_AvatarUpload({
   props: __props,
   lifecycle: ___life,
@@ -51,11 +77,9 @@ export default view(function Page_AvatarUpload({
   const avatarError = cell(false);
   const avatarTimestamp = cell(Date.now());
   const currentAvatarUrl = derived(() => {
-    if (props.entityType === "user") {
-      return `/api/users/${props.entityName}/avatar?t=${avatarTimestamp.value}`;
-    } else {
-      return `/api/organizations/${props.entityName}/avatar?t=${avatarTimestamp.value}`;
-    }
+    if (!props.entityName) return "";
+    const collection = props.entityType === "user" ? "users" : "organizations";
+    return `/api/${collection}/${encodeURIComponent(props.entityName)}/avatar?fallback=false&t=${avatarTimestamp.value}`;
   });
   function triggerFileInput() {
     fileInput.value?.click();
@@ -156,7 +180,8 @@ export default view(function Page_AvatarUpload({
       );
       await props.deleteFunction(props.entityName);
       ElMessage.success("Avatar deleted successfully");
-      avatarError.value = true;
+      avatarError.value = false;
+      avatarTimestamp.value = Date.now();
       emit("deleted");
     } catch (error) {
       if (error !== "cancel" && error !== "close") {
@@ -293,20 +318,10 @@ export default view(function Page_AvatarUpload({
                 ></div>
                 {" 上传头像 "}
               </ElButton>
-              {!_ctx.avatarError ? (
-                <ElButton
-                  data-rc2cc67e0={""}
-                  size={"small"}
-                  type={"danger"}
-                  onClick={_ctx.handleDelete}
-                >
-                  <div
-                    data-rc2cc67e0={""}
-                    className={classes("i-carbon-trash-can mr-1")}
-                  ></div>
-                  {" 删除 "}
-                </ElButton>
-              ) : null}
+              <DeleteCustomAvatar
+                avatarUrl={_ctx.currentAvatarUrl}
+                onDelete={_ctx.handleDelete}
+              />
             </div>
             <div data-rc2cc67e0={""} className={classes("text-xs text-muted")}>
               {" 正方形图片，至少 512 × 512 px。文件最大 10 MB。 "}

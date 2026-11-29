@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
 import {
   Link,
   useNavigate,
@@ -9,189 +8,130 @@ import {
 import { observer } from "mobx-react-lite";
 import { ElMessageBox } from "@shared/ui";
 import api from "@/utils/api";
+import { AudioControls } from "@/components/common/AudioControls.jsx";
 import { useAuthStore } from "@/stores/auth";
+import { BucketPath, FilterInput } from "./BucketControls";
+import {
+  detailPath,
+  displayName,
+  encodePath,
+  errorText,
+  formatDate,
+  formatSize,
+  isAudio,
+  nextLink,
+  treePath,
+} from "./model";
+import type { Bucket, Entry, ObjectPage } from "./model";
 import "@/components/pages/ResourceDirectory.css";
 import "./buckets.css";
 
-type Bucket = {
-  id: string;
-  private: boolean;
-  size: number;
-  totalFiles: number;
-  canWrite?: boolean;
-  canManage?: boolean;
-};
-type Entry = {
-  type: "file" | "directory";
-  path: string;
-  size?: number;
-  mtime?: string;
-};
+export { BucketsDirectory } from "./BucketDirectory";
 
-const encodePath = (path: string) =>
-  path.split("/").map(encodeURIComponent).join("/");
-const detailPath = (id: string) => `/buckets/${encodePath(id)}`;
-const errorText = (error: unknown) => {
-  const value = error as {
-    response?: { data?: { error?: string; detail?: string } };
-    message?: string;
-  };
-  return (
-    value.response?.data?.error ||
-    value.response?.data?.detail ||
-    value.message ||
-    "操作失败，请重试。"
-  );
-};
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ["KiB", "MiB", "GiB", "TiB"];
-  const index = Math.min(
-    Math.floor(Math.log(bytes) / Math.log(1024)) - 1,
-    units.length - 1,
-  );
-  return `${(bytes / 1024 ** (index + 1)).toLocaleString("zh-CN", { maximumFractionDigits: 1 })} ${units[index]}`;
-}
-
-export const BucketsDirectory = observer(function BucketsDirectory() {
-  const auth = useAuthStore();
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const namespace = params.get("namespace") || "";
-  const [buckets, setBuckets] = useState<Bucket[] | null>(null);
-  const [name, setName] = useState("");
-  const [privateBucket, setPrivateBucket] = useState(true);
-  const [creating, setCreating] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+function ObjectDetails({
+  entry,
+  url,
+  listening,
+  canWrite,
+  disabled,
+  onListen,
+  onRemove,
+  onClose,
+}: {
+  entry: Entry;
+  url: string;
+  listening: boolean;
+  canWrite: boolean;
+  disabled: boolean;
+  onListen: () => void;
+  onRemove: () => void;
+  onClose: () => void;
+}) {
+  const [contentType, setContentType] = useState("");
+  const [audioError, setAudioError] = useState(false);
+  const heading = useRef<HTMLHeadingElement | null>(null);
+  const name = displayName(entry.path);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
-    setBuckets(null);
-    setError("");
     api
-      .get(
-        namespace
-          ? `/api/buckets/${encodeURIComponent(namespace)}`
-          : "/api/buckets",
-        { signal: controller.signal },
-      )
-      .then(({ data }) => setBuckets(data))
-      .catch((failure) => {
-        if (!controller.signal.aborted) setError(errorText(failure));
+      .head(url, { signal: controller.signal })
+      .then(({ headers }) => {
+        if (!controller.signal.aborted)
+          setContentType(String(headers["content-type"] || "").split(";")[0]);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setContentType("");
       });
     return () => controller.abort();
-  }, [namespace, auth.isAuthenticated]);
-
-  async function create(event: FormEvent) {
-    event.preventDefault();
-    const owner = namespace || auth.username;
-    setBusy(true);
-    setError("");
-    try {
-      await api.post(`/api${detailPath(`${owner}/${name.trim()}`)}`, {
-        private: privateBucket,
-      });
-      navigate(detailPath(`${owner}/${name.trim()}`));
-    } catch (failure) {
-      setError(errorText(failure));
-    } finally {
-      setBusy(false);
-    }
-  }
+  }, [url]);
 
   return (
-    <section
-      className="container-main resource-directory bucket-workspace"
-      aria-labelledby="bucket-directory"
-    >
-      <div className="resource-directory-toolbar">
-        <h1 id="bucket-directory">
-          {namespace ? `${namespace} 的存储桶` : "存储桶"}
-        </h1>
-        {auth.isAuthenticated && !creating && (
-          <div className="resource-directory-actions">
-            <button
-              type="button"
-              className="resource-directory-create"
-              onClick={() => setCreating(true)}
-            >
-              新建存储桶
-            </button>
-          </div>
-        )}
+    <aside className="bucket-side" aria-labelledby="bucket-object-detail">
+      <div className="bucket-side-title">
+        <h2 ref={heading} id="bucket-object-detail" tabIndex={-1}>
+          对象详情
+        </h2>
+        <button className="bucket-quiet" type="button" onClick={onClose}>
+          关闭
+        </button>
       </div>
-      {creating && (
-        <form className="bucket-toolbar bucket-create" onSubmit={create}>
-          <label>
-            桶名称{" "}
-            <input
-              required
-              maxLength={96}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={privateBucket}
-              onChange={(event) => setPrivateBucket(event.target.checked)}
-            />{" "}
-            私有
-          </label>
-          <button type="submit" className="bucket-primary" disabled={busy}>
-            创建
-          </button>
+      <p className="bucket-object-title" title={entry.path}>
+        {name}
+      </p>
+      <div className="bucket-side-actions">
+        {isAudio(entry.path) && (
           <button
             type="button"
-            onClick={() => setCreating(false)}
-            disabled={busy}
+            className="bucket-button"
+            onClick={() => {
+              setAudioError(false);
+              onListen();
+            }}
           >
-            取消
+            {listening ? "停止试听" : "试听"}
           </button>
-        </form>
+        )}
+        <a className="bucket-button" href={url} download>
+          下载
+        </a>
+        {canWrite && (
+          <button
+            className="bucket-quiet"
+            type="button"
+            disabled={disabled}
+            onClick={onRemove}
+          >
+            删除
+          </button>
+        )}
+      </div>
+      {listening && (
+        <AudioControls
+          source={url}
+          label={name}
+          objectPreview
+          onError={() => setAudioError(true)}
+        />
       )}
-      {error && <p role="alert">{error}</p>}
-      {buckets === null && !error && (
-        <div className="resource-directory-state" role="status">
-          正在加载存储桶…
-        </div>
+      {listening && audioError && (
+        <p className="bucket-message" role="alert">
+          暂时无法试听这个文件。
+        </p>
       )}
-      {buckets?.length === 0 && (
-        <div className="resource-directory-state" role="status">
-          这里还没有存储桶。
-        </div>
-      )}
-      {!!buckets?.length && (
-        <div className="bucket-table">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">名称</th>
-                <th scope="col">可见性</th>
-                <th scope="col">文件数</th>
-                <th scope="col">大小</th>
-              </tr>
-            </thead>
-            <tbody>
-              {buckets.map((bucket) => (
-                <tr key={bucket.id}>
-                  <td>
-                    <Link to={detailPath(bucket.id)}>{bucket.id}</Link>
-                  </td>
-                  <td>{bucket.private ? "私有" : "公开"}</td>
-                  <td>{bucket.totalFiles}</td>
-                  <td>{formatSize(bucket.size)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
+      <dl className="bucket-facts">
+        <dt>大小</dt>
+        <dd>{entry.size === undefined ? "—" : formatSize(entry.size)}</dd>
+        <dt>修改时间</dt>
+        <dd>{formatDate(entry.mtime)}</dd>
+        <dt>内容类型</dt>
+        <dd>{contentType || "—"}</dd>
+      </dl>
+    </aside>
   );
-});
+}
 
 export const BucketWorkspace = observer(function BucketWorkspace() {
   const { namespace = "", name = "" } = useParams();
@@ -201,36 +141,82 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
   const id = `${namespace}/${name}`;
   const base = `/api${detailPath(id)}`;
   const prefix = params.get("prefix") || "";
+  const settings = params.get("view") === "settings";
   const [bucket, setBucket] = useState<Bucket | null>(null);
-  const [entries, setEntries] = useState<Entry[] | null>(null);
-  const [next, setNext] = useState("");
+  const [pages, setPages] = useState<ObjectPage[]>([]);
+  const [index, setIndex] = useState(0);
+  const [filter, setFilter] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [inspected, setInspected] = useState<Entry | null>(null);
+  const [listening, setListening] = useState(false);
   const [error, setError] = useState("");
   const [task, setTask] = useState("");
   const [serial, refresh] = useState(0);
   const upload = useRef<AbortController | null>(null);
+  const pageRequest = useRef<AbortController | null>(null);
+  const actionMenu = useRef<HTMLDetailsElement | null>(null);
+  const selectAll = useRef<HTMLInputElement | null>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     setBucket(null);
-    setEntries(null);
+    setPages([]);
+    setIndex(0);
+    setSelected(new Set());
     setError("");
     Promise.all([
-      api.get(base, { signal: controller.signal }),
-      api.get(`${base}/tree${prefix ? `/${encodePath(prefix)}` : ""}`, {
-        signal: controller.signal,
-      }),
+      api.get<Bucket>(base, { signal: controller.signal }),
+      api.get<Entry[]>(treePath(base, prefix), { signal: controller.signal }),
     ])
       .then(([details, tree]) => {
+        if (controller.signal.aborted) return;
         setBucket(details.data);
-        setEntries(tree.data);
-        setNext(tree.headers.link?.match(/<([^>]+)>;\s*rel="next"/)?.[1] || "");
+        setPages([{ entries: tree.data, next: nextLink(tree.headers.link) }]);
       })
       .catch((failure) => {
         if (!controller.signal.aborted) setError(errorText(failure));
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      pageRequest.current?.abort();
+    };
   }, [base, prefix, serial, auth.isAuthenticated]);
+
+  useEffect(() => {
+    setFilter("");
+    setInspected(null);
+    setListening(false);
+    actionMenu.current?.removeAttribute("open");
+  }, [base, prefix, auth.isAuthenticated]);
   useEffect(() => () => upload.current?.abort(), []);
+
+  function go(path: string) {
+    if (path === prefix) return;
+    setParams(path ? { prefix: path } : {});
+  }
+
+  function showSettings(open: boolean) {
+    const next = new URLSearchParams(params);
+    if (open) {
+      next.set("view", "settings");
+      setInspected(null);
+      setListening(false);
+    } else next.delete("view");
+    setParams(next, { replace: true });
+    actionMenu.current?.removeAttribute("open");
+  }
+
+  function inspect(
+    entry: Entry,
+    play = false,
+    trigger = document.activeElement,
+  ) {
+    if (trigger instanceof HTMLElement) returnFocus.current = trigger;
+    if (settings) showSettings(false);
+    setInspected(entry);
+    setListening(play);
+  }
 
   async function act(label: string, action: () => Promise<unknown>) {
     setError("");
@@ -239,7 +225,10 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
       await action();
       refresh((value) => value + 1);
     } catch (failure) {
-      if ((failure as Error).name !== "AbortError")
+      if (
+        (failure as Error).name !== "AbortError" &&
+        (failure as Error).name !== "CanceledError"
+      )
         setError(errorText(failure));
     } finally {
       setTask("");
@@ -254,15 +243,25 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
     try {
       await act(`正在上传 ${list.length} 个文件…`, async () => {
         if (!window.isSecureContext) {
-          for (const file of list) {
+          for (const [index, file] of list.entries()) {
             const path = prefix ? `${prefix}/${file.name}` : file.name;
-            await api.put(`${base}/upload/${encodePath(path)}`, file, {
-              signal: controller.signal,
-              timeout: 0,
-              headers: {
-                "Content-Type": file.type || "application/octet-stream",
-              },
-            });
+            try {
+              await api.put(`${base}/upload/${encodePath(path)}`, file, {
+                signal: controller.signal,
+                timeout: 0,
+                headers: {
+                  "Content-Type": file.type || "application/octet-stream",
+                },
+              });
+            } catch (failure) {
+              if (index > 0) refresh((value) => value + 1);
+              if (controller.signal.aborted) throw failure;
+              const status = (failure as { response?: { status?: number } })
+                ?.response?.status;
+              const detail =
+                status === 503 ? "存储服务暂时无法完成上传，请重试。" : errorText(failure);
+              throw new Error(`上传「${file.name}」失败。 ${detail}`);
+            }
           }
           return;
         }
@@ -283,180 +282,481 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
     }
   }
 
-  async function remove(path?: string) {
+  async function remove(paths?: string[]) {
+    const message = !paths
+      ? `删除存储桶 ${id} 及其中的路径？`
+      : paths.length === 1
+        ? `删除 ${paths[0]}？`
+        : `删除所选的 ${paths.length} 个文件？`;
     try {
-      await ElMessageBox.confirm(
-        path ? `删除 ${path}？` : `删除存储桶 ${id} 及其中的路径？`,
-        "确认删除",
-      );
+      await ElMessageBox.confirm(message, "确认删除");
     } catch {
       return;
     }
+    actionMenu.current?.removeAttribute("open");
     await act("正在删除…", async () => {
-      if (path) {
-        await api.post(
-          `${base}/batch`,
-          `${JSON.stringify({ type: "deleteFile", path })}\n`,
-          { headers: { "Content-Type": "application/x-ndjson" } },
-        );
-      } else {
+      if (!paths) {
         await api.delete(base);
         navigate(`/buckets?namespace=${encodeURIComponent(namespace)}`);
+        return;
+      }
+      await api.post(
+        `${base}/batch`,
+        paths
+          .map((path) => JSON.stringify({ type: "deleteFile", path }))
+          .join("\n") + "\n",
+        {
+          headers: { "Content-Type": "application/x-ndjson" },
+        },
+      );
+      if (inspected && paths.includes(inspected.path)) {
+        setInspected(null);
+        setListening(false);
       }
     });
   }
 
-  async function more() {
+  function selectPage(page: number) {
+    setIndex(page);
+    setSelected(new Set());
+    setInspected(null);
+    setListening(false);
+  }
+
+  async function forward() {
+    if (index + 1 < pages.length) {
+      selectPage(index + 1);
+      return;
+    }
+    const next = pages[index]?.next;
+    if (!next) return;
     const url = new URL(next, location.origin);
-    setTask("正在加载更多文件…");
+    const controller = new AbortController();
+    pageRequest.current = controller;
+    setTask("正在加载下一页…");
+    setError("");
     try {
-      const response = await api.get(url.pathname + url.search);
-      setEntries((items) => [...(items || []), ...response.data]);
-      setNext(
-        response.headers.link?.match(/<([^>]+)>;\s*rel="next"/)?.[1] || "",
-      );
+      const response = await api.get<Entry[]>(url.pathname + url.search, {
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      setPages((current) => [
+        ...current,
+        { entries: response.data, next: nextLink(response.headers.link) },
+      ]);
+      selectPage(index + 1);
     } catch (failure) {
-      setError(errorText(failure));
+      if (!controller.signal.aborted) setError(errorText(failure));
     } finally {
-      setTask("");
+      if (pageRequest.current === controller) {
+        pageRequest.current = null;
+        setTask("");
+      }
     }
   }
 
+  const current = pages[index];
+  const query = filter.trim().toLowerCase();
+  const entries = current?.entries.filter((entry) =>
+    displayName(entry.path).toLowerCase().includes(query),
+  );
+  const files = entries?.filter((entry) => entry.type === "file") || [];
+  const selectedVisible = files.filter((entry) =>
+    selected.has(entry.path),
+  ).length;
+  const allVisible = files.length > 0 && selectedVisible === files.length;
+  useEffect(() => {
+    if (selectAll.current)
+      selectAll.current.indeterminate = selectedVisible > 0 && !allVisible;
+  }, [selectedVisible, allVisible]);
+
+  function toggle(paths: string[], enabled: boolean) {
+    setSelected((previous) => {
+      const next = new Set(previous);
+      for (const path of paths) enabled ? next.add(path) : next.delete(path);
+      return next;
+    });
+  }
+
+  const totalSize = files.reduce((sum, entry) => sum + (entry.size ?? 0), 0);
+  const summary =
+    entries &&
+    `${current.next || index ? "当前页 " : ""}${entries.length} 个对象${files.length ? ` · ${formatSize(totalSize)}` : ""}`;
+  const sideOpen = !!inspected || settings;
   return (
-    <section className="bucket-workspace" aria-labelledby="bucket-name">
-      <nav aria-label="存储桶路径">
-        <Link to={`/buckets?namespace=${encodeURIComponent(namespace)}`}>
-          {namespace} 的存储桶
-        </Link>
-      </nav>
-      <div className="bucket-toolbar">
-        <h1 id="bucket-name">{name}</h1>
-        {bucket && (
-          <span>
-            {bucket.private ? "私有" : "公开"} · {bucket.totalFiles} 个文件 ·{" "}
-            {formatSize(bucket.size)}
-          </span>
+    <section
+      className={`bucket-workspace bucket-objects${sideOpen ? " bucket-objects--detail" : ""}`}
+      aria-label={`${id} 的对象工作台`}
+    >
+      <div className="bucket-controls">
+        <BucketPath
+          namespace={namespace}
+          name={name}
+          base={base}
+          prefix={prefix}
+          disabled={!!task}
+          onNavigate={go}
+        />
+        <div className="bucket-object-tools">
+          <FilterInput
+            label="筛选对象"
+            scope="筛选当前页对象"
+            value={filter}
+            onChange={setFilter}
+          />
+          <div className="bucket-object-actions">
+            <details className="bucket-actions-menu" ref={actionMenu}>
+              <summary aria-label="更多操作">
+                <span className="bucket-more-label">更多操作</span>
+                <span
+                  className="i-carbon-overflow-menu-horizontal"
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="bucket-menu">
+                <button
+                  type="button"
+                  disabled={!bucket || !!task}
+                  onClick={() => showSettings(true)}
+                >
+                  查看配置
+                </button>
+                <Link
+                  to={`/buckets?namespace=${encodeURIComponent(namespace)}`}
+                >
+                  返回存储桶
+                </Link>
+                {bucket?.canWrite && selected.size > 0 && (
+                  <button
+                    type="button"
+                    disabled={!!task}
+                    onClick={() => void remove([...selected])}
+                  >
+                    删除所选文件
+                  </button>
+                )}
+              </div>
+            </details>
+            {bucket?.canWrite && (
+              <label className="bucket-button bucket-primary bucket-upload">
+                上传
+                <input
+                  type="file"
+                  aria-label="上传文件"
+                  multiple
+                  disabled={!!task}
+                  onChange={(event) => {
+                    void uploadFiles(event.target.files);
+                    event.target.value = "";
+                  }}
+                />
+              </label>
+            )}
+          </div>
+        </div>
+      </div>
+      {error && (
+        <p className="bucket-message" role="alert">
+          {error}
+        </p>
+      )}
+      {task && (
+        <div className="bucket-task">
+          <p role="status">{task}</p>
+          {upload.current && (
+            <button
+              className="bucket-quiet"
+              type="button"
+              onClick={() => upload.current?.abort()}
+            >
+              取消上传
+            </button>
+          )}
+        </div>
+      )}
+      <div className="bucket-content">
+        <div className="bucket-file-panel">
+          {summary && (
+            <p className="bucket-mobile-summary">
+              {bucket?.private ? "私有" : "公开"} · {summary}
+            </p>
+          )}
+          <div className="bucket-table-scroll">
+            {entries === undefined && !error && (
+              <p className="bucket-empty" role="status">
+                正在加载文件…
+              </p>
+            )}
+            {entries?.length === 0 && (
+              <p className="bucket-empty" role="status">
+                {query ? "没有匹配的对象。" : "这个目录还没有文件。"}
+              </p>
+            )}
+            {!!entries?.length && (
+              <table className="bucket-table" aria-label="当前目录对象">
+                <colgroup>
+                  <col className="bucket-col-check" />
+                  <col />
+                  <col className="bucket-col-time" />
+                  <col className="bucket-col-size" />
+                  <col className="bucket-col-actions" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <input
+                        type="checkbox"
+                        ref={selectAll}
+                        aria-label="选择当前页可见文件"
+                        checked={allVisible}
+                        disabled={!files.length || !!task}
+                        onChange={(event) =>
+                          toggle(
+                            files.map((entry) => entry.path),
+                            event.target.checked,
+                          )
+                        }
+                      />
+                    </th>
+                    <th scope="col" aria-sort="ascending">
+                      名称{" "}
+                      <span className="i-carbon-arrow-up" aria-hidden="true" />
+                    </th>
+                    <th scope="col">修改时间</th>
+                    <th scope="col">大小</th>
+                    <th scope="col">
+                      <span className="sr-only">操作</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {entries.map((entry) => {
+                    const folder = entry.type === "directory";
+                    const label = displayName(entry.path);
+                    const active = inspected?.path === entry.path;
+                    const checked = selected.has(entry.path);
+                    const open = () =>
+                      folder ? go(entry.path) : inspect(entry);
+                    return (
+                      <tr
+                        key={`${entry.type}:${entry.path}`}
+                        className={folder ? undefined : "bucket-file-row"}
+                        data-active={active || checked}
+                        onClick={
+                          folder
+                            ? undefined
+                            : (event) => {
+                                if (
+                                  event.target instanceof Element &&
+                                  event.target.closest("button, input, a")
+                                )
+                                  return;
+                                inspect(
+                                  entry,
+                                  false,
+                                  event.currentTarget.querySelector(
+                                    ".bucket-object-name",
+                                  ),
+                                );
+                              }
+                        }
+                      >
+                        <td className="bucket-check-cell">
+                          {!folder && (
+                            <input
+                              type="checkbox"
+                              aria-label={`选择 ${label}`}
+                              checked={checked}
+                              disabled={!!task}
+                              onChange={(event) =>
+                                toggle([entry.path], event.target.checked)
+                              }
+                            />
+                          )}
+                        </td>
+                        <td className="bucket-name-cell">
+                          <button
+                            className="bucket-object-name"
+                            type="button"
+                            onClick={open}
+                            disabled={folder && !!task}
+                            title={entry.path}
+                          >
+                            <span
+                              className={
+                                folder
+                                  ? "i-carbon-folder"
+                                  : isAudio(entry.path)
+                                    ? "i-carbon-music"
+                                    : "i-carbon-document"
+                              }
+                              aria-hidden="true"
+                            />
+                            <span className="bucket-name-text">
+                              <span>
+                                {label}
+                                {folder ? "/" : ""}
+                              </span>
+                              <small>
+                                {folder
+                                  ? "文件夹"
+                                  : `${formatDate(entry.mtime)} · ${entry.size === undefined ? "—" : formatSize(entry.size)}`}
+                              </small>
+                            </span>
+                            <span
+                              className="i-carbon-chevron-right bucket-mobile-chevron"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </td>
+                        <td className="bucket-time-cell">
+                          {formatDate(entry.mtime)}
+                        </td>
+                        <td className="bucket-size-cell">
+                          {entry.size === undefined
+                            ? "—"
+                            : formatSize(entry.size)}
+                        </td>
+                        <td className="bucket-row-actions">
+                          {!folder && (
+                            <div>
+                              {isAudio(entry.path) && (
+                                <button
+                                  type="button"
+                                  className="bucket-quiet"
+                                  onClick={() => inspect(entry, true)}
+                                >
+                                  试听
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="bucket-quiet"
+                                onClick={open}
+                              >
+                                详情
+                              </button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
+          {current && (
+            <div className="bucket-pagination">
+              <div className="bucket-page-count">
+                <span>{summary}</span>
+                {selected.size > 0 && <span>已选 {selected.size} 项</span>}
+                {selected.size > 0 && bucket?.canWrite && (
+                  <button
+                    className="bucket-quiet"
+                    type="button"
+                    disabled={!!task}
+                    onClick={() => void remove([...selected])}
+                  >
+                    删除所选文件
+                  </button>
+                )}
+              </div>
+              <nav aria-label="对象分页">
+                <button
+                  className="bucket-button"
+                  type="button"
+                  disabled={index === 0 || !!task}
+                  onClick={() => selectPage(index - 1)}
+                >
+                  上一页
+                </button>
+                {(index > 0 || current.next) && <span>第 {index + 1} 页</span>}
+                <button
+                  className="bucket-button"
+                  type="button"
+                  disabled={
+                    (!current.next && index + 1 >= pages.length) || !!task
+                  }
+                  onClick={() => void forward()}
+                >
+                  下一页
+                </button>
+              </nav>
+            </div>
+          )}
+        </div>
+        {settings && (
+          <aside className="bucket-side" aria-labelledby="bucket-settings">
+            <div className="bucket-side-title">
+              <h2 id="bucket-settings">存储桶配置</h2>
+              <button
+                className="bucket-quiet"
+                type="button"
+                onClick={() => showSettings(false)}
+              >
+                关闭
+              </button>
+            </div>
+            <p className="bucket-object-title">{id}</p>
+            {bucket && (
+              <>
+                <dl className="bucket-facts">
+                  <dt>可见性</dt>
+                  <dd>{bucket.private ? "私有" : "公开"}</dd>
+                  <dt>文件数</dt>
+                  <dd>{bucket.totalFiles}</dd>
+                  <dt>大小</dt>
+                  <dd>{formatSize(bucket.size)}</dd>
+                </dl>
+                {bucket.canManage && (
+                  <div className="bucket-side-actions">
+                    <button
+                      className="bucket-button"
+                      type="button"
+                      disabled={!!task}
+                      onClick={() =>
+                        void act("正在保存…", () =>
+                          api.put(`${base}/settings`, {
+                            private: !bucket.private,
+                          }),
+                        )
+                      }
+                    >
+                      {bucket.private ? "改为公开" : "改为私有"}
+                    </button>
+                    <button
+                      className="bucket-quiet"
+                      type="button"
+                      disabled={!!task}
+                      onClick={() => void remove()}
+                    >
+                      删除存储桶
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </aside>
+        )}
+        {!settings && inspected && (
+          <ObjectDetails
+            key={inspected.path}
+            entry={inspected}
+            url={`${detailPath(id)}/resolve/${encodePath(inspected.path)}`}
+            listening={listening}
+            canWrite={!!bucket?.canWrite}
+            disabled={!!task}
+            onListen={() => setListening((value) => !value)}
+            onRemove={() => void remove([inspected.path])}
+            onClose={() => {
+              setInspected(null);
+              setListening(false);
+              requestAnimationFrame(() => returnFocus.current?.focus());
+            }}
+          />
         )}
       </div>
-      {bucket && (
-        <div className="bucket-toolbar">
-          <button onClick={() => setParams({})} disabled={!prefix || !!task}>
-            根目录
-          </button>
-          {prefix && (
-            <>
-              <button
-                disabled={!!task}
-                onClick={() =>
-                  setParams({
-                    prefix: prefix.split("/").slice(0, -1).join("/"),
-                  })
-                }
-              >
-                上一级
-              </button>
-              <span className="bucket-path">{prefix}</span>
-            </>
-          )}
-          {bucket.canWrite && (
-            <label className="bucket-upload">
-              上传文件{" "}
-              <input
-                type="file"
-                multiple
-                disabled={!!task}
-                onChange={(event) => {
-                  void uploadFiles(event.target.files);
-                  event.target.value = "";
-                }}
-              />
-            </label>
-          )}
-          {upload.current && (
-            <button onClick={() => upload.current?.abort()}>取消上传</button>
-          )}
-          {bucket.canManage && (
-            <>
-              <button
-                disabled={!!task}
-                onClick={() =>
-                  act("正在保存…", () =>
-                    api.put(`${base}/settings`, { private: !bucket.private }),
-                  )
-                }
-              >
-                {bucket.private ? "改为公开" : "改为私有"}
-              </button>
-              <button disabled={!!task} onClick={() => remove()}>
-                删除存储桶
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      {error && <p role="alert">{error}</p>}
-      {task && <p role="status">{task}</p>}
-      {entries === null && !error && <p role="status">正在加载文件…</p>}
-      {entries?.length === 0 && <p role="status">这个目录还没有文件。</p>}
-      {!!entries?.length && (
-        <div className="bucket-table">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">名称</th>
-                <th scope="col">大小</th>
-                <th scope="col">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map((entry) => (
-                <tr key={`${entry.type}:${entry.path}`}>
-                  <td>
-                    {entry.type === "directory" ? (
-                      <button
-                        className="bucket-folder"
-                        onClick={() => setParams({ prefix: entry.path })}
-                      >
-                        {entry.path.split("/").at(-1)}/
-                      </button>
-                    ) : (
-                      entry.path.split("/").at(-1)
-                    )}
-                  </td>
-                  <td>
-                    {entry.size === undefined ? "—" : formatSize(entry.size)}
-                  </td>
-                  <td>
-                    {entry.type === "file" && (
-                      <div className="bucket-toolbar">
-                        <a
-                          href={`${detailPath(id)}/resolve/${encodePath(entry.path)}`}
-                          download
-                        >
-                          下载
-                        </a>
-                        {bucket?.canWrite && (
-                          <button
-                            disabled={!!task}
-                            onClick={() => remove(entry.path)}
-                          >
-                            删除
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {next && (
-        <button disabled={!!task} onClick={more}>
-          加载更多
-        </button>
-      )}
     </section>
   );
 });

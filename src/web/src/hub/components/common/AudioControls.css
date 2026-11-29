@@ -1,0 +1,153 @@
+.dataset-audio-player {
+  background: var(--surface-subtle);
+  border-radius: var(--control-radius);
+  color: var(--text-primary);
+}
+.dataset-audio-controls {
+  display: grid;
+  grid-template-columns: 32px auto minmax(32px, 1fr) auto 32px;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding-inline: 4px;
+}
+.dataset-audio-player .dataset-audio-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--control-radius);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.dataset-audio-button > span {
+  font-size: 16px;
+}
+.dataset-audio-button:not(:disabled, [aria-disabled="true"]):hover,
+.dataset-audio-button[aria-expanded="true"] {
+  background: var(--selected);
+}
+.dataset-audio-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dataset-audio-duration {
+  color: var(--text-secondary);
+}
+.dataset-audio-range {
+  --audio-track: linear-gradient(
+    to right,
+    var(--accent-strong) var(--audio-progress),
+    var(--border-strong) var(--audio-progress)
+  );
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: var(--control-radius);
+}
+.dataset-audio-range:not(:disabled) {
+  cursor: pointer;
+}
+.dataset-audio-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--audio-track);
+}
+.dataset-audio-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--audio-track);
+}
+.dataset-audio-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -3px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-strong);
+}
+.dataset-audio-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-strong);
+}
+.dataset-audio-range:disabled::-webkit-slider-thumb {
+  opacity: 0.55;
+}
+.dataset-audio-range:disabled::-moz-range-thumb {
+  opacity: 0.55;
+}
+.dataset-audio-volume {
+  display: grid;
+  grid-template-columns: 32px minmax(48px, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  width: min(168px, 100%);
+  margin-left: auto;
+  padding: 0 8px 4px 4px;
+}
+.dataset-audio-inline {
+  --dataset-inline-audio-button-size: 36px;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.dataset-table-scroll :is(.dataset-audio-inline, .dataset-audio-inline-state) {
+  border-radius: var(--control-radius);
+  background: color-mix(
+    in srgb,
+    var(--dataset-row-background) 94%,
+    var(--text-primary)
+  );
+}
+.dataset-table-scroll
+  :is(
+    .dataset-audio-inline .dataset-audio-duration,
+    .dataset-audio-inline-state
+  ) {
+  color: var(--text-primary);
+}
+.dataset-audio-inline .dataset-audio-controls {
+  grid-template-columns:
+    var(--dataset-inline-audio-button-size) 7ch minmax(24px, 1fr)
+    7ch var(--dataset-inline-audio-button-size);
+  gap: 4px;
+  height: 100%;
+}
+.dataset-audio-inline .dataset-audio-button {
+  width: var(--dataset-inline-audio-button-size);
+  height: var(--dataset-inline-audio-button-size);
+}
+.dataset-audio-inline .dataset-audio-button > span {
+  font-size: 18px;
+}
+.dataset-audio-inline .dataset-audio-time {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dataset-audio-inline
+  .dataset-audio-controls[data-volume-open]
+  > :is(span, input) {
+  visibility: hidden;
+}
+.dataset-audio-inline .dataset-audio-volume {
+  position: absolute;
+  inset: 0 calc(var(--dataset-inline-audio-button-size) + 4px);
+  grid-template-columns:
+    var(--dataset-inline-audio-button-size) minmax(24px, 1fr)
+    auto;
+  width: auto;
+  margin: 0;
+  padding: 0 4px;
+}

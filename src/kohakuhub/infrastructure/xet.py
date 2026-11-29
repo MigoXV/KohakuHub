@@ -7,7 +7,7 @@ import json
 import re
 import tempfile
 import time
-from contextlib import closing
+from contextlib import closing, nullcontext
 from datetime import timezone
 from functools import lru_cache
 from urllib.parse import urlencode
@@ -356,16 +356,29 @@ def copy_content(source, target, file_id, size):
         return upload_file(target, destination.name)
 
 
-def upload_file(resource, path, *, with_sha256=False):
+def upload_file(resource, path, *, with_sha256=False, isolate_staging=False):
     import hf_xet
 
     token, expires = token_for(resource, "kohakuhub", write=True)
-    with native_session().new_upload_commit(
-        endpoint=cfg.xet.endpoint, token=token, token_expiry_unix_secs=expires
-    ) as commit:
-        digest_mode = hf_xet.COMPUTE_SHA256 if with_sha256 else hf_xet.SKIP_SHA256
-        upload = commit.start_upload_file(path, sha256=digest_mode)
-    return upload.result().xet_info.hash
+    staging = (
+        tempfile.TemporaryDirectory(prefix="kohakuhub-xet-upload-")
+        if isolate_staging
+        else nullcontext()
+    )
+    with staging as directory:
+        if directory is None:
+            session = native_session()
+        else:
+            # Unfinished commits leave resumable metadata. A separate HTTP PUT
+            # must not publish metadata from an earlier request or another bucket.
+            config = hf_xet.XetConfig().with_config("data.staging_subdir", directory)
+            session = hf_xet.XetSession(config=config)
+        with session.new_upload_commit(
+            endpoint=cfg.xet.endpoint, token=token, token_expiry_unix_secs=expires
+        ) as commit:
+            digest_mode = hf_xet.COMPUTE_SHA256 if with_sha256 else hf_xet.SKIP_SHA256
+            upload = commit.start_upload_file(path, sha256=digest_mode)
+        return upload.result().xet_info.hash
 
 
 def materialize_lfs(resource, file_id, sha256, size, bucket, key):

@@ -157,11 +157,10 @@
   font-weight: 500;
 }
 
-.discovery-card-title :is(.design-icon, .discovery-card-icon) {
-  flex: 0 0 16px;
-  width: 16px;
-  height: 16px;
-  color: var(--accent-strong);
+.discovery-card-title .repo-avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
 }
 
 .discovery-card-name,
