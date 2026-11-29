@@ -1,0 +1,2174 @@
+{
+  "id": "6ed9b18a01634024973d11bd9169f7db",
+  "schema_version": 2,
+  "sdk_version": "1.33.0",
+  "rules_version": "0.3",
+  "status": "completed",
+  "stage": "运行结束",
+  "created_at": "2026-11-15T06:51:24.103772+00:00",
+  "finished_at": "2026-11-15T06:51:54.477441+00:00",
+  "config": {
+    "endpoint": {
+      "url": "https://huggingface.co",
+      "namespace": "",
+      "repo_id": "",
+      "revision": "main"
+    },
+    "mode": "temporary",
+    "repo_type": "model",
+    "filename": "fixture.txt",
+    "groups": [
+      "identity",
+      "repository",
+      "files",
+      "write"
+    ],
+    "timeout": 30
+  },
+  "cases": [
+    {
+      "id": "AUTH.WHOAMI",
+      "group": "identity",
+      "title": "身份查询",
+      "description": "有效凭据返回可解析的身份信息",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "身份名称",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "非空字符串"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:29.533746+00:00",
+      "finished_at": "2026-11-15T06:51:30.234820+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 698.71,
+        "data": {
+          "type": "user",
+          "name": "MigoXV"
+        },
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "466",
+          "etag": "W/\"1d2-KtGGERXgUsnipYtoAPwlTxRVtuo\"",
+          "x-request-id": "Root=1-6af95672-27fdd00a7b41ef8113aebb31"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "466",
+              "etag": "W/\"1d2-KtGGERXgUsnipYtoAPwlTxRVtuo\"",
+              "x-request-id": "Root=1-6af95672-27fdd00a7b41ef8113aebb31"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "AUTH.INVALID",
+      "group": "identity",
+      "title": "无效凭据",
+      "description": "无效 Token 应被拒绝，不能静默成为有效身份",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 状态码",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "401"
+        },
+        {
+          "name": "错误信息",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效错误信息"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:30.235780+00:00",
+      "finished_at": "2026-11-15T06:51:30.895632+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": 401,
+        "duration_ms": 657.66,
+        "data": {
+          "error": "Invalid username or password."
+        },
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "41",
+          "etag": "W/\"29-dEMcHWfJi78ZR1aqzb1ELAhp3Us\"",
+          "x-request-id": "Root=1-6af95672-3f7ad9eb52f91c7420406aae"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/whoami-v2",
+            "status": 401,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "41",
+              "etag": "W/\"29-dEMcHWfJi78ZR1aqzb1ELAhp3Us\"",
+              "x-request-id": "Root=1-6af95672-3f7ad9eb52f91c7420406aae"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "AUTH.ANONYMOUS",
+      "group": "identity",
+      "title": "匿名读取",
+      "description": "公开样本在不发送 Token 时可读取",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配配置仓库"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:30.897557+00:00",
+      "finished_at": "2026-11-15T06:51:31.623008+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 722.32,
+        "data": {
+          "_id": "6af9566dc0f1dc548b980cd4",
+          "id": "MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+          "private": false,
+          "tags": [
+            "region:us"
+          ],
+          "downloads": 0,
+          "likes": 0,
+          "modelId": "MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+          "author": "MigoXV",
+          "sha": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+          "lastModified": "2026-11-15T06:51:27.000Z",
+          "gated": false,
+          "disabled": false,
+          "config": {},
+          "siblings": [
+            {
+              "rfilename": ".gitattributes"
+            },
+            {
+              "rfilename": "fixture.txt"
+            }
+          ],
+          "spaces": [],
+          "createdAt": "2026-11-15T06:51:25.000Z",
+          "usedStorage": 0
+        },
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "509",
+          "etag": "W/\"1fd-+48E7vvIahn9Fk4XGrx3hRAteT4\"",
+          "x-request-id": "Root=1-6af95673-46e797da377ae6bf45a9dc25"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "509",
+              "etag": "W/\"1fd-+48E7vvIahn9Fk4XGrx3hRAteT4\"",
+              "x-request-id": "Root=1-6af95673-46e797da377ae6bf45a9dc25"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.LIST",
+      "group": "repository",
+      "title": "仓库列表",
+      "description": "分页入口返回可解析的仓库列表",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "列表条目",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "合法列表"
+        },
+        {
+          "name": "临时样本可检索",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:31.624696+00:00",
+      "finished_at": "2026-11-15T06:51:32.364950+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 736.54,
+        "data": [
+          {
+            "_id": "6af9566dc0f1dc548b980cd4",
+            "id": "MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+            "likes": 0,
+            "trendingScore": 0,
+            "private": false,
+            "downloads": 0,
+            "tags": [
+              "region:us"
+            ],
+            "createdAt": "2026-11-15T06:51:25.000Z",
+            "modelId": "MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar"
+          }
+        ],
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "277",
+          "etag": "W/\"115-ISpJ7PYKeDttioyFMBqm23g3biY\"",
+          "x-request-id": "Root=1-6af95674-16bce2fa7abf6c0c21af6fdf"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/models?limit=5&author=MigoXV&search=hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "277",
+              "etag": "W/\"115-ISpJ7PYKeDttioyFMBqm23g3biY\"",
+              "x-request-id": "Root=1-6af95674-16bce2fa7abf6c0c21af6fdf"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.INFO",
+      "group": "repository",
+      "title": "仓库元数据",
+      "description": "仓库身份、版本、可见性与文件列表类型正确",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配配置仓库"
+        },
+        {
+          "name": "提交标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "可见性类型",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "bool"
+        },
+        {
+          "name": "siblings 列表",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "文件路径列表"
+        },
+        {
+          "name": "测试文件存在",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已包含"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:32.367287+00:00",
+      "finished_at": "2026-11-15T06:51:33.085630+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 715.16,
+        "data": {
+          "_id": "6af9566dc0f1dc548b980cd4",
+          "id": "MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+          "private": false,
+          "tags": [
+            "region:us"
+          ],
+          "downloads": 0,
+          "likes": 0,
+          "modelId": "MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+          "author": "MigoXV",
+          "sha": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+          "lastModified": "2026-11-15T06:51:27.000Z",
+          "gated": false,
+          "disabled": false,
+          "config": {},
+          "siblings": [
+            {
+              "rfilename": ".gitattributes"
+            },
+            {
+              "rfilename": "fixture.txt"
+            }
+          ],
+          "spaces": [],
+          "createdAt": "2026-11-15T06:51:25.000Z",
+          "usedStorage": 0
+        },
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "509",
+          "etag": "W/\"1fd-+48E7vvIahn9Fk4XGrx3hRAteT4\"",
+          "x-request-id": "Root=1-6af95674-260ccaf34283d1276938bba1"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "509",
+              "etag": "W/\"1fd-+48E7vvIahn9Fk4XGrx3hRAteT4\"",
+              "x-request-id": "Root=1-6af95674-260ccaf34283d1276938bba1"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.REVISION",
+      "group": "repository",
+      "title": "指定版本信息",
+      "description": "读取配置的版本，并用官方 SDK 解析",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配配置仓库"
+        },
+        {
+          "name": "提交标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "可见性类型",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "bool"
+        },
+        {
+          "name": "siblings 列表",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "文件路径列表"
+        },
+        {
+          "name": "测试文件存在",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已包含"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:33.087494+00:00",
+      "finished_at": "2026-11-15T06:51:34.260041+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1170.31,
+        "data": {
+          "id": "MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+          "sha": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+          "private": false,
+          "siblings": [
+            {
+              "rfilename": ".gitattributes"
+            },
+            {
+              "rfilename": "fixture.txt"
+            }
+          ]
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/revision/main",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "509",
+              "etag": "W/\"1fd-+48E7vvIahn9Fk4XGrx3hRAteT4\"",
+              "x-request-id": "Root=1-6af95676-3be97d3707ad077a0a5a2855"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.REFS",
+      "group": "repository",
+      "title": "分支与标签",
+      "description": "引用名称、类型与目标版本字段可用",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "branches / tags",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "引用列表"
+        },
+        {
+          "name": "引用条目",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "名称与目标 SHA 有效"
+        },
+        {
+          "name": "main 分支",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:34.262139+00:00",
+      "finished_at": "2026-11-15T06:51:34.999820+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 734.19,
+        "data": {
+          "tags": [],
+          "branches": [
+            {
+              "name": "main",
+              "ref": "refs/heads/main",
+              "targetCommit": "486d8778614f86f1f09faf952e4c3bf639b201ff"
+            }
+          ],
+          "converts": []
+        },
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "136",
+          "etag": "W/\"88-brzEJlwCQVLbVzPUoD1S6TD1pbc\"",
+          "x-request-id": "Root=1-6af95676-6b1b03b94f4f72a120ef5449"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/refs",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "136",
+              "etag": "W/\"88-brzEJlwCQVLbVzPUoD1S6TD1pbc\"",
+              "x-request-id": "Root=1-6af95676-6b1b03b94f4f72a120ef5449"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.TREE",
+      "group": "repository",
+      "title": "文件树",
+      "description": "树条目类型和文件路径字段可解析",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "路径条目结构",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "类型、路径、大小与 OID 有效"
+        },
+        {
+          "name": "临时文件出现在树中",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:35.002371+00:00",
+      "finished_at": "2026-11-15T06:51:35.725863+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 719.96,
+        "data": [
+          {
+            "type": "file",
+            "oid": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+            "size": 1519,
+            "path": ".gitattributes"
+          },
+          {
+            "type": "file",
+            "oid": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+            "size": 183,
+            "path": "fixture.txt"
+          }
+        ],
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "199",
+          "etag": "W/\"c7-3TBG9bpYm4YYxOP22FuRlkCRogE\"",
+          "x-request-id": "Root=1-6af95677-5329a6343231a9d000cd46e3"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/tree/main?recursive=true&limit=50",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "199",
+              "etag": "W/\"c7-3TBG9bpYm4YYxOP22FuRlkCRogE\"",
+              "x-request-id": "Root=1-6af95677-5329a6343231a9d000cd46e3"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.PATHS",
+      "group": "repository",
+      "title": "路径信息",
+      "description": "表单参数 paths 返回选中文件的元数据",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "路径条目结构",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "类型、路径、大小与 OID 有效"
+        },
+        {
+          "name": "选中文件",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:35.728177+00:00",
+      "finished_at": "2026-11-15T06:51:36.514128+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 782.44,
+        "data": [
+          {
+            "type": "file",
+            "oid": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+            "size": 183,
+            "path": "fixture.txt"
+          }
+        ],
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "98",
+          "etag": "W/\"62-G6Y+J0Hnqc/d1BgramML2+MFP9g\"",
+          "x-request-id": "Root=1-6af95678-7fd852190cd5d6e778c1d87e"
+        },
+        "trace": [
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/paths-info/main",
+            "status": 200,
+            "request_headers": {
+              "content-length": "30",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "98",
+              "etag": "W/\"62-G6Y+J0Hnqc/d1BgramML2+MFP9g\"",
+              "x-request-id": "Root=1-6af95678-7fd852190cd5d6e778c1d87e"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.MISSING_FILE",
+      "group": "repository",
+      "title": "缺失文件语义",
+      "description": "核对 404 与 EntryNotFound 错误标识",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 状态码",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "404"
+        },
+        {
+          "name": "错误信息",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效错误信息"
+        },
+        {
+          "name": "X-Error-Code",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "EntryNotFound"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:36.515753+00:00",
+      "finished_at": "2026-11-15T06:51:37.344786+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": 404,
+        "duration_ms": 826.36,
+        "data": "Entry not found",
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "15",
+          "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+          "x-request-id": "Root=1-6af95679-3fb4ae4c71661b586cdc234d",
+          "x-error-code": "EntryNotFound"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/__hf_mock_missing_6ed9b18a01634024973d11bd9169f7db__",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "15",
+              "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+              "x-request-id": "Root=1-6af95679-3fb4ae4c71661b586cdc234d",
+              "x-error-code": "EntryNotFound"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.MISSING_REVISION",
+      "group": "repository",
+      "title": "缺失版本语义",
+      "description": "核对 404 与 RevisionNotFound 错误标识",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 状态码",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "404"
+        },
+        {
+          "name": "错误信息",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效错误信息"
+        },
+        {
+          "name": "X-Error-Code",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "RevisionNotFound"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:37.346506+00:00",
+      "finished_at": "2026-11-15T06:51:38.056076+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": 404,
+        "duration_ms": 706.94,
+        "data": {
+          "error": "Invalid rev id: __hf_mock_missing_6ed9b18a01634024973d11bd9169f7db__"
+        },
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "80",
+          "etag": "W/\"50-cOW7gcglNJdujgIKQq9KWenarRI\"",
+          "x-request-id": "Root=1-6af95679-62e197dc04e5489c6055a217",
+          "x-error-code": "RevisionNotFound"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/revision/__hf_mock_missing_6ed9b18a01634024973d11bd9169f7db__",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "80",
+              "etag": "W/\"50-cOW7gcglNJdujgIKQq9KWenarRI\"",
+              "x-request-id": "Root=1-6af95679-62e197dc04e5489c6055a217",
+              "x-error-code": "RevisionNotFound"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "FILE.HEAD",
+      "group": "files",
+      "title": "HEAD 下载元数据",
+      "description": "提交标识、ETag 和大小支持 SDK 缓存定位",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "X-Repo-Commit",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "ETag",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        },
+        {
+          "name": "文件大小",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效字节数"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:38.057715+00:00",
+      "finished_at": "2026-11-15T06:51:39.384191+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 1322.95,
+        "data": null,
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "183",
+          "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+          "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+          "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+          "accept-ranges": "bytes"
+        },
+        "trace": [
+          {
+            "method": "HEAD",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/fixture.txt",
+            "status": 307,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "306",
+              "location": "/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?%2FMigoXV%2Fhf-mock-6ed9b18a01634024973d11bd9169f7db-tar%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22d6c33b35d327554ee2bc75c517f9fce80d1a5eb5%22",
+              "x-request-id": "Root=1-6af9567a-2b4b6560463b10cd337ae012",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes",
+              "x-linked-size": "183",
+              "x-linked-etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\""
+            }
+          },
+          {
+            "method": "HEAD",
+            "url": "https://huggingface.co/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "FILE.GET",
+      "group": "files",
+      "title": "小文件下载",
+      "description": "跟随重定向下载，限制为 1 MiB 并记录 SHA-256",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "内容摘要",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已计算 SHA-256"
+        },
+        {
+          "name": "测试文件内容",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "与上传样本一致"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:39.396389+00:00",
+      "finished_at": "2026-11-15T06:51:40.914025+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 1514.3,
+        "data": {
+          "size": 183,
+          "sha256": "ef362e3f43a8c1191552cabbdf8dde87caad6da96a99284adaaae71091fba6d9",
+          "preview": "HF Mock compatibility fixture. Same bytes on both endpoints.\nHF Mock compatibility fixture. Same bytes on both endpoints.\nHF Mock compatibility fixture. Same bytes on both endpoints.\n"
+        },
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "183",
+          "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+          "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+          "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+          "accept-ranges": "bytes"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/fixture.txt",
+            "status": 307,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "306",
+              "location": "/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?%2FMigoXV%2Fhf-mock-6ed9b18a01634024973d11bd9169f7db-tar%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22d6c33b35d327554ee2bc75c517f9fce80d1a5eb5%22",
+              "x-request-id": "Root=1-6af9567c-384491624afaebb407a9be47",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes",
+              "x-linked-size": "183",
+              "x-linked-etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\""
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "FILE.RANGE",
+      "group": "files",
+      "title": "Range 分段读取",
+      "description": "检查 bytes=0-15 的响应状态与分段语义",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "内容摘要",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已计算 SHA-256"
+        },
+        {
+          "name": "Range 响应模式",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "206"
+        },
+        {
+          "name": "Content-Range",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效分段标识"
+        },
+        {
+          "name": "分段大小",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "不超过 16 B"
+        },
+        {
+          "name": "测试文件内容",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "与上传样本一致"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:40.916927+00:00",
+      "finished_at": "2026-11-15T06:51:42.187822+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 206,
+        "duration_ms": 1267.36,
+        "data": {
+          "size": 16,
+          "sha256": "ce72655af67c7a40b62c17242a8aac0e63818a0a87bdea434a3d0eafd027b317",
+          "preview": "HF Mock compatib"
+        },
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "16",
+          "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+          "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+          "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+          "content-range": "bytes 0-15/183"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/fixture.txt",
+            "status": 307,
+            "request_headers": {
+              "range": "bytes=0-15"
+            },
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "306",
+              "location": "/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?%2FMigoXV%2Fhf-mock-6ed9b18a01634024973d11bd9169f7db-tar%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22d6c33b35d327554ee2bc75c517f9fce80d1a5eb5%22",
+              "x-request-id": "Root=1-6af9567d-0d1e1b3b3e8d078d7cda68ad",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes",
+              "content-range": "bytes 0-15/183",
+              "x-linked-size": "183",
+              "x-linked-etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\""
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?redacted=true",
+            "status": 206,
+            "request_headers": {
+              "range": "bytes=0-15"
+            },
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "16",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "content-range": "bytes 0-15/183"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "SDK.METADATA",
+      "group": "files",
+      "title": "SDK 元数据解析",
+      "description": "调用官方 get_hf_file_metadata",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "commit_hash",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "etag",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效字节数"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:42.191510+00:00",
+      "finished_at": "2026-11-15T06:51:43.504112+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1309.65,
+        "data": {
+          "commit_hash": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+          "etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+          "size": 183
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "HEAD",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/fixture.txt",
+            "status": 307,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "306",
+              "location": "/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?%2FMigoXV%2Fhf-mock-6ed9b18a01634024973d11bd9169f7db-tar%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22d6c33b35d327554ee2bc75c517f9fce80d1a5eb5%22",
+              "x-request-id": "Root=1-6af9567f-3eee45ca5e8aba7e60938fe2",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes",
+              "x-linked-size": "183",
+              "x-linked-etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\""
+            }
+          },
+          {
+            "method": "HEAD",
+            "url": "https://huggingface.co/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "SDK.DOWNLOAD",
+      "group": "files",
+      "title": "SDK 缓存下载",
+      "description": "独立缓存执行 [REDACTED] 并校验内容",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "内容摘要",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已计算 SHA-256"
+        },
+        {
+          "name": "测试文件内容",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "与上传样本一致"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:43.511677+00:00",
+      "finished_at": "2026-11-15T06:51:45.647245+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 2131.26,
+        "data": {
+          "size": 183,
+          "sha256": "ef362e3f43a8c1191552cabbdf8dde87caad6da96a99284adaaae71091fba6d9"
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "HEAD",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/fixture.txt",
+            "status": 307,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "306",
+              "location": "/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?%2FMigoXV%2Fhf-mock-6ed9b18a01634024973d11bd9169f7db-tar%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22d6c33b35d327554ee2bc75c517f9fce80d1a5eb5%22",
+              "x-request-id": "Root=1-6af95680-1357c7747f08ba797a742163",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes",
+              "x-linked-size": "183",
+              "x-linked-etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\""
+            }
+          },
+          {
+            "method": "HEAD",
+            "url": "https://huggingface.co/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes"
+            }
+          },
+          {
+            "method": "HEAD",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/fixture.txt",
+            "status": 307,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "306",
+              "location": "/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?%2FMigoXV%2Fhf-mock-6ed9b18a01634024973d11bd9169f7db-tar%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22d6c33b35d327554ee2bc75c517f9fce80d1a5eb5%22",
+              "x-request-id": "Root=1-6af95680-0794ca880d36b0032637b343",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes",
+              "x-linked-size": "183",
+              "x-linked-etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\""
+            }
+          },
+          {
+            "method": "HEAD",
+            "url": "https://huggingface.co/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.CREATE",
+      "group": "write",
+      "title": "创建临时仓库",
+      "description": "SDK create_repo，禁止接管同名仓库",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "创建仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配本轮资源"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:24.103772+00:00",
+      "finished_at": "2026-11-15T06:51:29.532091+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1436.88,
+        "data": {
+          "repo_id": "MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+          "created": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/repos/create",
+            "status": 200,
+            "request_headers": {
+              "content-length": "116",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "202",
+              "etag": "W/\"ca-X6xE24jFkLwwzt95a2wTP7ljxvA\"",
+              "x-request-id": "Root=1-6af9566d-281a45c642797eb4754cf613"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.UPLOAD",
+      "group": "write",
+      "title": "上传小文件",
+      "description": "SDK upload_file，随后下载确认写入内容",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "提交结果标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:24.103772+00:00",
+      "finished_at": "2026-11-15T06:51:29.532306+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1645.85,
+        "data": {
+          "oid": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+          "verified": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/preupload/main",
+            "status": 200,
+            "request_headers": {
+              "content-length": "301",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "133",
+              "etag": "W/\"85-D4hqOxrbpJoliDEUEsvi62bXxWI\"",
+              "x-request-id": "Root=1-6af9566f-7b1c7ca744bcd4bb24d32152"
+            }
+          },
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "437"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "224",
+              "etag": "W/\"e0-c561WN6Q7yOlSQALsp0ysKkmR58\"",
+              "x-request-id": "Root=1-6af9566f-25c44c916ad387e87588007a"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/fixture.txt",
+            "status": 307,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "306",
+              "location": "/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?%2FMigoXV%2Fhf-mock-6ed9b18a01634024973d11bd9169f7db-tar%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22d6c33b35d327554ee2bc75c517f9fce80d1a5eb5%22",
+              "x-request-id": "Root=1-6af95670-31c3b9f879ad0f6a073a291a",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes",
+              "x-linked-size": "183",
+              "x-linked-etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\""
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.BRANCH",
+      "group": "write",
+      "title": "创建分支",
+      "description": "SDK create_branch，并读取该版本确认存在",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "提交结果标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:45.650013+00:00",
+      "finished_at": "2026-11-15T06:51:47.212265+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1559.27,
+        "data": {
+          "branch": "hf-mock-6ed9b18a0163",
+          "sha": "486d8778614f86f1f09faf952e4c3bf639b201ff"
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/branch/hf-mock-6ed9b18a0163",
+            "status": 200,
+            "request_headers": {
+              "content-length": "24",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "16",
+              "etag": "W/\"10-oV4hJxRVSENxc/wX8+mA4/Pe4tA\"",
+              "x-request-id": "Root=1-6af95682-62d1417625c3c8b26ea97f82"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/revision/hf-mock-6ed9b18a0163",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "509",
+              "etag": "W/\"1fd-+48E7vvIahn9Fk4XGrx3hRAteT4\"",
+              "x-request-id": "Root=1-6af95682-0dd1be0650a557ca1770348d"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.ISOLATION",
+      "group": "write",
+      "title": "分支隔离",
+      "description": "只在分支上传文件，确认 main 不受影响",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "提交结果标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:47.215568+00:00",
+      "finished_at": "2026-11-15T06:51:50.360043+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1631.48,
+        "data": {
+          "oid": "fcf6c3923c8282fd218dfc69ffa81294d846a28c",
+          "isolated": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/preupload/hf-mock-6ed9b18a0163",
+            "status": 200,
+            "request_headers": {
+              "content-length": "100",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "137",
+              "etag": "W/\"89-DgtD/Fa+/2HM4a4KWytNgoAPgIc\"",
+              "x-request-id": "Root=1-6af95684-30e7da8142c7075534d38b05"
+            }
+          },
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/commit/hf-mock-6ed9b18a0163",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "237"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "224",
+              "etag": "W/\"e0-ePqWDNa2HeBcuq1NJjHyawLn6PI\"",
+              "x-request-id": "Root=1-6af95684-0d50db5a272df55d08ead49b"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/hf-mock-6ed9b18a0163/branch-only.txt",
+            "status": 307,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "330",
+              "location": "/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/fcf6c3923c8282fd218dfc69ffa81294d846a28c/branch-only.txt?%2FMigoXV%2Fhf-mock-6ed9b18a01634024973d11bd9169f7db-tar%2Fresolve%2Fhf-mock-6ed9b18a0163%2Fbranch-only.txt=&etag=%225ecac307c2f220d38f7652064676897e1644ac54%22",
+              "x-request-id": "Root=1-6af95685-0906c9121416a1f41a22f133",
+              "x-repo-commit": "fcf6c3923c8282fd218dfc69ffa81294d846a28c",
+              "accept-ranges": "bytes",
+              "x-linked-size": "29",
+              "x-linked-etag": "\"5ecac307c2f220d38f7652064676897e1644ac54\""
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/fcf6c3923c8282fd218dfc69ffa81294d846a28c/branch-only.txt?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "29",
+              "etag": "\"5ecac307c2f220d38f7652064676897e1644ac54\"",
+              "x-request-id": "Root=1-6af95686-0f366a990a7044ce18ddca6c",
+              "x-repo-commit": "fcf6c3923c8282fd218dfc69ffa81294d846a28c",
+              "accept-ranges": "bytes"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/branch-only.txt",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "15",
+              "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+              "x-request-id": "Root=1-6af95685-58cf8e6d41051cf96e82c150",
+              "x-error-code": "EntryNotFound"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.DELETE_FILE",
+      "group": "write",
+      "title": "删除文件",
+      "description": "SDK delete_file 后确认目标路径不存在",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "提交结果标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:50.362903+00:00",
+      "finished_at": "2026-11-15T06:51:52.518124+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1409.69,
+        "data": {
+          "oid": "bafc8f26494a0dd97a2a004cc910628683295385",
+          "verified_absent": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "157"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "224",
+              "etag": "W/\"e0-rXuexTeaJFACpRZ0P4WVComy9Ns\"",
+              "x-request-id": "Root=1-6af95687-278473324c4a6d3c20ef0f2c"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/fixture.txt",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "15",
+              "etag": "W/\"f-mY2VvLxuxB7KhsoOdQTlMTccuAQ\"",
+              "x-request-id": "Root=1-6af95688-782f22986c6963534d8d31e6",
+              "x-error-code": "EntryNotFound"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.DELETE_REPO",
+      "group": "write",
+      "title": "删除临时仓库",
+      "description": "SDK delete_repo 并确认本轮仓库不再存在",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        }
+      ],
+      "started_at": "2026-11-15T06:51:52.520626+00:00",
+      "finished_at": "2026-11-15T06:51:54.472635+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1165.48,
+        "data": {
+          "deleted": true,
+          "verified_absent": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "DELETE",
+            "url": "https://huggingface.co/api/repos/delete",
+            "status": 200,
+            "request_headers": {
+              "content-length": "94",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "2",
+              "etag": "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\"",
+              "x-request-id": "Root=1-6af95689-2fb44386658107751a8d3998"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "32",
+              "etag": "W/\"20-bITJowpdmeRi6flSV9yCp5Fkq5k\"",
+              "x-request-id": "Root=1-6af9568a-1738d1035ffc0d722297eba6",
+              "x-error-code": "RepoNotFound"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "466",
+              "etag": "W/\"1d2-KtGGERXgUsnipYtoAPwlTxRVtuo\"",
+              "x-request-id": "Root=1-6af9568a-25c1141325dc834041729618"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    }
+  ],
+  "resources": [
+    {
+      "role": "service",
+      "endpoint": "https://huggingface.co",
+      "repo_id": "MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+      "repo_type": "model",
+      "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+      "owned": true,
+      "state": "deleted",
+      "error": null,
+      "attempts": 1,
+      "proof": "SDK create_repo(exist_ok=False) 返回匹配的本轮仓库标识"
+    }
+  ],
+  "preparation": {
+    "service": {
+      "create": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1436.88,
+        "data": {
+          "repo_id": "MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar",
+          "created": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/repos/create",
+            "status": 200,
+            "request_headers": {
+              "content-length": "116",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "202",
+              "etag": "W/\"ca-X6xE24jFkLwwzt95a2wTP7ljxvA\"",
+              "x-request-id": "Root=1-6af9566d-281a45c642797eb4754cf613"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      },
+      "upload": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1645.85,
+        "data": {
+          "oid": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+          "verified": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/preupload/main",
+            "status": 200,
+            "request_headers": {
+              "content-length": "301",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "133",
+              "etag": "W/\"85-D4hqOxrbpJoliDEUEsvi62bXxWI\"",
+              "x-request-id": "Root=1-6af9566f-7b1c7ca744bcd4bb24d32152"
+            }
+          },
+          {
+            "method": "POST",
+            "url": "https://huggingface.co/api/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "437"
+            },
+            "response_headers": {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": "224",
+              "etag": "W/\"e0-c561WN6Q7yOlSQALsp0ysKkmR58\"",
+              "x-request-id": "Root=1-6af9566f-25c44c916ad387e87588007a"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/resolve/main/fixture.txt",
+            "status": 307,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "306",
+              "location": "/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?%2FMigoXV%2Fhf-mock-6ed9b18a01634024973d11bd9169f7db-tar%2Fresolve%2Fmain%2Ffixture.txt=&etag=%22d6c33b35d327554ee2bc75c517f9fce80d1a5eb5%22",
+              "x-request-id": "Root=1-6af95670-31c3b9f879ad0f6a073a291a",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes",
+              "x-linked-size": "183",
+              "x-linked-etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\""
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://huggingface.co/api/resolve-cache/models/MigoXV/hf-mock-6ed9b18a01634024973d11bd9169f7db-tar/486d8778614f86f1f09faf952e4c3bf639b201ff/fixture.txt?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-type": "text/plain; charset=utf-8",
+              "content-length": "183",
+              "etag": "\"d6c33b35d327554ee2bc75c517f9fce80d1a5eb5\"",
+              "x-request-id": "Root=1-6af95671-495eb39c213ead93797aea03",
+              "x-repo-commit": "486d8778614f86f1f09faf952e4c3bf639b201ff",
+              "accept-ranges": "bytes"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    }
+  },
+  "events": [
+    {
+      "time": "2026-11-15T06:51:24.104285+00:00",
+      "role": "engine",
+      "message": "运行已开始，配置已冻结"
+    },
+    {
+      "time": "2026-11-15T06:51:24.818402+00:00",
+      "role": "service",
+      "message": "正在创建本轮临时仓库"
+    },
+    {
+      "time": "2026-11-15T06:51:29.530728+00:00",
+      "role": "service",
+      "message": "临时样本已准备"
+    },
+    {
+      "time": "2026-11-15T06:51:29.533782+00:00",
+      "role": "engine",
+      "message": "开始：身份查询"
+    },
+    {
+      "time": "2026-11-15T06:51:30.234900+00:00",
+      "role": "engine",
+      "message": "身份查询：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:30.235801+00:00",
+      "role": "engine",
+      "message": "开始：无效凭据"
+    },
+    {
+      "time": "2026-11-15T06:51:30.895760+00:00",
+      "role": "engine",
+      "message": "无效凭据：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:30.897595+00:00",
+      "role": "engine",
+      "message": "开始：匿名读取"
+    },
+    {
+      "time": "2026-11-15T06:51:31.623134+00:00",
+      "role": "engine",
+      "message": "匿名读取：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:31.624730+00:00",
+      "role": "engine",
+      "message": "开始：仓库列表"
+    },
+    {
+      "time": "2026-11-15T06:51:32.365234+00:00",
+      "role": "engine",
+      "message": "仓库列表：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:32.367326+00:00",
+      "role": "engine",
+      "message": "开始：仓库元数据"
+    },
+    {
+      "time": "2026-11-15T06:51:33.085798+00:00",
+      "role": "engine",
+      "message": "仓库元数据：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:33.087548+00:00",
+      "role": "engine",
+      "message": "开始：指定版本信息"
+    },
+    {
+      "time": "2026-11-15T06:51:34.260226+00:00",
+      "role": "engine",
+      "message": "指定版本信息：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:34.262177+00:00",
+      "role": "engine",
+      "message": "开始：分支与标签"
+    },
+    {
+      "time": "2026-11-15T06:51:35.000195+00:00",
+      "role": "engine",
+      "message": "分支与标签：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:35.002429+00:00",
+      "role": "engine",
+      "message": "开始：文件树"
+    },
+    {
+      "time": "2026-11-15T06:51:35.726016+00:00",
+      "role": "engine",
+      "message": "文件树：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:35.728236+00:00",
+      "role": "engine",
+      "message": "开始：路径信息"
+    },
+    {
+      "time": "2026-11-15T06:51:36.514256+00:00",
+      "role": "engine",
+      "message": "路径信息：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:36.515779+00:00",
+      "role": "engine",
+      "message": "开始：缺失文件语义"
+    },
+    {
+      "time": "2026-11-15T06:51:37.344892+00:00",
+      "role": "engine",
+      "message": "缺失文件语义：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:37.346535+00:00",
+      "role": "engine",
+      "message": "开始：缺失版本语义"
+    },
+    {
+      "time": "2026-11-15T06:51:38.056176+00:00",
+      "role": "engine",
+      "message": "缺失版本语义：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:38.057742+00:00",
+      "role": "engine",
+      "message": "开始：HEAD 下载元数据"
+    },
+    {
+      "time": "2026-11-15T06:51:39.384352+00:00",
+      "role": "engine",
+      "message": "HEAD 下载元数据：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:39.396434+00:00",
+      "role": "engine",
+      "message": "开始：小文件下载"
+    },
+    {
+      "time": "2026-11-15T06:51:40.914696+00:00",
+      "role": "engine",
+      "message": "小文件下载：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:40.916963+00:00",
+      "role": "engine",
+      "message": "开始：Range 分段读取"
+    },
+    {
+      "time": "2026-11-15T06:51:42.188806+00:00",
+      "role": "engine",
+      "message": "Range 分段读取：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:42.191552+00:00",
+      "role": "engine",
+      "message": "开始：SDK 元数据解析"
+    },
+    {
+      "time": "2026-11-15T06:51:43.504292+00:00",
+      "role": "engine",
+      "message": "SDK 元数据解析：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:43.511717+00:00",
+      "role": "engine",
+      "message": "开始：SDK 缓存下载"
+    },
+    {
+      "time": "2026-11-15T06:51:45.647452+00:00",
+      "role": "engine",
+      "message": "SDK 缓存下载：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:45.650052+00:00",
+      "role": "engine",
+      "message": "开始：创建分支"
+    },
+    {
+      "time": "2026-11-15T06:51:47.212672+00:00",
+      "role": "engine",
+      "message": "创建分支：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:47.215610+00:00",
+      "role": "engine",
+      "message": "开始：分支隔离"
+    },
+    {
+      "time": "2026-11-15T06:51:50.360190+00:00",
+      "role": "engine",
+      "message": "分支隔离：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:50.362940+00:00",
+      "role": "engine",
+      "message": "开始：删除文件"
+    },
+    {
+      "time": "2026-11-15T06:51:52.518248+00:00",
+      "role": "engine",
+      "message": "删除文件：passed"
+    },
+    {
+      "time": "2026-11-15T06:51:52.520658+00:00",
+      "role": "engine",
+      "message": "开始：删除临时仓库"
+    },
+    {
+      "time": "2026-11-15T06:51:54.469286+00:00",
+      "role": "service",
+      "message": "临时仓库已删除"
+    },
+    {
+      "time": "2026-11-15T06:51:54.472776+00:00",
+      "role": "engine",
+      "message": "删除临时仓库：passed"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,36 @@
+[
+  {
+    "name": "ls_remote",
+    "data": {
+      "exit": 0,
+      "stdout": "2264b5398ad1abc8220070e829994beca70fb5de\tHEAD\n2264b5398ad1abc8220070e829994beca70fb5de\trefs/heads/main\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "clone",
+    "data": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/tmp/hf-audit-20261115/clone-official-model'...\n"
+    }
+  },
+  {
+    "name": "push_branch",
+    "data": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "To https://huggingface.co/MigoXV/hf-audit-git-bfadb2791527.git\n * [new branch]      HEAD -> audit-git\n"
+    }
+  },
+  {
+    "name": "verify_push",
+    "data": [
+      "git-file.txt"
+    ]
+  },
+  {
+    "name": "cleanup",
+    "data": "deleted"
+  }
+]

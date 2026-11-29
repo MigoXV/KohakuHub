@@ -1,0 +1,30 @@
+[
+  {
+    "service": "official",
+    "command": "git show HEAD:README.md",
+    "exit": 0,
+    "stdout": "# Git compatibility fixture\n",
+    "stderr": ""
+  },
+  {
+    "service": "official",
+    "command": "git fsck --full",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "service": "target",
+    "command": "git show HEAD:README.md",
+    "exit": 0,
+    "stdout": "# Git compatibility fixture\n",
+    "stderr": ""
+  },
+  {
+    "service": "target",
+    "command": "git fsck --full",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

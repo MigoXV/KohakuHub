@@ -1,0 +1,41 @@
+.file-tree-container[data-rb952a19a] {
+  width: 100%;
+}
+
+.repo-file-filter {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.repo-file-filter .el-input {
+  min-width: 0;
+}
+
+.repo-file-filter .el-button {
+  flex-shrink: 0;
+}
+
+.file-tree-container .cell {
+  overflow-wrap: anywhere;
+}
+.file-tree-container .react-table th {
+  height: 40px;
+}
+.file-tree-container .react-table td {
+  height: 64px;
+}
+
+.repo-file-path {
+  min-width: 0;
+  color: var(--accent-strong);
+  overflow-wrap: anywhere;
+}
+
+.repo-file-summary {
+  margin-top: 20px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}

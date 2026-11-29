@@ -1,0 +1,93 @@
+.safetensors-file-preview {
+  min-width: 0;
+  color: var(--text-primary);
+}
+.safetensors-file-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-block: 12px 16px;
+}
+.safetensors-file-heading :is(h2, dl),
+.safetensors-file-metadata :is(h3, dl) {
+  margin: 0;
+}
+.safetensors-file-heading h2 {
+  font-size: 18px;
+  font-weight: 500;
+}
+.safetensors-file-heading dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.safetensors-file-heading dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.safetensors-file-preview dl dt {
+  color: var(--text-secondary);
+}
+.safetensors-file-preview dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.safetensors-file-metadata {
+  border-block-start: 1px solid var(--border);
+  padding-block: 12px;
+}
+.safetensors-file-metadata dl > div {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) minmax(0, 4fr);
+  gap: 12px;
+  margin-block-start: 8px;
+}
+.safetensors-file-table {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+}
+.safetensors-file-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 13px/1.5 var(--font-mono);
+}
+.safetensors-file-table :is(th, td) {
+  padding: 6px 12px;
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+  white-space: nowrap;
+}
+.safetensors-file-table thead th {
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+.safetensors-file-table th[scope="row"] {
+  padding-inline-start: calc(12px + var(--tensor-depth) * 16px);
+  font-weight: 400;
+}
+.safetensors-file-table button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+}
+.safetensors-file-table button > span {
+  inline-size: 14px;
+  block-size: 14px;
+  flex: none;
+}
+.safetensors-file-table button:hover {
+  color: var(--accent-strong);
+}
+.safetensors-file-table small,
+.safetensors-file-state {
+  color: var(--text-secondary);
+}
+.safetensors-file-state {
+  padding: 24px 12px;
+}

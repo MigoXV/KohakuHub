@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException, Response
 
-import kohakuhub.auth.routes as auth_routes
+import kohakuhub.api.auth.router as auth_routes
 
 
 class _Expr:

@@ -1,5 +1,12 @@
 """File upload/download API endpoints (preupload, revision, download)."""
 
+from kohakuhub.infrastructure.versions import (
+    file_snapshot,
+    public_commit,
+    snapshot_at_commit,
+)
+import httpx
+
 import asyncio
 import base64
 import hashlib
@@ -31,8 +38,8 @@ from kohakuhub.auth.permissions import (
 from kohakuhub.utils.lakefs import get_lakefs_client, lakefs_repo_name, resolve_revision
 from kohakuhub.utils.s3 import generate_download_presigned_url, parse_s3_uri
 from kohakuhub.api.fallback import with_repo_fallback
-from kohakuhub.api.xet import XET_ENABLE
-from kohakuhub.api.quota.util import check_quota
+from kohakuhub.infrastructure import xet
+from kohakuhub.application.storage_accounting import check_quota
 from kohakuhub.api.utils.downloads import (
     get_or_create_tracking_cookie,
     track_download_async,
@@ -120,7 +127,7 @@ async def check_file_by_sample(
                     existing_sha256 = hashlib.sha256(existing_data).hexdigest()
 
                     # If content matches, skip upload
-                    if existing_sha256 == sample_sha256:
+                    if len(sample_data) == size and existing_sha256 == sample_sha256:
                         return True
                 except Exception:
                     # If can't read content, assume changed
@@ -167,7 +174,15 @@ async def process_preupload_file(
     # Check for existing file with same content
     if sha256:
         # If sha256 provided, use it for comparison (most reliable)
-        should_ignore = await check_file_by_sha256(repo, path, sha256, size)
+        try:
+            snapshot = await file_snapshot(repo, lakefs_repo, revision, path, get_lakefs_client())
+            if snapshot.lfs:
+                should_ignore = snapshot.etag == sha256 and snapshot.size == size
+            else:
+                data = await get_lakefs_client().get_object(repository=lakefs_repo, ref=snapshot.commit_id, path=path)
+                should_ignore = len(data) == size and hashlib.sha256(data).hexdigest() == sha256
+        except (ValueError, httpx.HTTPStatusError):
+            should_ignore = False
     elif sample and upload_mode == "regular":
         # For small files, compare sample content if no sha256 provided
         should_ignore = await check_file_by_sample(
@@ -346,7 +361,7 @@ async def get_revision(
     return {
         "id": repo_id,
         "author": repo_row.namespace,
-        "sha": commit_id,
+        "sha": public_commit(repo_row, commit_id),
         "lastModified": last_modified,
         "createdAt": created_at,
         "private": repo_row.private,
@@ -365,10 +380,11 @@ async def get_revision(
         "type": repo_type.value,
         "revision": revision,
         "commit": {
-            "oid": commit_id,
+            "oid": public_commit(repo_row, commit_id),
             "date": commit_info.get("creation_date") if commit_info else None,
         },
-        "xetEnabled": False,
+        "xetEnabled": xet.supports_repo(repo_row),
+        "hasXetFiles": any(item.get("xetHash") for item in siblings),
     }
 
 
@@ -382,6 +398,10 @@ async def _get_file_metadata(
     revision: str,
     path: str,
     user: User | None,
+    *,
+    download: bool = True,
+    range_header: str = "",
+    if_range: str | None = None,
 ):
     """Shared logic to get file metadata for HEAD/GET requests."""
     repo_id = f"{namespace}/{name}"
@@ -407,53 +427,25 @@ async def _get_file_metadata(
     client = get_lakefs_client()
 
     try:
-        # Get object metadata from LakeFS
-        obj_stat = await client.stat_object(
-            repository=lakefs_repo, ref=revision, path=path
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=404,
-            detail={"error": f"File '{path}' not found"},
-            headers={
-                "X-Error-Code": HFErrorCode.ENTRY_NOT_FOUND,
-                "X-Error-Message": (
-                    f"Entry '{path}' not found in repository '{repo_id}' "
-                    f"at revision '{revision}'"
-                ),
-            },
-        ) from e
-
-    # Get commit hash for the revision
+        commit_id, _ = await resolve_revision(client, lakefs_repo, revision)
+    except ValueError as exc:
+        raise HTTPException(404, detail={"error": "Revision not found"}, headers={"X-Error-Code": "RevisionNotFound"}) from exc
     try:
-        branch = await client.get_branch(repository=lakefs_repo, branch=revision)
-        commit_hash = branch["commit_id"]
-    except Exception:
-        # If not a branch, might be a commit hash already
-        commit_hash = revision
-
-    # Parse physical address to get S3 bucket and key
-    physical_address = obj_stat["physical_address"]
-
-    if not physical_address.startswith("s3://"):
-        raise HTTPException(500, detail={"error": "Unsupported storage backend"})
-
-    bucket, key = parse_s3_uri(physical_address)
-
-    # Generate presigned download URL
-    presigned_url = await generate_download_presigned_url(
-        bucket=bucket,
-        key=key,
-        expires_in=86400,  # 1 day
-        filename=path.split("/")[-1],  # Just the filename
-    )
+        obj_stat = await client.stat_object(repository=lakefs_repo, ref=commit_id, path=path)
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 404:
+            raise HTTPException(404, detail={"error": "Entry not found"}, headers={"X-Error-Code": "EntryNotFound"}) from exc
+        raise HTTPException(503, detail={"error": "Storage unavailable"}) from exc
+    commit_hash = public_commit(repo_row, commit_id)
 
     # Prepare headers required by HuggingFace client
     file_size = obj_stat["size_bytes"]
 
     # Get correct checksum from database
     # sha256 column stores: git blob SHA1 for non-LFS, SHA256 for LFS
-    file_record = get_file(repo_row, path) if repo_row else None
+    file_record = await snapshot_at_commit(
+        repo_row, lakefs_repo, commit_id, path, client, obj_stat
+    )
 
     # HuggingFace expects plain SHA256 hex (64 characters, unquoted)
     # For non-LFS: use git blob SHA1, for LFS: use SHA256
@@ -473,7 +465,7 @@ async def _get_file_metadata(
         "X-Repo-Commit": commit_hash or "",
         "X-Linked-Etag": etag_value,  # Plain hex, not quoted
         "X-Linked-Size": str(file_size) if file_size else "0",
-        "ETag": etag_value,  # Plain hex, not quoted
+        "ETag": f'"{etag_value}"',  # Plain hex, not quoted
         "Content-Length": str(file_size) if file_size else "0",
         "Accept-Ranges": "bytes",  # Support resume
         # Additional useful headers
@@ -488,16 +480,44 @@ async def _get_file_metadata(
         "Content-Disposition": f"attachment; filename=\"{encoded_filename_ascii}\"; filename*=UTF-8''{encoded_filename_utf8}",
     }
 
-    if file_record and file_record.sha256 and file_record.lfs and XET_ENABLE:
-        # Try to enable xet here
-        logger.debug(
-            f"Enabling xet for {repo_type} {repo_id} {revision} {filename} with hash {file_record.sha256}"
-        )
-        response_headers["X-Xet-hash"] = file_record.sha256
-        response_headers["X-Xet-Refresh-Route"] = (
-            f"{cfg.app.base_url}/api/{repo_type}s/{repo_id}/xet-read-token/{revision}/{filename}"
+    native = None
+    if file_record and file_record.lfs and xet.supports_repo(repo_row):
+        native = xet.native_blob(repo_row, file_record.sha256, file_size)
+        if native:
+            response_headers["X-Xet-Hash"] = native.xet_hash
+            response_headers["X-Xet-Refresh-Route"] = (
+                f"{cfg.app.base_url}{cfg.app.api_base}/{repo_type}s/{repo_id}/xet-read-token/{quote(commit_hash, safe='')}"
+            )
+
+    if not download:
+        return None, response_headers
+    interval = (
+        xet.parse_byte_range(range_header, file_size)
+        if range_header and if_range in (None, response_headers["ETag"])
+        else None
+    )
+    small_native_range = (
+        native is not None
+        and interval is not None
+        and interval[1] - interval[0] <= xet.VERIFIED_RANGE_MAX_BYTES
+    )
+    if xet.is_native_reference(obj_stat) or small_native_range:
+        if not native:
+            raise HTTPException(503, detail={"error": "Xet storage unavailable"})
+        return (
+            xet.compatibility_url(
+                repo_row, file_record.sha256, filename, same_origin=bool(range_header)
+            ),
+            response_headers,
         )
 
+    physical_address = obj_stat["physical_address"]
+    if not physical_address.startswith("s3://"):
+        raise HTTPException(500, detail={"error": "Unsupported storage backend"})
+    bucket, key = parse_s3_uri(physical_address)
+    presigned_url = await generate_download_presigned_url(
+        bucket=bucket, key=key, expires_in=86400, filename=filename
+    )
     return presigned_url, response_headers
 
 
@@ -518,7 +538,7 @@ async def resolve_file_head(
     Returns only headers without body, for clients to check file info.
     """
     _, response_headers = await _get_file_metadata(
-        repo_type, namespace, name, revision, path, user
+        repo_type, namespace, name, revision, path, user, download=False
     )
 
     # Return metadata headers only, NO redirect
@@ -542,11 +562,18 @@ async def resolve_file_get(
 ):
     """Download file (GET request).
 
-    Returns 302 redirect to presigned S3 URL for actual download.
+    Returns a redirect to a signed object download URL.
     Also tracks download in background for statistics.
     """
     presigned_url, file_headers = await _get_file_metadata(
-        repo_type, namespace, name, revision, path, user
+        repo_type,
+        namespace,
+        name,
+        revision,
+        path,
+        user,
+        range_header=request.headers.get("Range", ""),
+        if_range=request.headers.get("If-Range"),
     )
 
     # Headers the huggingface_hub client reads off a 302 when

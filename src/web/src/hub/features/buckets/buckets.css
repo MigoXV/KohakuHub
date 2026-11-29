@@ -1,0 +1,765 @@
+.bucket-workspace {
+  color: var(--text-primary);
+}
+
+.hub-shell:has(.bucket-objects) > .paper-footer {
+  display: none;
+}
+
+.bucket-workspace :is(button, input, summary, a):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.bucket-workspace input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--control-radius);
+  background: transparent;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.bucket-workspace input[type="checkbox"]:is(:checked, :indeterminate) {
+  border-color: var(--button-primary-bg);
+  background: var(--button-primary-bg);
+}
+
+.bucket-workspace input[type="checkbox"]:checked::before {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border: solid var(--button-primary-text);
+  border-width: 0 0 1.5px 1.5px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.bucket-workspace input[type="checkbox"]:indeterminate::before {
+  content: "";
+  width: 8px;
+  height: 1.5px;
+  background: var(--button-primary-text);
+}
+
+.bucket-workspace input[type="checkbox"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bucket-button,
+.bucket-quiet,
+.bucket-actions-menu summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-inline-size: 0;
+  min-block-size: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--control-radius);
+  padding: 0 10px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bucket-quiet,
+.bucket-actions-menu summary {
+  border-color: transparent;
+  padding-inline: 7px;
+}
+
+.bucket-button:hover:not(:disabled),
+.bucket-quiet:hover:not(:disabled),
+.bucket-actions-menu summary:hover {
+  background: var(--hover);
+}
+
+.bucket-button:disabled,
+.bucket-quiet:disabled,
+.bucket-upload:has(input:disabled) {
+  color: var(--text-secondary);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.bucket-button.bucket-primary {
+  padding-inline: 14px;
+  border-color: var(--button-primary-bg);
+  border-radius: var(--av-radius-sm);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}
+
+.bucket-button.bucket-primary:hover:not(:disabled) {
+  background: var(--button-primary-bg);
+  filter: brightness(1.07);
+}
+
+.bucket-directory .resource-directory-toolbar {
+  margin-bottom: 20px;
+}
+
+.bucket-directory .resource-directory-state,
+.bucket-cards {
+  margin-top: 20px;
+}
+
+.bucket-create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.bucket-create input:not([type="checkbox"]),
+.bucket-path-edit input {
+  min-height: 32px;
+  min-width: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--control-radius);
+  padding: 4px 8px;
+  color: var(--text-primary);
+  background: var(--surface);
+}
+
+.bucket-card-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bucket-card-name {
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.bucket-card-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bucket-card p,
+.bucket-directory-count,
+.bucket-page-count,
+.bucket-pagination nav,
+.bucket-card-meta {
+  color: var(--text-secondary);
+}
+
+.bucket-card p,
+.bucket-directory-count {
+  margin: 0;
+}
+
+.bucket-card-meta,
+.bucket-directory-count {
+  font-size: 12px;
+}
+
+.bucket-directory-count {
+  margin-top: 18px;
+}
+
+.hub-shell:has(.bucket-objects) {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.hub-shell:has(.bucket-objects) .hub-main {
+  min-height: 0;
+}
+
+.hub-main > .bucket-objects {
+  /* Retain two thirds of the original detail layout's outer gutters. */
+  width: calc(100% - max(64px, 100% - 1152px) * 2 / 3);
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-inline: auto;
+  padding-block: 22px 40px;
+  gap: 16px;
+}
+
+.bucket-controls {
+  flex: none;
+  display: grid;
+  gap: 12px;
+}
+
+.bucket-pathbar,
+.bucket-path-edit,
+.bucket-object-tools,
+.bucket-object-actions {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.bucket-pathbar,
+.bucket-path-edit {
+  gap: 8px;
+}
+
+.bucket-crumb {
+  display: flex;
+  align-items: stretch;
+  max-width: min(100%, 240px);
+  min-height: 32px;
+  padding-inline: var(--breadcrumb-notch) 2px;
+}
+
+.bucket-crumb[data-open="true"] {
+  --breadcrumb-fill: var(--selected);
+  z-index: 11;
+}
+
+.bucket-crumb > button {
+  min-width: 0;
+  border: 0;
+  padding-inline: 6px 2px;
+  background: transparent;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bucket-crumb:first-child > button:first-child {
+  padding-inline-start: 10px;
+}
+
+.bucket-crumb > button:disabled {
+  cursor: not-allowed;
+}
+
+.bucket-crumb > .bucket-crumb-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.bucket-path-edit {
+  flex-wrap: wrap;
+}
+
+.bucket-path-edit input {
+  flex: 1 1 150px;
+}
+
+.bucket-path-edit .bucket-message {
+  flex-basis: 100%;
+}
+
+.bucket-object-tools {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bucket-object-actions {
+  flex: none;
+  gap: 16px;
+}
+
+.bucket-actions-menu {
+  position: relative;
+}
+
+.bucket-actions-menu summary {
+  list-style: none;
+}
+
+.bucket-actions-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.bucket-actions-menu .i-carbon-overflow-menu-horizontal {
+  display: none;
+}
+
+.bucket-menu {
+  z-index: 10;
+  position: absolute;
+  inset-block-start: calc(100% + 5px);
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  min-width: 144px;
+  max-width: min(300px, calc(100vw - 32px));
+  max-height: min(320px, 54dvh);
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--av-radius-sm);
+  background: var(--surface-raised);
+}
+
+.bucket-path-menu {
+  inset-inline: 0 auto;
+}
+
+.bucket-menu :is(button, a, p) {
+  display: block;
+  min-height: 32px;
+  margin: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.bucket-menu :is(button, a):hover,
+.bucket-menu [aria-current] {
+  background: var(--hover);
+}
+
+.bucket-upload {
+  position: relative;
+}
+
+.bucket-upload input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  inset: 0;
+  opacity: 0;
+}
+
+.bucket-upload:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.bucket-message,
+.bucket-task {
+  flex: none;
+  margin: 0;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.bucket-message[role="alert"] {
+  border-inline-start: 2px solid var(--av-danger);
+  padding: 4px 8px;
+  color: var(--text-primary);
+}
+
+.bucket-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bucket-task p {
+  margin: 0;
+}
+
+.bucket-content,
+.bucket-file-panel {
+  min-width: 0;
+  min-height: 0;
+}
+
+.bucket-content {
+  --bucket-side-width: 270px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--bucket-side-width);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.bucket-file-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.bucket-table-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.bucket-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: start;
+  font-size: 14px;
+}
+
+.bucket-col-check {
+  width: 36px;
+}
+.bucket-col-time {
+  width: 176px;
+}
+.bucket-col-size {
+  width: 86px;
+}
+.bucket-col-actions {
+  width: 107px;
+}
+
+.bucket-table :is(th, td) {
+  border-bottom: 1px solid var(--border);
+  padding-inline: 6px;
+  text-align: start;
+}
+
+.bucket-table :is(th, td):first-child {
+  padding-inline-start: 12px;
+}
+
+.bucket-table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: 36px;
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.bucket-table th .i-carbon-arrow-up {
+  font-size: 10px;
+  vertical-align: baseline;
+}
+
+.bucket-table td {
+  height: 42px;
+}
+
+.bucket-file-row {
+  cursor: pointer;
+}
+
+.bucket-table tr[data-active="true"] {
+  background: var(--selected);
+}
+
+.bucket-table tbody tr:hover:not([data-active="true"]) {
+  background: var(--hover);
+}
+
+.bucket-time-cell,
+.bucket-size-cell {
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bucket-object-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.bucket-object-name > [aria-hidden] {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.bucket-name-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.bucket-name-text > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bucket-name-text small,
+.bucket-mobile-summary,
+.bucket-object-name .bucket-mobile-chevron {
+  display: none;
+}
+
+.bucket-row-actions > div {
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+}
+
+.bucket-table
+  tr:is(:hover, :focus-within, [data-active="true"])
+  .bucket-row-actions
+  > div {
+  opacity: 1;
+}
+
+.bucket-row-actions button {
+  font-size: 12px;
+}
+
+.bucket-empty {
+  margin: 26px 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.bucket-pagination {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 8px 12px 0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.bucket-page-count,
+.bucket-pagination nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bucket-pagination nav {
+  margin-inline-start: auto;
+}
+
+.bucket-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 4px 0;
+}
+
+.bucket-side-title,
+.bucket-side-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bucket-side-title {
+  justify-content: space-between;
+}
+
+.bucket-side-title h2,
+.bucket-object-title {
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.bucket-facts {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-size: 13px;
+}
+
+.bucket-facts dt {
+  color: var(--text-secondary);
+}
+
+.bucket-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bucket-side .dataset-audio-controls {
+  grid-template-columns: 32px minmax(0, 1fr) 32px auto;
+  gap: 2px 6px;
+  padding: 4px 8px;
+}
+
+.bucket-side .dataset-audio-controls > .dataset-audio-button:first-child {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}
+
+.bucket-side .dataset-audio-controls > .dataset-audio-time {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bucket-side .dataset-audio-controls > .dataset-audio-range {
+  grid-area: 2 / 1 / 3 / -1;
+  height: 20px;
+}
+
+.audio-playback-rate {
+  min-height: 28px;
+  padding-inline: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+@media (hover: none) {
+  .bucket-row-actions > div {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .bucket-col-time {
+    width: 130px;
+  }
+  .bucket-content {
+    --bucket-side-width: 232px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hub-main > .bucket-objects {
+    width: calc(100% - 32px * 2 / 3);
+    padding-block: 22px 16px;
+  }
+  .bucket-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bucket-pathbar {
+    justify-content: space-between;
+  }
+  .bucket-crumb {
+    max-width: min(100%, 160px);
+  }
+  .bucket-crumb:not(:first-child):not(:last-child) {
+    display: none;
+  }
+  .bucket-edit-path {
+    flex: none;
+  }
+  .bucket-object-tools {
+    gap: 8px;
+  }
+  .bucket-object-tools .resource-directory-filter {
+    flex: 1;
+  }
+  .bucket-object-actions {
+    gap: 8px;
+  }
+  .bucket-more-label {
+    display: none;
+  }
+  .bucket-actions-menu .i-carbon-overflow-menu-horizontal {
+    display: inline-block;
+  }
+  .bucket-mobile-summary {
+    display: block;
+    margin: 0 0 4px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .bucket-table colgroup,
+  .bucket-table thead,
+  .bucket-table .bucket-time-cell,
+  .bucket-table .bucket-size-cell,
+  .bucket-table .bucket-row-actions {
+    display: none;
+  }
+  .bucket-table,
+  .bucket-table tbody {
+    display: block;
+  }
+  .bucket-table tr {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+  }
+  .bucket-table td {
+    display: flex;
+    align-items: center;
+    height: auto;
+    min-height: 52px;
+    border-bottom: 0;
+  }
+  .bucket-table .bucket-check-cell {
+    flex: 0 0 38px;
+  }
+  .bucket-table .bucket-name-cell {
+    flex: 1;
+    min-width: 0;
+    padding-inline-start: 6px;
+  }
+  .bucket-object-name {
+    padding-block: 6px;
+  }
+  .bucket-object-name > span:first-child {
+    display: none;
+  }
+  .bucket-object-name .bucket-mobile-chevron {
+    display: inline-block;
+    margin-inline: 8px;
+  }
+  .bucket-name-text small {
+    display: block;
+    margin-top: 3px;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+  .bucket-objects--detail .bucket-file-panel {
+    display: none;
+  }
+  .bucket-side {
+    padding: 0;
+  }
+  .bucket-pagination {
+    padding-inline: 0;
+  }
+  .bucket-mobile-summary
+    + .bucket-table-scroll
+    + .bucket-pagination
+    .bucket-page-count
+    > span:first-child {
+    display: none;
+  }
+}

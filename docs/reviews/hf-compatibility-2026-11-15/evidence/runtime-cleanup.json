@@ -1,0 +1,9 @@
+{
+  "isolated_hub_stopped": true,
+  "containers_and_anonymous_volumes_removed": [
+    "hf-audit-minio-20261115",
+    "hf-audit-lakefs-20261115"
+  ],
+  "network_removed": "hf-audit-20261115",
+  "existing_services_modified": false
+}

@@ -1,0 +1,20 @@
+.avatar-upload-container[data-rc2cc67e0] {
+  width: 100%;
+}
+.crop-container[data-rc2cc67e0] {
+  width: 100%;
+  height: 500px;
+  background: var(--surface-subtle);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.cropper-canvas-element[data-rc2cc67e0] {
+  width: 100%;
+  height: 500px;
+  display: block;
+}
+
+/* Make selection circular */
+[data-rc2cc67e0] cropper-selection {
+  border-radius: 50%;
+}

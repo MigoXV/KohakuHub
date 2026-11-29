@@ -6,6 +6,7 @@ All relationships now use proper ForeignKey constraints for data integrity.
 
 from datetime import datetime, timezone
 from functools import partial
+from uuid import uuid4
 
 from kohakuhub.constants import DB_ON_DELETE_SET_NULL
 from peewee import (
@@ -162,12 +163,16 @@ class Repository(BaseModel):
     owner = ForeignKeyField(
         User, backref="owned_repos", on_delete="CASCADE", index=True
     )
+    created_by = ForeignKeyField(
+        User, backref="created_repos", on_delete="SET NULL", null=True, index=False
+    )
 
     # Repository-specific quota (NULL = inherit from namespace)
     quota_bytes = BigIntegerField(
         null=True
     )  # NULL = no specific limit, inherit from namespace
     used_bytes = BigIntegerField(default=0)
+    xet_scope = CharField(null=True)
 
     # LFS settings (NULL = use server defaults from config)
     lfs_threshold_bytes = IntegerField(
@@ -189,6 +194,79 @@ class Repository(BaseModel):
         indexes = ((("repo_type", "namespace", "name"), True),)
 
 
+class RepositoryXetBlob(BaseModel):
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    sha256 = CharField()
+    xet_hash = CharField()
+    size = BigIntegerField()
+
+    class Meta:
+        indexes = ((("repository", "sha256"), True), (("repository", "xet_hash"), False))
+
+
+class XetMigrationFailure(BaseModel):
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    sha256 = CharField()
+    attempts = IntegerField()
+    retry_at = DateTimeField(null=True)
+    reason = CharField()
+
+    class Meta:
+        indexes = ((("repository", "sha256"), True),)
+
+
+class Bucket(BaseModel):
+    storage_id = CharField(unique=True, default=lambda: uuid4().hex)
+    namespace = CharField(index=True)
+    name = CharField()
+    private = BooleanField(default=False)
+    owner = ForeignKeyField(User, on_delete="CASCADE")
+    created_by = ForeignKeyField(User, null=True, on_delete="SET NULL")
+    created_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+    repo_type = "bucket"
+
+    @property
+    def full_id(self):
+        return f"{self.namespace}/{self.name}"
+
+    class Meta:
+        indexes = ((("namespace", "name"), True),)
+
+
+class Collection(BaseModel):
+    key = CharField(unique=True, default=lambda: uuid4().hex)
+    owner = ForeignKeyField(User, on_delete="CASCADE")
+    created_by = ForeignKeyField(User, null=True, on_delete="SET NULL", backref="created_collections")
+    title = CharField(max_length=120)
+    description = TextField(default="")
+    private = BooleanField(default=False)
+    updated_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+
+
+class CollectionItem(BaseModel):
+    collection = ForeignKeyField(Collection, on_delete="CASCADE")
+    repository = ForeignKeyField(Repository, null=True, on_delete="CASCADE")
+    bucket = ForeignKeyField(Bucket, null=True, on_delete="CASCADE")
+    note = TextField(default="")
+    position = IntegerField()
+
+    class Meta:
+        indexes = ((("collection", "repository"), True), (("collection", "bucket"), True))
+
+
+class BucketFile(BaseModel):
+    bucket = ForeignKeyField(Bucket, on_delete="CASCADE")
+    path = TextField()
+    xet_hash = CharField(index=True)
+    size = BigIntegerField()
+    modified_at = DateTimeField()
+    uploaded_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+    content_type = CharField(default="application/octet-stream")
+
+    class Meta:
+        indexes = ((("bucket", "path"), True),)
+
+
 class File(BaseModel):
     id = AutoField()
     repository = ForeignKeyField(
@@ -207,6 +285,33 @@ class File(BaseModel):
 
     class Meta:
         indexes = ((("repository", "path_in_repo"), True),)
+
+
+class DiscoveryIndex(BaseModel):
+    repository = ForeignKeyField(Repository, primary_key=True, on_delete="CASCADE")
+    generation = CharField()
+    revision = CharField(null=True)
+    ready = BooleanField(default=False)
+    retry_at = DateTimeField()
+    failures = IntegerField(default=0)
+    modified_at = DateTimeField(null=True)
+    size = BigIntegerField(null=True, index=True)
+    dataset_config = CharField(null=True)
+
+    class Meta:
+        indexes = ((("ready", "retry_at"), False),)
+
+
+class DiscoveryFacet(BaseModel):
+    repository = ForeignKeyField(DiscoveryIndex, on_delete="CASCADE")
+    dimension = CharField()
+    value = CharField()
+
+    class Meta:
+        indexes = (
+            (("repository", "dimension", "value"), True),
+            (("dimension", "value", "repository"), False),
+        )
 
 
 class StagingUpload(BaseModel):
@@ -241,7 +346,7 @@ class UserOrganization(BaseModel):
     organization = ForeignKeyField(
         User, backref="members", on_delete="CASCADE", index=True
     )
-    role = CharField(default="member")  # visitor, member, admin, super-admin
+    role = CharField(default="read")  # Canonical HF role; legacy values are migrated.
     created_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
 
     class Meta:
@@ -517,6 +622,84 @@ class ConfirmationToken(BaseModel):
         indexes = ((("action_type", "expires_at"), False),)  # For cleanup queries
 
 
+class SchemaMigration(BaseModel):
+    name = CharField(unique=True)
+    previous_values = TextField(default="{}")
+    applied_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+
+
+class WriteOperation(BaseModel):
+    """Durable publication/cleanup journal, containing no credentials or payloads."""
+    operation_id = CharField(unique=True)
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    branch = CharField()
+    base_commit = CharField()
+    staging_branch = CharField()
+    result_commit = CharField(null=True)
+    state = CharField(default="preparing")
+    error = TextField(null=True)
+    created_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+
+
+class CleanupTask(BaseModel):
+    """Survives repository deletion and retains the exact owned storage targets."""
+    task_id = CharField(unique=True)
+    repo_type = CharField()
+    full_id = CharField()
+    storage_repo = CharField()
+    bucket = CharField()
+    lfs_oids = TextField(default="[]")
+    requested_by_id = IntegerField(null=True)
+    state = CharField(default="prepared")
+    xet_scope = CharField(null=True)
+    attempts = IntegerField(default=0)
+    error = TextField(null=True)
+    created_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+
+
+class DatasetCopy(BaseModel):
+    """Reserved destination while the snapshot is staged outside public listings."""
+
+    storage_repo = CharField(primary_key=True)
+    storage_prefix = CharField()
+    xet_scope = CharField(null=True)
+
+
+class DatasetCopyLfs(BaseModel):
+    copy = ForeignKeyField(DatasetCopy, on_delete="CASCADE")
+    sha256 = CharField(index=True)
+
+    class Meta:
+        indexes = ((("copy", "sha256"), True),)
+
+
+class FileSnapshot(BaseModel):
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    commit_id = CharField()
+    path = TextField()
+    size = BigIntegerField()
+    etag = CharField()
+    blob_id = CharField()
+    lfs = BooleanField(default=False)
+
+    @property
+    def sha256(self):
+        """Legacy serializer attribute; the snapshot remains version scoped."""
+        return self.etag
+
+    class Meta:
+        indexes = ((("repository", "commit_id", "path"), True),)
+
+
+class CommitIdentity(BaseModel):
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    public_id = CharField()
+    storage_id = CharField()
+
+    class Meta:
+        indexes = ((("repository", "public_id"), True), (("repository", "storage_id"), True))
+
+
 def init_db():
     db.connect(reuse_if_open=True)
     db.create_tables(
@@ -527,6 +710,12 @@ def init_db():
             Token,
             UserExternalToken,
             Repository,
+            RepositoryXetBlob,
+            XetMigrationFailure,
+            Bucket,
+            BucketFile,
+            Collection,
+            CollectionItem,
             File,
             StagingUpload,
             UserOrganization,
@@ -539,6 +728,18 @@ def init_db():
             DailyRepoStats,
             FallbackSource,
             ConfirmationToken,
+            SchemaMigration,
+            WriteOperation,
+            CleanupTask,
+            DatasetCopy,
+            DatasetCopyLfs,
+            FileSnapshot,
+            CommitIdentity,
+            DiscoveryIndex,
+            DiscoveryFacet,
         ],
         safe=True,
     )
+    from kohakuhub.infrastructure.migrations import upgrade_identity, upgrade_repository_ownership
+    upgrade_identity()
+    upgrade_repository_ownership()

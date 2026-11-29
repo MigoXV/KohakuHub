@@ -1,0 +1,13 @@
+.quota-overview-page .quota-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.quota-overview-page .percentage {
+  font-variant-numeric: tabular-nums;
+}
+.quota-overview-page .over-quota {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--av-danger);
+}

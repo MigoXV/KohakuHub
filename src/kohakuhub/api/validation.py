@@ -11,44 +11,7 @@ from kohakuhub.utils.names import normalize_name
 router = APIRouter()
 
 # Reserved names that cannot be used as usernames or organization names
-RESERVED_NAMES = {
-    # Route names
-    "models",
-    "datasets",
-    "spaces",
-    "admin",
-    "organizations",
-    "api",
-    "org",
-    "auth",
-    # Common system names
-    "settings",
-    "new",
-    "login",
-    "register",
-    "logout",
-    "docs",
-    "swagger",
-    "health",
-    "version",
-    # Special paths
-    "resolve",
-    "tree",
-    "blob",
-    "commit",
-    "commits",
-    "branch",
-    "branches",
-    "tag",
-    "tags",
-    "upload",
-    "edit",
-    # Admin paths
-    "fallback-sources",
-    "cache",
-    "stats",
-    "quota",
-}
+from kohakuhub.domain.names import RESERVED_NAMES
 
 
 class CheckNameRequest(BaseModel):

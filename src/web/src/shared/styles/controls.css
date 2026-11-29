@@ -1,0 +1,210 @@
+/* Additional layout rules for React controls using the original Element theme. */
+[data-loading="true"] {
+  position: relative;
+  min-height: 60px;
+}
+.el-button > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+}
+.el-select__wrapper > select {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  font: inherit;
+  min-height: 24px;
+}
+.el-select__wrapper > select > option {
+  color: var(--el-text-color-primary);
+  background: var(--el-bg-color);
+}
+.el-input__suffix button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.el-input-group__append,
+.el-input-group__prepend {
+  display: flex;
+  align-items: center;
+}
+.react-dropdown {
+  position: relative;
+}
+.react-dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 150px;
+  z-index: 2001;
+}
+.react-dropdown-menu .el-dropdown-menu {
+  list-style: none;
+}
+.react-drawer.el-dialog {
+  height: 100vh;
+  margin: 0;
+  position: absolute;
+  top: 0;
+}
+.react-drawer-right {
+  right: 0;
+}
+.react-drawer-left {
+  left: 0;
+}
+.react-drawer .el-dialog__body {
+  height: calc(100% - 32px);
+}
+.react-table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+.react-table th,
+.react-table td {
+  border-bottom: 1px solid var(--el-table-border-color);
+  padding: 8px 0;
+}
+.react-table th {
+  background: var(--el-table-header-bg-color);
+  color: var(--el-table-header-text-color);
+  font-weight: 600;
+}
+.react-column-label {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-align: inherit;
+}
+.react-column-label:enabled {
+  cursor: pointer;
+}
+.react-table tr:hover > td {
+  background: var(--el-table-row-hover-bg-color);
+}
+.el-table .react-table tr.is-selected > td {
+  background: var(--selected);
+}
+.react-descriptions {
+  display: grid;
+  gap: 12px;
+}
+.react-description {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+.react-description dd {
+  margin: 0;
+}
+.el-dialog__headerbtn {
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+.el-tabs__item {
+  background: none;
+  border: 0;
+}
+.el-collapse-item > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.el-collapse-item > summary::-webkit-details-marker {
+  display: none;
+}
+.el-pager > li > button {
+  background: none;
+  border: 0;
+  font: inherit;
+  padding: 0 6px;
+  cursor: pointer;
+}
+.el-pager > li > button.is-active {
+  color: var(--el-color-primary);
+  font-weight: 700;
+}
+.el-radio-button {
+  position: relative;
+}
+.el-radio {
+  position: relative;
+}
+.el-radio__original {
+  position: absolute;
+  opacity: 0;
+}
+.el-radio:not(.is-bordered) {
+  padding-left: 20px;
+}
+.el-radio:not(.is-bordered)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--el-border-color);
+  border-radius: 50%;
+}
+.el-radio.is-checked::before {
+  border: 5px solid var(--el-color-primary);
+}
+.el-radio-button:has(input:focus-visible) .el-radio-button__inner,
+.el-radio:has(input:focus-visible) {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+.react-page-size {
+  background: var(--el-bg-color);
+  color: var(--el-text-color-primary);
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--control-radius);
+  padding: 4px;
+}
+.react-select {
+  position: relative;
+}
+.react-select-popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 100%;
+  z-index: 2100;
+}
+.react-select-filter {
+  width: calc(100% - 16px);
+  margin: 8px;
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--control-radius);
+  padding: 4px 8px;
+  background: var(--el-bg-color);
+  color: var(--el-text-color-primary);
+}
+.react-select .el-select__wrapper:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.el-pagination {
+  flex-wrap: wrap;
+}
+.react-select-clear {
+  border: 0;
+  background: none;
+  color: var(--el-text-color-placeholder);
+  cursor: pointer;
+}
+.el-menu > .el-menu-item {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+}

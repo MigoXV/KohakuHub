@@ -1,340 +1,102 @@
-# KohakuHub Deployment Architecture
+# 部署 KohakuHub
 
-## Component Version Requirements
+`hub-web` 是 Fastify 服务，托管用户与管理界面并转发同源请求。`hub-api` 是 FastAPI 服务，负责业务、协议和存储访问。两者独立构建和发布。
 
-- **LakeFS ≥ v0.54.0** (released 2021-11-08). The file-list `expand=true`
-  endpoint uses path-filtered `logCommits` queries (`objects=` / `prefixes=`
-  / `limit=` parameters) introduced in that release; pre-v0.54 servers
-  silently ignore those parameters and would return incorrect `lastCommit`
-  metadata. The shipped docker bundle pins `treeverse/lakefs:latest` so the
-  default deployment is always compatible — only manual self-deployments
-  that pin an older LakeFS image need to upgrade.
-- PostgreSQL ≥ 13 or SQLite (latest).
-- MinIO (latest) or any S3-compatible blob store.
+## Docker
 
-## Setup Instructions
-
-### First Time Setup
-
-#### Option 1: Interactive Generator (Recommended)
-
-Use the interactive generator to create a customized `docker-compose.yml`:
+在仓库根目录运行：
 
 ```bash
-# Run the generator
-python scripts/generate_docker_compose.py
+poetry env use python3.10
+poetry install
+poetry run python scripts/generate_docker_compose.py
+docker compose up -d --build
 ```
 
-The generator will ask you to configure:
-- PostgreSQL (built-in container or external database)
-- LakeFS database backend (PostgreSQL or SQLite)
-- S3 storage (built-in MinIO or external S3/R2)
-- Security keys (auto-generated or custom)
+也可复制 `docker-compose.example.yml`，根据环境调整数据库、S3、lakeFS、公开地址与密钥。
 
-See [scripts/README.md](../scripts/README.md#docker-compose-generator) for detailed usage.
+API 镜像从 `Dockerfile` 构建。Web 镜像从 `Dockerfile.web` 构建，包含 React 的 `dist` 与 Fastify 的 `dist-server`。
 
-#### Option 2: Manual Configuration
+Compose 把 `28080` 映射到 `hub-web:8080`。同一网络内的 `hub-api:48888` 可供 Web 转发或内部 SDK 调用。
 
-1. **Copy configuration file:**
-   ```bash
-   cp docker-compose.example.yml docker-compose.yml
-   ```
+已有 Nginx 入口时，可以让页面和静态资源进入 Fastify，让 API、Git/LFS 和大文件流量从同一域名直接进入 FastAPI。路由配置由当前 Web 构建生成。[生产入口配置](deployment/production.md#ssl--domain)
 
-2. **Edit docker-compose.yml:**
-   - Change MinIO credentials (MINIO_ROOT_USER, MINIO_ROOT_PASSWORD)
-   - Change PostgreSQL password (POSTGRES_PASSWORD)
-   - Change LakeFS secret key (LAKEFS_AUTH_ENCRYPT_SECRET_KEY)
-   - Change session secret (KOHAKU_HUB_SESSION_SECRET)
-   - Change admin token (KOHAKU_HUB_ADMIN_SECRET_TOKEN)
-   - Update BASE_URL if deploying to a domain
+| 入口 | 地址 |
+| --- | --- |
+| 用户界面 | `http://localhost:28080/` |
+| 管理界面 | `http://localhost:28080/admin/` |
+| 用户文档 | `http://localhost:28080/docs` |
+| Swagger | `http://localhost:28080/api/docs` |
+| Web 健康检查 | `http://localhost:28080/healthz` |
+| API 健康检查 | `http://localhost:28080/health` |
 
-#### Build and Start
-
-After configuration (either option):
+API 容器启动时等待 lakeFS、初始化凭据和执行数据库迁移。`KOHAKU_HUB_WORKERS` 指定 Uvicorn 进程数。日志可按服务查询。
 
 ```bash
-pnpm install
-pnpm run build
-docker-compose up -d --build
+docker compose logs -f hub-web hub-api
 ```
 
-**Note:** The repository only includes `docker-compose.example.yml` as a template. Your customized `docker-compose.yml` is excluded from git to prevent committing sensitive credentials.
+单独发布 Web 时，可以保留运行中的 API。
 
-## Port Configuration
-
-### Production Deployment (Docker)
-
-**Exposed Port:**
-- **28080** - Main entry point (Web UI + API via nginx reverse proxy)
-
-**Internal Ports (not exposed to users):**
-- 48888 - Backend API server (proxied by nginx)
-- 28000 - LakeFS UI (admin only)
-- 29000 - MinIO Console (admin only)
-- 29001 - MinIO S3 API (used by backend)
-- 25432 - PostgreSQL (optional, for external access)
-
-### Nginx Reverse Proxy
-
-**Configuration:** `docker/nginx/default.conf`
-
-```mermaid
-graph LR
-    Client[Client<br/>Browser/CLI/Git] -->|Port 28080| Nginx[Nginx Container<br/>hub-ui:80]
-
-    Nginx -->|"Static Files<br/>(/, *.html, *.js)"| Static[Vue Frontend<br/>Static Files]
-    Nginx -->|"/api/*"| API[FastAPI Container<br/>hub-api:48888]
-    Nginx -->|"/org/*"| API
-    Nginx -->|"/{ns}/{repo}.git/*"| API
-    Nginx -->|"/resolve/*"| API
-    Nginx -->|"/admin/*"| API
-
-    API -->|REST API| LakeFS[LakeFS Container<br/>lakefs:28000]
-    API -->|S3 API| MinIO[MinIO Container<br/>minio:9000]
-    API -->|SQL| Postgres[PostgreSQL Container<br/>postgres:5432]
-
-    LakeFS -->|Store Objects| MinIO
-
-    Static -->|Response| Client
-    API -->|JSON Response| Nginx
-    Nginx -->|Response| Client
+```bash
+docker compose up -d --no-deps --build hub-web
 ```
 
-**Nginx routing rules:**
-1. Serves frontend static files from `/usr/share/nginx/html`
-2. Proxies API requests to `hub-api:48888`:
-   - `/api/*` → API endpoints
-   - `/org/*` → Organization endpoints
-   - `/{namespace}/{name}.git/*` → Git Smart HTTP protocol
-   - `/{type}s/{namespace}/{name}/resolve/*` → File download endpoints
-   - `/admin/*` → Admin portal (if enabled)
+## 本地运行
 
-### Client Configuration
+开发环境使用 Python 3.10、Poetry 2.2、Node.js 24 和 pnpm 10。
 
-**For HuggingFace Client:**
+```bash
+poetry env use python3.10
+poetry install
+pnpm --dir src/web install --frozen-lockfile
+pnpm --dir src/web run build:release
+poetry run python scripts/run_migrations.py
+KOHAKU_HUB_BASE_URL=http://127.0.0.1:8080 poetry run kohaku-hub serve --host 127.0.0.1 --port 48888
+```
+
+在另一个终端启动 Web。
+
+```bash
+KOHAKU_WEB_HOST=127.0.0.1 pnpm --dir src/web run start
+```
+
+启动前根据 `config-example.toml` 配置可访问的数据库、S3 和 lakeFS。默认配置文件为 `config.toml`，`HUB_CONFIG` 可指定其他文件。`KOHAKU_HUB_*` 环境变量优先于文件。
+
+前端热更新使用 `pnpm --dir src/web run dev`，Vite 默认监听 `5173` 并转发到 `http://127.0.0.1:48888`。VS Code 提供独立的 API 和 Web 调试入口。
+
+## 客户端
+
+Hugging Face 客户端、Git 和浏览器使用相同应用入口：
+
 ```python
-import os
-os.environ["HF_ENDPOINT"] = "http://localhost:28080"  # Use nginx port
-os.environ["HF_TOKEN"] = "your_token"
+from huggingface_hub import HfApi
+
+api = HfApi(endpoint="http://localhost:28080")
 ```
 
-**For kohub-cli:**
+`KOHAKU_HUB_BASE_URL` 是客户端实际访问的应用地址。`KOHAKU_HUB_INTERNAL_BASE_URL` 用于 API 的内部文件读取，Compose 默认为 `http://127.0.0.1:48888`。`KOHAKU_HUB_S3_PUBLIC_ENDPOINT` 是客户端可访问的对象存储地址。大文件下载和 LFS 可能直接使用 S3 的预签名地址。
+
+`KOHAKU_WEB_API_UPSTREAM` 是 Fastify 转发使用的 HTTP 地址。`KOHAKU_WEB_HOST` 和 `KOHAKU_WEB_PORT` 默认分别为 `0.0.0.0` 和 `8080`。设置自定义 `KOHAKU_HUB_API_BASE` 时，两个服务使用相同的值。若前面还有 TLS 代理，用 `KOHAKU_WEB_TRUST_PROXY` 指定可信代理的 IP 或 CIDR，多个地址用逗号分隔。
+
+## 路由与缓存
+
+已注册 API、Git/LFS 和下载路由优先处理。浏览器深层页面刷新返回 React 入口；未知 API、协议请求和静态资源返回 404。带内容哈希的 `/assets/` 资源支持长期缓存、ETag、HEAD 与 Range。
+
+`/docs` 供用户文档使用，Swagger 与 ReDoc 分别位于 `/api/docs`、`/api/redoc`，OpenAPI 位于 `/openapi.json`。
+
+## 验证与排查
+
 ```bash
-export HF_ENDPOINT=http://localhost:28080
-kohub-cli auth login
+poetry check --lock
+pnpm --dir src/web run lint
+pnpm --dir src/web run test:server
+pnpm --dir src/web run build:release
+poetry run pytest tests -q
+poetry run python scripts/verify_services.py --web
+poetry run python scripts/benchmark_web.py --url http://localhost:28080 --seconds 60
 ```
 
-**For Git Clone:**
-```bash
-# Clone repository
-git clone http://localhost:28080/namespace/repo.git
+同源入口的大文件基准覆盖单机回环和独立千兆客户端，记录上传、下载、首字节、CPU 和小请求尾延迟。[分流实测与复测方法](validation/web-split-ingress.md)
 
-# With authentication (private repos)
-git clone http://username:token@localhost:28080/namespace/repo.git
-
-# Download large files
-cd repo
-git lfs install
-git lfs pull
-```
-
-**❌ WRONG:**
-```python
-os.environ["HF_ENDPOINT"] = "http://localhost:48888"  # Don't use backend port directly
-```
-
-## Architecture Diagram
-
-**Port Mapping:**
-- **28080** - Public entry point (Nginx)
-- **48888** - Internal FastAPI (not exposed)
-- **28000** - LakeFS admin UI (optional, for admins)
-- **29000** - MinIO console (optional, for admins)
-- **29001** - MinIO S3 API (internal + public for downloads)
-- **25432** - PostgreSQL (optional, for external access)
-
-## Development vs Production
-
-### Development
-
-**Frontend Dev Server** (port 5173):
-```bash
-pnpm run dev:ui
-# Proxies /api → http://localhost:48888
-```
-
-**Backend** (port 48888):
-```bash
-# Single worker (development with hot reload)
-uvicorn kohakuhub.main:app --reload --port 48888
-
-# Multi-worker (production-like testing)
-uvicorn kohakuhub.main:app --host 0.0.0.0 --port 48888 --workers 4
-```
-
-**Client Access:**
-- Frontend: http://localhost:5173
-- API: http://localhost:48888 (direct)
-- Swagger Docs: http://localhost:48888/docs
-
-### Production (Docker)
-
-**All services via docker-compose:**
-```bash
-./deploy.sh
-```
-
-**Client Access:**
-- **Everything:** http://localhost:28080 (Web UI + API)
-- Swagger Docs (dev): http://localhost:48888/docs (if port exposed)
-
-## Multi-Worker Deployment
-
-KohakuHub supports horizontal scaling with multiple worker processes.
-
-### Database Architecture
-
-**Synchronous Database Operations:**
-- Uses Peewee ORM with synchronous operations
-- `db.atomic()` transactions ensure consistency across workers
-- No async database wrappers needed
-- Safe for multi-worker deployments
-
-**Why Synchronous?**
-- PostgreSQL and SQLite handle concurrent connections internally
-- Atomic transactions prevent race conditions
-- Simpler code without async/await complexity
-- Better compatibility with multi-worker setups
-
-### Running Multi-Worker
-
-**Development/Testing:**
-```bash
-# 4 workers (recommended for testing)
-uvicorn kohakuhub.main:app --host 0.0.0.0 --port 48888 --workers 4
-
-# 8 workers (production-like load)
-uvicorn kohakuhub.main:app --host 0.0.0.0 --port 48888 --workers 8
-```
-
-**Docker Deployment:**
-```yaml
-# docker-compose.yml
-services:
-  hub-api:
-    command: uvicorn kohakuhub.main:app --host 0.0.0.0 --port 48888 --workers 4
-```
-
-### Worker Recommendations
-
-| Deployment | Workers | CPU | Memory | Notes |
-|------------|---------|-----|--------|-------|
-| Development | 1 | 2 cores | 2GB | Hot reload enabled |
-| Small | 2-4 | 4 cores | 4GB | For <100 users |
-| Medium | 4-8 | 8 cores | 8GB | For <1000 users |
-| Large | 8-16 | 16+ cores | 16GB+ | For >1000 users |
-
-**Formula:** Workers = (2 × CPU cores) + 1
-
-### Benefits of Multi-Worker
-
-1. **Horizontal Scaling:** Handle more concurrent requests
-2. **High Availability:** Worker crashes don't affect others
-3. **Better Resource Utilization:** Leverage multiple CPU cores
-4. **Load Distribution:** Requests distributed across workers
-
-### Limitations
-
-- Cannot use `--reload` with multiple workers
-- Shared state must use database or external cache
-- Log aggregation recommended for debugging
-
-## Security Best Practices
-
-### Production Deployment
-
-1. **Only expose port 28080**
-   ```yaml
-   # docker-compose.yml
-   hub-ui:
-     ports:
-       - "28080:80"  # ONLY THIS PORT
-
-   hub-api:
-     # NO ports section - internal only
-   ```
-
-2. **Use HTTPS with reverse proxy**
-   ```nginx
-   # Production nginx config
-   server {
-       listen 443 ssl;
-       server_name your-domain.com;
-
-       ssl_certificate /etc/nginx/ssl/cert.pem;
-       ssl_certificate_key /etc/nginx/ssl/key.pem;
-
-       location / {
-           proxy_pass http://hub-ui:80;
-       }
-   }
-   ```
-
-3. **Set BASE_URL to your domain**
-   ```yaml
-   environment:
-     - KOHAKU_HUB_BASE_URL=https://your-domain.com
-     - KOHAKU_HUB_S3_PUBLIC_ENDPOINT=https://s3.your-domain.com
-   ```
-
-## Common Mistakes
-
-❌ **Don't do this:**
-```python
-# Wrong - bypassing nginx
-os.environ["HF_ENDPOINT"] = "http://localhost:48888"
-```
-
-✅ **Do this:**
-```python
-# Correct - using nginx reverse proxy
-os.environ["HF_ENDPOINT"] = "http://localhost:28080"
-```
-
-## Why This Architecture?
-
-1. **Single Entry Point:** Users only need to know one port (28080)
-2. **Security:** Backend (48888) not exposed to internet
-3. **SSL Termination:** Nginx handles HTTPS
-4. **Static File Serving:** Nginx serves frontend efficiently
-5. **Load Balancing:** Can add multiple backend instances behind nginx
-6. **Caching:** Nginx can cache static assets
-7. **Direct Downloads:** Files downloaded directly from S3, not proxied
-8. **Scalability:** Each component can scale independently
-
-## Troubleshooting
-
-### "Connection refused to localhost:48888"
-
-**Problem:** Client trying to connect directly to backend
-
-**Solution:** Change `HF_ENDPOINT` to use port 28080:
-```bash
-export HF_ENDPOINT=http://localhost:28080
-```
-
-### "CORS errors in browser"
-
-**Problem:** Frontend trying to access wrong port
-
-**Solution:** Ensure `KOHAKU_HUB_BASE_URL` is set correctly:
-```yaml
-environment:
-  - KOHAKU_HUB_BASE_URL=http://localhost:28080
-```
-
-### "API calls returning HTML instead of JSON"
-
-**Problem:** Hitting nginx for a non-proxied path
-
-**Solution:** Check nginx config ensures all API paths are proxied
+Web 启动时校验两个 React 入口。若 `/healthz` 返回 200 而 `/health` 返回 502，检查 `KOHAKU_WEB_API_UPSTREAM`、网络和 API 日志。S3 或 lakeFS 初始化失败时检查地址、凭据和服务日志。

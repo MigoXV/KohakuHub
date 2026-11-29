@@ -1,3 +1,4 @@
+.samaya/
 kohakuboard/
 !src/kohakuboard
 !docker/kohakuboard
@@ -8,14 +9,6 @@ kohakuboard/
 *_refactor.*
 CLAUDE.md
 .claude/
-# Local agent scratch files should never leak into the repo.
-AGENTS.md
-**/AGENTS.md
-.agents/
-# Local dev secrets belong in the tracked example file, not the real env file.
-.env.dev
-node_modules/
-**/node_modules/
 example.md
 hub-meta/
 hub-storage/
@@ -30,7 +23,12 @@ lint-reports/
 /logs
 data/
 **/public/docs
-__generated__
+src/web/node_modules/
+src/web/dist/
+src/web/public/documentation/
+src/web/playwright-report/
+src/web/test-results/
+/.impeccable/review/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -79,7 +77,6 @@ htmlcov/
 .cache
 nosetests.xml
 coverage.xml
-coverage-ui*/
 *.cover
 *.py.cover
 .hypothesis/
@@ -249,6 +246,5 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-/DELIVERY_NOTES.md
-/ROLLBACK_GUARDRAILS.md
-/tests
+
+/src/web/dist-server/

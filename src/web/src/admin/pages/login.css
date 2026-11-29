@@ -1,0 +1,44 @@
+.login-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 24px;
+  background: var(--bg-primary);
+}
+.login-card {
+  width: 100%;
+  max-width: 370px;
+}
+.login-header {
+  text-align: left;
+  margin-bottom: 24px;
+}
+.login-header h1 {
+  text-align: center;
+  font-size: 28px;
+  line-height: 40px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.login-header p {
+  text-align: center;
+}
+.login-header > .design-icon-brand {
+  margin-bottom: 16px;
+}
+.login-form {
+  margin-bottom: 24px;
+}
+.login-form .el-form-item {
+  margin-bottom: 18px;
+}
+.login-footer .el-alert {
+  background: transparent;
+  border: 0;
+}
+.login-footer code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}

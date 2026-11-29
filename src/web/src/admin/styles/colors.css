@@ -1,0 +1,22 @@
+/* Brand roles are defined once in shared/styles/theme.css for both entries. */
+.bg-base {
+  background-color: var(--bg-base);
+}
+.bg-elevated {
+  background-color: var(--bg-elevated);
+}
+.bg-card {
+  background-color: var(--bg-card);
+}
+.text-primary {
+  color: var(--text-primary);
+}
+.text-secondary {
+  color: var(--text-secondary);
+}
+.text-tertiary {
+  color: var(--text-secondary);
+}
+.border-default {
+  border-color: var(--border-default);
+}

@@ -1,0 +1,11 @@
+.metadata-row[data-rd1f03e36] {
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.1);
+}
+.metadata-row[data-rd1f03e36]:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+pre[data-rd1f03e36] {
+  margin: 0;
+}

@@ -1,5 +1,7 @@
 """Commit history API endpoints."""
 
+from kohakuhub.infrastructure.versions import public_commit
+
 import asyncio
 import difflib
 from datetime import datetime, timezone
@@ -141,8 +143,8 @@ async def list_commits(
 
                 commits.append(
                     {
-                        "id": commit["id"],
-                        "oid": commit["id"],
+                        "id": public_commit(repo_row, commit["id"]),
+                        "oid": public_commit(repo_row, commit["id"]),
                         "title": commit.get("message", ""),
                         "message": commit.get("message", ""),
                         "date": commit.get("creation_date"),
@@ -160,18 +162,20 @@ async def list_commits(
         pagination = log_result.get("pagination", {})
         logger.success(f"Returned {len(commits)} commits for {repo_id}/{branch}")
         headers = {}
-        next_cursor = pagination.get("next_offset") if pagination.get("has_more") else None
+        next_cursor = (
+            pagination.get("next_offset") if pagination.get("has_more") else None
+        )
         if pagination.get("has_more") and next_cursor and request is not None:
             next_url = str(request.url.include_query_params(after=next_cursor))
-            headers["Link"] = f"<{next_url}>; rel=\"next\""
+            headers["Link"] = f'<{next_url}>; rel="next"'
 
         include_formatted = (
-            request is not None and "formatted" in request.query_params.getlist("expand[]")
+            request is not None
+            and "formatted" in request.query_params.getlist("expand[]")
         )
         return JSONResponse(
             content=[
-                _to_hf_commit_response(commit, include_formatted)
-                for commit in commits
+                _to_hf_commit_response(commit, include_formatted) for commit in commits
             ],
             headers=headers,
         )
@@ -222,16 +226,19 @@ async def get_commit_detail(
         )
 
         # Get our commit record (with actual user info) using repository FK
-        our_commit = get_commit(commit_id, repo_row)
+        our_commit = get_commit(lakefs_commit["id"], repo_row)
 
         # Build response
         response = {
-            "id": lakefs_commit["id"],
-            "oid": lakefs_commit["id"],
+            "id": public_commit(repo_row, lakefs_commit["id"]),
+            "oid": public_commit(repo_row, lakefs_commit["id"]),
             "title": lakefs_commit.get("message", ""),
             "message": lakefs_commit.get("message", ""),
             "date": lakefs_commit.get("creation_date"),
-            "parents": lakefs_commit.get("parents", []),
+            "parents": [
+                public_commit(repo_row, parent)
+                for parent in lakefs_commit.get("parents", [])
+            ],
             "metadata": lakefs_commit.get("metadata", {}),
         }
 

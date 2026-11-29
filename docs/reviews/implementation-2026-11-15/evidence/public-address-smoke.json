@@ -1,0 +1,1 @@
+{"upload": true, "download": true, "public_s3": true, "cleanup": "completed", "hub": "http://192.168.0.223:48888", "fixture": "http://192.168.0.223:17860", "fixture_cases": 26}

@@ -1,0 +1,34 @@
+[
+  {
+    "name": "ls_remote",
+    "data": {
+      "exit": 128,
+      "stdout": "",
+      "stderr": "fatal: repository 'http://127.0.0.1:39893/datasets/hf-audit/hf-audit-git-ae2dcbb6a61a.git/' not found\n"
+    }
+  },
+  {
+    "name": "clone",
+    "data": {
+      "exit": 128,
+      "stdout": "",
+      "stderr": "Cloning into '/tmp/hf-audit-20261115/clone-target-dataset'...\nfatal: repository 'http://127.0.0.1:39893/datasets/hf-audit/hf-audit-git-ae2dcbb6a61a.git/' not found\n"
+    }
+  },
+  {
+    "name": "push_branch",
+    "data": {
+      "exit": 128,
+      "stdout": "",
+      "stderr": "fatal: repository 'http://127.0.0.1:39893/datasets/hf-audit/hf-audit-git-ae2dcbb6a61a.git/' not found\n"
+    }
+  },
+  {
+    "name": "verify_push",
+    "error": "RevisionNotFoundError: 404 Client Error.\n\nRevision Not Found for url: http://127.0.0.1:39893/api/datasets/hf-audit/hf-audit-git-ae2dcbb6a61a/tree/audit-git?recursive=true&expand=false.\nRevision 'audit-git' not found in repository 'hf-audit/hf-audit-git-ae2dcbb6a61a'"
+  },
+  {
+    "name": "cleanup",
+    "data": "deleted"
+  }
+]

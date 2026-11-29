@@ -1,0 +1,12 @@
+{
+  "remaining_objects_after_delete": 57,
+  "bytes": 44086,
+  "prefixes": [
+    "d-hf-audit-hf-audit-9b5713b0a1c240ad-41nqc6qahe80awrri21y1l",
+    "d-hf-audit-hf-mock-99b07a35de0f403ba3a3f-8v6fl1th9jf0mmypj2jhxi",
+    "lfs",
+    "m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz",
+    "m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y"
+  ],
+  "delete_error": "An error occurred (MissingContentMD5) when calling the DeleteObjects operation: Missing required header for this request: Content-Md5."
+}

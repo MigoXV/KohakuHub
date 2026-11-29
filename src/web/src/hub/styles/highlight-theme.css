@@ -1,0 +1,179 @@
+/* Custom syntax highlighting theme for light and dark modes */
+
+/* Light mode syntax highlighting (default) */
+.hljs {
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: var(--av-danger);
+  font-weight: bold;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag .hljs-attr {
+  color: var(--accent-strong);
+}
+
+.hljs-string,
+.hljs-doctag {
+  color: var(--accent-strong);
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+  color: var(--accent-strong);
+  font-weight: bold;
+}
+
+.hljs-type,
+.hljs-class .hljs-title {
+  color: var(--accent-strong);
+}
+
+.hljs-tag,
+.hljs-name,
+.hljs-attribute {
+  color: var(--accent-strong);
+  font-weight: normal;
+}
+
+.hljs-regexp,
+.hljs-link {
+  color: var(--accent-strong);
+}
+
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--accent-strong);
+}
+
+.hljs-built_in,
+.hljs-builtin-name {
+  color: var(--accent-strong);
+}
+
+.hljs-meta {
+  color: var(--text-secondary);
+  font-weight: normal;
+}
+
+.hljs-deletion {
+  background: var(--surface);
+  color: var(--accent-strong);
+}
+
+.hljs-addition {
+  background: var(--surface);
+  color: var(--accent-strong);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
+}
+
+/* Dark mode syntax highlighting (using .dark class) */
+.dark .hljs {
+  color: var(--accent-strong);
+  background: transparent;
+}
+
+.dark .hljs-comment,
+.dark .hljs-quote {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.dark .hljs-keyword,
+.dark .hljs-selector-tag,
+.dark .hljs-subst {
+  color: var(--accent-strong);
+  font-weight: bold;
+}
+
+.dark .hljs-number,
+.dark .hljs-literal,
+.dark .hljs-variable,
+.dark .hljs-template-variable,
+.dark .hljs-tag .hljs-attr {
+  color: var(--accent-strong);
+}
+
+.dark .hljs-string,
+.dark .hljs-doctag {
+  color: var(--accent-strong);
+}
+
+.dark .hljs-title,
+.dark .hljs-section,
+.dark .hljs-selector-id {
+  color: var(--accent-strong);
+  font-weight: bold;
+}
+
+.dark .hljs-type,
+.dark .hljs-class .hljs-title {
+  color: var(--accent-strong);
+}
+
+.dark .hljs-tag,
+.dark .hljs-name,
+.dark .hljs-attribute {
+  color: var(--accent-strong);
+  font-weight: normal;
+}
+
+.dark .hljs-regexp,
+.dark .hljs-link {
+  color: var(--accent-strong);
+}
+
+.dark .hljs-symbol,
+.dark .hljs-bullet {
+  color: var(--accent-strong);
+}
+
+.dark .hljs-built_in,
+.dark .hljs-builtin-name {
+  color: var(--accent-strong);
+}
+
+.dark .hljs-meta {
+  color: var(--text-secondary);
+  font-weight: normal;
+}
+
+.dark .hljs-deletion {
+  background: var(--surface);
+  color: var(--accent-strong);
+}
+
+.dark .hljs-addition {
+  background: var(--surface);
+  color: var(--accent-strong);
+}
+
+.dark .hljs-emphasis {
+  font-style: italic;
+}
+
+.dark .hljs-strong {
+  font-weight: bold;
+}

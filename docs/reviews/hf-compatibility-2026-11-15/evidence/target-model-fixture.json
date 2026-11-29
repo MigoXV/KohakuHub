@@ -1,0 +1,1902 @@
+{
+  "id": "da675d9b6ab94eceb8b268ae1a9caa8a",
+  "schema_version": 2,
+  "sdk_version": "1.33.0",
+  "rules_version": "0.3",
+  "status": "completed",
+  "stage": "运行结束",
+  "created_at": "2026-11-15T06:53:59.757269+00:00",
+  "finished_at": "2026-11-15T06:54:09.491004+00:00",
+  "config": {
+    "endpoint": {
+      "url": "http://127.0.0.1:39893",
+      "namespace": "",
+      "repo_id": "",
+      "revision": "main"
+    },
+    "mode": "temporary",
+    "repo_type": "model",
+    "filename": "fixture.txt",
+    "groups": [
+      "identity",
+      "repository",
+      "files",
+      "write"
+    ],
+    "timeout": 30
+  },
+  "cases": [
+    {
+      "id": "AUTH.WHOAMI",
+      "group": "identity",
+      "title": "身份查询",
+      "description": "有效凭据返回可解析的身份信息",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "身份名称",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "非空字符串"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:01.638291+00:00",
+      "finished_at": "2026-11-15T06:54:01.698360+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 58.61,
+        "data": {
+          "type": "user",
+          "name": "hf-audit"
+        },
+        "headers": {
+          "content-length": "318",
+          "content-type": "application/json"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "318",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "AUTH.INVALID",
+      "group": "identity",
+      "title": "无效凭据",
+      "description": "无效 Token 应被拒绝，不能静默成为有效身份",
+      "status": "difference",
+      "reason": "服务未满足协议断言",
+      "assertions": [
+        {
+          "name": "HTTP 状态码",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "401"
+        },
+        {
+          "name": "错误信息",
+          "passed": false,
+          "expected": "满足协议要求",
+          "actual": "缺少错误信息"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:01.699080+00:00",
+      "finished_at": "2026-11-15T06:54:01.741799+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": 401,
+        "duration_ms": 41.56,
+        "data": {
+          "detail": "Invalid user token"
+        },
+        "headers": {
+          "content-length": "31",
+          "content-type": "application/json"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/whoami-v2",
+            "status": 401,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "31",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "AUTH.ANONYMOUS",
+      "group": "identity",
+      "title": "匿名读取",
+      "description": "公开样本在不发送 Token 时可读取",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配配置仓库"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:01.742465+00:00",
+      "finished_at": "2026-11-15T06:54:01.935023+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 191.35,
+        "data": {
+          "_id": 3,
+          "id": "hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+          "modelId": "hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+          "author": "hf-audit",
+          "sha": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8",
+          "lastModified": "2026-11-15T06:54:01.000000Z",
+          "createdAt": "2026-11-15T06:54:00.396113Z",
+          "private": false,
+          "disabled": false,
+          "gated": false,
+          "downloads": 1,
+          "likes": 0,
+          "tags": [],
+          "pipeline_tag": null,
+          "library_name": null,
+          "siblings": [
+            {
+              "rfilename": "fixture.txt",
+              "size": 183
+            }
+          ],
+          "spaces": [],
+          "models": [],
+          "datasets": []
+        },
+        "headers": {
+          "content-length": "503",
+          "content-type": "application/json"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "503",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.LIST",
+      "group": "repository",
+      "title": "仓库列表",
+      "description": "分页入口返回可解析的仓库列表",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "列表条目",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "合法列表"
+        },
+        {
+          "name": "临时样本可检索",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:01.935716+00:00",
+      "finished_at": "2026-11-15T06:54:02.203528+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 266.54,
+        "data": [
+          {
+            "id": "hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+            "author": "hf-audit",
+            "private": false,
+            "sha": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+            "lastModified": "2026-11-15T06:54:01.000000Z",
+            "createdAt": "2026-11-15T06:54:00.396113Z",
+            "downloads": 1,
+            "likes": 0,
+            "gated": false,
+            "tags": []
+          },
+          {
+            "id": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+            "author": "hf-audit",
+            "private": false,
+            "sha": "eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+            "lastModified": "2026-11-15T06:54:00.000000Z",
+            "createdAt": "2026-11-15T06:53:59.451099Z",
+            "downloads": 0,
+            "likes": 0,
+            "gated": false,
+            "tags": []
+          }
+        ],
+        "headers": {
+          "content-length": "596",
+          "content-type": "application/json"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/models?limit=5&author=hf-audit&search=hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "596",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.INFO",
+      "group": "repository",
+      "title": "仓库元数据",
+      "description": "仓库身份、版本、可见性与文件列表类型正确",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配配置仓库"
+        },
+        {
+          "name": "提交标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "可见性类型",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "bool"
+        },
+        {
+          "name": "siblings 列表",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "文件路径列表"
+        },
+        {
+          "name": "测试文件存在",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已包含"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:02.204345+00:00",
+      "finished_at": "2026-11-15T06:54:02.400580+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 194.97,
+        "data": {
+          "_id": 3,
+          "id": "hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+          "modelId": "hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+          "author": "hf-audit",
+          "sha": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8",
+          "lastModified": "2026-11-15T06:54:01.000000Z",
+          "createdAt": "2026-11-15T06:54:00.396113Z",
+          "private": false,
+          "disabled": false,
+          "gated": false,
+          "downloads": 1,
+          "likes": 0,
+          "tags": [],
+          "pipeline_tag": null,
+          "library_name": null,
+          "siblings": [
+            {
+              "rfilename": "fixture.txt",
+              "size": 183
+            }
+          ],
+          "spaces": [],
+          "models": [],
+          "datasets": [],
+          "storage": {
+            "quota_bytes": null,
+            "used_bytes": 183,
+            "available_bytes": null,
+            "percentage_used": null,
+            "effective_quota_bytes": null,
+            "is_inheriting": true
+          }
+        },
+        "headers": {
+          "content-length": "647",
+          "content-type": "application/json"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "647",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.REVISION",
+      "group": "repository",
+      "title": "指定版本信息",
+      "description": "读取配置的版本，并用官方 SDK 解析",
+      "status": "difference",
+      "reason": "服务未满足协议断言",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配配置仓库"
+        },
+        {
+          "name": "提交标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "可见性类型",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "bool"
+        },
+        {
+          "name": "siblings 列表",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "文件路径列表"
+        },
+        {
+          "name": "测试文件存在",
+          "passed": false,
+          "expected": "满足协议要求",
+          "actual": "不在文件列表中"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:02.401460+00:00",
+      "finished_at": "2026-11-15T06:54:03.030507+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 627.91,
+        "data": {
+          "id": "hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+          "sha": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+          "private": false,
+          "siblings": []
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/revision/main",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "461",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.REFS",
+      "group": "repository",
+      "title": "分支与标签",
+      "description": "引用名称、类型与目标版本字段可用",
+      "status": "difference",
+      "reason": "服务未满足协议断言",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": false,
+          "expected": "满足协议要求",
+          "actual": "HTTP 404"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:03.032320+00:00",
+      "finished_at": "2026-11-15T06:54:03.110155+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": 404,
+        "duration_ms": 76.14,
+        "data": {
+          "detail": "Endpoint not found"
+        },
+        "headers": {
+          "content-length": "31",
+          "content-type": "application/json"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/refs",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "31",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.TREE",
+      "group": "repository",
+      "title": "文件树",
+      "description": "树条目类型和文件路径字段可解析",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "路径条目结构",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "类型、路径、大小与 OID 有效"
+        },
+        {
+          "name": "临时文件出现在树中",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:03.111182+00:00",
+      "finished_at": "2026-11-15T06:54:04.126327+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 1013.83,
+        "data": [
+          {
+            "type": "file",
+            "oid": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+            "size": 183,
+            "path": "fixture.txt",
+            "lastModified": "2026-11-15T06:54:00.000000Z"
+          }
+        ],
+        "headers": {
+          "content-length": "143",
+          "content-type": "application/json"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/tree/main?recursive=true&limit=50",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "143",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.PATHS",
+      "group": "repository",
+      "title": "路径信息",
+      "description": "表单参数 paths 返回选中文件的元数据",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "路径条目结构",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "类型、路径、大小与 OID 有效"
+        },
+        {
+          "name": "选中文件",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:04.127268+00:00",
+      "finished_at": "2026-11-15T06:54:04.242285+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 113.51,
+        "data": [
+          {
+            "type": "file",
+            "path": "fixture.txt",
+            "size": 183,
+            "oid": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+            "lfs": null,
+            "last_commit": null,
+            "security": null
+          }
+        ],
+        "headers": {
+          "content-length": "144",
+          "content-type": "application/json"
+        },
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/paths-info/main",
+            "status": 200,
+            "request_headers": {
+              "content-length": "30",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "response_headers": {
+              "content-length": "144",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.MISSING_FILE",
+      "group": "repository",
+      "title": "缺失文件语义",
+      "description": "核对 404 与 EntryNotFound 错误标识",
+      "status": "difference",
+      "reason": "服务未满足协议断言",
+      "assertions": [
+        {
+          "name": "HTTP 状态码",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "404"
+        },
+        {
+          "name": "错误信息",
+          "passed": false,
+          "expected": "满足协议要求",
+          "actual": "缺少错误信息"
+        },
+        {
+          "name": "X-Error-Code",
+          "passed": false,
+          "expected": "满足协议要求",
+          "actual": "缺失"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:04.243216+00:00",
+      "finished_at": "2026-11-15T06:54:04.364521+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": 404,
+        "duration_ms": 119.76,
+        "data": {
+          "detail": {
+            "error": "File not found: LakeFS API error 404 Not Found for GET http://127.0.0.1:39892/api/v1/repositories/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/refs/main/objects/stat?redacted=true {\"message\":\"not found\"}\n"
+          }
+        },
+        "headers": {
+          "content-length": "315",
+          "content-type": "application/json"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/__hf_mock_missing_da675d9b6ab94eceb8b268ae1a9caa8a__",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "315",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "REPO.MISSING_REVISION",
+      "group": "repository",
+      "title": "缺失版本语义",
+      "description": "核对 404 与 RevisionNotFound 错误标识",
+      "status": "difference",
+      "reason": "服务未满足协议断言",
+      "assertions": [
+        {
+          "name": "HTTP 状态码",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "404"
+        },
+        {
+          "name": "错误信息",
+          "passed": false,
+          "expected": "满足协议要求",
+          "actual": "缺少错误信息"
+        },
+        {
+          "name": "X-Error-Code",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "RevisionNotFound"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:04.365495+00:00",
+      "finished_at": "2026-11-15T06:54:04.592177+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "http",
+        "status": 404,
+        "duration_ms": 225.24,
+        "data": null,
+        "headers": {
+          "x-error-code": "RevisionNotFound",
+          "content-length": "0"
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/revision/__hf_mock_missing_da675d9b6ab94eceb8b268ae1a9caa8a__",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "x-error-code": "RevisionNotFound",
+              "content-length": "0"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "FILE.HEAD",
+      "group": "files",
+      "title": "HEAD 下载元数据",
+      "description": "提交标识、ETag 和大小支持 SDK 缓存定位",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "X-Repo-Commit",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "ETag",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        },
+        {
+          "name": "文件大小",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效字节数"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:04.593125+00:00",
+      "finished_at": "2026-11-15T06:54:04.838820+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 244.04,
+        "data": null,
+        "headers": {
+          "x-repo-commit": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+          "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+          "x-linked-size": "183",
+          "etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+          "content-length": "183",
+          "accept-ranges": "bytes",
+          "content-type": "application/octet-stream"
+        },
+        "trace": [
+          {
+            "method": "HEAD",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/fixture.txt",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "x-repo-commit": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "content-length": "183",
+              "accept-ranges": "bytes",
+              "content-type": "application/octet-stream"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "FILE.GET",
+      "group": "files",
+      "title": "小文件下载",
+      "description": "跟随重定向下载，限制为 1 MiB 并记录 SHA-256",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "内容摘要",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已计算 SHA-256"
+        },
+        {
+          "name": "测试文件内容",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "与上传样本一致"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:04.839911+00:00",
+      "finished_at": "2026-11-15T06:54:05.094750+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 200,
+        "duration_ms": 253.47,
+        "data": {
+          "size": 183,
+          "sha256": "ef362e3f43a8c1191552cabbdf8dde87caad6da96a99284adaaae71091fba6d9",
+          "preview": "HF Mock compatibility fixture. Same bytes on both endpoints.\nHF Mock compatibility fixture. Same bytes on both endpoints.\nHF Mock compatibility fixture. Same bytes on both endpoints.\n"
+        },
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "183",
+          "content-type": "application/octet-stream",
+          "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/fixture.txt",
+            "status": 302,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/data/ftaqoqvv4tmc73f6j2u0/dbsle27v4tmc73f6j370?redacted=true"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/data/ftaqoqvv4tmc73f6j2u0/dbsle27v4tmc73f6j370?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "183",
+              "content-type": "application/octet-stream",
+              "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "FILE.RANGE",
+      "group": "files",
+      "title": "Range 分段读取",
+      "description": "检查 bytes=0-15 的响应状态与分段语义",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "HTTP 请求",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "内容摘要",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已计算 SHA-256"
+        },
+        {
+          "name": "Range 响应模式",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "206"
+        },
+        {
+          "name": "Content-Range",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效分段标识"
+        },
+        {
+          "name": "分段大小",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "不超过 16 B"
+        },
+        {
+          "name": "测试文件内容",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "与上传样本一致"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:05.096045+00:00",
+      "finished_at": "2026-11-15T06:54:05.293411+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "http",
+        "status": 206,
+        "duration_ms": 195.55,
+        "data": {
+          "size": 16,
+          "sha256": "ce72655af67c7a40b62c17242a8aac0e63818a0a87bdea434a3d0eafd027b317",
+          "preview": "HF Mock compatib"
+        },
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "16",
+          "content-range": "bytes 0-15/183",
+          "content-type": "application/octet-stream",
+          "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+        },
+        "trace": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/fixture.txt",
+            "status": 302,
+            "request_headers": {
+              "range": "bytes=0-15"
+            },
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/data/ftaqoqvv4tmc73f6j2u0/dbsle27v4tmc73f6j370?redacted=true"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/data/ftaqoqvv4tmc73f6j2u0/dbsle27v4tmc73f6j370?redacted=true",
+            "status": 206,
+            "request_headers": {
+              "range": "bytes=0-15"
+            },
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "16",
+              "content-range": "bytes 0-15/183",
+              "content-type": "application/octet-stream",
+              "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "SDK.METADATA",
+      "group": "files",
+      "title": "SDK 元数据解析",
+      "description": "调用官方 get_hf_file_metadata",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "commit_hash",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        },
+        {
+          "name": "etag",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "存在"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效字节数"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:05.294807+00:00",
+      "finished_at": "2026-11-15T06:54:05.828699+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 532.47,
+        "data": {
+          "commit_hash": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+          "etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+          "size": 183
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "HEAD",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/fixture.txt",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "x-repo-commit": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "content-length": "183",
+              "accept-ranges": "bytes",
+              "content-type": "application/octet-stream"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "SDK.DOWNLOAD",
+      "group": "files",
+      "title": "SDK 缓存下载",
+      "description": "独立缓存执行 [REDACTED] 并校验内容",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "内容摘要",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "已计算 SHA-256"
+        },
+        {
+          "name": "测试文件内容",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "与上传样本一致"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:05.837132+00:00",
+      "finished_at": "2026-11-15T06:54:06.844386+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 1004.26,
+        "data": {
+          "size": 183,
+          "sha256": "ef362e3f43a8c1191552cabbdf8dde87caad6da96a99284adaaae71091fba6d9"
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "HEAD",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/fixture.txt",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "x-repo-commit": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "content-length": "183",
+              "accept-ranges": "bytes",
+              "content-type": "application/octet-stream"
+            }
+          },
+          {
+            "method": "HEAD",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/fixture.txt",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "x-repo-commit": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+              "x-linked-etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "x-linked-size": "183",
+              "etag": "d6c33b35d327554ee2bc75c517f9fce80d1a5eb5",
+              "content-length": "183",
+              "accept-ranges": "bytes",
+              "content-type": "application/octet-stream"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/fixture.txt",
+            "status": 302,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/data/ftaqoqvv4tmc73f6j2u0/dbsle27v4tmc73f6j370?redacted=true"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/data/ftaqoqvv4tmc73f6j2u0/dbsle27v4tmc73f6j370?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "183",
+              "content-type": "application/octet-stream",
+              "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.CREATE",
+      "group": "write",
+      "title": "创建临时仓库",
+      "description": "SDK create_repo，禁止接管同名仓库",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "创建仓库标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "匹配本轮资源"
+        }
+      ],
+      "started_at": "2026-11-15T06:53:59.757269+00:00",
+      "finished_at": "2026-11-15T06:54:01.637495+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 586.27,
+        "data": {
+          "repo_id": "hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+          "created": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/repos/create",
+            "status": 200,
+            "request_headers": {
+              "content-length": "118",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "159",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.UPLOAD",
+      "group": "write",
+      "title": "上传小文件",
+      "description": "SDK upload_file，随后下载确认写入内容",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "提交结果标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        }
+      ],
+      "started_at": "2026-11-15T06:53:59.757269+00:00",
+      "finished_at": "2026-11-15T06:54:01.637601+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 948.13,
+        "data": {
+          "oid": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+          "verified": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/preupload/main",
+            "status": 200,
+            "request_headers": {
+              "content-length": "301",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "78",
+              "content-type": "application/json"
+            }
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "437"
+            },
+            "response_headers": {
+              "content-length": "265",
+              "content-type": "application/json"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/fixture.txt",
+            "status": 302,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/data/ftaqoqvv4tmc73f6j2u0/dbsle27v4tmc73f6j370?redacted=true"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/data/ftaqoqvv4tmc73f6j2u0/dbsle27v4tmc73f6j370?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "183",
+              "content-type": "application/octet-stream",
+              "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.BRANCH",
+      "group": "write",
+      "title": "创建分支",
+      "description": "SDK create_branch，并读取该版本确认存在",
+      "status": "difference",
+      "reason": "Client error '405 Method Not Allowed' for url 'http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/branch/hf-mock-da675d9b6ab9'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": false,
+          "expected": "满足协议要求",
+          "actual": "Client error '405 Method Not Allowed' for url 'http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/branch/hf-mock-da675d9b6ab9'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:06.847122+00:00",
+      "finished_at": "2026-11-15T06:54:07.273732+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "sdk",
+        "status": 405,
+        "duration_ms": 423.98,
+        "data": null,
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/branch/hf-mock-da675d9b6ab9",
+            "status": 405,
+            "request_headers": {
+              "content-length": "24",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "31",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": "Client error '405 Method Not Allowed' for url 'http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/branch/hf-mock-da675d9b6ab9'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405",
+        "error_type": "HfHubHTTPError",
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.ISOLATION",
+      "group": "write",
+      "title": "分支隔离",
+      "description": "只在分支上传文件，确认 main 不受影响",
+      "status": "inconclusive",
+      "reason": "服务暂时不可用（HTTP 500）",
+      "assertions": [],
+      "started_at": "2026-11-15T06:54:07.276258+00:00",
+      "finished_at": "2026-11-15T06:54:07.801581+00:00",
+      "observation": {
+        "ok": false,
+        "kind": "sdk",
+        "status": 500,
+        "duration_ms": 522.53,
+        "data": null,
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/preupload/hf-mock-da675d9b6ab9",
+            "status": 200,
+            "request_headers": {
+              "content-length": "100",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "82",
+              "content-type": "application/json"
+            }
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/commit/hf-mock-da675d9b6ab9",
+            "status": 500,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "237"
+            },
+            "response_headers": {
+              "content-length": "335",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": "Server error '500 Internal Server Error' for url 'http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/commit/hf-mock-da675d9b6ab9'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+        "error_type": "HfHubHTTPError",
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.DELETE_FILE",
+      "group": "write",
+      "title": "删除文件",
+      "description": "SDK delete_file 后确认目标路径不存在",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        },
+        {
+          "name": "提交结果标识",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "有效 SHA"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:07.803932+00:00",
+      "finished_at": "2026-11-15T06:54:08.672152+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 754.24,
+        "data": {
+          "oid": "eb5a0df117c11cf113c8fceb2e6152a3f9b108321767014d99476a225ae00daf",
+          "verified_absent": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "157"
+            },
+            "response_headers": {
+              "content-length": "265",
+              "content-type": "application/json"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/fixture.txt",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "274",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    },
+    {
+      "id": "WRITE.DELETE_REPO",
+      "group": "write",
+      "title": "删除临时仓库",
+      "description": "SDK delete_repo 并确认本轮仓库不再存在",
+      "status": "passed",
+      "reason": "协议断言与 SDK 行为满足要求",
+      "assertions": [
+        {
+          "name": "SDK 调用",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "成功"
+        },
+        {
+          "name": "操作后校验",
+          "passed": true,
+          "expected": "满足协议要求",
+          "actual": "满足后置条件"
+        }
+      ],
+      "started_at": "2026-11-15T06:54:08.673681+00:00",
+      "finished_at": "2026-11-15T06:54:09.489415+00:00",
+      "observation": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 692.05,
+        "data": {
+          "deleted": true,
+          "verified_absent": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "DELETE",
+            "url": "http://127.0.0.1:39893/api/repos/delete",
+            "status": 200,
+            "request_headers": {
+              "content-length": "96",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "105",
+              "content-type": "application/json"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+            "status": 404,
+            "request_headers": {},
+            "response_headers": {
+              "x-error-code": "RepoNotFound",
+              "content-length": "0"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/api/whoami-v2",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "318",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    }
+  ],
+  "resources": [
+    {
+      "role": "service",
+      "endpoint": "http://127.0.0.1:39893",
+      "repo_id": "hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+      "repo_type": "model",
+      "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+      "owned": true,
+      "state": "deleted",
+      "error": null,
+      "attempts": 1,
+      "proof": "SDK create_repo(exist_ok=False) 返回匹配的本轮仓库标识"
+    }
+  ],
+  "preparation": {
+    "service": {
+      "create": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 586.27,
+        "data": {
+          "repo_id": "hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+          "created": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/repos/create",
+            "status": 200,
+            "request_headers": {
+              "content-length": "118",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "159",
+              "content-type": "application/json"
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      },
+      "upload": {
+        "ok": true,
+        "kind": "sdk",
+        "status": 200,
+        "duration_ms": 948.13,
+        "data": {
+          "oid": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+          "verified": true
+        },
+        "headers": {},
+        "trace": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/preupload/main",
+            "status": 200,
+            "request_headers": {
+              "content-length": "301",
+              "content-type": "application/json"
+            },
+            "response_headers": {
+              "content-length": "78",
+              "content-type": "application/json"
+            }
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:39893/api/models/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/commit/main",
+            "status": 200,
+            "request_headers": {
+              "content-type": "application/x-ndjson",
+              "content-length": "437"
+            },
+            "response_headers": {
+              "content-length": "265",
+              "content-type": "application/json"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39893/hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar/resolve/main/fixture.txt",
+            "status": 302,
+            "request_headers": {},
+            "response_headers": {
+              "content-length": "0",
+              "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/data/ftaqoqvv4tmc73f6j2u0/dbsle27v4tmc73f6j370?redacted=true"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-mock-da675d9b6ab94eceb8b26-6u2laidkiudkrlzdxj0n6y/data/ftaqoqvv4tmc73f6j2u0/dbsle27v4tmc73f6j370?redacted=true",
+            "status": 200,
+            "request_headers": {},
+            "response_headers": {
+              "accept-ranges": "bytes",
+              "content-length": "183",
+              "content-type": "application/octet-stream",
+              "etag": "\"76e527d526facc76b4193f867cb12d2d\""
+            }
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "limited": false
+      }
+    }
+  },
+  "events": [
+    {
+      "time": "2026-11-15T06:53:59.757669+00:00",
+      "role": "engine",
+      "message": "运行已开始，配置已冻结"
+    },
+    {
+      "time": "2026-11-15T06:53:59.864333+00:00",
+      "role": "service",
+      "message": "正在创建本轮临时仓库"
+    },
+    {
+      "time": "2026-11-15T06:54:01.636776+00:00",
+      "role": "service",
+      "message": "临时样本已准备"
+    },
+    {
+      "time": "2026-11-15T06:54:01.638310+00:00",
+      "role": "engine",
+      "message": "开始：身份查询"
+    },
+    {
+      "time": "2026-11-15T06:54:01.698432+00:00",
+      "role": "engine",
+      "message": "身份查询：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:01.699097+00:00",
+      "role": "engine",
+      "message": "开始：无效凭据"
+    },
+    {
+      "time": "2026-11-15T06:54:01.741854+00:00",
+      "role": "engine",
+      "message": "无效凭据：difference"
+    },
+    {
+      "time": "2026-11-15T06:54:01.742479+00:00",
+      "role": "engine",
+      "message": "开始：匿名读取"
+    },
+    {
+      "time": "2026-11-15T06:54:01.935079+00:00",
+      "role": "engine",
+      "message": "匿名读取：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:01.935730+00:00",
+      "role": "engine",
+      "message": "开始：仓库列表"
+    },
+    {
+      "time": "2026-11-15T06:54:02.203598+00:00",
+      "role": "engine",
+      "message": "仓库列表：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:02.204360+00:00",
+      "role": "engine",
+      "message": "开始：仓库元数据"
+    },
+    {
+      "time": "2026-11-15T06:54:02.400664+00:00",
+      "role": "engine",
+      "message": "仓库元数据：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:02.401476+00:00",
+      "role": "engine",
+      "message": "开始：指定版本信息"
+    },
+    {
+      "time": "2026-11-15T06:54:03.030701+00:00",
+      "role": "engine",
+      "message": "指定版本信息：difference"
+    },
+    {
+      "time": "2026-11-15T06:54:03.032355+00:00",
+      "role": "engine",
+      "message": "开始：分支与标签"
+    },
+    {
+      "time": "2026-11-15T06:54:03.110219+00:00",
+      "role": "engine",
+      "message": "分支与标签：difference"
+    },
+    {
+      "time": "2026-11-15T06:54:03.111203+00:00",
+      "role": "engine",
+      "message": "开始：文件树"
+    },
+    {
+      "time": "2026-11-15T06:54:04.126411+00:00",
+      "role": "engine",
+      "message": "文件树：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:04.127284+00:00",
+      "role": "engine",
+      "message": "开始：路径信息"
+    },
+    {
+      "time": "2026-11-15T06:54:04.242359+00:00",
+      "role": "engine",
+      "message": "路径信息：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:04.243233+00:00",
+      "role": "engine",
+      "message": "开始：缺失文件语义"
+    },
+    {
+      "time": "2026-11-15T06:54:04.364589+00:00",
+      "role": "engine",
+      "message": "缺失文件语义：difference"
+    },
+    {
+      "time": "2026-11-15T06:54:04.365511+00:00",
+      "role": "engine",
+      "message": "开始：缺失版本语义"
+    },
+    {
+      "time": "2026-11-15T06:54:04.592243+00:00",
+      "role": "engine",
+      "message": "缺失版本语义：difference"
+    },
+    {
+      "time": "2026-11-15T06:54:04.593142+00:00",
+      "role": "engine",
+      "message": "开始：HEAD 下载元数据"
+    },
+    {
+      "time": "2026-11-15T06:54:04.838898+00:00",
+      "role": "engine",
+      "message": "HEAD 下载元数据：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:04.839928+00:00",
+      "role": "engine",
+      "message": "开始：小文件下载"
+    },
+    {
+      "time": "2026-11-15T06:54:05.094983+00:00",
+      "role": "engine",
+      "message": "小文件下载：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:05.096063+00:00",
+      "role": "engine",
+      "message": "开始：Range 分段读取"
+    },
+    {
+      "time": "2026-11-15T06:54:05.293679+00:00",
+      "role": "engine",
+      "message": "Range 分段读取：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:05.294825+00:00",
+      "role": "engine",
+      "message": "开始：SDK 元数据解析"
+    },
+    {
+      "time": "2026-11-15T06:54:05.828840+00:00",
+      "role": "engine",
+      "message": "SDK 元数据解析：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:05.837171+00:00",
+      "role": "engine",
+      "message": "开始：SDK 缓存下载"
+    },
+    {
+      "time": "2026-11-15T06:54:06.844561+00:00",
+      "role": "engine",
+      "message": "SDK 缓存下载：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:06.847158+00:00",
+      "role": "engine",
+      "message": "开始：创建分支"
+    },
+    {
+      "time": "2026-11-15T06:54:07.273837+00:00",
+      "role": "engine",
+      "message": "创建分支：difference"
+    },
+    {
+      "time": "2026-11-15T06:54:07.276294+00:00",
+      "role": "engine",
+      "message": "开始：分支隔离"
+    },
+    {
+      "time": "2026-11-15T06:54:07.801635+00:00",
+      "role": "engine",
+      "message": "分支隔离：inconclusive"
+    },
+    {
+      "time": "2026-11-15T06:54:07.803967+00:00",
+      "role": "engine",
+      "message": "开始：删除文件"
+    },
+    {
+      "time": "2026-11-15T06:54:08.672235+00:00",
+      "role": "engine",
+      "message": "删除文件：passed"
+    },
+    {
+      "time": "2026-11-15T06:54:08.673702+00:00",
+      "role": "engine",
+      "message": "开始：删除临时仓库"
+    },
+    {
+      "time": "2026-11-15T06:54:09.488407+00:00",
+      "role": "service",
+      "message": "临时仓库已删除"
+    },
+    {
+      "time": "2026-11-15T06:54:09.489468+00:00",
+      "role": "engine",
+      "message": "删除临时仓库：passed"
+    }
+  ],
+  "error": null
+}

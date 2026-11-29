@@ -15,7 +15,7 @@ import shutil
 import sys
 try:
     import tomllib
-except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
+except ModuleNotFoundError:  # Python 3.10
     import tomli as tomllib
 from datetime import datetime
 from pathlib import Path
@@ -323,15 +323,15 @@ def generate_hub_api_service(config: dict) -> str:
     garage_config_section = ""
 
     return f"""  hub-api:
+    image: registry.cn-hangzhou.aliyuncs.com/migo-dl/kohakuhub-api:local
     build: .
     container_name: hub-api
     restart: always
-    ports:
-      - "48888:48888" # Internal API port (optional, for debugging)
 {depends_on_str}    environment:
       ## ===== CRITICAL: Endpoint Configuration (MUST CHANGE) =====
       ## These determine how users access your KohakuHub instance
       - KOHAKU_HUB_BASE_URL=http://127.0.0.1:28080 # Change to your public URL (e.g., https://hub.example.com)
+      - KOHAKU_HUB_INTERNAL_BASE_URL=http://127.0.0.1:48888
       - KOHAKU_HUB_S3_PUBLIC_ENDPOINT={s3_endpoint_public} # Change to your S3 public URL
 
       ## ===== CRITICAL: Security Configuration (MUST CHANGE) =====
@@ -396,29 +396,25 @@ def generate_hub_api_service(config: dict) -> str:
 {networks_str}"""
 
 
-def generate_hub_ui_service() -> str:
-    """Generate hub-ui service configuration."""
-    return """  hub-ui:
-    image: nginx:alpine
-    container_name: hub-ui
-    restart: always
-    ports:
-      - "28080:80" # Public web interface
-    volumes:
-      - ./src/kohaku-hub-ui/dist:/usr/share/nginx/html
-      - ./src/kohaku-hub-admin/dist:/usr/share/nginx/html-admin
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
-    depends_on:
-      - hub-api
-"""
-
-
 def generate_docker_compose(config: dict) -> str:
     """Generate the complete docker-compose.yml content."""
-    services = []
+    services = [
+        """  hub-web:
+    image: registry.cn-hangzhou.aliyuncs.com/migo-dl/kohakuhub-web:local
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    restart: always
+    ports:
+      - "28080:8080"
+    depends_on:
+      - hub-api
+    environment:
+      - KOHAKU_WEB_API_UPSTREAM=http://hub-api:48888
+"""
+    ]
 
     # Add services in order
-    services.append(generate_hub_ui_service())
     services.append(generate_hub_api_service(config))
 
     if config["s3_builtin"]:
@@ -1428,7 +1424,8 @@ max_concurrent_requests = 5
 require_auth = false  # Set true to require authentication for fallback access
 
 [app]
-base_url = "http://localhost:48888"  # Dev server URL
+base_url = "http://127.0.0.1:5173"  # Vite development URL
+internal_base_url = "http://127.0.0.1:48888"
 api_base = "/api"
 db_backend = "postgres"
 database_url = "{db_url}"
@@ -1524,11 +1521,7 @@ def generate_and_write_files(config: dict):
     print()
 
     print("For Docker deployment:")
-    print(f"{step_num}. Install frontend deps: pnpm install")
-    step_num += 1
-    print(f"{step_num}. Build frontend: pnpm run build")
-    step_num += 1
-    print(f"{step_num}. Start services: docker-compose up -d")
+    print(f"{step_num}. Build and start services: docker compose up -d --build")
     print()
     if config["lakefs_use_postgres"]:
         print("   Note: Databases will be created automatically on first startup:")
@@ -1544,11 +1537,13 @@ def generate_and_write_files(config: dict):
         f"{step_num}. Start infrastructure: docker-compose up -d postgres minio lakefs"
     )
     step_num += 1
-    print(
-        f"{step_num}. Run dev server: uvicorn kohakuhub.main:app --reload --port 48888"
-    )
+    print(f"{step_num}. Install frontend: pnpm --dir src/web install --frozen-lockfile")
     step_num += 1
-    print(f"{step_num}. Access at: http://localhost:48888")
+    print(f"{step_num}. Run API: poetry run kohaku-hub serve --port 48888")
+    step_num += 1
+    print(f"{step_num}. In another terminal run Web: pnpm --dir src/web run dev")
+    step_num += 1
+    print(f"{step_num}. Access at: http://127.0.0.1:5173")
     print()
 
 

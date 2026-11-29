@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from kohakuhub.config import cfg
 from kohakuhub.db import Repository, User
-from kohakuhub.db_operations import get_file_by_sha256, get_organization, get_repository
+from kohakuhub.db_operations import get_organization, get_repository
 from kohakuhub.logger import get_logger
 from kohakuhub.auth.dependencies import get_optional_user
 from kohakuhub.auth.permissions import (
@@ -26,12 +26,15 @@ from kohakuhub.utils.s3 import (
     generate_download_presigned_url,
     generate_multipart_upload_urls,
     generate_upload_presigned_url,
+    get_lfs_key,
     get_multipart_chunk_size,
     get_multipart_threshold,
     get_object_metadata,
     object_exists,
 )
-from kohakuhub.api.quota.util import check_quota
+from kohakuhub.application.storage_accounting import check_quota
+from kohakuhub.infrastructure import xet
+from kohakuhub.infrastructure.versions import published_lfs_size
 
 logger = get_logger("LFS")
 router = APIRouter()
@@ -51,6 +54,7 @@ class LFSBatchRequest(BaseModel):
     transfers: list[str] | None = ["basic"]
     objects: list[LFSObject]
     hash_algo: str | None = "sha256"
+    ref: dict[str, str] | None = None
     is_browser: bool = (
         False  # True if request from browser (needs Content-Type in signature)
     )
@@ -81,18 +85,6 @@ class LFSBatchResponse(BaseModel):
     hash_algo: str = "sha256"
 
 
-def get_lfs_key(oid: str) -> str:
-    """Generate S3 key for LFS object.
-
-    Args:
-        oid: SHA256 hash
-
-    Returns:
-        S3 key with balanced directory structure
-    """
-    return f"lfs/{oid[:2]}/{oid[2:4]}/{oid}"
-
-
 async def process_upload_object(
     oid: str, size: int, repo_id: str, is_browser: bool = False
 ) -> LFSObjectResponse:
@@ -117,16 +109,8 @@ async def process_upload_object(
         )
         s3_exists = False
 
-    # Check File table (per-repository check)
-    existing_file = get_file_by_sha256(oid)
-
-    if s3_exists or (existing_file and existing_file.size == size):
-        # Object exists (either in S3 globally or in File table)
-        # Tell client to skip upload
-        logger.info(
-            f"LFS object {oid[:8]} already exists "
-            f"(s3={s3_exists}, db={existing_file is not None}), skipping upload"
-        )
+    if s3_exists:
+        logger.info(f"LFS object {oid[:8]} already exists in S3, skipping upload")
         return LFSObjectResponse(
             oid=oid,
             size=size,
@@ -270,7 +254,7 @@ async def process_upload_object(
         )
 
 
-async def process_download_object(oid: str, size: int) -> LFSObjectResponse:
+async def process_download_object(repo, oid: str, size: int) -> LFSObjectResponse:
     """Process single LFS object for download operation.
 
     Args:
@@ -282,10 +266,11 @@ async def process_download_object(oid: str, size: int) -> LFSObjectResponse:
     """
     lfs_key = get_lfs_key(oid)
 
-    # Check if object exists
-    existing = get_file_by_sha256(oid)
-
-    if not existing:
+    if (
+        not repo
+        or not xet.valid_hash(oid)
+        or published_lfs_size(repo, oid, size) is None
+    ):
         return LFSObjectResponse(
             oid=oid,
             size=size,
@@ -294,11 +279,15 @@ async def process_download_object(oid: str, size: int) -> LFSObjectResponse:
 
     # Object exists, provide download URL
     try:
-        download_url = await generate_download_presigned_url(
-            bucket=cfg.s3.bucket,
-            key=lfs_key,
-            expires_in=86400,
-        )
+        native = xet.native_blob(repo, oid, size) if xet.supports_repo(repo) else None
+        if native and not await object_exists(cfg.s3.bucket, lfs_key):
+            download_url = xet.compatibility_url(repo, oid)
+        else:
+            download_url = await generate_download_presigned_url(
+                bucket=cfg.s3.bucket,
+                key=lfs_key,
+                expires_in=86400,
+            )
 
         expires_at = (datetime.now(timezone.utc) + timedelta(seconds=3600)).strftime(
             "%Y-%m-%dT%H:%M:%S.%fZ"
@@ -398,6 +387,27 @@ async def lfs_batch(
                         },
                     )
 
+                if xet.supports_repo(repo) and "xet" in (batch_req.transfers or []):
+                    from urllib.parse import quote
+
+                    revision = (batch_req.ref or {}).get("name", "main").removeprefix("refs/heads/")
+                    refresh = (
+                        f"{cfg.app.base_url}{cfg.app.api_base}/{repo_type}s/{repo_id}"
+                        f"/xet-write-token/{quote(revision, safe='')}"
+                    )
+                    headers = xet.get_token_headers(xet.repo_scope(repo), user, write=True)
+                    objects = []
+                    for obj in batch_req.objects:
+                        if not xet.valid_hash(obj.oid) or obj.size < 0:
+                            raise HTTPException(400, "Invalid Git LFS object")
+                        objects.append(LFSObjectResponse(oid=obj.oid, size=obj.size, actions={
+                            "upload": {"href": refresh, "header": headers}
+                        }))
+                    return JSONResponse(
+                        LFSBatchResponse(transfer="xet", objects=objects).model_dump(exclude_none=True),
+                        media_type="application/vnd.git-lfs+json",
+                    )
+
             case "download":
                 # Download requires read permission (may be public)
                 check_repo_read_permission(repo, user)
@@ -415,7 +425,7 @@ async def lfs_batch(
                     obj.oid, obj.size, repo_id, batch_req.is_browser
                 )
             case "download":
-                return await process_download_object(obj.oid, obj.size)
+                return await process_download_object(repo, obj.oid, obj.size)
             case _:
                 return LFSObjectResponse(
                     oid=obj.oid,

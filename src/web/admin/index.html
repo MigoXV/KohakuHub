@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="vallum">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      id="site-favicon"
+      rel="icon"
+      type="image/svg+xml"
+      sizes="any"
+      href="/favicon.svg?v=3"
+      data-light-href="/favicon.svg?v=3"
+      data-dark-href="/images/favicon-dark.svg?v=3"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KohakuHub Admin</title>
+    <link rel="stylesheet" href="/src/shared/styles/tokens.css" />
+    <script>
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.dataset.theme = "abyssus";
+          document.documentElement.classList.add("dark");
+          const icon = document.getElementById("site-favicon");
+          icon.href = icon.dataset.darkHref;
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/admin-main.tsx"></script>
+  </body>
+</html>

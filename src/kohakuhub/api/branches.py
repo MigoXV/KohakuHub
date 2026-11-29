@@ -1,5 +1,10 @@
 """Branch and tag management API endpoints."""
 
+from kohakuhub.infrastructure.write_guard import publication_guard
+from kohakuhub.application.commits import actor_metadata
+from kohakuhub.infrastructure.versions import public_commit
+
+import asyncio
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -19,11 +24,9 @@ from kohakuhub.utils.lakefs import (
     lakefs_repo_name,
     resolve_revision,
 )
-from kohakuhub.api.repo.utils.gc import (
+from kohakuhub.application.lfs_gc import (
     check_commit_range_recoverability,
     check_lfs_recoverability,
-    sync_file_table_with_commit,
-    track_commit_lfs_objects,
 )
 from kohakuhub.api.repo.utils.hf import (
     HFErrorCode,
@@ -70,6 +73,10 @@ async def create_branch(
     Returns:
         Success message
     """
+    if payload.branch.startswith("hf-txn-") or (payload.revision or "").startswith(
+        "hf-txn-"
+    ):
+        raise HTTPException(400, detail="Reserved branch name")
     repo_id = f"{namespace}/{name}"
 
     # Check if repository exists
@@ -79,7 +86,7 @@ async def create_branch(
         return hf_repo_not_found(repo_id, repo_type)
 
     # Check if user has permission
-    check_repo_delete_permission(repo_row, user)
+    check_repo_write_permission(repo_row, user)
 
     lakefs_repo = lakefs_repo_name(repo_type, repo_id)
     client = get_lakefs_client()
@@ -163,6 +170,8 @@ async def delete_branch(
     Returns:
         Success message
     """
+    if branch.startswith("hf-txn-"):
+        raise HTTPException(400, detail="Reserved branch name")
     repo_id = f"{namespace}/{name}"
 
     # Check if repository exists
@@ -172,7 +181,7 @@ async def delete_branch(
         return hf_repo_not_found(repo_id, repo_type)
 
     # Check if user has permission
-    check_repo_delete_permission(repo_row, user)
+    check_repo_write_permission(repo_row, user)
 
     # Prevent deletion of main branch
     if branch == "main":
@@ -182,15 +191,16 @@ async def delete_branch(
             "Cannot delete main branch",
         )
 
-    lakefs_repo = lakefs_repo_name(repo_type, repo_id)
-    client = get_lakefs_client()
+    async with publication_guard(repo_row.id, branch):
+        lakefs_repo = lakefs_repo_name(repo_type, repo_id)
+        client = get_lakefs_client()
 
-    try:
-        await client.delete_branch(repository=lakefs_repo, branch=branch)
-    except Exception as e:
-        return hf_server_error(f"Failed to delete branch: {str(e)}")
+        try:
+            await client.delete_branch(repository=lakefs_repo, branch=branch)
+        except Exception as e:
+            return hf_server_error(f"Failed to delete branch: {str(e)}")
 
-    return {"success": True, "message": f"Branch '{branch}' deleted"}
+        return {"success": True, "message": f"Branch '{branch}' deleted"}
 
 
 class RevertPayload(BaseModel):
@@ -267,7 +277,7 @@ async def create_tag(
         return hf_repo_not_found(repo_id, repo_type)
 
     # Check if user has permission
-    check_repo_delete_permission(repo_row, user)
+    check_repo_write_permission(repo_row, user)
 
     lakefs_repo = lakefs_repo_name(repo_type, repo_id)
     client = get_lakefs_client()
@@ -347,7 +357,7 @@ async def delete_tag(
         return hf_repo_not_found(repo_id, repo_type)
 
     # Check if user has permission
-    check_repo_delete_permission(repo_row, user)
+    check_repo_write_permission(repo_row, user)
 
     lakefs_repo = lakefs_repo_name(repo_type, repo_id)
     client = get_lakefs_client()
@@ -428,20 +438,22 @@ async def list_repo_refs(
 
     if not branch_items:
         try:
-            branch_items = [await client.get_branch(repository=lakefs_repo, branch="main")]
+            branch_items = [
+                await client.get_branch(repository=lakefs_repo, branch="main")
+            ]
         except Exception as e:
             logger.warning(f"Failed to fetch main branch for {repo_id}: {e}")
 
     for item in branch_items:
         branch_name = _resolve_ref_name(item)
         target_commit = _resolve_target_commit(item)
-        if not branch_name or not target_commit:
+        if not branch_name or not target_commit or branch_name.startswith("hf-txn-"):
             continue
         branches.append(
             {
                 "name": branch_name,
                 "ref": f"refs/heads/{branch_name}",
-                "targetCommit": target_commit,
+                "targetCommit": public_commit(repo_row, target_commit),
             }
         )
 
@@ -460,7 +472,7 @@ async def list_repo_refs(
             {
                 "name": tag_name,
                 "ref": f"refs/tags/{tag_name}",
-                "targetCommit": target_commit,
+                "targetCommit": public_commit(repo_row, target_commit),
             }
         )
 
@@ -503,6 +515,8 @@ async def revert_branch(
     Raises:
         HTTPException: If revert fails or LFS files are not recoverable
     """
+    if branch.startswith("hf-txn-"):
+        raise HTTPException(400, detail="Reserved branch name")
     repo_id = f"{namespace}/{name}"
 
     # Check if repository exists
@@ -514,108 +528,104 @@ async def revert_branch(
     # Check if user has write permission
     check_repo_write_permission(repo_row, user)
 
-    lakefs_repo = lakefs_repo_name(repo_type, repo_id)
-    client = get_lakefs_client()
+    async with publication_guard(repo_row.id, branch):
+        lakefs_repo = lakefs_repo_name(repo_type, repo_id)
+        client = get_lakefs_client()
 
-    # Resolve the ref to a commit ID (for logging/validation)
-    try:
-        commit = await client.get_commit(repository=lakefs_repo, commit_id=payload.ref)
-        commit_id = commit["id"]
-        logger.info(f"Reverting commit {commit_id[:8]} on branch {branch}")
-    except Exception as e:
-        logger.error(f"Failed to resolve ref {payload.ref}: {e}")
-        raise HTTPException(
-            status_code=404,
-            detail={"error": f"Commit not found: {payload.ref}"},
-        )
-
-    # NOTE: For REVERT, we do NOT check LFS recoverability!
-    # Revert creates a new commit that undoes changes - LakeFS handles this.
-    # If revert succeeds (no conflict), it means files go from latest -> second-latest version.
-    # Both versions are within keep_versions, so LFS objects are safe.
-    # If there's a conflict, LakeFS will return 409.
-
-    # Perform the revert
-    try:
-        await client.revert_branch(
-            repository=lakefs_repo,
-            branch=branch,
-            ref=payload.ref,
-            parent_number=payload.parent_number,
-            message=payload.message,
-            metadata=payload.metadata,
-            force=payload.force,
-            allow_empty=payload.allow_empty,
-        )
-        logger.success(
-            f"Successfully reverted commit {commit_id[:8]} on branch {branch}"
-        )
-    except Exception as e:
-        error_msg = str(e)
-        logger.error(f"Failed to revert commit: {error_msg}")
-
-        # Check if it's a conflict error (409)
-        if "409" in error_msg or "conflict" in error_msg.lower():
-            raise HTTPException(
-                status_code=409,
-                detail={
-                    "error": f"Revert conflict: {error_msg}. "
-                    f"The revert operation created conflicts with current branch state.",
-                },
-            )
-
-        raise HTTPException(
-            status_code=500,
-            detail={"error": f"Revert failed: {error_msg}"},
-        )
-
-    # Track LFS objects and record commit in database
-    try:
-        # Get the new commit ID (revert creates a new commit)
-        branch_info = await client.get_branch(repository=lakefs_repo, branch=branch)
-        new_commit_id = branch_info["commit_id"]
-
-        logger.info(f"Tracking LFS objects in revert commit {new_commit_id[:8]}")
-
-        tracked = await track_commit_lfs_objects(
-            lakefs_repo=lakefs_repo,
-            commit_id=new_commit_id,
-            repo_type=repo_type,
-            namespace=namespace,
-            name=name,
-        )
-
-        if tracked > 0:
-            logger.info(f"Tracked {tracked} LFS object(s) from revert")
-
-        # Record commit in database
-        commit_msg = payload.message or f"Revert commit {commit_id[:8]}"
+        # Resolve the ref to a commit ID (for logging/validation)
         try:
-            create_commit(
-                commit_id=new_commit_id,
-                repository=repo_row,
-                repo_type=repo_type,
-                branch=branch,
-                author=user,
-                username=user.username,
-                message=commit_msg,
-                description=f"Reverted {commit_id}",
+            commit = await client.get_commit(
+                repository=lakefs_repo, commit_id=payload.ref
             )
-            logger.info(
-                f"Recorded revert commit {new_commit_id[:8]} by {user.username}"
+            commit_id = commit["id"]
+            logger.info(f"Reverting commit {commit_id[:8]} on branch {branch}")
+        except Exception as e:
+            logger.error(f"Failed to resolve ref {payload.ref}: {e}")
+            raise HTTPException(
+                status_code=404,
+                detail={"error": f"Commit not found: {payload.ref}"},
+            )
+
+        # NOTE: For REVERT, we do NOT check LFS recoverability!
+        # Revert creates a new commit that undoes changes - LakeFS handles this.
+        # If revert succeeds (no conflict), it means files go from latest -> second-latest version.
+        # Both versions are within keep_versions, so LFS objects are safe.
+        # If there's a conflict, LakeFS will return 409.
+
+        # Perform the revert
+        try:
+            await client.revert_branch(
+                repository=lakefs_repo,
+                branch=branch,
+                ref=payload.ref,
+                parent_number=payload.parent_number,
+                message=payload.message,
+                metadata=actor_metadata(user, payload.metadata),
+                force=payload.force,
+                allow_empty=payload.allow_empty,
+            )
+            logger.success(
+                f"Successfully reverted commit {commit_id[:8]} on branch {branch}"
             )
         except Exception as e:
-            logger.warning(f"Failed to record commit in database: {e}")
+            error_msg = str(e)
+            logger.error(f"Failed to revert commit: {error_msg}")
 
-    except Exception as e:
-        # Don't fail the revert if tracking fails
-        logger.warning(f"Failed to track LFS objects after revert: {e}")
+            # Check if it's a conflict error (409)
+            if "409" in error_msg or "conflict" in error_msg.lower():
+                raise HTTPException(
+                    status_code=409,
+                    detail={
+                        "error": f"Revert conflict: {error_msg}. "
+                        f"The revert operation created conflicts with current branch state.",
+                    },
+                )
 
-    return {
-        "success": True,
-        "message": f"Successfully reverted commit {commit_id[:8]} on branch '{branch}'",
-        "new_commit_id": new_commit_id,
-    }
+            raise HTTPException(
+                status_code=500,
+                detail={"error": f"Revert failed: {error_msg}"},
+            )
+
+        # Track LFS objects and record commit in database
+        try:
+            # Get the new commit ID (revert creates a new commit)
+            branch_info = await client.get_branch(repository=lakefs_repo, branch=branch)
+            new_commit_id = branch_info["commit_id"]
+
+            logger.info(f"Tracking LFS objects in revert commit {new_commit_id[:8]}")
+
+            from kohakuhub.application.commits import project_version
+
+            await project_version(repo_row, lakefs_repo, branch, new_commit_id, client)
+
+            # Record commit in database
+            commit_msg = payload.message or f"Revert commit {commit_id[:8]}"
+            try:
+                create_commit(
+                    commit_id=new_commit_id,
+                    repository=repo_row,
+                    repo_type=repo_type,
+                    branch=branch,
+                    author=user,
+                    username=user.username,
+                    message=commit_msg,
+                    description=f"Reverted {commit_id}",
+                )
+                logger.info(
+                    f"Recorded revert commit {new_commit_id[:8]} by {user.username}"
+                )
+            except Exception as e:
+                logger.warning(f"Failed to record commit in database: {e}")
+
+        except Exception as e:
+            # Don't fail the revert if tracking fails
+            logger.warning(f"Failed to track LFS objects after revert: {e}")
+
+        return {
+            "success": True,
+            "message": f"Successfully reverted commit {commit_id[:8]} on branch '{branch}'",
+            "new_commit_id": public_commit(repo_row, new_commit_id),
+        }
 
 
 @router.post(
@@ -647,6 +657,8 @@ async def merge_branches(
     Raises:
         HTTPException: If merge fails
     """
+    if source_ref.startswith("hf-txn-") or destination_branch.startswith("hf-txn-"):
+        raise HTTPException(400, detail="Reserved branch name")
     repo_id = f"{namespace}/{name}"
 
     # Check if repository exists
@@ -658,96 +670,96 @@ async def merge_branches(
     # Check if user has write permission
     check_repo_write_permission(repo_row, user)
 
-    lakefs_repo = lakefs_repo_name(repo_type, repo_id)
-    client = get_lakefs_client()
+    async with publication_guard(repo_row.id, destination_branch):
+        lakefs_repo = lakefs_repo_name(repo_type, repo_id)
+        client = get_lakefs_client()
 
-    # Perform the merge
-    try:
-        merge_result = await client.merge_into_branch(
-            repository=lakefs_repo,
-            source_ref=source_ref,
-            destination_branch=destination_branch,
-            message=payload.message,
-            metadata=payload.metadata,
-            strategy=payload.strategy,
-            force=payload.force,
-            allow_empty=payload.allow_empty,
-            squash_merge=payload.squash_merge,
-        )
-        logger.success(
-            f"Successfully merged {source_ref} into {destination_branch} in {repo_id}"
-        )
-    except Exception as e:
-        logger.exception(f"Failed to merge {source_ref} into {destination_branch}", e)
-        error_msg = str(e)
-        logger.error(f"Failed to merge branches: {error_msg}")
+        # Perform the merge
+        try:
+            merge_result = await client.merge_into_branch(
+                repository=lakefs_repo,
+                source_ref=source_ref,
+                destination_branch=destination_branch,
+                message=payload.message,
+                metadata=actor_metadata(user, payload.metadata),
+                strategy=payload.strategy,
+                force=payload.force,
+                allow_empty=payload.allow_empty,
+                squash_merge=payload.squash_merge,
+            )
+            logger.success(
+                f"Successfully merged {source_ref} into {destination_branch} in {repo_id}"
+            )
+        except Exception as e:
+            logger.exception(
+                f"Failed to merge {source_ref} into {destination_branch}", e
+            )
+            error_msg = str(e)
+            logger.error(f"Failed to merge branches: {error_msg}")
 
-        # Check if it's a conflict error
-        if "conflict" in error_msg.lower():
+            # Check if it's a conflict error
+            if "conflict" in error_msg.lower():
+                raise HTTPException(
+                    status_code=409,
+                    detail={
+                        "error": f"Merge conflict: {error_msg}. "
+                        f"Use strategy='source-wins' or 'dest-wins' to resolve automatically.",
+                    },
+                )
+
             raise HTTPException(
-                status_code=409,
-                detail={
-                    "error": f"Merge conflict: {error_msg}. "
-                    f"Use strategy='source-wins' or 'dest-wins' to resolve automatically.",
-                },
+                status_code=500,
+                detail={"error": f"Merge failed: {error_msg}"},
             )
 
-        raise HTTPException(
-            status_code=500,
-            detail={"error": f"Merge failed: {error_msg}"},
-        )
+        # Track LFS objects and record merge commit in database
+        try:
+            # Get the merge commit ID from the result
+            # MergeResult has a "reference" field with the commit ID
+            merge_commit_id = merge_result.get("reference")
 
-    # Track LFS objects and record merge commit in database
-    try:
-        # Get the merge commit ID from the result
-        # MergeResult has a "reference" field with the commit ID
-        merge_commit_id = merge_result.get("reference")
-
-        if merge_commit_id:
-            logger.info(f"Tracking LFS objects in merge commit {merge_commit_id[:8]}")
-
-            tracked = await track_commit_lfs_objects(
-                lakefs_repo=lakefs_repo,
-                commit_id=merge_commit_id,
-                repo_type=repo_type,
-                namespace=namespace,
-                name=name,
-            )
-
-            if tracked > 0:
-                logger.info(f"Tracked {tracked} LFS object(s) from merge")
-
-            # Record merge commit in database
-            merge_msg = (
-                payload.message or f"Merge {source_ref} into {destination_branch}"
-            )
-            try:
-                create_commit(
-                    commit_id=merge_commit_id,
-                    repository=repo_row,
-                    repo_type=repo_type,
-                    branch=destination_branch,
-                    author=user,
-                    username=user.username,
-                    message=merge_msg,
-                    description=f"Merged {source_ref}",
-                )
+            if merge_commit_id:
                 logger.info(
-                    f"Recorded merge commit {merge_commit_id[:8]} by {user.username}"
+                    f"Tracking LFS objects in merge commit {merge_commit_id[:8]}"
                 )
-            except Exception as e:
-                logger.warning(f"Failed to record commit in database: {e}")
-        else:
-            logger.warning("Merge result did not contain commit reference")
-    except Exception as e:
-        # Don't fail the merge if tracking fails
-        logger.warning(f"Failed to track LFS objects after merge: {e}")
 
-    return {
-        "success": True,
-        "message": f"Successfully merged {source_ref} into {destination_branch}",
-        "result": merge_result,
-    }
+                from kohakuhub.application.commits import project_version
+
+                await project_version(
+                    repo_row, lakefs_repo, destination_branch, merge_commit_id, client
+                )
+
+                # Record merge commit in database
+                merge_msg = (
+                    payload.message or f"Merge {source_ref} into {destination_branch}"
+                )
+                try:
+                    create_commit(
+                        commit_id=merge_commit_id,
+                        repository=repo_row,
+                        repo_type=repo_type,
+                        branch=destination_branch,
+                        author=user,
+                        username=user.username,
+                        message=merge_msg,
+                        description=f"Merged {source_ref}",
+                    )
+                    logger.info(
+                        f"Recorded merge commit {merge_commit_id[:8]} by {user.username}"
+                    )
+                except Exception as e:
+                    logger.warning(f"Failed to record commit in database: {e}")
+            else:
+                logger.warning("Merge result did not contain commit reference")
+        except Exception as e:
+            # Don't fail the merge if tracking fails
+            logger.warning(f"Failed to track LFS objects after merge: {e}")
+
+        return {
+            "success": True,
+            "message": f"Successfully merged {source_ref} into {destination_branch}",
+            "result": merge_result,
+        }
 
 
 @router.post("/{repo_type}s/{namespace}/{name}/branch/{branch}/reset")
@@ -759,253 +771,67 @@ async def reset_branch(
     payload: ResetPayload,
     user: User = Depends(get_current_user),
 ):
-    """Reset a branch to a specific commit (like git reset --hard).
+    """Restore an immutable snapshot using the same isolated commit pipeline."""
+    from kohakuhub.application.commits import execute_commit, CommitConflict
+    from kohakuhub.domain.commits import CommitRequest
 
-    This endpoint resets the branch HEAD to point to a specific commit,
-    effectively going back in time. It checks if all LFS files from the
-    target commit are still available before resetting.
-
-    Args:
-        repo_type: Repository type (model/dataset/space)
-        namespace: Repository namespace
-        name: Repository name
-        branch: Branch name to reset
-        payload: Reset parameters (ref, force)
-        user: Current authenticated user
-
-    Returns:
-        Success message
-
-    Raises:
-        HTTPException: If reset fails or LFS files are not recoverable
-    """
-    repo_id = f"{namespace}/{name}"
-
-    # Check if repository exists
-    repo_row = get_repository(repo_type, namespace, name)
-
-    if not repo_row:
-        return hf_repo_not_found(repo_id, repo_type)
-
-    # Check if user has write permission
-    check_repo_write_permission(repo_row, user)
-
-    # Prevent resetting main branch without force (safety measure)
+    if branch.startswith("hf-txn-"):
+        raise HTTPException(400, detail="Reserved branch name")
+    repo = get_repository(repo_type, namespace, name)
+    if repo is None:
+        return hf_repo_not_found(f"{namespace}/{name}", repo_type)
+    check_repo_write_permission(repo, user)
     if branch == "main" and not payload.force:
-        raise HTTPException(
-            status_code=400,
-            detail={
-                "error": "Cannot reset main branch without force=true. "
-                "This is a safety measure to prevent accidental data loss."
-            },
-        )
-
-    lakefs_repo = lakefs_repo_name(repo_type, repo_id)
+        raise HTTPException(400, detail="Resetting main requires force=true")
     client = get_lakefs_client()
-
-    # Resolve the ref to a commit ID
+    storage = lakefs_repo_name(repo_type, repo.full_id)
     try:
-        # Get the commit to reset to
-        commit = await client.get_commit(repository=lakefs_repo, commit_id=payload.ref)
-        commit_id = commit["id"]
-    except Exception as e:
-        logger.exception(f"Failed to resolve ref {payload.ref}", e)
-        logger.error(f"Failed to resolve ref {payload.ref}: {e}")
-        raise HTTPException(
-            status_code=404,
-            detail={"error": f"Commit not found: {payload.ref}"},
+        target, _ = await resolve_revision(client, storage, payload.ref)
+        base, _ = await resolve_revision(client, storage, branch)
+
+        async def paths(ref):
+            result, after = set(), None
+            while True:
+                page = await client.list_objects(
+                    repository=storage, ref=ref, amount=1000, after=after
+                )
+                result.update(
+                    o["path"]
+                    for o in page.get("results", [])
+                    if o.get("path_type") == "object"
+                )
+                if not page.get("pagination", {}).get("has_more"):
+                    return result
+                after = page["pagination"]["next_offset"]
+
+        desired, current = await asyncio.gather(paths(target), paths(base))
+        operations = [
+            {"key": "deletedFile", "value": {"path": path}}
+            for path in sorted(current - desired)
+        ]
+        operations.extend(
+            {
+                "key": "copyFile",
+                "value": {"path": path, "srcPath": path, "srcRevision": target},
+            }
+            for path in sorted(desired)
         )
-
-    # Check LFS recoverability for ALL commits from target to HEAD unless force=True
-    if not payload.force:
-        logger.info(f"Checking LFS recoverability for commit range to {commit_id[:8]}")
-
-        all_recoverable, missing_files, affected_commits = (
-            await check_commit_range_recoverability(
-                lakefs_repo=lakefs_repo,
-                repo_type=repo_type,
-                namespace=namespace,
-                name=name,
-                target_commit=commit_id,
-                current_branch=branch,
-            )
-        )
-
-        if not all_recoverable:
-            error_msg = (
-                f"Cannot reset to commit {commit_id[:8]}: "
-                f"{len(missing_files)} LFS file(s) across {len(affected_commits)} commit(s) "
-                f"have been garbage collected and are no longer available. "
-                f"Missing files: {', '.join(list(set(missing_files))[:5])}"
-            )
-            if len(missing_files) > 5:
-                error_msg += f" and {len(set(missing_files)) - 5} more..."
-
-            error_msg += (
-                " Use force=true to reset anyway (may result in broken LFS references)."
-            )
-
-            logger.warning(error_msg)
-            raise HTTPException(
-                status_code=400,
-                detail={
-                    "error": error_msg,
-                    "missing_files": list(set(missing_files)),
-                    "affected_commits": affected_commits,
-                    "recoverable": False,
+        result = await execute_commit(
+            repo,
+            user,
+            storage,
+            branch,
+            CommitRequest(
+                {
+                    "summary": payload.message or f"Restore {payload.ref}",
+                    "parentCommit": base,
                 },
-            )
-
-    # Perform the reset by creating a new commit with the old state
-    # This preserves history instead of using destructive hard_reset
-    # Use diff-based approach to avoid issues with list_objects on commit IDs
-    try:
-        logger.info(
-            f"Resetting {branch} to commit {commit_id[:8]} (creating new commit)"
+                operations,
+            ),
+            client,
         )
-
-        # Get current branch head commit
-        branch_info = await client.get_branch(repository=lakefs_repo, branch=branch)
-        current_commit = branch_info["commit_id"]
-
-        logger.info(f"Current: {current_commit[:8]}, Target: {commit_id[:8]}")
-
-        # Get diff from target to current (what needs to be undone)
-        diff_result = await client.diff_refs(
-            repository=lakefs_repo,
-            left_ref=commit_id,  # Target (old state)
-            right_ref=current_commit,  # Current (new state)
-        )
-
-        diff_items = diff_result.get("results", [])
-        logger.info(f"Found {len(diff_items)} difference(s) between commits")
-
-        files_changed = 0
-
-        # Process diff to restore old state
-        for item in diff_items:
-            path = item.get("path")
-            path_type = item.get("path_type")
-            diff_type = item.get("type")  # "added", "removed", "changed"
-
-            if path_type != "object":
-                continue
-
-            logger.debug(f"Processing {diff_type}: {path}")
-
-            if diff_type == "added":
-                # File was added after target → delete it
-                await client.delete_object(
-                    repository=lakefs_repo,
-                    branch=branch,
-                    path=path,
-                )
-                files_changed += 1
-                logger.debug(f"Removed file added after target: {path}")
-
-            elif diff_type == "removed":
-                # File was removed after target → restore it from target
-                # Copy the file content from target commit
-                file_content = await client.get_object(
-                    repository=lakefs_repo,
-                    ref=commit_id,
-                    path=path,
-                )
-
-                await client.upload_object(
-                    repository=lakefs_repo,
-                    branch=branch,
-                    path=path,
-                    content=file_content,
-                    force=True,
-                )
-                files_changed += 1
-                logger.debug(f"Restored file removed after target: {path}")
-
-            elif diff_type == "changed":
-                # File was changed after target → restore old version from target
-                # Copy the file content from target commit
-                file_content = await client.get_object(
-                    repository=lakefs_repo,
-                    ref=commit_id,
-                    path=path,
-                )
-
-                await client.upload_object(
-                    repository=lakefs_repo,
-                    branch=branch,
-                    path=path,
-                    content=file_content,
-                    force=True,
-                )
-                files_changed += 1
-                logger.debug(f"Restored old version of changed file: {path}")
-
-        # Step 4: Create commit
-        if files_changed == 0 and not payload.force:
-            logger.warning("No changes to commit for reset")
-            raise HTTPException(
-                status_code=400,
-                detail={"error": "Branch is already at the target state"},
-            )
-
-        commit_message = payload.message or f"Reset to commit {commit_id[:8]}"
-
-        commit_result = await client.commit(
-            repository=lakefs_repo,
-            branch=branch,
-            message=commit_message,
-            metadata={"reset_to": commit_id},
-        )
-
-        logger.success(f"Reset successful - created commit {commit_result['id'][:8]}")
-
-        try:
-            synced = await sync_file_table_with_commit(
-                lakefs_repo=lakefs_repo,
-                ref=branch,
-                repo_type=repo_type,
-                namespace=namespace,
-                name=name,
-            )
-            logger.info(f"Synced {synced} file(s) to File table")
-        except Exception as e:
-            logger.exception(f"Failed to sync File table: {e}", e)
-            logger.warning(f"Failed to sync File table: {e}")
-
-        # Record reset commit in database
-        try:
-            create_commit(
-                commit_id=commit_result["id"],
-                repository=repo_row,
-                repo_type=repo_type,
-                branch=branch,
-                author=user,
-                username=user.username,
-                message=commit_message,
-                description=f"Reset to {commit_id}",
-            )
-            logger.info(
-                f"Recorded reset commit {commit_result['id'][:8]} by {user.username}"
-            )
-        except Exception as e:
-            logger.exception(f"Failed to record reset commit in database: {e}", e)
-            logger.warning(f"Failed to record commit in database: {e}")
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.exception(f"Failed to reset branch: {e}", e)
-        error_msg = str(e)
-        logger.error(f"Failed to reset branch: {error_msg}")
-
-        raise HTTPException(
-            status_code=500,
-            detail={"error": f"Reset failed: {error_msg}"},
-        )
-
-    return {
-        "success": True,
-        "message": f"Successfully reset branch '{branch}' to commit {commit_id[:8]} (new commit created)",
-        "commit_id": commit_result["id"],
-    }
+        return {"success": True, "new_commit_id": public_commit(repo, result)}
+    except CommitConflict as exc:
+        raise HTTPException(412, detail=exc.message) from exc
+    except ValueError as exc:
+        raise HTTPException(404, detail="Revision not found") from exc

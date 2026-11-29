@@ -1,5 +1,7 @@
 """User, organization, and repository settings API endpoints."""
 
+from kohakuhub.domain.identity import is_admin as role_is_admin
+
 import json
 from typing import Optional
 
@@ -22,7 +24,7 @@ from kohakuhub.db_operations import (
 from kohakuhub.logger import get_logger
 from kohakuhub.api.fallback import with_user_fallback
 from kohakuhub.api.fallback.cache import get_cache as get_fallback_cache
-from kohakuhub.api.quota.util import calculate_repository_storage, check_quota
+from kohakuhub.application.storage_accounting import calculate_repository_storage, check_quota
 from kohakuhub.api.repo.utils.hf import hf_repo_not_found
 from kohakuhub.auth.dependencies import get_current_user
 from kohakuhub.auth.permissions import check_repo_delete_permission
@@ -219,7 +221,7 @@ async def update_organization_settings(
 
     # Check if user is admin of the organization
     user_org = get_user_organization(user, org)
-    if not user_org or user_org.role not in ["admin", "super-admin"]:
+    if not user_org or not role_is_admin(user_org.role):
         raise HTTPException(
             403, detail="Not authorized to update organization settings"
         )
@@ -298,7 +300,7 @@ class UpdateRepoSettingsPayload(BaseModel):
 
     private: Optional[bool] = None
     visibility: Optional[str] = None
-    gated: Optional[str] = None  # "auto", "manual", or False/None
+    gated: str | bool | None = None  # "auto", "manual", or False/None
     lfs_threshold_bytes: Optional[int] = None  # NULL = use server default
     lfs_keep_versions: Optional[int] = None  # NULL = use server default
     lfs_suffix_rules: Optional[list[str]] = None  # NULL = no suffix rules
@@ -336,6 +338,9 @@ async def update_repo_settings(
 
     # Check if user has permission to update this repository
     check_repo_delete_permission(repo_row, user)
+
+    if payload.gated not in (None, False):
+        raise HTTPException(501, detail={"error": "Gated access is not implemented"}, headers={"X-Error-Code": "NotImplemented"})
 
     # Update fields if provided
     update_fields = {}

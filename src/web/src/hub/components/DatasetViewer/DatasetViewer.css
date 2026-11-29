@@ -1,0 +1,11 @@
+.dataset-viewer[data-ra4909b75] {
+  min-width: 0;
+}
+@keyframes spin-data-ra4909b75 {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin[data-ra4909b75] {
+  animation: spin-data-ra4909b75 1s linear infinite;
+}

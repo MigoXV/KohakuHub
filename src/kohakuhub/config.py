@@ -32,6 +32,18 @@ class LakeFSConfig(BaseModel):
     repo_namespace: str = "hf"
 
 
+class XetConfig(BaseModel):
+    endpoint: str = ""
+    public_endpoint: str = ""
+    signing_key: str = ""
+    defer_lfs_mirror: bool = False
+    auto_migrate_lfs: bool = False
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.endpoint and self.signing_key)
+
+
 class SMTPConfig(BaseModel):
     enabled: bool = False
     host: str = "localhost"
@@ -197,6 +209,7 @@ class AppConfig(BaseModel):
 class Config(BaseModel):
     s3: S3Config
     lakefs: LakeFSConfig
+    xet: XetConfig = XetConfig()
     smtp: SMTPConfig = SMTPConfig()
     auth: AuthConfig = AuthConfig()
     admin: AdminConfig = AdminConfig()
@@ -331,6 +344,20 @@ def load_config(path: str = None) -> Config:
         lakefs_env["repo_namespace"] = os.environ["KOHAKU_HUB_LAKEFS_REPO_NAMESPACE"]
     if lakefs_env:
         config_from_env["lakefs"] = lakefs_env
+
+    xet_env = {
+        field: os.environ[envvar]
+        for field in (
+            "endpoint",
+            "public_endpoint",
+            "signing_key",
+            "defer_lfs_mirror",
+            "auto_migrate_lfs",
+        )
+        if (envvar := f"KOHAKU_HUB_XET_{field.upper()}") in os.environ
+    }
+    if xet_env:
+        config_from_env["xet"] = xet_env
 
     # SMTP
     smtp_env = {}
@@ -537,6 +564,7 @@ def load_config(path: str = None) -> Config:
     return Config(
         s3=s3_config,
         lakefs=lakefs_config,
+        xet=XetConfig(**merged_config.get("xet", {})),
         smtp=smtp_config,
         auth=auth_config,
         admin=admin_config,

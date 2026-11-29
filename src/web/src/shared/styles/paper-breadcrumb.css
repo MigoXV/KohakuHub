@@ -1,0 +1,48 @@
+.paper-breadcrumb {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.paper-breadcrumb > ol {
+  margin: 0;
+  padding-block: 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.paper-breadcrumb li > * {
+  display: block;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 6px 10px 6px calc(var(--breadcrumb-notch) + 6px);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paper-breadcrumb li:first-child > * {
+  padding-inline-start: 10px;
+}
+
+.paper-breadcrumb li > [aria-current="page"] {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.paper-breadcrumb li:has(> :is(a, button):hover) {
+  --breadcrumb-fill: var(--hover);
+}
+
+.paper-breadcrumb li > button {
+  cursor: pointer;
+}
+
+.paper-breadcrumb li > :is(a, button):focus-visible {
+  outline-offset: -2px;
+}

@@ -1,0 +1,27 @@
+.admin-stat {
+  border: 1px solid var(--border);
+  min-width: 0;
+  min-height: 180px;
+  padding: 16px;
+  background: transparent;
+}
+.admin-stat h2 {
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 400;
+  margin: 0 0 4px;
+  color: var(--text-secondary);
+}
+.admin-stat strong {
+  display: block;
+  font-size: 28px;
+  line-height: 40px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.admin-stat p {
+  font-size: 12px;
+  line-height: 20px;
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+}

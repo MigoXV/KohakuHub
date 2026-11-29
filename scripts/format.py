@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Format all code (frontend and backend).
-
-This script:
-1. Builds frontend (to generate router/component info)
-2. Formats frontend code
-3. Formats backend Python code
-"""
+"""通过 pnpm/Prettier 和 Poetry/Black 格式化前后端代码。"""
 
 import platform
 import subprocess
@@ -24,7 +18,7 @@ def run_command(cmd: list[str], cwd: Path | None = None, description: str = ""):
     if cwd:
         print(f"  in: {cwd}")
 
-    # Use shell=True on Windows (npm is npm.cmd), False on Unix
+    # Use shell=True on Windows (pnpm uses pnpm.cmd), False on Unix
     use_shell = platform.system() == "Windows"
 
     result = subprocess.run(cmd, cwd=cwd, shell=use_shell)
@@ -39,36 +33,21 @@ def run_command(cmd: list[str], cwd: Path | None = None, description: str = ""):
 def main():
     """Main function."""
     root_dir = Path(__file__).parent.parent
-    ui_dir = root_dir / "src" / "kohaku-hub-ui"
-    admin_dir = root_dir / "src" / "kohaku-hub-admin"
+    web_dir = root_dir / "src" / "web"
 
     print("\nKohakuHub Code Formatter")
     print("=" * 60)
 
-    # Step 3: Format UI
-    run_command(["npm", "run", "format"], cwd=ui_dir, description="Formatting UI code")
-
-    # Step 4: Format Admin
     run_command(
-        ["npm", "run", "format"], cwd=admin_dir, description="Formatting Admin code"
-    )
-
-    # Step 1: Build UI (generates router/component definitions)
-    run_command(
-        ["npm", "run", "build"],
-        cwd=ui_dir,
-        description="Building UI (generating router/component info)",
-    )
-
-    # Step 2: Build Admin (generates router/component definitions)
-    run_command(
-        ["npm", "run", "build"],
-        cwd=admin_dir,
-        description="Building Admin (generating router/component info)",
+        ["pnpm", "run", "format"], cwd=web_dir, description="Formatting React code"
     )
 
     # Step 5: Format Python
-    run_command(["black", "."], cwd=root_dir, description="Formatting Python code")
+    run_command(
+        ["poetry", "run", "black", "src/kohakuhub", "scripts", "tests"],
+        cwd=root_dir,
+        description="Formatting Python code",
+    )
 
     print("\n" + "=" * 60)
     print("[OK] All code formatted successfully!")

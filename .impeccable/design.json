@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-20T05:25:20.003Z",
+  "title": "Design System: KohakuHub",
+  "extensions": {
+    "colorMeta": {
+      "av-abyss": {
+        "displayName": "深渊黑",
+        "role": "neutral"
+      },
+      "av-nocturne": {
+        "displayName": "夜曲蓝黑",
+        "role": "neutral"
+      },
+      "av-forged-blue": {
+        "displayName": "锻蓝",
+        "role": "neutral"
+      },
+      "av-startrace": {
+        "displayName": "星迹蓝",
+        "role": "neutral"
+      },
+      "av-first-light": {
+        "displayName": "初光蓝",
+        "role": "primary"
+      },
+      "av-starleaf": {
+        "displayName": "星叶浅色",
+        "role": "neutral"
+      },
+      "av-pale-stone": {
+        "displayName": "浅石白",
+        "role": "neutral"
+      },
+      "av-ivory": {
+        "displayName": "象牙浅灰",
+        "role": "neutral"
+      },
+      "av-patina-mist": {
+        "displayName": "铜绿薄雾",
+        "role": "neutral"
+      },
+      "av-verdigris-frost": {
+        "displayName": "霜铜绿",
+        "role": "primary"
+      },
+      "av-rampart-shade": {
+        "displayName": "垣影灰绿",
+        "role": "neutral"
+      },
+      "av-ink-bone": {
+        "displayName": "墨骨深灰",
+        "role": "neutral"
+      },
+      "av-success": {
+        "displayName": "成功状态"
+      },
+      "av-warning": {
+        "displayName": "警告状态"
+      },
+      "av-danger": {
+        "displayName": "危险状态"
+      },
+      "av-info": {
+        "displayName": "信息状态"
+      },
+      "modal-mask": {
+        "displayName": "弹窗遮罩",
+        "role": "neutral"
+      },
+      "abyssus-bg-primary": {
+        "displayName": "苍渊：页面底色",
+        "role": "neutral"
+      },
+      "abyssus-bg-secondary": {
+        "displayName": "苍渊：次级底色",
+        "role": "neutral"
+      },
+      "abyssus-surface": {
+        "displayName": "苍渊：控件表面",
+        "role": "neutral"
+      },
+      "abyssus-surface-subtle": {
+        "displayName": "苍渊：轻层次表面",
+        "role": "neutral"
+      },
+      "abyssus-surface-raised": {
+        "displayName": "苍渊：浮层表面",
+        "role": "neutral"
+      },
+      "abyssus-selected": {
+        "displayName": "苍渊：选中状态",
+        "role": "neutral"
+      },
+      "abyssus-hover": {
+        "displayName": "苍渊：悬停状态",
+        "role": "neutral"
+      },
+      "abyssus-border": {
+        "displayName": "苍渊：普通边界",
+        "role": "neutral"
+      },
+      "abyssus-border-strong": {
+        "displayName": "苍渊：加强边界",
+        "role": "neutral"
+      },
+      "abyssus-text-primary": {
+        "displayName": "苍渊：正文",
+        "role": "neutral"
+      },
+      "abyssus-text-secondary": {
+        "displayName": "苍渊：辅助文字",
+        "role": "neutral"
+      },
+      "abyssus-text-tertiary": {
+        "displayName": "苍渊：弱文字",
+        "role": "neutral"
+      },
+      "abyssus-accent": {
+        "displayName": "苍渊：强调填充",
+        "role": "primary"
+      },
+      "abyssus-accent-strong": {
+        "displayName": "苍渊：强调文字",
+        "role": "primary"
+      },
+      "abyssus-accent-muted": {
+        "displayName": "苍渊：弱强调",
+        "role": "primary"
+      },
+      "abyssus-on-accent": {
+        "displayName": "苍渊：强调前景",
+        "role": "primary"
+      },
+      "abyssus-focus": {
+        "displayName": "苍渊：焦点",
+        "role": "neutral"
+      },
+      "vallum-bg-primary": {
+        "displayName": "白垣：页面底色",
+        "role": "neutral"
+      },
+      "vallum-bg-secondary": {
+        "displayName": "白垣：次级底色",
+        "role": "neutral"
+      },
+      "vallum-surface": {
+        "displayName": "白垣：控件表面",
+        "role": "neutral"
+      },
+      "vallum-surface-subtle": {
+        "displayName": "白垣：轻层次表面",
+        "role": "neutral"
+      },
+      "vallum-surface-raised": {
+        "displayName": "白垣：浮层表面",
+        "role": "neutral"
+      },
+      "vallum-selected": {
+        "displayName": "白垣：选中状态",
+        "role": "neutral"
+      },
+      "vallum-hover": {
+        "displayName": "白垣：悬停状态",
+        "role": "neutral"
+      },
+      "vallum-border": {
+        "displayName": "白垣：普通边界",
+        "role": "neutral"
+      },
+      "vallum-border-strong": {
+        "displayName": "白垣：加强边界",
+        "role": "neutral"
+      },
+      "vallum-text-primary": {
+        "displayName": "白垣：正文",
+        "role": "neutral"
+      },
+      "vallum-text-secondary": {
+        "displayName": "白垣：辅助文字",
+        "role": "neutral"
+      },
+      "vallum-text-tertiary": {
+        "displayName": "白垣：弱文字",
+        "role": "neutral"
+      },
+      "vallum-accent": {
+        "displayName": "白垣：强调填充",
+        "role": "primary"
+      },
+      "vallum-accent-strong": {
+        "displayName": "白垣：强调文字",
+        "role": "primary"
+      },
+      "vallum-accent-muted": {
+        "displayName": "白垣：弱强调",
+        "role": "primary"
+      },
+      "vallum-on-accent": {
+        "displayName": "白垣：强调前景",
+        "role": "primary"
+      },
+      "vallum-focus": {
+        "displayName": "白垣：焦点",
+        "role": "neutral"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "首页标题",
+        "purpose": "首页导语标题。"
+      },
+      "headline": {
+        "displayName": "页面标题",
+        "purpose": "公开页的常规标题。"
+      },
+      "headline-admin": {
+        "displayName": "管理页标题",
+        "purpose": "管理页一级标题。"
+      },
+      "headline-discovery-mobile": {
+        "displayName": "移动发现页标题",
+        "purpose": "移动发现页一级标题。"
+      },
+      "title": {
+        "displayName": "区块标题",
+        "purpose": "表单侧栏和设置区块标题。"
+      },
+      "title-dialog": {
+        "displayName": "共享弹窗标题",
+        "purpose": "共享弹窗的默认标题。"
+      },
+      "title-discovery-repository-mobile": {
+        "displayName": "移动发现页仓库名称",
+        "purpose": "移动发现列表中的仓库名称。"
+      },
+      "body": {
+        "displayName": "正文",
+        "purpose": "共享控件和页面正文的基础字体。"
+      },
+      "label": {
+        "displayName": "紧凑元信息",
+        "purpose": "首页与移动发现列表的辅助元信息。"
+      },
+      "mono": {
+        "displayName": "等宽内容",
+        "purpose": "代码、预格式文本、键名与现有等宽内容。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "none",
+        "purpose": "页面与普通卡片默认保持平面。"
+      },
+      {
+        "name": "el-box-shadow-light",
+        "value": "none",
+        "purpose": "下拉浮层使用表面色与细边框。shadow-md 引用此值。"
+      },
+      {
+        "name": "el-box-shadow",
+        "value": "none",
+        "purpose": "共享弹窗使用表面色、细边框和遮罩。shadow-lg 引用此值。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "av-transition",
+        "value": "160ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "tokens.css 中锁定的基础过渡。"
+      },
+      {
+        "name": "button-transition",
+        "value": "background-color 160ms, border-color 160ms",
+        "purpose": "theme.css 中按钮背景与边框状态过渡。"
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation-duration: 0.01ms !important; transition-duration: 0.01ms !important",
+        "purpose": "prefers-reduced-motion: reduce 时的共享覆盖。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-max",
+        "value": "767px"
+      },
+      {
+        "name": "desktop-list-min",
+        "value": "768px"
+      },
+      {
+        "name": "wide-list-min",
+        "value": "1024px"
+      },
+      {
+        "name": "compact-header-max",
+        "value": "1099px"
+      },
+      {
+        "name": "desktop-header-min",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "主按钮",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "提交或保存使用的主题专用实色按钮。",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">保存更改</button>",
+      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--button-primary-bg);color:var(--button-primary-text);border-color:var(--button-primary-bg)}.ds-button-primary:hover{filter:brightness(1.06)}.ds-button-primary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-button-primary:disabled{opacity:.5;cursor:not-allowed;filter:none}"
+    },
+    {
+      "name": "次按钮",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "普通操作使用的表面色细边框按钮。",
+      "html": "<button class=\"ds-button-secondary\" type=\"button\">取消</button>",
+      "css": ".ds-button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--surface);color:var(--text-primary)}.ds-button-secondary:hover,.ds-button-secondary:focus-visible{background:var(--hover);border-color:var(--border-strong)}.ds-button-secondary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-button-secondary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "文字按钮",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "辅助操作使用的透明底按钮。",
+      "html": "<button class=\"ds-button-text\" type=\"button\">查看全部</button>",
+      "css": ".ds-button-text{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:transparent;border-color:transparent;color:var(--text-primary)}.ds-button-text:hover{background:var(--hover)}.ds-button-text:focus-visible{background:var(--hover);outline:2px solid var(--focus);outline-offset:2px;}.ds-button-text:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "文本输入",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "沿用现有输入控件的表面、内部细描边与焦点状态。",
+      "html": "<input class=\"ds-input\" type=\"text\" aria-label=\"仓库名称\" placeholder=\"仓库名称\">",
+      "css": ".ds-input{height:40px;max-width:100%;padding:0 15px;border:0;border-radius:var(--control-radius);box-shadow:0 0 0 1px var(--border) inset;background:var(--surface);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;caret-color:var(--accent-strong)}.ds-input::placeholder{color:var(--text-secondary)}.ds-input:hover{box-shadow:0 0 0 1px var(--el-border-color-hover) inset}.ds-input:focus{box-shadow:0 0 0 1px var(--focus) inset}.ds-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-input:disabled{cursor:not-allowed;background:var(--surface-subtle);color:var(--text-secondary)}"
+    },
+    {
+      "name": "标签导航",
+      "kind": "nav",
+      "refersTo": "navigation-tabs",
+      "description": "常规内容标签；账户和仓库设置另有页面专用宽度。",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"仓库内容\"><a class=\"ds-tab\" href=\"#readme\" aria-current=\"page\">模型卡</a><a class=\"ds-tab\" href=\"#files\">文件</a><a class=\"ds-tab\" href=\"#metadata\">元数据</a></nav>",
+      "css": ".ds-tabs{display:flex;gap:32px;border-bottom:1px solid var(--border);overflow-x:auto;font-family:var(--font-sans);font-size:14px}.ds-tab{display:inline-flex;align-items:center;flex-shrink:0;height:48px;padding:0;color:var(--text-secondary);font-weight:400;text-decoration:none}.ds-tab:hover{color:var(--text-primary)}.ds-tab[aria-current=\"page\"]{color:var(--text-primary);border-bottom:2px solid var(--accent-strong)}.ds-tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}"
+    },
+    {
+      "name": "仓库任务标签",
+      "kind": "chip",
+      "refersTo": "repository-tag",
+      "description": "发现列表的任务元信息；移动端沿用描边变体。",
+      "html": "<span class=\"ds-repository-tag\">文本生成</span>",
+      "css": ".ds-repository-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:3px;background:var(--selected);color:var(--text-primary);font-family:var(--font-sans);font-size:12px;font-weight:400;line-height:20px}@media(max-width:767px){.ds-repository-tag{padding:0 8px;border:1px solid var(--accent-strong);background:transparent;color:var(--accent-strong);line-height:18px}}"
+    },
+    {
+      "name": "共享卡片容器",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "未被页面覆盖时的共享卡片默认值；公开连续分区与管理页卡片另有透明底、零圆角和无外框覆盖。",
+      "html": "<section class=\"ds-card\"><header class=\"ds-card-header\">存储信息</header><div class=\"ds-card-body\">内容由当前实例提供。</div></section>",
+      "css": ".ds-card{border:1px solid var(--border);border-radius:6px;background:var(--bg-primary);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-card-header{padding:16px 0;border-bottom:1px solid var(--border)}.ds-card-body{padding:20px 0}"
+    },
+    {
+      "name": "共享弹窗默认",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "共享弹窗使用控件表面色、加强边框、3px 圆角和 28% 深渊色遮罩。",
+      "html": "<div class=\"ds-dialog-backdrop\"><section class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dialog-title\"><h2 id=\"ds-dialog-title\" class=\"ds-dialog-title\">操作确认</h2><p class=\"ds-dialog-body\">填写账户资料后保存。</p><footer class=\"ds-dialog-footer\"><button class=\"ds-dialog-cancel\" type=\"button\">取消</button></footer></section></div>",
+      "css": ".ds-dialog-backdrop{padding:16px;background:var(--modal-mask)}.ds-dialog{max-width:calc(100vw - 32px);padding:24px;border:1px solid var(--border-strong);border-radius:var(--control-radius);background:var(--surface);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-dialog-title{margin:0;padding:0 32px 24px 0;font-size:20px;font-weight:500;line-height:24px}.ds-dialog-body{margin:0;overflow-wrap:anywhere}.ds-dialog-footer{display:flex;justify-content:flex-end;gap:12px;padding:24px 0 0}.ds-dialog-cancel{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--surface);color:var(--text-primary)}.ds-dialog-cancel:hover{background:var(--hover);border-color:var(--border-strong)}.ds-dialog-cancel:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}"
+    },
+    {
+      "name": "创建用户弹窗",
+      "kind": "custom",
+      "refersTo": "dialog-create-user",
+      "description": "管理用户页的方角、表面色、无投影变体；桌面宽736px、顶部112px。",
+      "html": "<section class=\"ds-create-user-dialog\" role=\"dialog\" aria-labelledby=\"ds-create-user-dialog-title\"><h2 id=\"ds-create-user-dialog-title\" class=\"ds-create-user-dialog-title\">创建用户</h2><p class=\"ds-create-user-dialog-body\">填写账户资料后保存。</p><footer class=\"ds-create-user-dialog-footer\"><button class=\"ds-create-user-dialog-cancel\" type=\"button\">取消</button></footer></section>",
+      "css": ".ds-create-user-dialog{width:736px;max-width:calc(100vw - 32px);margin:112px auto 0;padding:32px;border:1px solid var(--border-strong);border-radius:0;background:var(--surface);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-create-user-dialog-title{margin:0;padding:0 0 24px;font-size:24px;font-weight:500;line-height:28px}.ds-create-user-dialog-body{margin:0;overflow-wrap:anywhere}.ds-create-user-dialog-footer{display:flex;justify-content:flex-end;gap:12px;padding:24px 0 0}.ds-create-user-dialog-cancel{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 160ms,border-color 160ms;box-shadow:none;background:var(--surface);color:var(--text-primary)}.ds-create-user-dialog-cancel:hover{background:var(--hover);border-color:var(--border-strong)}.ds-create-user-dialog-cancel:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}@media(max-width:767px){.ds-create-user-dialog{padding:24px;margin-top:24px}}"
+    },
+    {
+      "name": "全局搜索弹窗",
+      "kind": "custom",
+      "refersTo": "dialog-search",
+      "description": "全局搜索的方角无投影变体；桌面宽864px、顶部112px。",
+      "html": "<section class=\"ds-search-dialog\" role=\"dialog\" aria-labelledby=\"ds-search-dialog-title\"><h2 id=\"ds-search-dialog-title\" class=\"ds-search-dialog-title\">全局搜索</h2><input class=\"ds-search-dialog-input\" type=\"search\" aria-label=\"全局搜索\" placeholder=\"搜索\"></section>",
+      "css": ".ds-search-dialog{width:864px;max-width:calc(100vw - 32px);margin:112px auto 0;padding:32px;border:1px solid var(--border-default);border-radius:0;background:var(--bg-card);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-search-dialog-title{margin:0;padding:0 0 24px;font-size:24px;line-height:28px;font-weight:500}.ds-search-dialog-input{height:40px;width:100%;padding:0 15px;border:0;border-radius:var(--control-radius);background:var(--surface);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;box-shadow:0 0 0 1px var(--border) inset}.ds-search-dialog-input::placeholder{color:var(--text-secondary)}.ds-search-dialog-input:hover{box-shadow:0 0 0 1px var(--el-border-color-hover) inset}.ds-search-dialog-input:focus{box-shadow:0 0 0 1px var(--focus) inset}.ds-search-dialog-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media(max-width:767px){.ds-search-dialog{padding:24px;margin-top:24px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "苍渊·白垣 / ABYSSUS · VALLUM",
+    "overview": "双主题使用连续的页面底色。细分隔线组织仓库内容和管理操作，字体、间距和文字对比区分信息层级。公开界面与管理界面共用这套视觉语言。\n\n本文件记录已实现的视觉系统。设计依据为 [Figma 总览页](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn?node-id=38-2)，功能页补充缺少的状态，归档与备份画板不参与规范。产品事实与任务边界见 [PRODUCT.md](PRODUCT.md)。",
+    "keyCharacteristics": [
+      "苍渊与白垣使用相同的语义角色和控件结构。",
+      "连续表面、细分隔线与轻量弹窗遮罩。",
+      "本站字体、原始 Figma SVG、克制的文字层级。",
+      "真实仓库内容与接口状态决定页面内容，测试样例独立保存。"
+    ],
+    "rules": [],
+    "dos": [
+      "**Do** 通过共享语义变量同步维护浅色与深色主题。",
+      "**Do** 按页面保留 Figma 的布局、字号与标签宽度，并检查移动布局。",
+      "**Do** 保留真实 API、动态 README、元数据和原有操作状态。",
+      "**Do** 使用本站字体与已登记来源的原始 Figma SVG。",
+      "**Do** 将截图样例与生产内容隔离，并保留键盘焦点和减少动效支持。"
+    ],
+    "donts": [
+      "**Don't** 将归档或备份画板覆盖到已接受的总览规则上。",
+      "**Don't** 新增近似色、替代字体或新的 UI 组件库。",
+      "**Don't** 把首页、移动发现页或设置页的专用布局推广为全站默认。",
+      "**Don't** 将真实列表和文档替换为硬编码设计样例。",
+      "**Don't** 以通用卡片和装饰阴影拆散连续内容表面。"
+    ]
+  }
+}

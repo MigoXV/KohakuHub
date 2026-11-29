@@ -1,5 +1,8 @@
 """Invitation API endpoints."""
 
+from kohakuhub.domain.identity import OrganizationRole, organization_role
+from kohakuhub.domain.identity import is_admin as role_is_admin
+
 import asyncio
 import json
 import secrets
@@ -42,7 +45,7 @@ class CreateOrgInvitationRequest(BaseModel):
     """Request to create organization invitation."""
 
     email: Optional[EmailStr] = None  # Optional for reusable invitations
-    role: str = "member"  # visitor, member, admin
+    role: OrganizationRole = OrganizationRole.READ  # visitor, member, admin
     max_usage: Optional[int] = None  # None=one-time, -1=unlimited, N=max N uses
     expires_days: int = 7  # Days until expiration (default 7)
 
@@ -76,7 +79,7 @@ async def create_org_invitation(
         Invitation token and link
     """
     # Validate role
-    if req.role not in ["visitor", "member", "admin"]:
+    if req.role not in list(OrganizationRole):
         raise HTTPException(
             400, detail="Invalid role. Must be 'visitor', 'member', or 'admin'"
         )
@@ -88,7 +91,7 @@ async def create_org_invitation(
 
     # Check if user is admin of the organization
     user_org = get_user_organization(user, org)
-    if not user_org or user_org.role not in ["admin", "super-admin"]:
+    if not user_org or not role_is_admin(user_org.role):
         raise HTTPException(
             403, detail="Not authorized to invite members to this organization"
         )
@@ -234,6 +237,9 @@ def _handle_join_org_action(invitation: Invitation, user: User, params: dict) ->
     if not org:
         raise HTTPException(404, detail=ERROR_ORG_NOT_FOUND)
 
+    if params.get("email") and (user.email or "").lower() != params["email"].lower():
+        raise HTTPException(403, detail="This invitation is for a different email address")
+
     # Check if user is already a member
     existing_membership = get_user_organization(user, org)
     if existing_membership:
@@ -241,7 +247,7 @@ def _handle_join_org_action(invitation: Invitation, user: User, params: dict) ->
 
     # Add user to organization
     with db.atomic():
-        create_user_organization(user, org, role)
+        create_user_organization(user, org, organization_role(role).value)
         mark_invitation_used(invitation, user)
 
     org_name = params.get("org_name", "the organization")
@@ -282,7 +288,7 @@ def _handle_register_account_action(
                 role = params.get("role", "member")
                 existing_membership = get_user_organization(user, org)
                 if not existing_membership:
-                    create_user_organization(user, org, role)
+                    create_user_organization(user, org, organization_role(role).value)
                     org_name = params.get("org_name", "the organization")
                     logger.success(
                         f"User {user.username} registered via invitation and joined {org_name} as {role}"
@@ -307,32 +313,38 @@ async def accept_invitation(token: str, user: User = Depends(get_current_user)):
     Returns:
         Success message
     """
-    invitation = get_invitation(token)
+    from kohakuhub.infrastructure.organizations import organization_transaction
+    with organization_transaction():
+        from peewee import SqliteDatabase
+        query = Invitation.select().where(Invitation.token == token)
+        if not isinstance(db, SqliteDatabase):
+            query = query.for_update()
+        invitation = query.first()
 
-    if not invitation:
-        raise HTTPException(404, detail=ERROR_INVITATION_NOT_FOUND)
+        if not invitation:
+            raise HTTPException(404, detail=ERROR_INVITATION_NOT_FOUND)
 
-    # Check if invitation is available
-    is_available, error_msg = check_invitation_available(invitation)
-    if not is_available:
-        raise HTTPException(400, detail=error_msg)
+        # Check if invitation is available
+        is_available, error_msg = check_invitation_available(invitation)
+        if not is_available:
+            raise HTTPException(400, detail=error_msg)
 
-    # Parse parameters
-    try:
-        params = json.loads(invitation.parameters)
-    except json.JSONDecodeError:
-        raise HTTPException(500, detail=ERROR_INVALID_INVITATION_DATA)
+        # Parse parameters
+        try:
+            params = json.loads(invitation.parameters)
+        except json.JSONDecodeError:
+            raise HTTPException(500, detail=ERROR_INVALID_INVITATION_DATA)
 
-    # Execute action based on type using match-case
-    match invitation.action:
-        case "join_org":
-            return _handle_join_org_action(invitation, user, params)
-        case "register_account":
-            return _handle_register_account_action(invitation, user, params)
-        case _:
-            raise HTTPException(
-                400, detail=f"Unknown invitation action: {invitation.action}"
-            )
+        # Execute action based on type using match-case
+        match invitation.action:
+            case "join_org":
+                return _handle_join_org_action(invitation, user, params)
+            case "register_account":
+                return _handle_register_account_action(invitation, user, params)
+            case _:
+                raise HTTPException(
+                    400, detail=f"Unknown invitation action: {invitation.action}"
+                )
 
 
 @router.get("/org/{org_name}/list")
@@ -355,7 +367,7 @@ async def list_organization_invitations(
 
     # Check if user is admin of the organization
     user_org = get_user_organization(user, org)
-    if not user_org or user_org.role not in ["admin", "super-admin"]:
+    if not user_org or not role_is_admin(user_org.role):
         raise HTTPException(403, detail="Not authorized to view invitations")
 
     # Get all invitations for this organization
@@ -428,7 +440,7 @@ async def delete_invitation_endpoint(
 
         user_org = get_user_organization(user, org)
 
-        if not user_org or user_org.role not in ["admin", "super-admin"]:
+        if not user_org or not role_is_admin(user_org.role):
             raise HTTPException(403, detail="Not authorized to delete this invitation")
 
     # Delete invitation

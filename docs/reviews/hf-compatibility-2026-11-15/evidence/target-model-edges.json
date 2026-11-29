@@ -1,0 +1,416 @@
+[
+  {
+    "name": "create_private_sdk",
+    "ok": true,
+    "data": "http://127.0.0.1:39893/models/hf-audit/hf-audit-private-24627db8f818"
+  },
+  {
+    "name": "private_info",
+    "ok": true,
+    "data": {
+      "private": false
+    }
+  },
+  {
+    "name": "private_anon",
+    "ok": true,
+    "data": {
+      "status": 200,
+      "headers": {
+        "content-length": "435",
+        "content-type": "application/json"
+      },
+      "body": {
+        "_id": 1,
+        "id": "hf-audit/hf-audit-private-24627db8f818",
+        "modelId": "hf-audit/hf-audit-private-24627db8f818",
+        "author": "hf-audit",
+        "sha": "9b2e27e351864d37ea7f40617bb4ae2cf949b885",
+        "lastModified": "2026-11-15T06:56:13.000000Z",
+        "createdAt": "2026-11-15T06:56:13.227742Z",
+        "private": false,
+        "disabled": false,
+        "gated": false,
+        "downloads": 0,
+        "likes": 0,
+        "tags": [],
+        "pipeline_tag": null,
+        "library_name": null,
+        "siblings": [],
+        "spaces": [],
+        "models": [],
+        "datasets": []
+      }
+    }
+  },
+  {
+    "name": "upload_private",
+    "ok": true,
+    "data": "http://127.0.0.1:39893/hf-audit/hf-audit-private-24627db8f818/commit/ea177c2da72841e3ffe6fdacee001c47270ecffb66fd0e6be944cfefbdd8f2b9"
+  },
+  {
+    "name": "private_file_anon",
+    "ok": true,
+    "data": {
+      "status": 200,
+      "headers": {
+        "accept-ranges": "bytes",
+        "content-length": "16",
+        "content-type": "application/octet-stream",
+        "etag": "\"bd4f8d36c33ca21a3023f7094784a018\""
+      },
+      "body": "private fixture\n"
+    }
+  },
+  {
+    "name": "native_private_update",
+    "ok": true,
+    "data": {
+      "status": 200,
+      "headers": {
+        "content-length": "69",
+        "content-type": "application/json"
+      },
+      "body": {
+        "success": true,
+        "message": "Repository settings updated successfully"
+      }
+    }
+  },
+  {
+    "name": "native_private_anon",
+    "ok": true,
+    "data": {
+      "status": 401,
+      "headers": {
+        "content-length": "65",
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": "Authentication required to access private repository"
+      }
+    }
+  },
+  {
+    "name": "missing_revision_error",
+    "ok": true,
+    "data": {
+      "status": 404,
+      "headers": {
+        "x-error-code": "RevisionNotFound",
+        "x-error-message": "Revision 'no-such-rev' not found in repository 'hf-audit/hf-audit-private-24627db8f818'",
+        "content-length": "0"
+      },
+      "body": ""
+    }
+  },
+  {
+    "name": "missing_file_error",
+    "ok": true,
+    "data": {
+      "status": 404,
+      "headers": {
+        "content-length": "273",
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": {
+          "error": "File not found: LakeFS API error 404 Not Found for GET http://127.0.0.1:39892/api/v1/repositories/m-hf-audit-hf-audit-private-24627db8f818-9fwql3yzo88753y7rkdyr5/refs/main/objects/stat?redacted=true {\"message\":\"not found\"}\n"
+        }
+      }
+    }
+  },
+  {
+    "name": "history_raw",
+    "ok": true,
+    "data": {
+      "status": 200,
+      "headers": {
+        "content-length": "692",
+        "content-type": "application/json"
+      },
+      "body": {
+        "commits": [
+          {
+            "id": "ea177c2da72841e3ffe6fdacee001c47270ecffb66fd0e6be944cfefbdd8f2b9",
+            "oid": "ea177c2da72841e3ffe6fdacee001c47270ecffb66fd0e6be944cfefbdd8f2b9",
+            "title": "Upload fixture.txt with huggingface_hub",
+            "message": "Upload fixture.txt with huggingface_hub",
+            "date": 1794725773,
+            "author": "hf-audit",
+            "parents": [
+              "9b2e27e351864d37ea7f40617bb4ae2cf949b885d323d96c768b1ea961162018"
+            ]
+          },
+          {
+            "id": "9b2e27e351864d37ea7f40617bb4ae2cf949b885d323d96c768b1ea961162018",
+            "oid": "9b2e27e351864d37ea7f40617bb4ae2cf949b885d323d96c768b1ea961162018",
+            "title": "Repository created",
+            "message": "Repository created",
+            "date": 1794725773,
+            "author": "unknown",
+            "parents": []
+          }
+        ],
+        "hasMore": false,
+        "nextCursor": null
+      }
+    }
+  },
+  {
+    "name": "tag_setup",
+    "ok": true,
+    "data": {
+      "status": 200,
+      "headers": {
+        "content-length": "52",
+        "content-type": "application/json"
+      },
+      "body": {
+        "success": true,
+        "message": "Tag 'audit-tag' created"
+      }
+    }
+  },
+  {
+    "name": "tag_head",
+    "ok": true,
+    "data": {
+      "status": 200,
+      "headers": {
+        "x-repo-commit": "audit-tag",
+        "x-linked-etag": "9a692c3284fa9321da83f37f63a8ca60280813ef",
+        "x-linked-size": "16",
+        "etag": "9a692c3284fa9321da83f37f63a8ca60280813ef",
+        "content-length": "16",
+        "accept-ranges": "bytes",
+        "content-type": "application/octet-stream"
+      },
+      "body": ""
+    }
+  },
+  {
+    "name": "sha_identity",
+    "ok": true,
+    "data": {
+      "default": "ea177c2da72841e3ffe6fdacee001c47270ecffb",
+      "revision": "ea177c2da72841e3ffe6fdacee001c47270ecffb66fd0e6be944cfefbdd8f2b9",
+      "head": "ea177c2da72841e3ffe6fdacee001c47270ecffb66fd0e6be944cfefbdd8f2b9"
+    }
+  },
+  {
+    "name": "snapshot_download",
+    "ok": true,
+    "data": [
+      "fixture.txt"
+    ]
+  },
+  {
+    "name": "commit_encoding_utf-8",
+    "ok": true,
+    "data": {
+      "status": 400,
+      "headers": {
+        "content-length": "58",
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": {
+          "error": "Invalid file operation for utf8.txt"
+        }
+      }
+    }
+  },
+  {
+    "name": "commit_encoding_base64-garbage",
+    "ok": true,
+    "data": {
+      "status": 200,
+      "headers": {
+        "content-length": "250",
+        "content-type": "application/json"
+      },
+      "body": {
+        "commitUrl": "http://127.0.0.1:39893/hf-audit/hf-audit-private-24627db8f818/commit/70f94e433ac8472c06e80437b2913f7ea9be915219bde378988519aa932c1355",
+        "commitOid": "70f94e433ac8472c06e80437b2913f7ea9be915219bde378988519aa932c1355",
+        "pullRequestUrl": null
+      }
+    }
+  },
+  {
+    "name": "api_refs",
+    "ok": true,
+    "data": {
+      "status": 404,
+      "headers": {
+        "content-length": "31",
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": "Endpoint not found"
+      }
+    }
+  },
+  {
+    "name": "api_auth-check",
+    "ok": true,
+    "data": {
+      "status": 404,
+      "headers": {
+        "content-length": "31",
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": "Endpoint not found"
+      }
+    }
+  },
+  {
+    "name": "api_treesize_main",
+    "ok": true,
+    "data": {
+      "status": 404,
+      "headers": {
+        "content-length": "31",
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": "Endpoint not found"
+      }
+    }
+  },
+  {
+    "name": "api_discussions",
+    "ok": true,
+    "data": {
+      "status": 404,
+      "headers": {
+        "content-length": "31",
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": "Endpoint not found"
+      }
+    }
+  },
+  {
+    "name": "api_lfs-files",
+    "ok": true,
+    "data": {
+      "status": 404,
+      "headers": {
+        "content-length": "31",
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": "Endpoint not found"
+      }
+    }
+  },
+  {
+    "name": "invalid_token_public_restore",
+    "ok": true,
+    "data": {
+      "status": 200,
+      "headers": {
+        "content-length": "69",
+        "content-type": "application/json"
+      },
+      "body": {
+        "success": true,
+        "message": "Repository settings updated successfully"
+      }
+    }
+  },
+  {
+    "name": "invalid_token_public_read",
+    "ok": true,
+    "data": {
+      "status": 200,
+      "headers": {
+        "content-length": "509",
+        "content-type": "application/json"
+      },
+      "body": {
+        "_id": 1,
+        "id": "hf-audit/hf-audit-private-24627db8f818",
+        "modelId": "hf-audit/hf-audit-private-24627db8f818",
+        "author": "hf-audit",
+        "sha": "70f94e433ac8472c06e80437b2913f7ea9be9152",
+        "lastModified": "2026-11-15T06:56:14.000000Z",
+        "createdAt": "2026-11-15T06:56:13.227742Z",
+        "private": false,
+        "disabled": false,
+        "gated": false,
+        "downloads": 2,
+        "likes": 0,
+        "tags": [],
+        "pipeline_tag": null,
+        "library_name": null,
+        "siblings": [
+          {
+            "rfilename": "fixture.txt",
+            "size": 16
+          },
+          {
+            "rfilename": "garbage.txt",
+            "size": 1
+          }
+        ],
+        "spaces": [],
+        "models": [],
+        "datasets": []
+      }
+    }
+  },
+  {
+    "name": "cleanup",
+    "ok": true,
+    "data": "deleted"
+  },
+  {
+    "name": "verify_deleted",
+    "ok": true,
+    "data": {
+      "status": 404,
+      "headers": {
+        "x-error-code": "RepoNotFound",
+        "x-error-message": "Repository 'hf-audit/hf-audit-private-24627db8f818' (model) not found",
+        "content-length": "0"
+      },
+      "body": ""
+    }
+  },
+  {
+    "name": "create_initial_files",
+    "ok": true,
+    "data": {
+      "status": 200,
+      "headers": {
+        "content-length": "137",
+        "content-type": "application/json"
+      },
+      "body": {
+        "url": "http://127.0.0.1:39893/models/hf-audit/hf-audit-create-body-7fbd63504ddc",
+        "repo_id": "hf-audit/hf-audit-create-body-7fbd63504ddc"
+      }
+    }
+  },
+  {
+    "name": "created_files",
+    "ok": true,
+    "data": []
+  },
+  {
+    "name": "created_private",
+    "ok": true,
+    "data": {
+      "private": false
+    }
+  },
+  {
+    "name": "initial_files_cleanup",
+    "ok": true,
+    "data": "deleted"
+  }
+]

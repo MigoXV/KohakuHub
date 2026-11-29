@@ -1,0 +1,43 @@
+.fallback-clear-cache.el-button {
+  width: 100%;
+  margin-top: 24px;
+}
+.fallback-row-actions {
+  display: flex;
+  gap: 8px;
+}
+.fallback-source-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+}
+.fallback-field-wide {
+  grid-column: 1 / -1;
+}
+.fallback-field-help {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+  margin: 4px 0 0;
+}
+.fallback-source-dialog.el-dialog {
+  padding: 32px;
+  border-radius: 0;
+}
+.fallback-source-dialog .el-dialog__header {
+  padding: 0 0 24px;
+}
+.fallback-source-dialog .el-dialog__body {
+  padding: 0;
+}
+.fallback-source-dialog .el-dialog__footer {
+  padding: 24px 0 0;
+}
+@media (max-width: 767px) {
+  .fallback-source-form {
+    grid-template-columns: 1fr;
+  }
+  .fallback-source-dialog.el-dialog {
+    padding: 24px;
+  }
+}

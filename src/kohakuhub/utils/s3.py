@@ -1,6 +1,8 @@
 """S3 client utilities and helper functions."""
 
 import atexit
+import base64
+import hashlib
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -99,7 +101,12 @@ MULTIPART_THRESHOLD = property(lambda self: get_multipart_threshold())
 MULTIPART_CHUNK_SIZE = property(lambda self: get_multipart_chunk_size())
 
 
-def get_s3_client():
+def get_lfs_key(oid: str) -> str:
+    """Return the object key for a Git LFS SHA-256 digest."""
+    return f"lfs/{oid[:2]}/{oid[2:4]}/{oid}"
+
+
+def get_s3_client(*, connect_timeout=None, read_timeout=None, retries=None):
     """Create configured S3 client with configurable signature version.
 
     Signature versions:
@@ -126,6 +133,14 @@ def get_s3_client():
             "S3 endpoint contains path - using bucket_endpoint mode for R2 compatibility"
         )
 
+    network = {}
+    if connect_timeout is not None:
+        network["connect_timeout"] = connect_timeout
+    if read_timeout is not None:
+        network["read_timeout"] = read_timeout
+    if retries is not None:
+        network["retries"] = {"total_max_attempts": retries}
+
     # Use configured signature version
     sig_version = cfg.s3.signature_version
     if sig_version:
@@ -133,14 +148,16 @@ def get_s3_client():
         boto_config = BotoConfig(
             signature_version=sig_version,
             s3=s3_config,
+            **network,
         )
     else:
         logger.debug("Using default S3 signature version (s3v2 compatible)")
         boto_config = BotoConfig(
             s3=s3_config,
+            **network,
         )
 
-    return boto3.client(
+    client = boto3.client(
         "s3",
         endpoint_url=cfg.s3.endpoint,
         aws_access_key_id=cfg.s3.access_key,
@@ -148,6 +165,17 @@ def get_s3_client():
         region_name=cfg.s3.region,
         config=boto_config,
     )
+
+    # Older S3-compatible stores require Content-MD5 on DeleteObjects even
+    # when recent botocore also sends an SDK checksum header.
+    def delete_md5(params, **kwargs):
+        body = params.get("body", b"")
+        if isinstance(body, str):
+            body = body.encode()
+        params.setdefault("headers", {})["Content-MD5"] = base64.b64encode(
+            hashlib.md5(body, usedforsecurity=False).digest()).decode()
+    client.meta.events.register("before-call.s3.DeleteObjects", delete_md5)
+    return client
 
 
 def init_storage():
@@ -587,9 +615,8 @@ def _delete_objects_with_prefix_sync(bucket: str, prefix: str) -> int:
 
             if "Errors" in response:
                 for error in response["Errors"]:
-                    logger.warning(
-                        f"Failed to delete {error.get('Key')}: {error.get('Message')}"
-                    )
+                    logger.warning(f"S3 deletion rejected: {error.get('Code')}")
+                raise RuntimeError("S3 rejected one or more object deletions")
 
         logger.success(
             f"Deleted {deleted_count} object(s) from S3 with prefix: {prefix}"
@@ -598,7 +625,7 @@ def _delete_objects_with_prefix_sync(bucket: str, prefix: str) -> int:
 
     except Exception as e:
         logger.exception(f"Failed to delete objects with prefix {prefix}", e)
-        return deleted_count
+        raise
 
 
 async def delete_objects_with_prefix(bucket: str, prefix: str) -> int:

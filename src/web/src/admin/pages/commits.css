@@ -1,0 +1,6 @@
+.page-container[data-ra57a1f0a] {
+  padding: 32px;
+}
+[data-ra57a1f0a] .el-table__body tr:hover > td {
+  background-color: var(--bg-hover) !important;
+}

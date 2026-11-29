@@ -1,0 +1,43 @@
+.code-editor-wrapper[data-r6e3841c2] {
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  min-width: 0;
+  background: var(--surface);
+}
+.editor-toolbar[data-r6e3841c2] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+.editor-container[data-r6e3841c2] {
+  height: var(--data-r6e3841c2-height);
+  width: 100%;
+  overflow: auto;
+}
+.editor-container[data-r6e3841c2] .cm-editor {
+  height: 100%;
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--text-primary);
+}
+.editor-container[data-r6e3841c2] .cm-scroller {
+  font-family: var(--font-mono);
+}
+.editor-container[data-r6e3841c2] .cm-gutters {
+  background-color: var(--surface-subtle);
+  color: var(--text-secondary);
+  border-right: 1px solid var(--border);
+}
+.editor-container[data-r6e3841c2] .cm-cursor {
+  border-left-color: var(--text-primary);
+}
+.editor-container[data-r6e3841c2] .cm-selectionBackground,
+.editor-container[data-r6e3841c2] .cm-activeLine,
+.editor-container[data-r6e3841c2] .cm-activeLineGutter {
+  background: var(--selected);
+}

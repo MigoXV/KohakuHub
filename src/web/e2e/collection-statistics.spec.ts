@@ -1,0 +1,240 @@
+import { expect, test } from "./fixtures";
+
+test("create a private collection from the directory and return to its resource list", async ({
+  page,
+  authenticate,
+  errors,
+}) => {
+  authenticate();
+  void errors;
+  const c = {
+    slug: "alice/voice",
+    title: "对话评测",
+    owner: "alice",
+    private: true,
+    description: "",
+    canWrite: true,
+    items: [] as Array<{
+      _id: string;
+      id: string;
+      type: string;
+      note?: { text: string };
+      resource: {
+        id: string;
+        size: number;
+        metadata?: Record<string, string[]>;
+      };
+    }>,
+    itemCount: 0,
+  };
+  await page.route("**/api/collections?*", (r) => r.fulfill({ json: [] }));
+  await page.route("**/api/collections", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      title: c.title,
+      private: true,
+      namespace: "alice",
+    });
+    return r.fulfill({ json: c });
+  });
+  await page.route("**/api/collections/alice/voice", (r) =>
+    r.fulfill({ json: c }),
+  );
+  await page.setViewportSize({ width: 1612, height: 900 });
+  await page.goto("/collections");
+  await expect(page.getByText("暂无合集。")).toBeVisible();
+  const directory = page.getByRole("region", { name: "合集", exact: true });
+  await expect(directory).toHaveCSS("max-width", "1504px");
+  const desktop = await directory.boundingBox();
+  expect(desktop?.width).toBe(1504);
+  expect(desktop?.x).toBe(54);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(directory).toHaveCSS("padding-left", "16px");
+  await expect(directory).toHaveCSS("padding-right", "16px");
+  await page.getByRole("button", { name: "新建合集" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("名称").fill(c.title);
+  await form.getByLabel("可见性").selectOption("private");
+  await form.getByRole("button", { name: "创建合集" }).click();
+  await expect(page.getByRole("heading", { name: c.title })).toBeVisible();
+  await expect(page.getByRole("region", { name: c.title })).toHaveCSS(
+    "padding-left",
+    "16px",
+  );
+  await expect(page.getByText("尚未添加资源")).toBeVisible();
+
+  c.items.push(
+    {
+      _id: "dataset",
+      id: "alice/demo",
+      type: "dataset",
+      note: { text: "对话语料" },
+      resource: {
+        id: "alice/demo",
+        size: 26,
+        metadata: { format: ["parquet"] },
+      },
+    },
+    {
+      _id: "model",
+      id: "alice/asr",
+      type: "model",
+      resource: { id: "alice/asr", size: 235146 },
+    },
+  );
+  c.itemCount = c.items.length;
+  await page.route(
+    "**/api/collections/alice/voice/items/model",
+    async (route) => {
+      expect(route.request().postDataJSON()).toEqual({ position: 0 });
+      c.items.reverse();
+      await route.fulfill({ json: c });
+    },
+  );
+  await page.reload();
+  const grid = page.getByRole("list", { name: "合集资源" });
+  const dataset = grid.getByRole("link", { name: "alice/demo" });
+  await expect(dataset).toHaveAttribute("href", "/datasets/alice/demo");
+  await expect(dataset).toHaveAccessibleDescription("对话语料");
+  await expect(dataset).toContainText("26 行");
+  const cards = grid.locator(".discovery-card");
+  expect((await cards.nth(0).boundingBox())?.x).toBe(
+    (await cards.nth(1).boundingBox())?.x,
+  );
+  await page.setViewportSize({ width: 1612, height: 900 });
+  expect((await cards.nth(0).boundingBox())?.y).toBe(
+    (await cards.nth(1).boundingBox())?.y,
+  );
+  await grid.getByRole("button", { name: "alice/asr 的管理操作" }).click();
+  await page.getByRole("menuitem", { name: "上移" }).click();
+  await expect(cards.first()).toHaveAttribute("href", "/models/alice/asr");
+});
+
+test("column sort cycles on the split and playback uses the original shard, row and column", async ({
+  page,
+  authenticate,
+  errors,
+}) => {
+  void authenticate;
+  void errors;
+  const api = "**/api/dataset-viewer/alice/demo";
+  const files = ["a.parquet", "b.parquet"].map((path) => ({
+    path,
+    format: "parquet",
+    size: 100,
+  }));
+  await page.route(api + "/files?*", (r) =>
+    r.fulfill({
+      json: {
+        commit: "abc",
+        preview_files: files,
+        preview_subsets: [
+          {
+            name: "default",
+            splits: [{ name: "train", files: files.map((f) => f.path) }],
+          },
+        ],
+        suggested_file: files[0],
+      },
+    }),
+  );
+  const row = (n: number) => [
+    n,
+    { type: "audio", deferred: true, path: "clip.wav" },
+    "friends",
+  ];
+  const cols = ["score", "sound", "relationship"];
+  await page.route(api + "/rows", (r) =>
+    r.fulfill({
+      json: { rows: [row(30)], columns: cols, has_more: false, total_rows: 1 },
+    }),
+  );
+  await page.route(api + "/statistics", (r) =>
+    r.fulfill({
+      json: {
+        row_count: 2,
+        partial: false,
+        columns: {
+          score: {
+            type: "int64",
+            kind: "numeric",
+            sortable: true,
+            bins: [1, 1],
+            min: 5,
+            max: 30,
+            edges: [5, 17.5, 30],
+          },
+          sound: {
+            type: "audio",
+            kind: "unavailable",
+            sortable: false,
+            reason: "时长未提供",
+          },
+          relationship: {
+            type: "string",
+            kind: "classes",
+            sortable: true,
+            unique: 253,
+            frequencies: [
+              ["friends", 9],
+              ["family", 3],
+            ],
+          },
+        },
+      },
+    }),
+  );
+  await page.route(api + "/sorted-rows", (r) => {
+    const body = r.request().postDataJSON();
+    expect(body).toMatchObject({
+      revision: "abc",
+      subset: "default",
+      split: "train",
+      column: "score",
+      offset: 0,
+    });
+    return r.fulfill({
+      json: {
+        rows: [row(body.direction === "asc" ? 5 : 30)],
+        columns: cols,
+        total_rows: 2,
+        has_more: true,
+        locations: [{ path: "b.parquet", row: 27, columns: [1, 0, 2] }],
+      },
+    });
+  });
+  let played = false;
+  await page.route(api + "/audio/prepare", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      path: "b.parquet",
+      row: 27,
+      column: 0,
+      revision: "abc",
+    });
+    played = true;
+    return r.fulfill({ status: 404, json: { error: "测试音频" } });
+  });
+  await page.goto("/datasets/alice/demo");
+  const category = page.getByRole("columnheader", { name: "relationship" });
+  await expect(category.getByText("253 类 · 前 2 类")).toBeVisible();
+  const chart = category.getByRole("img", {
+    name: "friends · 9 行，family · 3 行",
+  });
+  const first = await chart.locator('i[title="friends · 9 行"]').boundingBox();
+  const second = await chart.locator('i[title="family · 3 行"]').boundingBox();
+  expect(first!.width).toBe(second!.width);
+  expect(first!.height).toBeGreaterThan(second!.height);
+  const header = page.getByRole("columnheader", { name: "score" });
+  await header.getByRole("button", { name: "score · 升序" }).click();
+  await expect(header).toHaveAttribute("aria-sort", "ascending");
+  await expect(
+    page.getByRole("cell", { name: "5", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "播放音频，第 1 行，sound" }).click();
+  await expect.poll(() => played).toBe(true);
+  await header.getByRole("button", { name: "score · 降序" }).click();
+  await expect(header).toHaveAttribute("aria-sort", "descending");
+  await header.getByRole("button", { name: "score · 原始顺序" }).click();
+  await expect(
+    header.getByRole("button", { name: "score · 升序" }),
+  ).toBeEnabled();
+});

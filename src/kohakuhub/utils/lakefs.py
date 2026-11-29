@@ -37,6 +37,9 @@ async def resolve_revision(
     Raises:
         ValueError: If revision cannot be resolved as either branch or commit
     """
+    if revision.startswith("hf-txn-"):
+        raise ValueError("Internal staging revisions are not public")
+
     # Try resolving as a branch first
     try:
         branch = await client.get_branch(repository=lakefs_repo, branch=revision)

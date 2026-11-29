@@ -1,0 +1,150 @@
+.code-viewer[data-r1c75080d] {
+  width: 100%;
+}
+.code-container[data-r1c75080d] {
+  overflow-x: auto;
+  border-radius: var(--control-radius);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+.dark .code-container[data-r1c75080d] {
+  background-color: var(--surface-subtle);
+  border-color: var(--border);
+}
+.code-table[data-r1c75080d] {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  background-color: var(--surface);
+}
+@media (min-width: 640px) {
+  .code-table[data-r1c75080d] {
+    font-size: 12px;
+  }
+}
+@media (min-width: 768px) {
+  .code-table[data-r1c75080d] {
+    font-size: 14px;
+  }
+}
+.dark .code-table[data-r1c75080d] {
+  background-color: var(--surface-subtle);
+}
+.code-line[data-r1c75080d] {
+  vertical-align: top;
+}
+.line-number[data-r1c75080d] {
+  padding: 0 8px;
+  text-align: right;
+  user-select: none;
+  color: var(--accent-strong);
+  background-color: var(--surface-subtle);
+  border-right: 1px solid var(--border);
+  min-width: 40px;
+  width: 1%;
+  white-space: nowrap;
+  vertical-align: top;
+  font-size: 11px;
+}
+@media (min-width: 640px) {
+  .line-number[data-r1c75080d] {
+    font-size: 12px;
+  }
+}
+@media (min-width: 768px) {
+  .line-number[data-r1c75080d] {
+    font-size: 13px;
+  }
+}
+.dark .line-number[data-r1c75080d] {
+  color: var(--text-secondary);
+  background-color: var(--surface);
+  border-right-color: var(--border);
+}
+.line-content[data-r1c75080d] {
+  padding: 0 12px;
+  white-space: pre;
+  color: var(--text-primary);
+  width: 99%;
+}
+
+/* Override highlight.js colors for light mode */
+.code-container[data-r1c75080d] .hljs-keyword,
+.code-container[data-r1c75080d] .hljs-selector-tag,
+.code-container[data-r1c75080d] .hljs-literal,
+.code-container[data-r1c75080d] .hljs-section,
+.code-container[data-r1c75080d] .hljs-link {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.code-container[data-r1c75080d] .hljs-function,
+.code-container[data-r1c75080d] .hljs-params {
+  color: var(--accent-strong);
+}
+.code-container[data-r1c75080d] .hljs-string,
+.code-container[data-r1c75080d] .hljs-bullet,
+.code-container[data-r1c75080d] .hljs-title {
+  color: var(--accent-strong);
+}
+.code-container[data-r1c75080d] .hljs-comment,
+.code-container[data-r1c75080d] .hljs-quote {
+  color: var(--accent-strong);
+  font-style: italic;
+}
+.code-container[data-r1c75080d] .hljs-number,
+.code-container[data-r1c75080d] .hljs-regexp,
+.code-container[data-r1c75080d] .hljs-tag {
+  color: var(--accent-strong);
+}
+.code-container[data-r1c75080d] .hljs-attr,
+.code-container[data-r1c75080d] .hljs-variable,
+.code-container[data-r1c75080d] .hljs-template-variable,
+.code-container[data-r1c75080d] .hljs-attribute {
+  color: var(--accent-strong);
+}
+
+/* Dark mode colors - keep default highlight.js github-dark theme */
+.dark .code-container[data-r1c75080d] .hljs-keyword,
+.dark .code-container[data-r1c75080d] .hljs-selector-tag,
+.dark .code-container[data-r1c75080d] .hljs-literal {
+  color: var(--accent-strong);
+}
+.dark .code-container[data-r1c75080d] .hljs-function {
+  color: var(--accent-strong);
+}
+.dark .code-container[data-r1c75080d] .hljs-string {
+  color: var(--accent-strong);
+}
+.dark .code-container[data-r1c75080d] .hljs-comment {
+  color: var(--text-secondary);
+}
+.dark .code-container[data-r1c75080d] .hljs-number {
+  color: var(--accent-strong);
+}
+.dark .code-container[data-r1c75080d] .hljs-attr,
+.dark .code-container[data-r1c75080d] .hljs-variable,
+.dark .code-container[data-r1c75080d] .hljs-template-variable,
+.dark .code-container[data-r1c75080d] .hljs-attribute {
+  color: var(--accent-strong); /* Brighter blue for JSON keys in dark mode */
+}
+
+/* Screen reader only */
+.sr-only[data-r1c75080d] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Line numbers */
+.code-container[data-r1c75080d] .line {
+  display: inline-block;
+  min-height: 1.5em;
+}

@@ -1,0 +1,111 @@
+.page-container[data-r28cf7d42] {
+  padding: 32px;
+}
+.user-details[data-r28cf7d42] {
+  padding: 12px 0;
+}
+.admin-users-count {
+  margin: 24px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.storage-cell[data-r28cf7d42] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.5;
+  gap: 2px;
+}
+.storage-cell span[data-r28cf7d42]:first-child {
+  font-weight: 600;
+  font-family: "SF Mono", "Monaco", "Consolas", monospace;
+}
+.text-danger[data-r28cf7d42] {
+  color: var(--color-error) !important;
+  font-weight: 700;
+}
+.text-gray-400[data-r28cf7d42] {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+/* Search bar styling */
+[data-r28cf7d42] .el-input__wrapper {
+  background-color: var(--surface);
+  border-color: var(--border-default);
+  transition: all 0.2s ease;
+}
+[data-r28cf7d42] .el-input__wrapper:hover {
+  border-color: var(--color-info);
+}
+[data-r28cf7d42] .el-table__body tr:hover > td {
+  background-color: var(--bg-hover) !important;
+}
+.create-user-dialog.el-dialog {
+  padding: 32px;
+  border-radius: 0;
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+.create-user-dialog .el-dialog__title {
+  font-size: 24px;
+  line-height: 28px;
+}
+.create-user-dialog .el-dialog__header {
+  padding: 0 0 24px;
+}
+.create-user-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.create-user-form .el-form-item {
+  margin: 0;
+}
+.create-user-form .el-form-item__label {
+  color: var(--text-primary);
+}
+.create-user-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 264px) minmax(0, 1fr);
+  gap: 24px;
+}
+.create-user-quotas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.create-user-verified {
+  border: 1px solid var(--border);
+  padding: 16px;
+}
+.create-user-verified .el-checkbox {
+  height: auto;
+  align-items: flex-start;
+}
+.create-user-verified small {
+  display: block;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.create-user-form .field-help {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 8px 0 0;
+}
+.el-overlay:has(.create-user-dialog) {
+  background: rgb(8 10 13 / 28%);
+}
+@media (max-width: 767px) {
+  .create-user-identity,
+  .create-user-quotas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .create-user-dialog.el-dialog {
+    padding: 24px;
+    margin-top: 24px !important;
+  }
+}

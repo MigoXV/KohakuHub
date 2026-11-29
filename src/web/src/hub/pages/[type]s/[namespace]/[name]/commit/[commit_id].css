@@ -1,0 +1,48 @@
+.is-loading[data-r9445fc62] {
+  animation: rotate-data-r9445fc62 1s linear infinite;
+}
+@keyframes rotate-data-r9445fc62 {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Diff viewer styling */
+[data-r9445fc62] .commit-diff-collapse .el-collapse-item__header {
+  font-family: inherit;
+  padding: 12px 16px;
+  background: transparent;
+}
+[data-r9445fc62] .commit-diff-collapse .el-collapse-item__wrap {
+  border: none;
+}
+[data-r9445fc62] .commit-diff-collapse .el-collapse-item__content {
+  padding: 0;
+}
+.diff-viewer[data-r9445fc62] {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Syntax highlighting for diff */
+.diff-viewer[data-r9445fc62] code {
+  display: block;
+  min-width: max-content;
+  white-space: pre;
+  color: inherit;
+}
+
+.diff-addition {
+  background: color-mix(in srgb, var(--av-success) 14%, var(--surface));
+}
+.diff-deletion {
+  background: color-mix(in srgb, var(--av-danger) 14%, var(--surface));
+}
+.diff-context {
+  color: var(--text-secondary);
+  font-weight: 500;
+}

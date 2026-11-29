@@ -1,0 +1,111 @@
+.database-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 48px;
+}
+.database-main {
+  min-width: 0;
+}
+.database-query-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.database-main .el-textarea__inner {
+  font-family: var(--font-mono);
+  min-height: 160px;
+  resize: vertical;
+}
+.database-query-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.database-query-help {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text-secondary);
+  margin: 16px 0 24px;
+}
+.database-assist h2 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  margin: 0 0 12px;
+}
+.database-assist section + section {
+  margin-top: 32px;
+}
+.database-assist ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.database-assist li {
+  border-bottom: 1px solid var(--border);
+}
+.database-assist button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.database-assist button:hover,
+.database-assist button.is-selected {
+  color: var(--accent-strong);
+}
+.database-assist small,
+.database-helper-empty {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.database-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.database-result-heading h2 {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
+.database-result-heading small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-left: 8px;
+}
+.database-result-heading > div {
+  display: flex;
+  gap: 8px;
+}
+.database-empty {
+  margin-top: 24px;
+}
+@media (max-width: 1023px) {
+  .database-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .database-assist {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .database-assist section + section {
+    margin-top: 0;
+  }
+}
+
+.database-template-description { display:block; margin-top:4px; color:var(--text-secondary); font-size:12px; line-height:20px; }

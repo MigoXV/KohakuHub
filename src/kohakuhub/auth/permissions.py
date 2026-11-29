@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from kohakuhub.db import Repository, User
 from kohakuhub.constants import ERROR_USER_AUTH_REQUIRED
 from kohakuhub.db_operations import get_organization, get_user_organization
+from kohakuhub.domain.identity import is_admin as role_is_admin, may_create_repository, may_read_private, may_write_repository
 
 
 class RepoReadDeniedError(Exception):
@@ -99,13 +100,13 @@ def check_namespace_permission(
     # Check user's membership in the organization
     membership = get_user_organization(user, org)
 
-    if not membership:
+    if not membership or not may_create_repository(membership.role):
         raise HTTPException(
             403, detail=f"You are not a member of organization '{namespace}'"
         )
 
     # If admin required, check role
-    if require_admin and membership.role not in ["admin", "super-admin"]:
+    if require_admin and not role_is_admin(membership.role):
         raise HTTPException(
             403, detail=f"You need admin privileges in organization '{namespace}'"
         )
@@ -157,7 +158,7 @@ def check_repo_read_permission(
     org = get_organization(repo.namespace)
     if org:
         membership = get_user_organization(user, org)
-        if membership:
+        if membership and may_read_private(membership.role):
             return True
 
     raise RepoReadDeniedError(repo)
@@ -200,7 +201,7 @@ def check_repo_write_permission(
         membership = get_user_organization(user, org)
         if membership:
             # Any member can write (visitor role can also read but not write)
-            if membership.role in ["member", "admin", "super-admin"]:
+            if may_write_repository(membership.role, created_by_actor=(getattr(repo, "created_by_id", None) == user.id)):
                 return True
 
     raise HTTPException(
@@ -243,7 +244,7 @@ def check_repo_delete_permission(
     org = get_organization(repo.namespace)
     if org:
         membership = get_user_organization(user, org)
-        if membership and membership.role in ["admin", "super-admin"]:
+        if membership and may_write_repository(membership.role, created_by_actor=(getattr(repo, "created_by_id", None) == user.id)):
             return True
 
     raise HTTPException(

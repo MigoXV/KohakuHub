@@ -12,6 +12,8 @@ once per connection, not per request — important for the path-filtered
 which fan out N parallel requests per page.
 """
 
+from collections.abc import AsyncIterator
+from hashlib import sha1
 from typing import Any, Optional
 
 import httpx
@@ -214,8 +216,9 @@ class LakeFSRestClient:
         repository: str,
         branch: str,
         path: str,
-        content: bytes,
+        content: bytes | AsyncIterator[bytes],
         force: bool = False,
+        size: int | None = None,
     ) -> dict[str, Any]:
         """Upload object.
 
@@ -232,16 +235,45 @@ class LakeFSRestClient:
         url = f"{self.base_url}/repositories/{repository}/branches/{branch}/objects"
 
         client = self._httpx()
+        headers = {"Content-Type": "application/octet-stream"}
+        if size is not None:
+            headers["Content-Length"] = str(size)
         response = await client.post(
             url,
             params={"path": path, "force": force},
             content=content,
-            headers={"Content-Type": "application/octet-stream"},
+            headers=headers,
             auth=self.auth,
             timeout=None,
         )
         self._check_response(response)
         return response.json()
+
+    async def copy_regular_object(
+        self, source: str, ref: str, target: str, path: str, size: int
+    ) -> str:
+        """Stream an ordinary file to the target's own storage and return its Git blob ID."""
+        url = f"{self.base_url}/repositories/{source}/refs/{ref}/objects"
+        digest = sha1(f"blob {size}\0".encode())
+        copied = 0
+        async with self._httpx().stream(
+            "GET", url, params={"path": path}, auth=self.auth
+        ) as response:
+            if not response.is_success:
+                await response.aread()
+                self._check_response(response)
+
+            async def content():
+                nonlocal copied
+                async for chunk in response.aiter_bytes():
+                    copied += len(chunk)
+                    digest.update(chunk)
+                    yield chunk
+
+            await self.upload_object(target, "main", path, content(), size=size)
+        if copied != size:
+            raise ValueError("LakeFS object size changed during the copy")
+        return digest.hexdigest()
 
     async def list_repositories(
         self, amount: int = 1000, after: str | None = None

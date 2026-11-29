@@ -1,0 +1,14 @@
+.repo-xet-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 6px;
+  padding-inline: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  color: var(--text-secondary);
+  background: transparent;
+  font-size: 11px;
+  line-height: 16px;
+  vertical-align: middle;
+  white-space: nowrap;
+}

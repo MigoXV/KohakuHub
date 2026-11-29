@@ -1,0 +1,37 @@
+{
+  "url": "http://127.0.0.1:18988",
+  "concurrency": 16,
+  "requests": 25540,
+  "elapsed_seconds": 60.02,
+  "requests_per_second": 425.52,
+  "latency_ms": {
+    "median": 32.13,
+    "p95": 88.22,
+    "p99": 103.93,
+    "max": 379.46
+  },
+  "errors": 0,
+  "error_examples": [],
+  "process_before": {
+    "rss_bytes": 161583104,
+    "file_descriptors": 24,
+    "threads": 142
+  },
+  "process_after": {
+    "rss_bytes": 175263744,
+    "file_descriptors": 24,
+    "threads": 147
+  },
+  "paths": [
+    "/",
+    "/admin/users",
+    "/health",
+    "/api/site-config",
+    "/assets/hub-BBhIcVEW.js",
+    "/assets/RouteError-DP1D-_P7.js",
+    "/assets/dayjs.min-9uNiyPJi.js",
+    "/assets/RouteError-kQbeusgE.css",
+    "/assets/hub-BbNtUwCL.css",
+    "/api/does-not-exist"
+  ]
+}

@@ -1,0 +1,3697 @@
+{
+  "source": "https://huggingface.co/.well-known/openapi.json",
+  "retrieved_at": "2026-11-15 UTC",
+  "full_spec_sha256": "66898d97a05abbe2fb27e04458fc7e082d9f59cc36b4a5c35c9fe9287bff2478",
+  "paths": {
+    "/api/models/{namespace}/{repo}/treesize/{rev}/{path}": {
+      "get": {
+        "description": "Get the total size of a repository at a given revision, optionally under a specific subpath. Returns the total size in bytes of all files under the specified path (recursively). If a file is stored via Xet/LFS, the LFS file size is used.",
+        "summary": "Get folder size",
+        "tags": [
+          "models"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "The normalized path of the subtree, starting with a slash"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Total size in bytes of all files under the subtree"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "description": "Total size of a repository at a given revision, under the given path"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Wildcard path parameter"
+            }
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/lfs-files": {
+      "get": {
+        "description": "List Xet/LFS files for a repo",
+        "summary": "List Large files",
+        "tags": [
+          "models"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pusher": {
+                        "type": "object",
+                        "properties": {
+                          "_id": {
+                            "type": "string",
+                            "minLength": 24,
+                            "maxLength": 24,
+                            "pattern": "^[0-9a-f]{24}$",
+                            "description": "A hex string of 24 characters representing an ObjectId."
+                          },
+                          "avatarUrl": {
+                            "type": "string"
+                          },
+                          "fullname": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "isHf": {
+                            "type": "boolean"
+                          },
+                          "isHfAdmin": {
+                            "type": "boolean"
+                          },
+                          "isMod": {
+                            "type": "boolean"
+                          },
+                          "followerCount": {
+                            "type": "number"
+                          },
+                          "type": {
+                            "type": "string",
+                            "const": "user"
+                          },
+                          "isPro": {
+                            "type": "boolean"
+                          },
+                          "isUserFollowing": {
+                            "type": "boolean"
+                          },
+                          "primaryOrg": {
+                            "type": "object",
+                            "properties": {
+                              "avatarUrl": {
+                                "type": "string"
+                              },
+                              "fullname": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string",
+                                "const": "org"
+                              },
+                              "isHf": {
+                                "type": "boolean"
+                              },
+                              "isFollowing": {
+                                "type": "boolean"
+                              },
+                              "plan": {
+                                "type": "string",
+                                "enum": [
+                                  "team",
+                                  "enterprise",
+                                  "plus",
+                                  "academia"
+                                ]
+                              },
+                              "details": {
+                                "type": "string"
+                              },
+                              "hasPrivateMembersList": {
+                                "type": "boolean"
+                              },
+                              "userRole": {
+                                "type": "string",
+                                "enum": [
+                                  "admin",
+                                  "write",
+                                  "contributor",
+                                  "read",
+                                  "no_access"
+                                ]
+                              },
+                              "numUsers": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "avatarUrl",
+                              "fullname",
+                              "name",
+                              "type",
+                              "isHf"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "avatarUrl",
+                          "fullname",
+                          "name",
+                          "isHf",
+                          "isHfAdmin",
+                          "isMod",
+                          "type",
+                          "isPro"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ref": {
+                        "type": "string"
+                      },
+                      "fileOid": {
+                        "type": "string"
+                      },
+                      "oid": {
+                        "type": "string"
+                      },
+                      "size": {
+                        "type": "number"
+                      },
+                      "pushedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "filename": {
+                        "description": "Potential filename of the LFS file",
+                        "type": "string"
+                      },
+                      "xetHash": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "fileOid",
+                      "oid",
+                      "size",
+                      "pushedAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "description": "List of Xet/LFS files for the repo",
+            "headers": {
+              "Link": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "string"
+                },
+                "description": "Link header for pagination, can contain a `rel=\"next\"` link"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "contentEncoding": "base64",
+              "contentMediaType": "application/json"
+            },
+            "required": false
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "default": 1000,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "required": false
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "default": "size",
+              "type": "string",
+              "enum": [
+                "size",
+                "pushedAt"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "xet",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/lfs-files/batch": {
+      "post": {
+        "description": "Delete Xet/LFS files in batch",
+        "summary": "Delete Large files",
+        "tags": [
+          "models"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "deletions": {
+                    "type": "object",
+                    "properties": {
+                      "sha": {
+                        "minItems": 1,
+                        "maxItems": 1000,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "rewriteHistory": {
+                        "default": true,
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "sha"
+                    ]
+                  }
+                },
+                "required": [
+                  "deletions"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/lfs-files/{sha}": {
+      "delete": {
+        "description": "Delete a Xet/LFS file",
+        "summary": "Delete Large file",
+        "tags": [
+          "models"
+        ],
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sha",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rewriteHistory",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/lfs-files/duplicate": {
+      "post": {
+        "description": "Duplicate xet-stored files from this repo (source) into another repo (target) by xet hash, without re-uploading file bytes. The caller must then commit the files with their sha256/size as usual.",
+        "summary": "Duplicate xet files",
+        "tags": [
+          "models"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "model",
+                          "space",
+                          "dataset",
+                          "kernel"
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "name"
+                    ]
+                  },
+                  "files": {
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "xetHash": {
+                          "type": "string",
+                          "minLength": 64,
+                          "maxLength": 64,
+                          "pattern": "^[0-9a-fA-F]{64}$"
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "minLength": 64,
+                          "maxLength": 64,
+                          "pattern": "^[0-9a-fA-F]{64}$"
+                        },
+                        "filename": {
+                          "type": "string",
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "xetHash",
+                        "sha256"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "target",
+                  "files"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True if all requested files were duplicated (or already present)"
+                    },
+                    "processed": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Total number of unique files processed"
+                    },
+                    "succeeded": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Number of files duplicated or already present in the target"
+                    },
+                    "failed": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "xetHash": {
+                            "type": "string",
+                            "description": "Xet content hash of the file that failed"
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "description": "sha256 of the file that failed"
+                          },
+                          "error": {
+                            "type": "string",
+                            "description": "Error message"
+                          }
+                        },
+                        "required": [
+                          "xetHash",
+                          "sha256",
+                          "error"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Per-file failures"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "processed",
+                    "succeeded",
+                    "failed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "description": "Duplicate xet files response"
+          },
+          "207": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True if all requested files were duplicated (or already present)"
+                    },
+                    "processed": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Total number of unique files processed"
+                    },
+                    "succeeded": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Number of files duplicated or already present in the target"
+                    },
+                    "failed": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "xetHash": {
+                            "type": "string",
+                            "description": "Xet content hash of the file that failed"
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "description": "sha256 of the file that failed"
+                          },
+                          "error": {
+                            "type": "string",
+                            "description": "Error message"
+                          }
+                        },
+                        "required": [
+                          "xetHash",
+                          "sha256",
+                          "error"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Per-file failures"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "processed",
+                    "succeeded",
+                    "failed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "description": "Duplicate xet files response"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/commits/{rev}": {
+      "get": {
+        "summary": "List commits",
+        "tags": [
+          "models"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "authors": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "user": {
+                              "type": "string"
+                            },
+                            "avatar": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "user"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "formatted": {
+                        "description": "Available if expand includes formatted",
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "message",
+                      "authors",
+                      "date"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "description": "Commits list",
+            "headers": {
+              "X-Total-Count": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "Link": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "string"
+                },
+                "description": "Link to the next page"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "p",
+            "in": "query",
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "required": false
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "formatted"
+                ]
+              }
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "required": false
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/refs": {
+      "get": {
+        "summary": "List references",
+        "tags": [
+          "models"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "ref": {
+                            "type": "string"
+                          },
+                          "targetCommit": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "ref",
+                          "targetCommit"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "branches": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "ref": {
+                            "type": "string"
+                          },
+                          "targetCommit": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "ref",
+                          "targetCommit"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "converts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "ref": {
+                            "type": "string"
+                          },
+                          "targetCommit": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "ref",
+                          "targetCommit"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pullRequests": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "ref": {
+                            "type": "string"
+                          },
+                          "targetCommit": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "ref",
+                          "targetCommit"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "tags",
+                    "branches",
+                    "converts"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "description": "List of references in the repository"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_prs",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/paths-info/{rev}": {
+      "post": {
+        "summary": "List paths info",
+        "tags": [
+          "models"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "paths": {
+                    "anyOf": [
+                      {
+                        "maxItems": 2000,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "expand": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "default": false,
+                        "type": "boolean"
+                      }
+                    ],
+                    "description": "Expand the response with the last commit and security file status"
+                  }
+                },
+                "required": [
+                  "paths"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "file",
+                          "directory",
+                          "unknown"
+                        ]
+                      },
+                      "oid": {
+                        "type": "string"
+                      },
+                      "size": {
+                        "type": "number"
+                      },
+                      "lfs": {
+                        "type": "object",
+                        "properties": {
+                          "pointerSize": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "pointerSize"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "xetHash": {
+                        "type": "string"
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "lastCommit": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "date"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "securityFileStatus": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "unscanned",
+                              "safe",
+                              "queued",
+                              "error",
+                              "caution",
+                              "suspicious",
+                              "unsafe"
+                            ]
+                          },
+                          "jFrogScan": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unscanned",
+                                  "safe",
+                                  "queued",
+                                  "error",
+                                  "caution",
+                                  "suspicious",
+                                  "unsafe"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reportLink": {
+                                "type": "string"
+                              },
+                              "reportLabel": {
+                                "type": "string"
+                              },
+                              "pickleImports": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "module": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "safety": {
+                                      "type": "string",
+                                      "enum": [
+                                        "innocuous",
+                                        "suspicious",
+                                        "dangerous"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "module",
+                                    "name",
+                                    "safety"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "protectAiScan": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unscanned",
+                                  "safe",
+                                  "queued",
+                                  "error",
+                                  "caution",
+                                  "suspicious",
+                                  "unsafe"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reportLink": {
+                                "type": "string"
+                              },
+                              "reportLabel": {
+                                "type": "string"
+                              },
+                              "pickleImports": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "module": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "safety": {
+                                      "type": "string",
+                                      "enum": [
+                                        "innocuous",
+                                        "suspicious",
+                                        "dangerous"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "module",
+                                    "name",
+                                    "safety"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "avScan": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unscanned",
+                                  "safe",
+                                  "queued",
+                                  "error",
+                                  "caution",
+                                  "suspicious",
+                                  "unsafe"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reportLink": {
+                                "type": "string"
+                              },
+                              "reportLabel": {
+                                "type": "string"
+                              },
+                              "pickleImports": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "module": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "safety": {
+                                      "type": "string",
+                                      "enum": [
+                                        "innocuous",
+                                        "suspicious",
+                                        "dangerous"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "module",
+                                    "name",
+                                    "safety"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "pickleImportScan": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unscanned",
+                                  "safe",
+                                  "queued",
+                                  "error",
+                                  "caution",
+                                  "suspicious",
+                                  "unsafe"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reportLink": {
+                                "type": "string"
+                              },
+                              "reportLabel": {
+                                "type": "string"
+                              },
+                              "pickleImports": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "module": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "safety": {
+                                      "type": "string",
+                                      "enum": [
+                                        "innocuous",
+                                        "suspicious",
+                                        "dangerous"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "module",
+                                    "name",
+                                    "safety"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "virusTotalScan": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unscanned",
+                                  "safe",
+                                  "queued",
+                                  "error",
+                                  "caution",
+                                  "suspicious",
+                                  "unsafe"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reportLink": {
+                                "type": "string"
+                              },
+                              "reportLabel": {
+                                "type": "string"
+                              },
+                              "pickleImports": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "module": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "safety": {
+                                      "type": "string",
+                                      "enum": [
+                                        "innocuous",
+                                        "suspicious",
+                                        "dangerous"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "module",
+                                    "name",
+                                    "safety"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "avScan",
+                          "pickleImportScan"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "oid",
+                      "size",
+                      "path"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "description": "List of paths in the repository"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/preupload/{rev}": {
+      "post": {
+        "description": "Check if a file should be uploaded through the Large File mechanism or directly.",
+        "summary": "Check upload method",
+        "tags": [
+          "models"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "files": {
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "number"
+                        },
+                        "sample": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "size",
+                        "sample"
+                      ]
+                    }
+                  },
+                  "gitAttributes": {
+                    "description": "Provide this parameter if you plan to modify `.gitattributes` yourself at the same time as uploading LFS files. Note that this is not needed if you solely rely on automatic LFS detection from HF: the commit endpoint will automatically edit the `.gitattributes` file to track the files passed to its `lfsFiles` param.",
+                    "type": "string"
+                  },
+                  "gitIgnore": {
+                    "description": "Content of the .gitignore file for the revision. Optional, otherwise takes the existing content of `.gitignore` for the revision.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "files"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "uploadMode": {
+                            "type": "string",
+                            "enum": [
+                              "lfs",
+                              "regular"
+                            ]
+                          },
+                          "shouldIgnore": {
+                            "type": "boolean"
+                          },
+                          "oid": {
+                            "description": "The oid of the blob if it already exists in the repository. If the blob is a LFS file, it'll be the lfs oid.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "uploadMode",
+                          "shouldIgnore"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "commitOid": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "files",
+                    "commitOid"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "description": "Files to be uploaded."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema"
+                }
+              }
+            },
+            "description": "The request is invalid"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/commit/{rev}": {
+      "post": {
+        "description": "For legacy reason, we support both `application/json` and `application/x-ndjson` but we recommend using `application/x-ndjson` to create a commit.\n\nJSON-lines payload:\n```json\n{\n  \"key\": \"header\",\n  \"value\": {\n    \"summary\": \"string (REQUIRED)\",\n    \"description\": \"string (OPTIONAL - defaults to empty string)\",\n    \"parentCommit\": \"string (OPTIONAL - 40-character hex SHA)\"\n  }\n}\n{\n  \"key\": \"file\",\n  \"value\": {\n    \"path\": \"string (REQUIRED)\",\n    \"content\": \"string (OPTIONAL - required if oldPath not set)\",\n    \"encoding\": \"utf-8 | base64 (OPTIONAL - defaults to utf-8)\",\n    \"oldPath\": \"string (OPTIONAL - for move/rename operations)\"\n  }\n}\n{\n  \"key\": \"deletedEntry\",\n  \"value\": {\n    \"path\": \"string (REQUIRED)\"\n  }\n}\n{\n  \"key\": \"lfsFile\",\n  \"value\": {\n    \"path\": \"string (REQUIRED - max 1000 chars)\",\n    \"oid\": \"string (OPTIONAL - required if oldPath not set, 64 hex chars)\",\n    \"algo\": \"sha256 (OPTIONAL - only sha256 supported)\",\n    \"size\": \"number (OPTIONAL - required if oldPath is set)\",\n    \"oldPath\": \"string (OPTIONAL - for move/rename operations)\"\n  }\n}\n```\n\nJSON payload:\n```json\n{\n  \"summary\": \"string (REQUIRED)\",\n  \"description\": \"string (OPTIONAL - defaults to empty string)\",\n  \"parentCommit\": \"string (OPTIONAL - 40-character hex SHA)\"\n  \"files\": [\n    {\n      \"path\": \"string (REQUIRED)\",\n      \"content\": \"string (OPTIONAL - required if oldPath not set)\",\n      \"encoding\": \"utf-8 | base64 (OPTIONAL - defaults to utf-8)\",\n      \"oldPath\": \"string (OPTIONAL - for move/rename operations)\"\n    }\n  ],\n  \"deletedEntries\": [\n    {\n      \"path\": \"string (REQUIRED)\"\n    }\n  ],\n  \"lfsFiles\": [\n    {\n      \"path\": \"string (REQUIRED - max 1000 chars)\",\n      \"oid\": \"string (OPTIONAL - required if oldPath not set, 64 hex chars)\",\n      \"algo\": \"sha256 (OPTIONAL - only sha256 supported)\",\n      \"size\": \"number (OPTIONAL - required if oldPath is set)\",\n      \"oldPath\": \"string (OPTIONAL - for move/rename operations)\"\n    }\n  ]\n}\n```\n",
+        "summary": "Commit",
+        "tags": [
+          "models"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "Whether the commit was successful"
+                    },
+                    "pullRequestUrl": {
+                      "type": "string",
+                      "description": "The URL of the pull request"
+                    },
+                    "commitOid": {
+                      "type": "string",
+                      "description": "The OID of the commit"
+                    },
+                    "commitUrl": {
+                      "type": "string",
+                      "description": "The URL of the commit"
+                    },
+                    "hookOutput": {
+                      "type": "string",
+                      "description": "The output of the git hook"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "commitOid",
+                    "commitUrl",
+                    "hookOutput"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "description": "The response of the commit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "create_pr",
+            "in": "query",
+            "schema": {
+              "description": "Whether to create a pull request from the commit",
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "hot_reload",
+            "in": "query",
+            "schema": {
+              "description": "For Spaces, whether to try to hot reload the commit (only for single python files updates)",
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "Content-Type",
+            "in": "header",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "default": "application/x-ndjson",
+              "description": "`application/x-ndjson` if you to commit by json lines",
+              "type": "string",
+              "enum": [
+                "application/json",
+                "application/x-ndjson"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/tag/{rev}": {
+      "post": {
+        "summary": "Create tag",
+        "tags": [
+          "models"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "tag": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete a tag",
+        "tags": [
+          "models"
+        ],
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/branch/{rev}": {
+      "post": {
+        "summary": "Create branch",
+        "tags": [
+          "models"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "startingPoint": {
+                    "description": "The commit to start from",
+                    "type": "string"
+                  },
+                  "emptyBranch": {
+                    "default": false,
+                    "description": "Create an empty branch",
+                    "type": "boolean"
+                  },
+                  "overwrite": {
+                    "default": false,
+                    "description": "Overwrite the branch if it already exists",
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete a branch",
+        "tags": [
+          "models"
+        ],
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/settings": {
+      "put": {
+        "description": "Update the settings of a repo",
+        "summary": "Update repo settings",
+        "tags": [
+          "models"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "private": {
+                    "type": "boolean"
+                  },
+                  "visibility": {
+                    "description": "Repository visibility. `protected` is only supported for Spaces.",
+                    "type": "string",
+                    "enum": [
+                      "private",
+                      "public",
+                      "protected"
+                    ]
+                  },
+                  "discussionsDisabled": {
+                    "type": "boolean"
+                  },
+                  "discussionsSorting": {
+                    "type": "string",
+                    "enum": [
+                      "recently-created",
+                      "trending",
+                      "reactions"
+                    ]
+                  },
+                  "gated": {
+                    "anyOf": [
+                      {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "manual"
+                        ]
+                      }
+                    ]
+                  },
+                  "orgMembersGated": {
+                    "description": "If true, members of the owning org (except admins) must also go through the gated access-request flow.",
+                    "type": "boolean"
+                  },
+                  "gatedProfileSharing": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "username": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "email": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "username",
+                          "email"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "username": {
+                            "type": "boolean",
+                            "const": false
+                          },
+                          "email": {
+                            "type": "boolean",
+                            "const": false
+                          }
+                        },
+                        "required": [
+                          "username",
+                          "email"
+                        ]
+                      }
+                    ],
+                    "description": "What Hugging Face shares with the repo authors when a user requests access. Defaults to the username and email."
+                  },
+                  "gatedNotificationsEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "gatedNotificationsMode": {
+                    "type": "string",
+                    "enum": [
+                      "bulk",
+                      "real-time"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "private": {
+                      "type": "boolean"
+                    },
+                    "visibility": {
+                      "description": "Repository visibility. `protected` is only supported for Spaces.",
+                      "type": "string",
+                      "enum": [
+                        "private",
+                        "public",
+                        "protected"
+                      ]
+                    },
+                    "discussionsDisabled": {
+                      "type": "boolean"
+                    },
+                    "discussionsSorting": {
+                      "type": "string",
+                      "enum": [
+                        "recently-created",
+                        "trending",
+                        "reactions"
+                      ]
+                    },
+                    "gated": {
+                      "anyOf": [
+                        {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "manual"
+                          ]
+                        }
+                      ]
+                    },
+                    "orgMembersGated": {
+                      "description": "If true, members of the owning org (except admins) must also go through the gated access-request flow.",
+                      "type": "boolean"
+                    },
+                    "gatedProfileSharing": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "username": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "email": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "username",
+                            "email"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "username": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "email": {
+                              "type": "boolean",
+                              "const": false
+                            }
+                          },
+                          "required": [
+                            "username",
+                            "email"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ],
+                      "description": "What Hugging Face shares with the repo authors when a user requests access. Defaults to the username and email."
+                    },
+                    "gatedNotificationsEmail": {
+                      "type": "string",
+                      "format": "email",
+                      "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                    },
+                    "gatedNotificationsMode": {
+                      "type": "string",
+                      "enum": [
+                        "bulk",
+                        "real-time"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "description": "The updated repo settings."
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/models/{namespace}/{repo}/tree/{rev}/{path}": {
+      "get": {
+        "description": "List the content of a repository tree, with pagination support.",
+        "summary": "List folder content",
+        "tags": [
+          "models"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "file",
+                          "directory",
+                          "unknown"
+                        ]
+                      },
+                      "oid": {
+                        "type": "string"
+                      },
+                      "size": {
+                        "description": "If the file is a LFS pointer, it'll return the size of the remote file",
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "lfs": {
+                        "type": "object",
+                        "properties": {
+                          "oid": {
+                            "type": "string"
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "pointerSize": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "oid",
+                          "size",
+                          "pointerSize"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "xetHash": {
+                        "type": "string"
+                      },
+                      "lastCommit": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "date"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "securityFileStatus": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "unscanned",
+                              "safe",
+                              "queued",
+                              "error",
+                              "caution",
+                              "suspicious",
+                              "unsafe"
+                            ]
+                          },
+                          "jFrogScan": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unscanned",
+                                  "safe",
+                                  "queued",
+                                  "error",
+                                  "caution",
+                                  "suspicious",
+                                  "unsafe"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reportLink": {
+                                "type": "string"
+                              },
+                              "reportLabel": {
+                                "type": "string"
+                              },
+                              "pickleImports": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "module": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "safety": {
+                                      "type": "string",
+                                      "enum": [
+                                        "innocuous",
+                                        "suspicious",
+                                        "dangerous"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "module",
+                                    "name",
+                                    "safety"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "protectAiScan": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unscanned",
+                                  "safe",
+                                  "queued",
+                                  "error",
+                                  "caution",
+                                  "suspicious",
+                                  "unsafe"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reportLink": {
+                                "type": "string"
+                              },
+                              "reportLabel": {
+                                "type": "string"
+                              },
+                              "pickleImports": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "module": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "safety": {
+                                      "type": "string",
+                                      "enum": [
+                                        "innocuous",
+                                        "suspicious",
+                                        "dangerous"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "module",
+                                    "name",
+                                    "safety"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "avScan": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unscanned",
+                                  "safe",
+                                  "queued",
+                                  "error",
+                                  "caution",
+                                  "suspicious",
+                                  "unsafe"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reportLink": {
+                                "type": "string"
+                              },
+                              "reportLabel": {
+                                "type": "string"
+                              },
+                              "pickleImports": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "module": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "safety": {
+                                      "type": "string",
+                                      "enum": [
+                                        "innocuous",
+                                        "suspicious",
+                                        "dangerous"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "module",
+                                    "name",
+                                    "safety"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "pickleImportScan": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unscanned",
+                                  "safe",
+                                  "queued",
+                                  "error",
+                                  "caution",
+                                  "suspicious",
+                                  "unsafe"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reportLink": {
+                                "type": "string"
+                              },
+                              "reportLabel": {
+                                "type": "string"
+                              },
+                              "pickleImports": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "module": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "safety": {
+                                      "type": "string",
+                                      "enum": [
+                                        "innocuous",
+                                        "suspicious",
+                                        "dangerous"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "module",
+                                    "name",
+                                    "safety"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "virusTotalScan": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unscanned",
+                                  "safe",
+                                  "queued",
+                                  "error",
+                                  "caution",
+                                  "suspicious",
+                                  "unsafe"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reportLink": {
+                                "type": "string"
+                              },
+                              "reportLabel": {
+                                "type": "string"
+                              },
+                              "pickleImports": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "module": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "safety": {
+                                      "type": "string",
+                                      "enum": [
+                                        "innocuous",
+                                        "suspicious",
+                                        "dangerous"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "module",
+                                    "name",
+                                    "safety"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "avScan",
+                          "pickleImportScan"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "oid"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "description": "List of entries in the repository tree",
+            "headers": {
+              "Link": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "string"
+                },
+                "description": "Link header for pagination, if applicable"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Wildcard path parameter"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "schema": {
+              "description": "If true, returns returns associated commit data for each entry and security scanner metadata.",
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "recursive",
+            "in": "query",
+            "schema": {
+              "description": "If true, returns the tree recursively.",
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "1.000 by default, 100 by default for expand=true"
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ]
+      }
+    },
+    "/api/repos/create": {
+      "post": {
+        "summary": "Create repository",
+        "tags": [
+          "repos"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "organization": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "region": {
+                        "description": "The region where the repository is hosted.",
+                        "type": "string",
+                        "enum": [
+                          "us",
+                          "eu"
+                        ]
+                      },
+                      "license": {
+                        "description": "The license of the repository. You can select 'Other' if your license is not in the list",
+                        "type": "string",
+                        "enum": [
+                          "apache-2.0",
+                          "mit",
+                          "openrail",
+                          "bigscience-openrail-m",
+                          "creativeml-openrail-m",
+                          "bigscience-bloom-rail-1.0",
+                          "bigcode-openrail-m",
+                          "afl-3.0",
+                          "artistic-2.0",
+                          "bsl-1.0",
+                          "bsd",
+                          "bsd-2-clause",
+                          "bsd-3-clause",
+                          "bsd-3-clause-clear",
+                          "c-uda",
+                          "cc",
+                          "cc0-1.0",
+                          "cc-by-2.0",
+                          "cc-by-2.5",
+                          "cc-by-3.0",
+                          "cc-by-4.0",
+                          "cc-by-sa-3.0",
+                          "cc-by-sa-4.0",
+                          "cc-by-nc-2.0",
+                          "cc-by-nc-3.0",
+                          "cc-by-nc-4.0",
+                          "cc-by-nd-4.0",
+                          "cc-by-nc-nd-3.0",
+                          "cc-by-nc-nd-4.0",
+                          "cc-by-nc-sa-2.0",
+                          "cc-by-nc-sa-3.0",
+                          "cc-by-nc-sa-4.0",
+                          "cdla-sharing-1.0",
+                          "cdla-permissive-1.0",
+                          "cdla-permissive-2.0",
+                          "wtfpl",
+                          "ecl-2.0",
+                          "epl-1.0",
+                          "epl-2.0",
+                          "etalab-2.0",
+                          "eupl-1.1",
+                          "eupl-1.2",
+                          "agpl-3.0",
+                          "gfdl",
+                          "gpl",
+                          "gpl-2.0",
+                          "gpl-3.0",
+                          "lgpl",
+                          "lgpl-2.1",
+                          "lgpl-3.0",
+                          "isc",
+                          "h-research",
+                          "intel-research",
+                          "lppl-1.3c",
+                          "ms-pl",
+                          "apple-ascl",
+                          "apple-amlr",
+                          "mpl-2.0",
+                          "odc-by",
+                          "odbl",
+                          "openmdw-1.0",
+                          "openmdw-1.1",
+                          "openrail++",
+                          "osl-3.0",
+                          "postgresql",
+                          "ofl-1.1",
+                          "ncsa",
+                          "unlicense",
+                          "zlib",
+                          "pddl",
+                          "lgpl-lr",
+                          "deepfloyd-if-license",
+                          "fair-noncommercial-research-license",
+                          "llama2",
+                          "llama3",
+                          "llama3.1",
+                          "llama3.2",
+                          "llama3.3",
+                          "llama4",
+                          "grok2-community",
+                          "gemma",
+                          "unknown",
+                          "other"
+                        ]
+                      },
+                      "license_name": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9-.]+$"
+                      },
+                      "license_link": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "LICENSE"
+                          },
+                          {
+                            "type": "string",
+                            "const": "LICENSE.md"
+                          },
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        ]
+                      },
+                      "private": {
+                        "description": "Repository visibility. Defaults to public. Cannot be specified along with visibility.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "visibility": {
+                        "description": "Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private.",
+                        "type": "string",
+                        "enum": [
+                          "private",
+                          "public",
+                          "protected"
+                        ]
+                      },
+                      "resourceGroupId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 24,
+                            "maxLength": 24,
+                            "pattern": "^[0-9a-fA-F]{24}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "files": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "content": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "encoding": {
+                              "type": "string",
+                              "enum": [
+                                "utf-8",
+                                "base64"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "content",
+                            "path"
+                          ]
+                        }
+                      },
+                      "type": {
+                        "type": "string",
+                        "const": "dataset"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "type"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "organization": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "region": {
+                        "description": "The region where the repository is hosted.",
+                        "type": "string",
+                        "enum": [
+                          "us",
+                          "eu"
+                        ]
+                      },
+                      "license": {
+                        "description": "The license of the repository. You can select 'Other' if your license is not in the list",
+                        "type": "string",
+                        "enum": [
+                          "apache-2.0",
+                          "mit",
+                          "openrail",
+                          "bigscience-openrail-m",
+                          "creativeml-openrail-m",
+                          "bigscience-bloom-rail-1.0",
+                          "bigcode-openrail-m",
+                          "afl-3.0",
+                          "artistic-2.0",
+                          "bsl-1.0",
+                          "bsd",
+                          "bsd-2-clause",
+                          "bsd-3-clause",
+                          "bsd-3-clause-clear",
+                          "c-uda",
+                          "cc",
+                          "cc0-1.0",
+                          "cc-by-2.0",
+                          "cc-by-2.5",
+                          "cc-by-3.0",
+                          "cc-by-4.0",
+                          "cc-by-sa-3.0",
+                          "cc-by-sa-4.0",
+                          "cc-by-nc-2.0",
+                          "cc-by-nc-3.0",
+                          "cc-by-nc-4.0",
+                          "cc-by-nd-4.0",
+                          "cc-by-nc-nd-3.0",
+                          "cc-by-nc-nd-4.0",
+                          "cc-by-nc-sa-2.0",
+                          "cc-by-nc-sa-3.0",
+                          "cc-by-nc-sa-4.0",
+                          "cdla-sharing-1.0",
+                          "cdla-permissive-1.0",
+                          "cdla-permissive-2.0",
+                          "wtfpl",
+                          "ecl-2.0",
+                          "epl-1.0",
+                          "epl-2.0",
+                          "etalab-2.0",
+                          "eupl-1.1",
+                          "eupl-1.2",
+                          "agpl-3.0",
+                          "gfdl",
+                          "gpl",
+                          "gpl-2.0",
+                          "gpl-3.0",
+                          "lgpl",
+                          "lgpl-2.1",
+                          "lgpl-3.0",
+                          "isc",
+                          "h-research",
+                          "intel-research",
+                          "lppl-1.3c",
+                          "ms-pl",
+                          "apple-ascl",
+                          "apple-amlr",
+                          "mpl-2.0",
+                          "odc-by",
+                          "odbl",
+                          "openmdw-1.0",
+                          "openmdw-1.1",
+                          "openrail++",
+                          "osl-3.0",
+                          "postgresql",
+                          "ofl-1.1",
+                          "ncsa",
+                          "unlicense",
+                          "zlib",
+                          "pddl",
+                          "lgpl-lr",
+                          "deepfloyd-if-license",
+                          "fair-noncommercial-research-license",
+                          "llama2",
+                          "llama3",
+                          "llama3.1",
+                          "llama3.2",
+                          "llama3.3",
+                          "llama4",
+                          "grok2-community",
+                          "gemma",
+                          "unknown",
+                          "other"
+                        ]
+                      },
+                      "license_name": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9-.]+$"
+                      },
+                      "license_link": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "LICENSE"
+                          },
+                          {
+                            "type": "string",
+                            "const": "LICENSE.md"
+                          },
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        ]
+                      },
+                      "private": {
+                        "description": "Repository visibility. Defaults to public. Cannot be specified along with visibility.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "visibility": {
+                        "description": "Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private.",
+                        "type": "string",
+                        "enum": [
+                          "private",
+                          "public",
+                          "protected"
+                        ]
+                      },
+                      "resourceGroupId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 24,
+                            "maxLength": 24,
+                            "pattern": "^[0-9a-fA-F]{24}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "files": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "content": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "encoding": {
+                              "type": "string",
+                              "enum": [
+                                "utf-8",
+                                "base64"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "content",
+                            "path"
+                          ]
+                        }
+                      },
+                      "type": {
+                        "default": "model",
+                        "type": "string",
+                        "const": "model"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "organization": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "region": {
+                        "description": "The region where the repository is hosted.",
+                        "type": "string",
+                        "enum": [
+                          "us",
+                          "eu"
+                        ]
+                      },
+                      "license": {
+                        "description": "The license of the repository. You can select 'Other' if your license is not in the list",
+                        "type": "string",
+                        "enum": [
+                          "apache-2.0",
+                          "mit",
+                          "openrail",
+                          "bigscience-openrail-m",
+                          "creativeml-openrail-m",
+                          "bigscience-bloom-rail-1.0",
+                          "bigcode-openrail-m",
+                          "afl-3.0",
+                          "artistic-2.0",
+                          "bsl-1.0",
+                          "bsd",
+                          "bsd-2-clause",
+                          "bsd-3-clause",
+                          "bsd-3-clause-clear",
+                          "c-uda",
+                          "cc",
+                          "cc0-1.0",
+                          "cc-by-2.0",
+                          "cc-by-2.5",
+                          "cc-by-3.0",
+                          "cc-by-4.0",
+                          "cc-by-sa-3.0",
+                          "cc-by-sa-4.0",
+                          "cc-by-nc-2.0",
+                          "cc-by-nc-3.0",
+                          "cc-by-nc-4.0",
+                          "cc-by-nd-4.0",
+                          "cc-by-nc-nd-3.0",
+                          "cc-by-nc-nd-4.0",
+                          "cc-by-nc-sa-2.0",
+                          "cc-by-nc-sa-3.0",
+                          "cc-by-nc-sa-4.0",
+                          "cdla-sharing-1.0",
+                          "cdla-permissive-1.0",
+                          "cdla-permissive-2.0",
+                          "wtfpl",
+                          "ecl-2.0",
+                          "epl-1.0",
+                          "epl-2.0",
+                          "etalab-2.0",
+                          "eupl-1.1",
+                          "eupl-1.2",
+                          "agpl-3.0",
+                          "gfdl",
+                          "gpl",
+                          "gpl-2.0",
+                          "gpl-3.0",
+                          "lgpl",
+                          "lgpl-2.1",
+                          "lgpl-3.0",
+                          "isc",
+                          "h-research",
+                          "intel-research",
+                          "lppl-1.3c",
+                          "ms-pl",
+                          "apple-ascl",
+                          "apple-amlr",
+                          "mpl-2.0",
+                          "odc-by",
+                          "odbl",
+                          "openmdw-1.0",
+                          "openmdw-1.1",
+                          "openrail++",
+                          "osl-3.0",
+                          "postgresql",
+                          "ofl-1.1",
+                          "ncsa",
+                          "unlicense",
+                          "zlib",
+                          "pddl",
+                          "lgpl-lr",
+                          "deepfloyd-if-license",
+                          "fair-noncommercial-research-license",
+                          "llama2",
+                          "llama3",
+                          "llama3.1",
+                          "llama3.2",
+                          "llama3.3",
+                          "llama4",
+                          "grok2-community",
+                          "gemma",
+                          "unknown",
+                          "other"
+                        ]
+                      },
+                      "license_name": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9-.]+$"
+                      },
+                      "license_link": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "LICENSE"
+                          },
+                          {
+                            "type": "string",
+                            "const": "LICENSE.md"
+                          },
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        ]
+                      },
+                      "private": {
+                        "description": "Repository visibility. Defaults to public. Cannot be specified along with visibility.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "visibility": {
+                        "description": "Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private.",
+                        "type": "string",
+                        "enum": [
+                          "private",
+                          "public",
+                          "protected"
+                        ]
+                      },
+                      "resourceGroupId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 24,
+                            "maxLength": 24,
+                            "pattern": "^[0-9a-fA-F]{24}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "files": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "content": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "encoding": {
+                              "type": "string",
+                              "enum": [
+                                "utf-8",
+                                "base64"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "content",
+                            "path"
+                          ]
+                        }
+                      },
+                      "type": {
+                        "type": "string",
+                        "const": "kernel"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "type"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "organization": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "region": {
+                        "description": "The region where the repository is hosted.",
+                        "type": "string",
+                        "enum": [
+                          "us",
+                          "eu"
+                        ]
+                      },
+                      "license": {
+                        "description": "The license of the repository. You can select 'Other' if your license is not in the list",
+                        "type": "string",
+                        "enum": [
+                          "apache-2.0",
+                          "mit",
+                          "openrail",
+                          "bigscience-openrail-m",
+                          "creativeml-openrail-m",
+                          "bigscience-bloom-rail-1.0",
+                          "bigcode-openrail-m",
+                          "afl-3.0",
+                          "artistic-2.0",
+                          "bsl-1.0",
+                          "bsd",
+                          "bsd-2-clause",
+                          "bsd-3-clause",
+                          "bsd-3-clause-clear",
+                          "c-uda",
+                          "cc",
+                          "cc0-1.0",
+                          "cc-by-2.0",
+                          "cc-by-2.5",
+                          "cc-by-3.0",
+                          "cc-by-4.0",
+                          "cc-by-sa-3.0",
+                          "cc-by-sa-4.0",
+                          "cc-by-nc-2.0",
+                          "cc-by-nc-3.0",
+                          "cc-by-nc-4.0",
+                          "cc-by-nd-4.0",
+                          "cc-by-nc-nd-3.0",
+                          "cc-by-nc-nd-4.0",
+                          "cc-by-nc-sa-2.0",
+                          "cc-by-nc-sa-3.0",
+                          "cc-by-nc-sa-4.0",
+                          "cdla-sharing-1.0",
+                          "cdla-permissive-1.0",
+                          "cdla-permissive-2.0",
+                          "wtfpl",
+                          "ecl-2.0",
+                          "epl-1.0",
+                          "epl-2.0",
+                          "etalab-2.0",
+                          "eupl-1.1",
+                          "eupl-1.2",
+                          "agpl-3.0",
+                          "gfdl",
+                          "gpl",
+                          "gpl-2.0",
+                          "gpl-3.0",
+                          "lgpl",
+                          "lgpl-2.1",
+                          "lgpl-3.0",
+                          "isc",
+                          "h-research",
+                          "intel-research",
+                          "lppl-1.3c",
+                          "ms-pl",
+                          "apple-ascl",
+                          "apple-amlr",
+                          "mpl-2.0",
+                          "odc-by",
+                          "odbl",
+                          "openmdw-1.0",
+                          "openmdw-1.1",
+                          "openrail++",
+                          "osl-3.0",
+                          "postgresql",
+                          "ofl-1.1",
+                          "ncsa",
+                          "unlicense",
+                          "zlib",
+                          "pddl",
+                          "lgpl-lr",
+                          "deepfloyd-if-license",
+                          "fair-noncommercial-research-license",
+                          "llama2",
+                          "llama3",
+                          "llama3.1",
+                          "llama3.2",
+                          "llama3.3",
+                          "llama4",
+                          "grok2-community",
+                          "gemma",
+                          "unknown",
+                          "other"
+                        ]
+                      },
+                      "license_name": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9-.]+$"
+                      },
+                      "license_link": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "LICENSE"
+                          },
+                          {
+                            "type": "string",
+                            "const": "LICENSE.md"
+                          },
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        ]
+                      },
+                      "private": {
+                        "description": "Repository visibility. Defaults to public. Cannot be specified along with visibility.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "visibility": {
+                        "description": "Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private.",
+                        "type": "string",
+                        "enum": [
+                          "private",
+                          "public",
+                          "protected"
+                        ]
+                      },
+                      "resourceGroupId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 24,
+                            "maxLength": 24,
+                            "pattern": "^[0-9a-fA-F]{24}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "files": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "content": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            },
+                            "encoding": {
+                              "type": "string",
+                              "enum": [
+                                "utf-8",
+                                "base64"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "content",
+                            "path"
+                          ]
+                        }
+                      },
+                      "type": {
+                        "type": "string",
+                        "const": "space"
+                      },
+                      "template": {
+                        "type": "string"
+                      },
+                      "short_description": {
+                        "type": "string",
+                        "maxLength": 60
+                      },
+                      "hardware": {
+                        "description": "The hardware flavor of the space. If you select 'zero-a10g' or 'zerogpu', the SDK must be Gradio.",
+                        "type": "string",
+                        "enum": [
+                          "cpu-basic",
+                          "cpu-upgrade",
+                          "cpu-performance",
+                          "cpu-xl",
+                          "sprx8",
+                          "zero-a10g",
+                          "t4-small",
+                          "t4-medium",
+                          "l4x1",
+                          "l4x4",
+                          "l40sx1",
+                          "l40sx4",
+                          "l40sx8",
+                          "a10g-small",
+                          "a10g-large",
+                          "a10g-largex2",
+                          "a10g-largex4",
+                          "a100-large",
+                          "a100x4",
+                          "a100x8",
+                          "h200",
+                          "h200x2",
+                          "h200x4",
+                          "h200x8",
+                          "rtx-pro-6000",
+                          "rtx-pro-6000x2",
+                          "rtx-pro-6000x4",
+                          "rtx-pro-6000x8",
+                          "inf2x6",
+                          "zerogpu"
+                        ]
+                      },
+                      "secrets": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "pattern": "^[a-zA-Z][_a-zA-Z0-9]*$"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "value"
+                          ]
+                        }
+                      },
+                      "variables": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "pattern": "^[a-zA-Z][_a-zA-Z0-9]*$"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "value"
+                          ]
+                        }
+                      },
+                      "sleepTimeSeconds": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "number",
+                            "const": -1
+                          }
+                        ]
+                      },
+                      "volumes": {
+                        "description": "HuggingFace Buckets or Repos to mount as volumes in the Space container.",
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "bucket",
+                                "model",
+                                "dataset",
+                                "space"
+                              ]
+                            },
+                            "source": {
+                              "type": "string",
+                              "description": "Source identifier, e.g. 'username/my-bucket' or 'username/my-model'"
+                            },
+                            "mountPath": {
+                              "type": "string",
+                              "format": "starts_with",
+                              "pattern": "^\\/.*",
+                              "description": "Mount path inside the container, e.g. '/data'"
+                            },
+                            "revision": {
+                              "description": "Git revision (only for repos, defaults to 'main')",
+                              "type": "string"
+                            },
+                            "readOnly": {
+                              "description": "Read-only mount (true for repos, false default for buckets)",
+                              "type": "boolean"
+                            },
+                            "path": {
+                              "description": "Subfolder prefix inside the bucket/repo to mount, e.g. 'path/to/dir'",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "source",
+                            "mountPath"
+                          ]
+                        }
+                      },
+                      "sdk": {
+                        "type": "string",
+                        "enum": [
+                          "gradio",
+                          "docker",
+                          "static"
+                        ],
+                        "description": "The Space SDK. `static` is free for everyone. `gradio` and `docker` run on compute: on the free `cpu-basic` flavor they require a subscription (PRO for users, Team/Enterprise for orgs), while paid hardware only requires billing (a payment method and prepaid credits)."
+                      },
+                      "sdkVersion": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "devModeEnabled": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "type",
+                      "sdk"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 24,
+                      "maxLength": 24,
+                      "pattern": "^[0-9a-f]{24}$",
+                      "description": "A hex string of 24 characters representing an ObjectId."
+                    },
+                    "filesCopyPending": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "name",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "description": "Repository created, url is given"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "description": "Repository already exists, url is given"
+          }
+        }
+      }
+    },
+    "/api/repos/move": {
+      "post": {
+        "description": "Move or rename a repo",
+        "summary": "Move repo",
+        "tags": [
+          "repos"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "fromRepo": {
+                    "type": "string",
+                    "examples": [
+                      "black-forest-labs/FLUX.1-dev"
+                    ]
+                  },
+                  "toRepo": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "default": "model",
+                    "type": "string",
+                    "enum": [
+                      "dataset",
+                      "model",
+                      "space",
+                      "bucket",
+                      "kernel",
+                      "container"
+                    ]
+                  }
+                },
+                "required": [
+                  "fromRepo",
+                  "toRepo"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -6,7 +6,6 @@ import httpx
 import subprocess
 from pathlib import Path
 
-
 CRED_FILE = Path("/hub-api-creds/credentials.env")
 LAKEFS_ENDPOINT = os.getenv("KOHAKU_HUB_LAKEFS_ENDPOINT", "http://lakefs:28000")
 ADMIN_USER = os.getenv("LAKEFS_ADMIN_USER", "admin")
@@ -164,8 +163,11 @@ def main():
     # Get worker count from environment
     workers = int(os.getenv("KOHAKU_HUB_WORKERS", "4"))
     print(f"[startup] Starting API server with {workers} worker(s)...")
-    subprocess.run(
+    os.execv(
+        sys.executable,
         [
+            sys.executable,
+            "-m",
             "uvicorn",
             "kohakuhub.main:app",
             "--workers",
@@ -175,8 +177,6 @@ def main():
             "--port",
             "48888",
         ],
-        check=True,
-        env=os.environ,
     )
 
 

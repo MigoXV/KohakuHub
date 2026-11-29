@@ -1,0 +1,238 @@
+.collections h1 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.collections h2,
+.collection-preview h2 {
+  font-size: 20px;
+  margin: 36px 0 16px;
+}
+.collection-heading,
+.collection-actions,
+.collection-dialog header,
+.collection-owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.collection-heading,
+.collection-dialog header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.collection-heading button {
+  min-height: 40px;
+}
+.collection-breadcrumb {
+  margin-bottom: 16px;
+}
+.collection-breadcrumb,
+.collection-description {
+  overflow-wrap: anywhere;
+}
+.collection-description {
+  max-width: 72ch;
+  white-space: pre-wrap;
+}
+.collection-actions {
+  flex-wrap: wrap;
+}
+.collections
+  button:where(:not(.el-dropdown-menu__item, .resource-directory-create)),
+.collection-dialog button,
+.collection-trigger {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-primary);
+  padding: 7px 13px;
+  cursor: pointer;
+}
+.collections button:disabled,
+.collection-dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.collection-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.collections .collection-primary,
+.collection-dialog .collection-primary {
+  background: var(--button-primary-bg, var(--text-primary));
+  color: var(--button-primary-text, var(--bg-primary));
+}
+.collection-dialog :is(input, textarea, select) {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 9px 12px;
+  min-width: 0;
+}
+.collection-directory .resource-directory-toolbar {
+  margin-bottom: 20px;
+}
+.collection-directory-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.collection-tabs {
+  display: flex;
+  gap: 16px;
+}
+.collection-tabs button {
+  border: 0;
+  background: none;
+  border-radius: 0;
+  min-height: 32px;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.collection-tabs [aria-pressed="true"] {
+  color: var(--text-primary);
+  box-shadow: inset 0 -2px var(--accent-strong);
+}
+.collection-directory .resource-directory-state {
+  margin-top: 20px;
+}
+.collection-directory .resource-directory-grid,
+.collection-directory .collection-actions {
+  margin-top: 20px;
+}
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 304px), 1fr));
+  gap: 16px;
+}
+.collection-card {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.collection-card:not(.resource-directory-card) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 16px;
+}
+.collection-card:not(.resource-directory-card):hover {
+  border-color: var(--border-strong);
+}
+.collection-card.resource-directory-card:hover {
+  background: var(--hover);
+}
+.collection-card strong {
+  font-size: 20px;
+}
+.collection-card.resource-directory-card strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+.collection-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+.collection-card small {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 10px;
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+}
+.collection-card.resource-directory-card :is(strong, p) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.collection-owner,
+.collection-card small {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.collection-owner .account-avatar {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+.collection-items > li {
+  position: relative;
+}
+.collection-items > li:has(.collection-item-trigger[aria-expanded="true"]) {
+  z-index: 2;
+}
+.collection-items .discovery-card {
+  height: 100%;
+}
+.collection-items > li:has(.collection-item-menu) .discovery-card-title {
+  padding-inline-end: 34px;
+}
+.collection-items .collection-item-menu {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 6px;
+}
+.collection-items .collection-item-menu > button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.collection-items .collection-item-menu > button:hover,
+.collection-items .collection-item-menu > button[aria-expanded="true"] {
+  color: var(--text-primary);
+  background: var(--hover);
+}
+.collection-dialog {
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  margin: auto;
+}
+.collection-dialog::backdrop {
+  background: rgb(0 0 0/0.45);
+}
+.collection-dialog form,
+.collection-dialog label {
+  display: grid;
+  gap: 8px;
+}
+.collection-dialog form {
+  gap: 16px;
+  margin-top: 18px;
+}
+.collection-dialog h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.collection-dialog textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+.collection-delete {
+  margin-top: 40px;
+}
+.collection-preview {
+  margin: 24px 0;
+}
+@media (max-width: 640px) {
+  .collection-actions button {
+    min-height: 38px;
+  }
+}

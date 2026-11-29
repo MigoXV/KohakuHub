@@ -1,19 +1,13 @@
 #!/usr/bin/env python3
 """Deploy KohakuHub using Docker Compose.
 
-This script:
-1. Installs frontend workspace dependencies with pnpm
-2. Builds frontend bundles from the repo root
-3. Runs docker compose up -d --build
+前端由 Docker 多阶段构建生成，FastAPI 同时提供页面与 API。
 """
 
 import platform
 import subprocess
 import sys
 from pathlib import Path
-
-
-PNPM_CMD = "pnpm.cmd" if platform.system() == "Windows" else "pnpm"
 
 
 def run_command(cmd: list[str], cwd: Path | None = None, description: str = ""):
@@ -46,13 +40,7 @@ def main():
     print("\nKohakuHub Deployment")
     print("=" * 60)
 
-    # Step 1: Install frontend workspace dependencies
-    run_command([PNPM_CMD, "install"], cwd=root_dir, description="Installing frontend dependencies")
-
-    # Step 2: Build frontend bundles
-    run_command([PNPM_CMD, "run", "build"], cwd=root_dir, description="Building frontend bundles")
-
-    # Step 3: Docker Compose up
+    # Docker 构建包含 React 前端，不再依赖宿主机上的 Node.js 构建产物。
     run_command(
         ["docker", "compose", "up", "-d", "--build"],
         cwd=root_dir,
@@ -66,7 +54,7 @@ def main():
     print("   Main UI:    http://localhost:28080")
     print("   Admin UI:   http://localhost:28080/admin")
     print("   API:        http://localhost:28080/api")
-    print("   API Docs:   http://localhost:28080/docs")
+    print("   API Docs:   http://localhost:28080/api/docs")
     print("\nTip: View logs with: docker compose logs -f")
 
 

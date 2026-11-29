@@ -1,0 +1,2191 @@
+{
+  "service": "target",
+  "endpoint": "http://127.0.0.1:39893",
+  "sdk": "1.33.0",
+  "repo_type": "model",
+  "repo_id": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+  "timestamp": "2026-11-15T06:54:10.026745+00:00",
+  "results": [
+    {
+      "name": "whoami",
+      "ok": true,
+      "data": {
+        "type": "user",
+        "name": "hf-audit"
+      },
+      "duration_ms": 34,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/whoami-v2",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-length": "318",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_repo",
+      "ok": true,
+      "data": "http://127.0.0.1:39893/models/hf-audit/hf-audit-e8f0907fd3ee48ec",
+      "duration_ms": 133,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/repos/create",
+          "query": "",
+          "body": "{\"name\":\"hf-audit-e8f0907fd3ee48ec\",\"organization\":\"hf-audit\",\"visibility\":\"public\",\"type\":\"model\"}",
+          "status": 200,
+          "headers": {
+            "content-length": "121",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "duplicate_create_exist_ok",
+      "ok": false,
+      "error_type": "BadRequestError",
+      "error": "Bad request:\nRepository hf-audit/hf-audit-e8f0907fd3ee48ec already exists",
+      "duration_ms": 10,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/repos/create",
+          "query": "",
+          "body": "{\"name\":\"hf-audit-e8f0907fd3ee48ec\",\"organization\":\"hf-audit\",\"type\":\"model\"}",
+          "status": 400,
+          "headers": {
+            "x-error-code": "RepoExists",
+            "content-length": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "upload_regular",
+      "ok": true,
+      "data": "http://127.0.0.1:39893/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/9818e1610dcbbf4275ca10f87b289e2952cf9d79d1c70c0c17fe40facd41a882",
+      "duration_ms": 305,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"fixture.txt\",\"sample\":\"bWFpbi1vcmlnaW5hbAo=\",\"size\":14}]}",
+          "status": 200,
+          "headers": {
+            "content-length": "78",
+            "content-type": "application/json"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload fixture.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"bWFpbi1vcmlnaW5hbAo=\", \"path\": \"fixture.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-length": "246",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "upload_nested_unicode",
+      "ok": true,
+      "data": "http://127.0.0.1:39893/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/90fff85d3c6498192bbec310375b95e57396a7b2e1e9c2e2cb149276213fcacf",
+      "duration_ms": 216,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"nested/说明.txt\",\"sample\":\"5YW85a655oCn5qC35pysCg==\",\"size\":16}]}",
+          "status": 200,
+          "headers": {
+            "content-length": "84",
+            "content-type": "application/json"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload nested/\\u8bf4\\u660e.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"5YW85a655oCn5qC35pysCg==\", \"path\": \"nested/\\u8bf4\\u660e.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-length": "246",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "upload_lfs",
+      "ok": true,
+      "data": "http://127.0.0.1:39893/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+      "duration_ms": 481,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"weights.bin\",\"sample\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8=\",\"size\":1024}]}",
+          "status": 200,
+          "headers": {
+            "content-length": "74",
+            "content-type": "application/json"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec.git/info/lfs/objects/batch",
+          "query": "",
+          "body": "{\"operation\":\"upload\",\"transfers\":[\"basic\",\"multipart\"],\"objects\":[{\"oid\":\"785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9\",\"size\":1024}],\"hash_algo\":\"sha256\",\"ref\":{\"name\":\"main\"}}",
+          "status": 200,
+          "headers": {
+            "content-length": "599",
+            "content-type": "application/vnd.git-lfs+json"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/hf-audit-storage/lfs/78/5b/785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "0",
+            "content-type": "text/plain; charset=utf-8",
+            "etag": "\"b2ea9f7fcea831a4a63b213f41a8855b\""
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/hf-audit/hf-audit-e8f0907fd3ee48ec.git/info/lfs/verify",
+          "query": "",
+          "body": "{\"oid\":\"785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9\",\"size\":1024}",
+          "status": 200,
+          "headers": {
+            "content-length": "42",
+            "content-type": "application/json"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload weights.bin with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"lfsFile\", \"value\": {\"path\": \"weights.bin\", \"algo\": \"sha256\", \"oid\": \"785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9\", \"size\": 1024}}\n",
+          "status": 200,
+          "headers": {
+            "content-length": "246",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "info_default",
+      "ok": true,
+      "data": {
+        "id": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+        "sha": "eb0f790349964aa274f2530aff8a5a498bae17c0",
+        "private": false,
+        "gated": false,
+        "siblings": [
+          {
+            "rfilename": "fixture.txt",
+            "size": 14,
+            "blob_id": null,
+            "lfs": null
+          },
+          {
+            "rfilename": "nested/说明.txt",
+            "size": 16,
+            "blob_id": null,
+            "lfs": null
+          },
+          {
+            "rfilename": "weights.bin",
+            "size": 1024,
+            "blob_id": null,
+            "lfs": {
+              "size": 1024,
+              "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+              "pointer_size": 134
+            }
+          }
+        ],
+        "last_modified": "2026-11-15 06:54:00+00:00"
+      },
+      "duration_ms": 77,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-length": "807",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "info_main",
+      "ok": true,
+      "data": {
+        "id": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+        "sha": "eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+        "private": false,
+        "gated": false,
+        "siblings": null,
+        "last_modified": "2026-11-15 06:54:00+00:00"
+      },
+      "duration_ms": 54,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/revision/main",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-length": "442",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "info_commit",
+      "ok": true,
+      "data": {
+        "id": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+        "sha": "9818e1610dcbbf4275ca10f87b289e2952cf9d79d1c70c0c17fe40facd41a882",
+        "private": false,
+        "gated": false,
+        "siblings": null,
+        "last_modified": "2026-11-15 06:53:59+00:00"
+      },
+      "duration_ms": 70,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/revision/9818e1610dcbbf4275ca10f87b289e2952cf9d79",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-length": "478",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "files_default",
+      "ok": true,
+      "data": [
+        "fixture.txt",
+        "nested/说明.txt",
+        "weights.bin"
+      ],
+      "duration_ms": 91,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/tree/main",
+          "query": "recursive=true&expand=false",
+          "status": 200,
+          "headers": {
+            "content-length": "567",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "files_main",
+      "ok": true,
+      "data": [
+        "fixture.txt",
+        "nested/说明.txt",
+        "weights.bin"
+      ],
+      "duration_ms": 77,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/tree/main",
+          "query": "recursive=true&expand=false",
+          "status": 200,
+          "headers": {
+            "content-length": "567",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tree_recursive",
+      "ok": true,
+      "data": [
+        {
+          "path": "fixture.txt",
+          "size": 14,
+          "blob_id": "949342795106d13b80c56d20e771c88b76e88d83",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": "fixture.txt",
+          "lastCommit": null
+        },
+        {
+          "path": "nested/说明.txt",
+          "size": 16,
+          "blob_id": "e51b16124c226b15375caa9b128726994477c041",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": "nested/说明.txt",
+          "lastCommit": null
+        },
+        {
+          "path": "weights.bin",
+          "size": 1024,
+          "blob_id": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+          "lfs": {
+            "size": 1024,
+            "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+            "pointer_size": 134
+          },
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": "weights.bin",
+          "lastCommit": null
+        }
+      ],
+      "duration_ms": 71,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/tree/main",
+          "query": "recursive=true&expand=false",
+          "status": 200,
+          "headers": {
+            "content-length": "567",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tree_expanded",
+      "ok": true,
+      "data": [
+        {
+          "path": "fixture.txt",
+          "size": 14,
+          "blob_id": "949342795106d13b80c56d20e771c88b76e88d83",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": "fixture.txt",
+          "lastCommit": null
+        },
+        {
+          "path": "nested/说明.txt",
+          "size": 16,
+          "blob_id": "e51b16124c226b15375caa9b128726994477c041",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": "nested/说明.txt",
+          "lastCommit": null
+        },
+        {
+          "path": "weights.bin",
+          "size": 1024,
+          "blob_id": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+          "lfs": {
+            "size": 1024,
+            "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+            "pointer_size": 134
+          },
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": "weights.bin",
+          "lastCommit": null
+        }
+      ],
+      "duration_ms": 115,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/tree/main",
+          "query": "recursive=true&expand=true",
+          "status": 200,
+          "headers": {
+            "content-length": "567",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "paths_info_expanded",
+      "ok": true,
+      "data": [
+        {
+          "path": "fixture.txt",
+          "size": 14,
+          "blob_id": "949342795106d13b80c56d20e771c88b76e88d83",
+          "lfs": null,
+          "xet_hash": null,
+          "last_commit": null,
+          "security": null,
+          "rfilename": "fixture.txt",
+          "lastCommit": null
+        },
+        {
+          "path": "nested",
+          "tree_id": "36c1d18420756eb74c388d30603a3441",
+          "last_commit": null
+        }
+      ],
+      "duration_ms": 218,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/paths-info/main",
+          "query": "",
+          "body": "paths=fixture.txt&paths=nested&expand=true",
+          "status": 200,
+          "headers": {
+            "content-length": "285",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refs_sdk",
+      "ok": false,
+      "error_type": "HfHubHTTPError",
+      "error": "Client error '404 Not Found' for url 'http://127.0.0.1:39893/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/refs'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404",
+      "duration_ms": 43,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/refs",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-length": "31",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "history_sdk",
+      "ok": false,
+      "error_type": "TypeError",
+      "error": "string indices must be integers",
+      "duration_ms": 41,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commits/main",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-length": "1458",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_search_absent",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "content-length": "596",
+          "content-type": "application/json"
+        },
+        "body": [
+          {
+            "id": "hf-audit/hf-mock-da675d9b6ab94eceb8b268ae1a9caa8a-tar",
+            "author": "hf-audit",
+            "private": false,
+            "sha": "9671aef6ffaf2d546f6d16713dfe4e806a39a5b8bbb99c2811ec136b213a0fe5",
+            "lastModified": "2026-11-15T06:54:01.000000Z",
+            "createdAt": "2026-11-15T06:54:00.396113Z",
+            "downloads": 0,
+            "likes": 0,
+            "gated": false,
+            "tags": []
+          },
+          {
+            "id": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+            "author": "hf-audit",
+            "private": false,
+            "sha": "eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+            "lastModified": "2026-11-15T06:54:00.000000Z",
+            "createdAt": "2026-11-15T06:53:59.451099Z",
+            "downloads": 0,
+            "likes": 0,
+            "gated": false,
+            "tags": []
+          }
+        ]
+      },
+      "duration_ms": 223,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models",
+          "query": "author=hf-audit&search=hf-audit-no-match-85338431921d4ad792ff3efb251d796a&limit=5",
+          "status": 200,
+          "headers": {
+            "content-length": "596",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_sort_lastModified",
+      "ok": true,
+      "data": {
+        "status": 422,
+        "headers": {
+          "content-length": "223",
+          "content-type": "application/json"
+        },
+        "body": {
+          "detail": [
+            {
+              "type": "string_pattern_mismatch",
+              "loc": [
+                "query",
+                "sort"
+              ],
+              "msg": "String should match pattern '^(recent|likes|downloads|trending)$'",
+              "input": "lastModified",
+              "ctx": {
+                "pattern": "^(recent|likes|downloads|trending)$"
+              }
+            }
+          ]
+        }
+      },
+      "duration_ms": 12,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models",
+          "query": "author=hf-audit&sort=lastModified&direction=-1&limit=2",
+          "status": 422,
+          "headers": {
+            "content-length": "223",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing_file",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-length": "270",
+          "content-type": "application/json"
+        },
+        "body": {
+          "detail": {
+            "error": "File not found: LakeFS API error 404 Not Found for GET http://127.0.0.1:39892/api/v1/repositories/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/refs/main/objects/stat?redacted=true {\"message\":\"not found\"}\n"
+          }
+        }
+      },
+      "duration_ms": 35,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/missing.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-length": "270",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing_revision",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-length": "282",
+          "content-type": "application/json"
+        },
+        "body": {
+          "detail": {
+            "error": "File not found: LakeFS API error 404 Not Found for GET http://127.0.0.1:39892/api/v1/repositories/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/refs/no-such-revision/objects/stat?redacted=true {\"message\":\"not found\"}\n"
+          }
+        }
+      },
+      "duration_ms": 72,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/no-such-revision/fixture.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-length": "282",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing_repository",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "content-length": "43",
+          "content-type": "application/json"
+        },
+        "body": {
+          "detail": {
+            "error": "Repository not found"
+          }
+        }
+      },
+      "duration_ms": 65,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit-nonexistent/absent/resolve/main/file.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-length": "43",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "download_regular",
+      "ok": true,
+      "data": {
+        "bytes": 14,
+        "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+        "text": "main-original\n"
+      },
+      "duration_ms": 319,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "x-repo-commit": "eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+            "x-linked-etag": "949342795106d13b80c56d20e771c88b76e88d83",
+            "x-linked-size": "14",
+            "etag": "949342795106d13b80c56d20e771c88b76e88d83",
+            "content-length": "14",
+            "accept-ranges": "bytes",
+            "content-type": "application/octet-stream"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/fixture.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j2vg?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j2vg",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "14",
+            "content-type": "application/octet-stream",
+            "etag": "\"403e9672a922aad3adba57b049b162d3\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "download_nested_unicode",
+      "ok": true,
+      "data": {
+        "bytes": 16,
+        "sha256": "1fc4d434153f96c4715c451bd899b551a376cc1bd7ab12e0d29be201209025b6",
+        "text": "兼容性样本\n"
+      },
+      "duration_ms": 279,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/nested/说明.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "x-repo-commit": "eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+            "x-linked-etag": "e51b16124c226b15375caa9b128726994477c041",
+            "x-linked-size": "16",
+            "etag": "e51b16124c226b15375caa9b128726994477c041",
+            "content-length": "16",
+            "accept-ranges": "bytes",
+            "content-type": "application/octet-stream"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/nested/说明.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j31g?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j31g",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "16",
+            "content-type": "application/octet-stream",
+            "etag": "\"36c1d18420756eb74c388d30603a3441\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "download_lfs",
+      "ok": true,
+      "data": {
+        "bytes": 1024,
+        "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+        "text": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~��������������������������������������������������������������������������������������������������������������������������"
+      },
+      "duration_ms": 215,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/weights.bin",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "x-repo-commit": "eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+            "x-linked-etag": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+            "x-linked-size": "1024",
+            "etag": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+            "content-length": "1024",
+            "accept-ranges": "bytes",
+            "content-type": "application/octet-stream"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/weights.bin",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/lfs/78/5b/785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/lfs/78/5b/785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "1024",
+            "content-type": "binary/octet-stream",
+            "etag": "\"b2ea9f7fcea831a4a63b213f41a8855b\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "range_lfs",
+      "ok": true,
+      "data": {
+        "status": 206,
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "16",
+          "content-range": "bytes 0-15/1024",
+          "content-type": "binary/octet-stream",
+          "etag": "\"b2ea9f7fcea831a4a63b213f41a8855b\""
+        },
+        "body": {
+          "bytes": 16,
+          "sha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "text": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f"
+        }
+      },
+      "duration_ms": 267,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/weights.bin",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/lfs/78/5b/785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/lfs/78/5b/785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+          "query": "",
+          "status": 206,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "16",
+            "content-range": "bytes 0-15/1024",
+            "content-type": "binary/octet-stream",
+            "etag": "\"b2ea9f7fcea831a4a63b213f41a8855b\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_branch_sdk",
+      "ok": false,
+      "error_type": "HfHubHTTPError",
+      "error": "Client error '405 Method Not Allowed' for url 'http://127.0.0.1:39893/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/branch/audit-branch'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405",
+      "duration_ms": 4,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/branch/audit-branch",
+          "query": "",
+          "body": "{}",
+          "status": 405,
+          "headers": {
+            "content-length": "31",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_branch_native",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "content-length": "58",
+          "content-type": "application/json"
+        },
+        "body": {
+          "success": true,
+          "message": "Branch 'audit-branch' created"
+        }
+      },
+      "duration_ms": 112,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/branch",
+          "query": "",
+          "body": "{\"branch\":\"audit-branch\",\"revision\":\"main\"}",
+          "status": 200,
+          "headers": {
+            "content-length": "58",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "branch_from_commit_sdk",
+      "ok": false,
+      "error_type": "HfHubHTTPError",
+      "error": "Client error '405 Method Not Allowed' for url 'http://127.0.0.1:39893/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/branch/audit-from-commit'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405",
+      "duration_ms": 5,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/branch/audit-from-commit",
+          "query": "",
+          "body": "{\"startingPoint\":\"9818e1610dcbbf4275ca10f87b289e2952cf9d79\"}",
+          "status": 405,
+          "headers": {
+            "content-length": "31",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "branch_from_commit_native",
+      "ok": false,
+      "error_type": "RemoteProtocolError",
+      "error": "Server disconnected without sending a response.",
+      "duration_ms": 970,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/branch",
+          "query": "",
+          "body": "{\"branch\":\"audit-from-commit\",\"revision\":\"9818e1610dcbbf4275ca10f87b289e2952cf9d79\"}"
+        }
+      ]
+    },
+    {
+      "name": "create_tag_sdk",
+      "ok": false,
+      "error_type": "HfHubHTTPError",
+      "error": "Client error '405 Method Not Allowed' for url 'http://127.0.0.1:39893/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/tag/main'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405",
+      "duration_ms": 19,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/tag/main",
+          "query": "",
+          "body": "{\"tag\":\"audit-v1\",\"message\":\"compatibility test\"}",
+          "status": 405,
+          "headers": {
+            "content-length": "31",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_tag_native",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "content-length": "51",
+          "content-type": "application/json"
+        },
+        "body": {
+          "success": true,
+          "message": "Tag 'audit-v1' created"
+        }
+      },
+      "duration_ms": 108,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/tag",
+          "query": "",
+          "body": "{\"tag\":\"audit-v1\",\"revision\":\"main\",\"message\":\"compatibility test\"}",
+          "status": 200,
+          "headers": {
+            "content-length": "51",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tag_info",
+      "ok": true,
+      "data": {
+        "id": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+        "sha": "eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+        "private": false,
+        "gated": false,
+        "siblings": null,
+        "last_modified": "2026-11-15 06:54:00+00:00"
+      },
+      "duration_ms": 122,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/revision/audit-v1",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-length": "446",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tag_download",
+      "ok": true,
+      "data": {
+        "bytes": 14,
+        "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+        "text": "main-original\n"
+      },
+      "duration_ms": 162,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/audit-v1/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "x-repo-commit": "audit-v1",
+            "x-linked-etag": "949342795106d13b80c56d20e771c88b76e88d83",
+            "x-linked-size": "14",
+            "etag": "949342795106d13b80c56d20e771c88b76e88d83",
+            "content-length": "14",
+            "accept-ranges": "bytes",
+            "content-type": "application/octet-stream"
+          }
+        }
+      ]
+    },
+    {
+      "name": "branch_overwrite",
+      "ok": true,
+      "data": "http://127.0.0.1:39893/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/b3a71af5dd2cf985e2280f585ae7a76369aebb9389c2bf8f72b2ae395bad32c4",
+      "duration_ms": 432,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/preupload/audit-branch",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"fixture.txt\",\"sample\":\"YnJhbmNoLXVwZGF0ZWQK\",\"size\":15}]}",
+          "status": 200,
+          "headers": {
+            "content-length": "78",
+            "content-type": "application/json"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/audit-branch",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload fixture.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"YnJhbmNoLXVwZGF0ZWQK\", \"path\": \"fixture.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-length": "246",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "main_head_after_branch",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "x-repo-commit": "eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+          "x-linked-etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+          "x-linked-size": "14",
+          "etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+          "content-length": "14",
+          "accept-ranges": "bytes",
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      },
+      "duration_ms": 232,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "x-repo-commit": "eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+            "x-linked-etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "x-linked-size": "14",
+            "etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "content-length": "14",
+            "accept-ranges": "bytes",
+            "content-type": "application/octet-stream"
+          }
+        }
+      ]
+    },
+    {
+      "name": "branch_head_after_branch",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "x-repo-commit": "b3a71af5dd2cf985e2280f585ae7a76369aebb9389c2bf8f72b2ae395bad32c4",
+          "x-linked-etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+          "x-linked-size": "15",
+          "etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+          "content-length": "15",
+          "accept-ranges": "bytes",
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      },
+      "duration_ms": 154,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/audit-branch/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "x-repo-commit": "b3a71af5dd2cf985e2280f585ae7a76369aebb9389c2bf8f72b2ae395bad32c4",
+            "x-linked-etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "x-linked-size": "15",
+            "etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "content-length": "15",
+            "accept-ranges": "bytes",
+            "content-type": "application/octet-stream"
+          }
+        }
+      ]
+    },
+    {
+      "name": "main_raw_after_branch",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "14",
+          "content-type": "application/octet-stream",
+          "etag": "\"403e9672a922aad3adba57b049b162d3\""
+        },
+        "body": {
+          "bytes": 14,
+          "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+          "text": "main-original\n"
+        }
+      },
+      "duration_ms": 127,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/fixture.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j2vg?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j2vg",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "14",
+            "content-type": "application/octet-stream",
+            "etag": "\"403e9672a922aad3adba57b049b162d3\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "branch_raw_after_branch",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "15",
+          "content-type": "application/octet-stream",
+          "etag": "\"a3ddf1130278638dc7d5aa5c7ca49640\""
+        },
+        "body": {
+          "bytes": 15,
+          "sha256": "dc934951606599a922d40131b5a6923dad7076edaf2aa5400f0a56a3c59b29e0",
+          "text": "branch-updated\n"
+        }
+      },
+      "duration_ms": 170,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/audit-branch/fixture.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle37v4tmc73f6j3c0?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle37v4tmc73f6j3c0",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "15",
+            "content-type": "application/octet-stream",
+            "etag": "\"a3ddf1130278638dc7d5aa5c7ca49640\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "shared_cache_main",
+      "ok": true,
+      "data": {
+        "bytes": 14,
+        "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+        "text": "main-original\n"
+      },
+      "duration_ms": 280,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "x-repo-commit": "eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+            "x-linked-etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "x-linked-size": "14",
+            "etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "content-length": "14",
+            "accept-ranges": "bytes",
+            "content-type": "application/octet-stream"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/fixture.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j2vg?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j2vg",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "14",
+            "content-type": "application/octet-stream",
+            "etag": "\"403e9672a922aad3adba57b049b162d3\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "shared_cache_branch",
+      "ok": true,
+      "data": {
+        "bytes": 14,
+        "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+        "text": "main-original\n"
+      },
+      "duration_ms": 158,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/audit-branch/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "x-repo-commit": "b3a71af5dd2cf985e2280f585ae7a76369aebb9389c2bf8f72b2ae395bad32c4",
+            "x-linked-etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "x-linked-size": "15",
+            "etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "content-length": "15",
+            "accept-ranges": "bytes",
+            "content-type": "application/octet-stream"
+          }
+        }
+      ]
+    },
+    {
+      "name": "main_upload_branch_bytes",
+      "ok": true,
+      "data": "http://127.0.0.1:39893/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/eb0f790349964aa274f2530aff8a5a498bae17c0dda4f647383c9a2c576a688a",
+      "duration_ms": 239,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"fixture.txt\",\"sample\":\"YnJhbmNoLXVwZGF0ZWQK\",\"size\":15}]}",
+          "status": 200,
+          "headers": {
+            "content-length": "78",
+            "content-type": "application/json"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload fixture.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"YnJhbmNoLXVwZGF0ZWQK\", \"path\": \"fixture.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-length": "246",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "main_after_upload_branch_bytes",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "14",
+          "content-type": "application/octet-stream",
+          "etag": "\"403e9672a922aad3adba57b049b162d3\""
+        },
+        "body": {
+          "bytes": 14,
+          "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+          "text": "main-original\n"
+        }
+      },
+      "duration_ms": 235,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/fixture.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j2vg?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j2vg",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "14",
+            "content-type": "application/octet-stream",
+            "etag": "\"403e9672a922aad3adba57b049b162d3\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "old_commit_head",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "x-repo-commit": "9818e1610dcbbf4275ca10f87b289e2952cf9d79",
+          "x-linked-etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+          "x-linked-size": "14",
+          "etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+          "content-length": "14",
+          "accept-ranges": "bytes",
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      },
+      "duration_ms": 181,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/9818e1610dcbbf4275ca10f87b289e2952cf9d79/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "x-repo-commit": "9818e1610dcbbf4275ca10f87b289e2952cf9d79",
+            "x-linked-etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "x-linked-size": "14",
+            "etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "content-length": "14",
+            "accept-ranges": "bytes",
+            "content-type": "application/octet-stream"
+          }
+        }
+      ]
+    },
+    {
+      "name": "old_commit_download",
+      "ok": true,
+      "data": {
+        "bytes": 14,
+        "sha256": "ab5b67010ffbd0fc67e3c2e83b8298d6fab0ac1d376a48da0dcea0bc90913c32",
+        "text": "main-original\n"
+      },
+      "duration_ms": 248,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/9818e1610dcbbf4275ca10f87b289e2952cf9d79/fixture.txt",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "x-repo-commit": "9818e1610dcbbf4275ca10f87b289e2952cf9d79",
+            "x-linked-etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "x-linked-size": "14",
+            "etag": "1d61267c66b17c6896ed6e09dd989efe397a33d0",
+            "content-length": "14",
+            "accept-ranges": "bytes",
+            "content-type": "application/octet-stream"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/9818e1610dcbbf4275ca10f87b289e2952cf9d79/fixture.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j2vg?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle1vv4tmc73f6j2vg",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "14",
+            "content-type": "application/octet-stream",
+            "etag": "\"403e9672a922aad3adba57b049b162d3\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "parent_commit_stale",
+      "ok": true,
+      "data": "http://127.0.0.1:39893/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/965101ec3fe6f36278e2c32fe56130025e619d0a41bb8a558900064f0affb8c9",
+      "duration_ms": 346,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"stale-parent.txt\",\"sample\":\"c3RhbGUgcGFyZW50IHRlc3QK\",\"size\":18}]}",
+          "status": 200,
+          "headers": {
+            "content-length": "83",
+            "content-type": "application/json"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload stale-parent.txt with huggingface_hub\", \"description\": \"\", \"parentCommit\": \"9818e1610dcbbf4275ca10f87b289e2952cf9d79\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"c3RhbGUgcGFyZW50IHRlc3QK\", \"path\": \"stale-parent.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-length": "246",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "stale_parent_file",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "18",
+          "content-type": "application/octet-stream",
+          "etag": "\"5bea996ea7db3be7ea02556119b3fb0a\""
+        },
+        "body": {
+          "bytes": 18,
+          "sha256": "dd96cf99cef94872ab5f452b317a940ea4d1b52826fd7da04b13da9eee8f12c0",
+          "text": "stale parent test\n"
+        }
+      },
+      "duration_ms": 111,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/stale-parent.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle3vv4tmc73f6j3e0?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle3vv4tmc73f6j3e0",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "18",
+            "content-type": "application/octet-stream",
+            "etag": "\"5bea996ea7db3be7ea02556119b3fb0a\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_pr",
+      "ok": true,
+      "data": "http://127.0.0.1:39893/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/bb69f2402df877e0d3cf2cb6fef9b821ff12341d08971cd7a6995962d71c690f",
+      "duration_ms": 313,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/preupload/main",
+          "query": "create_pr=1",
+          "body": "{\"files\":[{\"path\":\"pr-only.txt\",\"sample\":\"cHVsbCByZXF1ZXN0IHRlc3QK\",\"size\":18}]}",
+          "status": 200,
+          "headers": {
+            "content-length": "78",
+            "content-type": "application/json"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/main",
+          "query": "create_pr=1",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload pr-only.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"cHVsbCByZXF1ZXN0IHRlc3QK\", \"path\": \"pr-only.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-length": "246",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "main_after_pr",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "18",
+          "content-type": "application/octet-stream",
+          "etag": "\"70f6f50e1c428c19c620b3d379691930\""
+        },
+        "body": {
+          "bytes": 18,
+          "sha256": "083f2cb3b951f30d83dd065ec42b2c5943e896765aaff365894a173dc02652df",
+          "text": "pull request test\n"
+        }
+      },
+      "duration_ms": 110,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/pr-only.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle3vv4tmc73f6j3g0?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle3vv4tmc73f6j3g0",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "18",
+            "content-type": "application/octet-stream",
+            "etag": "\"70f6f50e1c428c19c620b3d379691930\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "settings_private_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 12,
+      "trace": [
+        {
+          "method": "PUT",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/settings",
+          "query": "",
+          "body": "{\"visibility\":\"private\"}",
+          "status": 200,
+          "headers": {
+            "content-length": "69",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "private_after_sdk",
+      "ok": true,
+      "data": {
+        "id": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+        "sha": "bb69f2402df877e0d3cf2cb6fef9b821ff12341d",
+        "private": false,
+        "gated": false,
+        "siblings": [
+          {
+            "rfilename": "fixture.txt",
+            "size": 14,
+            "blob_id": null,
+            "lfs": null
+          },
+          {
+            "rfilename": "nested/说明.txt",
+            "size": 16,
+            "blob_id": null,
+            "lfs": null
+          },
+          {
+            "rfilename": "pr-only.txt",
+            "size": 18,
+            "blob_id": null,
+            "lfs": null
+          },
+          {
+            "rfilename": "stale-parent.txt",
+            "size": 18,
+            "blob_id": null,
+            "lfs": null
+          },
+          {
+            "rfilename": "weights.bin",
+            "size": 1024,
+            "blob_id": null,
+            "lfs": {
+              "size": 1024,
+              "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+              "pointer_size": 134
+            }
+          }
+        ],
+        "last_modified": "2026-11-15 06:54:07+00:00"
+      },
+      "duration_ms": 168,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-length": "888",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "private_anonymous",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "content-length": "743",
+          "content-type": "application/json"
+        },
+        "body": {
+          "_id": 1,
+          "id": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+          "modelId": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+          "author": "hf-audit",
+          "sha": "bb69f2402df877e0d3cf2cb6fef9b821ff12341d",
+          "lastModified": "2026-11-15T06:54:07.000000Z",
+          "createdAt": "2026-11-15T06:53:59.451099Z",
+          "private": false,
+          "disabled": false,
+          "gated": false,
+          "downloads": 1,
+          "likes": 0,
+          "tags": [],
+          "pipeline_tag": null,
+          "library_name": null,
+          "siblings": [
+            {
+              "rfilename": "fixture.txt",
+              "size": 14
+            },
+            {
+              "rfilename": "nested/说明.txt",
+              "size": 16
+            },
+            {
+              "rfilename": "pr-only.txt",
+              "size": 18
+            },
+            {
+              "rfilename": "stale-parent.txt",
+              "size": 18
+            },
+            {
+              "rfilename": "weights.bin",
+              "size": 1024,
+              "lfs": {
+                "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+                "size": 1024,
+                "pointerSize": 134
+              }
+            }
+          ],
+          "spaces": [],
+          "models": [],
+          "datasets": []
+        }
+      },
+      "duration_ms": 239,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "content-length": "743",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "settings_restore_public",
+      "ok": true,
+      "data": null,
+      "duration_ms": 69,
+      "trace": [
+        {
+          "method": "PUT",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/settings",
+          "query": "",
+          "body": "{\"visibility\":\"public\"}",
+          "status": 200,
+          "headers": {
+            "content-length": "69",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "gated_manual_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 34,
+      "trace": [
+        {
+          "method": "PUT",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/settings",
+          "query": "",
+          "body": "{\"gated\":\"manual\"}",
+          "status": 200,
+          "headers": {
+            "content-length": "69",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "gated_after_sdk",
+      "ok": true,
+      "data": {
+        "id": "hf-audit/hf-audit-e8f0907fd3ee48ec",
+        "sha": "bb69f2402df877e0d3cf2cb6fef9b821ff12341d",
+        "private": false,
+        "gated": false,
+        "siblings": [
+          {
+            "rfilename": "fixture.txt",
+            "size": 14,
+            "blob_id": null,
+            "lfs": null
+          },
+          {
+            "rfilename": "nested/说明.txt",
+            "size": 16,
+            "blob_id": null,
+            "lfs": null
+          },
+          {
+            "rfilename": "pr-only.txt",
+            "size": 18,
+            "blob_id": null,
+            "lfs": null
+          },
+          {
+            "rfilename": "stale-parent.txt",
+            "size": 18,
+            "blob_id": null,
+            "lfs": null
+          },
+          {
+            "rfilename": "weights.bin",
+            "size": 1024,
+            "blob_id": null,
+            "lfs": {
+              "size": 1024,
+              "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+              "pointer_size": 134
+            }
+          }
+        ],
+        "last_modified": "2026-11-15 06:54:07+00:00"
+      },
+      "duration_ms": 88,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec",
+          "query": "blobs=true",
+          "status": 200,
+          "headers": {
+            "content-length": "888",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "gated_disable_sdk",
+      "ok": false,
+      "error_type": "HfHubHTTPError",
+      "error": "Client error '422 Unprocessable Entity' for url 'http://127.0.0.1:39893/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/settings'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422",
+      "duration_ms": 33,
+      "trace": [
+        {
+          "method": "PUT",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/settings",
+          "query": "",
+          "body": "{\"gated\":false}",
+          "status": 422,
+          "headers": {
+            "content-length": "111",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "commit_invalid_second_operation",
+      "ok": true,
+      "data": {
+        "status": 400,
+        "headers": {
+          "content-length": "61",
+          "content-type": "application/json"
+        },
+        "body": {
+          "detail": {
+            "error": "Invalid file operation for invalid.txt"
+          }
+        }
+      },
+      "duration_ms": 53,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"atomic failure check\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"atomic-leak.txt\", \"content\": \"bXVzdCBub3Qgc3Vydml2ZSBmYWlsZWQgY29tbWl0Cg==\", \"encoding\": \"base64\"}}\n{\"key\": \"file\", \"value\": {\"path\": \"invalid.txt\", \"content\": \"x\", \"encoding\": \"unsupported\"}}",
+          "status": 400,
+          "headers": {
+            "content-length": "61",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "after_failed_commit_read",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "31",
+          "content-type": "application/octet-stream",
+          "etag": "\"6cafbceef324f94f6207954b99b1cce8\""
+        },
+        "body": {
+          "bytes": 31,
+          "sha256": "d71ec2279ea5e6f4dbbcc09f01794a18c5ca38b295c3009f4990bf3110738087",
+          "text": "must not survive failed commit\n"
+        }
+      },
+      "duration_ms": 96,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/atomic-leak.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle47v4tmc73f6j3l0?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle47v4tmc73f6j3l0",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "31",
+            "content-type": "application/octet-stream",
+            "etag": "\"6cafbceef324f94f6207954b99b1cce8\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "next_successful_commit",
+      "ok": true,
+      "data": "http://127.0.0.1:39893/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/30ff7ba6ea69282be623afb3dae687776163e214408cc8fbb61db4d0382eefb5",
+      "duration_ms": 515,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/preupload/main",
+          "query": "",
+          "body": "{\"files\":[{\"path\":\"after-failure.txt\",\"sample\":\"bmV4dCB2YWxpZCBjb21taXQK\",\"size\":18}]}",
+          "status": 200,
+          "headers": {
+            "content-length": "84",
+            "content-type": "application/json"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Upload after-failure.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"file\", \"value\": {\"content\": \"bmV4dCB2YWxpZCBjb21taXQK\", \"path\": \"after-failure.txt\", \"encoding\": \"base64\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-length": "246",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "after_next_commit_read",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-length": "31",
+          "content-type": "application/octet-stream",
+          "etag": "\"6cafbceef324f94f6207954b99b1cce8\""
+        },
+        "body": {
+          "bytes": 31,
+          "sha256": "d71ec2279ea5e6f4dbbcc09f01794a18c5ca38b295c3009f4990bf3110738087",
+          "text": "must not survive failed commit\n"
+        }
+      },
+      "duration_ms": 100,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/atomic-leak.txt",
+          "query": "",
+          "status": 302,
+          "headers": {
+            "content-length": "0",
+            "location": "http://127.0.0.1:39891/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle47v4tmc73f6j3l0?redacted=true"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hf-audit-storage/m-hf-audit-hf-audit-e8f0907fd3ee48ec-amy4vrh685pxryeqmfdkiz/data/ftaqoqvv4tmc73f6j2u0/dbsle47v4tmc73f6j3l0",
+          "query": "",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "content-length": "31",
+            "content-type": "application/octet-stream",
+            "etag": "\"6cafbceef324f94f6207954b99b1cce8\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete_file_sdk",
+      "ok": true,
+      "data": "http://127.0.0.1:39893/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/310d9893263216d838fadfb83dc80b0e79525190595e51cf15bcf3e4e64f59e6",
+      "duration_ms": 202,
+      "trace": [
+        {
+          "method": "POST",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/commit/main",
+          "query": "",
+          "body": "{\"key\": \"header\", \"value\": {\"summary\": \"Delete nested/\\u8bf4\\u660e.txt with huggingface_hub\", \"description\": \"\"}}\n{\"key\": \"deletedFile\", \"value\": {\"path\": \"nested/\\u8bf4\\u660e.txt\"}}\n",
+          "status": 200,
+          "headers": {
+            "content-length": "246",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "deleted_file_sdk_download",
+      "ok": false,
+      "error_type": "LocalEntryNotFoundError",
+      "error": "An error happened while trying to locate the file on the Hub and we cannot find the requested files in the local cache. Please check your connection and try again or make sure your Internet connection is on.",
+      "duration_ms": 44,
+      "trace": [
+        {
+          "method": "HEAD",
+          "path": "/hf-audit/hf-audit-e8f0907fd3ee48ec/resolve/main/nested/说明.txt",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "content-length": "290",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete_branch_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 52,
+      "trace": [
+        {
+          "method": "DELETE",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/branch/audit-branch",
+          "query": "",
+          "body": "",
+          "status": 200,
+          "headers": {
+            "content-length": "58",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete_tag_sdk",
+      "ok": true,
+      "data": null,
+      "duration_ms": 39,
+      "trace": [
+        {
+          "method": "DELETE",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec/tag/audit-v1",
+          "query": "",
+          "body": "",
+          "status": 200,
+          "headers": {
+            "content-length": "51",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete_repo_cleanup",
+      "ok": true,
+      "data": null,
+      "duration_ms": 136,
+      "trace": [
+        {
+          "method": "DELETE",
+          "path": "/api/repos/delete",
+          "query": "",
+          "body": "{\"name\":\"hf-audit-e8f0907fd3ee48ec\",\"organization\":\"hf-audit\",\"type\":\"model\"}",
+          "status": 200,
+          "headers": {
+            "content-length": "86",
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "verify_deleted",
+      "ok": true,
+      "data": {
+        "status": 404,
+        "headers": {
+          "x-error-code": "RepoNotFound",
+          "content-length": "0"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      },
+      "duration_ms": 15,
+      "trace": [
+        {
+          "method": "GET",
+          "path": "/api/models/hf-audit/hf-audit-e8f0907fd3ee48ec",
+          "query": "",
+          "status": 404,
+          "headers": {
+            "x-error-code": "RepoNotFound",
+            "content-length": "0"
+          }
+        }
+      ]
+    }
+  ]
+}

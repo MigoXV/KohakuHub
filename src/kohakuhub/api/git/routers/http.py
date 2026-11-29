@@ -107,10 +107,7 @@ async def git_info_refs(
         # Read operation (clone/fetch/pull)
         check_repo_read_permission(repo, user)
     elif service == "git-receive-pack":
-        # Write operation (push)
-        if not user:
-            raise HTTPException(401, detail="Authentication required for push")
-        check_repo_write_permission(repo, user)
+        raise HTTPException(501, detail="Git push is not implemented; use the Hub commit API")
     else:
         raise HTTPException(400, detail=f"Unknown service: {service}")
 
@@ -208,37 +205,8 @@ async def git_receive_pack(
     Returns:
         Status report
     """
-    repo_id = f"{namespace}/{name}"
-    logger.info(f"Git receive-pack for {repo_id}")
+    raise HTTPException(501, detail="Git push is not implemented; use the Hub commit API")
 
-    # Get repository - try all repo types since we don't know from URL
-    repo = None
-    for repo_type in ["model", "dataset", "space"]:
-        repo = get_repository(repo_type, namespace, name)
-        if repo:
-            break
-    if not repo:
-        raise HTTPException(404, detail=ERROR_REPO_NOT_FOUND)
-
-    # Authenticate and check write permission
-    user = get_user_from_git_auth(authorization)
-    if not user:
-        raise HTTPException(401, detail="Authentication required for push")
-
-    check_repo_write_permission(repo, user)
-
-    # Read request body
-    request_body = await request.body()
-
-    # Handle receive-pack
-    handler = GitReceivePackHandler(repo_id)
-    response_data = await handler.handle_receive_pack(request_body)
-
-    return Response(
-        content=response_data,
-        media_type="application/x-git-receive-pack-result",
-        headers={"Cache-Control": "no-cache"},
-    )
 
 
 @router.get("/{namespace}/{name}.git/HEAD")

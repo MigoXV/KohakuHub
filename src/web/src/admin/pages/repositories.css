@@ -1,0 +1,167 @@
+.admin-repo-toolbar,
+.admin-repo-filter-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.admin-repo-toolbar {
+  margin-bottom: 24px;
+}
+
+.admin-repo-toolbar .admin-repo-search {
+  width: 400px;
+}
+
+.admin-repo-toolbar .el-select {
+  width: 160px;
+}
+
+.admin-repo-toolbar .admin-repo-namespace {
+  width: 256px;
+}
+
+.admin-repo-filter-actions .el-button {
+  min-width: 80px;
+}
+
+.admin-repo-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+  margin-bottom: 24px;
+}
+
+.admin-repo-summary[role="alert"] {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--av-danger);
+  color: var(--text-primary);
+}
+
+.admin-repositories-table .cell {
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.admin-repositories-table .admin-cell-key .el-tag {
+  margin-inline-start: 8px;
+}
+
+.repo-detail-dialog.el-dialog {
+  padding: 32px;
+  border-radius: 0;
+}
+
+.repo-detail-dialog .el-dialog__header {
+  padding: 0 0 24px;
+  overflow-wrap: anywhere;
+}
+
+.repo-detail-dialog .el-dialog__footer {
+  justify-content: flex-start;
+}
+
+.repo-detail-dialog .el-tabs__item {
+  min-width: 56px;
+  justify-content: flex-start;
+}
+
+.repo-detail-dialog .el-tabs__item:first-child {
+  min-width: 64px;
+}
+
+.repo-detail-dialog .el-table__body-wrapper {
+  overflow-x: auto;
+}
+
+.repo-detail-dialog .react-table {
+  min-width: 640px;
+}
+
+.repo-detail-dialog .react-description {
+  display: grid;
+  grid-template-columns: minmax(88px, 108px) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.repo-overview-grid,
+.repo-move-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.repo-detail-meta {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.repo-detail-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 16px;
+}
+
+.repo-action-section + .repo-action-section,
+.repo-storage-breakdown {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: 20px;
+}
+
+.repo-action-section h3,
+.repo-storage-breakdown h3 {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.repo-action-section p {
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.repo-move-fields .el-form-item {
+  margin-bottom: 16px;
+}
+
+.repo-detail-status {
+  padding: 16px;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.repo-detail-status[role="alert"] {
+  border-color: var(--av-danger);
+  color: var(--text-primary);
+}
+
+.repo-detail-dialog .el-tab-pane > .repo-detail-status {
+  margin-block: 16px 0;
+}
+
+@media (max-width: 767px) {
+  .admin-repo-toolbar .admin-repo-search,
+  .admin-repo-toolbar .admin-repo-namespace {
+    width: 100%;
+  }
+  .repo-detail-dialog.el-dialog {
+    padding: 20px;
+  }
+  .repo-overview-grid,
+  .repo-move-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .repo-detail-dialog .react-descriptions {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

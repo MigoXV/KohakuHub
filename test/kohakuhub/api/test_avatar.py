@@ -36,6 +36,13 @@ def test_process_avatar_image_rejects_invalid_images():
 @pytest.mark.asyncio
 async def test_user_avatar_upload_get_and_delete_flow(owner_client):
     avatar_bytes = _image_bytes("RGB", (1200, 800))
+    avatar_url = "/api/users/owner/avatar?fallback=false"
+    default = await owner_client.get(avatar_url)
+    assert default.status_code == 200
+    assert default.headers["content-type"].startswith("image/svg+xml")
+    assert default.headers["X-Avatar-Source"] == "default"
+    assert ">O</text>" in default.text
+    assert (await owner_client.head(avatar_url)).headers["X-Avatar-Source"] == "default"
 
     upload_response = await owner_client.post(
         "/api/users/owner/avatar",
@@ -48,17 +55,28 @@ async def test_user_avatar_upload_get_and_delete_flow(owner_client):
     assert get_response.status_code == 200
     assert get_response.headers["content-type"] == "image/jpeg"
     assert get_response.headers["Cache-Control"] == "public, max-age=86400"
+    custom = await owner_client.head(avatar_url)
+    assert custom.status_code == 200
+    assert not custom.content
+    assert custom.headers["X-Avatar-Source"] == "custom"
 
     delete_response = await owner_client.delete("/api/users/owner/avatar")
     assert delete_response.status_code == 200
     assert delete_response.json()["success"] is True
 
-    missing_response = await owner_client.get("/api/users/owner/avatar")
-    assert missing_response.status_code == 404
+    restored = await owner_client.get(avatar_url)
+    assert restored.status_code == 200
+    assert restored.headers["X-Avatar-Source"] == "default"
+    assert restored.content == default.content
+    assert (
+        await owner_client.get("/api/users/unknown-account/avatar?fallback=false")
+    ).status_code == 404
 
 
 @pytest.mark.asyncio
-async def test_user_avatar_rejects_invalid_type_and_wrong_user(member_client, owner_client):
+async def test_user_avatar_rejects_invalid_type_and_wrong_user(
+    member_client, owner_client
+):
     invalid_type_response = await owner_client.post(
         "/api/users/owner/avatar",
         files={"file": ("avatar.txt", b"hello", "text/plain")},
@@ -76,6 +94,11 @@ async def test_user_avatar_rejects_invalid_type_and_wrong_user(member_client, ow
 @pytest.mark.asyncio
 async def test_org_avatar_upload_get_and_delete_flow(owner_client):
     avatar_bytes = _image_bytes("RGB", (1600, 900))
+    avatar_url = "/api/organizations/acme-labs/avatar?fallback=false"
+    default = await owner_client.get(avatar_url)
+    assert default.status_code == 200
+    assert default.headers["X-Avatar-Source"] == "default"
+    assert ">A</text>" in default.text
 
     upload_response = await owner_client.post(
         "/api/organizations/acme-labs/avatar",
@@ -88,16 +111,20 @@ async def test_org_avatar_upload_get_and_delete_flow(owner_client):
     assert get_response.status_code == 200
     assert get_response.headers["content-type"] == "image/jpeg"
     assert get_response.headers["Cache-Control"] == "public, max-age=86400"
+    assert (await owner_client.head(avatar_url)).headers["X-Avatar-Source"] == "custom"
 
     delete_response = await owner_client.delete("/api/organizations/acme-labs/avatar")
     assert delete_response.status_code == 200
     assert delete_response.json()["success"] is True
+    assert (await owner_client.get(avatar_url)).content == default.content
 
 
 @pytest.mark.asyncio
 async def test_org_avatar_requires_admin_role(visitor_client):
     response = await visitor_client.post(
         "/api/organizations/acme-labs/avatar",
-        files={"file": ("org-avatar.png", _image_bytes("RGB", (300, 300)), "image/png")},
+        files={
+            "file": ("org-avatar.png", _image_bytes("RGB", (300, 300)), "image/png")
+        },
     )
     assert response.status_code == 403
