@@ -1,5 +1,49 @@
 import { expect, test } from "./fixtures";
 
+test("the discovery search keeps its position as the result count loads and changes", async ({
+  page,
+  authenticate,
+  errors,
+}) => {
+  void authenticate;
+  void errors;
+  for (const [kind, title] of [["models", "模型"], ["datasets", "数据集"]]) {
+    let release = () => {};
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(`**/api/discovery/${kind}*`, async (route) => {
+      await pending;
+      const filtered = new URL(route.request().url()).searchParams.has("search");
+      await route.fulfill({
+        json: {
+          items: [],
+          total: filtered ? 0 : 123456789,
+          page: 1,
+          page_size: 24,
+          facets: {},
+        },
+      });
+    });
+    await page.goto(`/${kind}`);
+    const search = page.getByRole("textbox", { name: `搜索${title}` });
+    let before;
+    try {
+      await expect(search).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.getByText(/个结果$/)).toHaveCount(0);
+      before = await search.boundingBox();
+    } finally {
+      release();
+    }
+    await expect(page.getByText("123,456,789 个结果")).toBeVisible();
+    expect(await search.boundingBox()).toEqual(before);
+    await search.fill("no match");
+    await expect(page.getByText("0 个结果", { exact: true })).toBeVisible();
+    expect(await search.boundingBox()).toEqual(before);
+  }
+});
+
 test("desktop discovery cards, metadata filters and pagination share the URL", async ({
   page,
   authenticate,
@@ -208,6 +252,7 @@ test("resource directories share the primary create action and bucket creation s
   authenticate();
   void errors;
   await page.route("**/api/buckets", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/collections?*", (route) => route.fulfill({ json: [] }));
   const bucket = { id: "alice/example", private: true, size: 0, totalFiles: 0 };
   let created = false;
   await page.route("**/api/buckets/alice/example", async (route) => {
@@ -224,13 +269,15 @@ test("resource directories share the primary create action and bucket creation s
   const directories = [
     { path: "/models", title: "模型", href: "/new?type=model" },
     { path: "/datasets", title: "数据集", href: "/new?type=dataset" },
+    { path: "/spaces", title: "应用空间", href: "/new?type=space" },
     { path: "/buckets", title: "存储桶" },
+    { path: "/collections", title: "合集" },
   ];
   for (const theme of ["vallum", "abyssus"]) {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 844 });
-      let modelStyle: Record<string, string> | undefined;
-      let desktopTop: number | undefined;
+      let actionStyle: Record<string, string> | undefined;
+      let actionPosition: { x: number; y: number } | undefined;
       for (const { path, title, href } of directories) {
         await page.goto(path);
         if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
@@ -242,7 +289,8 @@ test("resource directories share the primary create action and bucket creation s
           exact: true,
         });
         await expect(action).toBeVisible();
-        await expect(action).toHaveCSS("height", "36px");
+        await expect(action).toHaveCSS("width", "112px");
+        await expect(action).toHaveCSS("height", width === 1440 ? "40px" : "32px");
         await expect(action).toHaveCSS("font-size", "13px");
         if (href) await expect(action).toHaveAttribute("href", href);
         const toolbar = page.locator(".resource-directory-toolbar");
@@ -254,10 +302,10 @@ test("resource directories share the primary create action and bucket creation s
           toolbarBox!.x + toolbarBox!.width,
           0,
         );
-        if (width === 1440) {
-          desktopTop ??= buttonBox!.y;
-          expect(buttonBox!.y).toBeCloseTo(desktopTop, 0);
-        }
+        expect(buttonBox!.y).toBeCloseTo(toolbarBox!.y, 0);
+        actionPosition ??= { x: buttonBox!.x, y: buttonBox!.y };
+        expect(buttonBox!.x).toBeCloseTo(actionPosition.x, 0);
+        expect(buttonBox!.y).toBeCloseTo(actionPosition.y, 0);
         const style = await action.evaluate((node) => {
           const css = getComputedStyle(node);
           const {
@@ -275,12 +323,13 @@ test("resource directories share the primary create action and bucket creation s
             fontFamily,
           };
         });
-        modelStyle ??= style;
-        expect(style).toEqual(modelStyle);
+        actionStyle ??= style;
+        expect(style).toEqual(actionStyle);
       }
     }
   }
 
+  await page.goto("/buckets");
   const empty = page
     .getByRole("status")
     .filter({ hasText: "这里还没有存储桶。" });

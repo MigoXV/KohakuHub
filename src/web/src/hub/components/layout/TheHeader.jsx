@@ -73,7 +73,7 @@ export default observer(function TheHeader() {
       label="主导航"
       mobileLabel="移动导航"
       items={
-        bucketsEnabled
+        [...(bucketsEnabled
           ? [
               ...navigation,
               {
@@ -82,7 +82,7 @@ export default observer(function TheHeader() {
                 icon: "i-carbon-object-storage",
               },
             ]
-          : navigation
+          : navigation), {to:"/collections",label:"合集",icon:"i-carbon-folders"}]
       }
       search={{
         label: "搜索资源",

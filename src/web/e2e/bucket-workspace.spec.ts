@@ -119,10 +119,13 @@ test("存储桶卡片、逐级目录、游标分页和批量操作", async ({
   const removed = await buckets(page);
   await page.goto("/buckets");
   await expect(page.getByRole("heading", { name: "存储桶" })).toBeVisible();
+  const footer = page.getByRole("navigation", { name: "页脚导航" });
+  await expect(footer).toBeVisible();
   await page.getByRole("searchbox", { name: "筛选存储桶" }).fill("audio");
   await expect(page.getByText("demo/batch-outputs")).toHaveCount(0);
   await page.getByRole("link", { name: "浏览对象" }).click();
   await expect(page.getByLabel("上传文件")).toBeEnabled();
+  await expect(footer).toBeHidden();
   const path = page.getByRole("navigation", { name: "存储桶路径" });
   const switchBucket = path.getByRole("button", { name: "切换存储桶" });
   const bucketSegment = path.locator(".bucket-crumb").first();

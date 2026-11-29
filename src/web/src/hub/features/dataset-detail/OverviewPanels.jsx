@@ -70,11 +70,6 @@ export function DatasetOverviewSidebar({
             </div>
           </dl>
           <RepositoryDownloadTrend type="dataset" namespace={namespace} name={name} />
-          <div className="dataset-identity-facts">
-            <button type="button" onClick={() => onTab("files")}>
-              浏览文件
-            </button>
-          </div>
         </section>
       </div>
       <div className="dataset-repository-sections">

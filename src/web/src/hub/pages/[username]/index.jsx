@@ -1,3 +1,4 @@
+import { OwnerCollections } from "@/features/collections/Collections.jsx";
 import { ProfileTabs, ProfileIdentity, StorageSummary } from "@/components/profile/Workspace.jsx";
 import RepoList from "@/components/repo/RepoList.jsx";
 import { view, bindings, cell, derived } from "@shared/state";
@@ -445,6 +446,7 @@ export default view(function Page_index({
               <ElOption value="downloads" label="最多下载" />
               <ElOption value="likes" label="最多喜欢" />
             </ElSelect>
+            <OwnerCollections owner={_ctx.username} />
             {_ctx.userCard && <MarkdownViewer content={_ctx.userCard} />}
             {[
               ["模型", "模型", "模型"],

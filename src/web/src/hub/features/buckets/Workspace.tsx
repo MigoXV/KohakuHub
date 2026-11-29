@@ -1,3 +1,5 @@
+import ResourceDirectoryFilter from "@/components/pages/ResourceDirectoryFilter";
+import { AddToCollection } from "@/features/collections/Collections.jsx";
 import { useEffect, useRef, useState } from "react";
 import {
   Link,
@@ -10,7 +12,7 @@ import { ElMessageBox } from "@shared/ui";
 import api from "@/utils/api";
 import { AudioControls } from "@/components/common/AudioControls.jsx";
 import { useAuthStore } from "@/stores/auth";
-import { BucketPath, FilterInput } from "./BucketControls";
+import { BucketPath } from "./BucketControls";
 import {
   detailPath,
   displayName,
@@ -398,7 +400,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
           onNavigate={go}
         />
         <div className="bucket-object-tools">
-          <FilterInput
+          <ResourceDirectoryFilter
             label="筛选对象"
             scope="筛选当前页对象"
             value={filter}
@@ -414,6 +416,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                 />
               </summary>
               <div className="bucket-menu">
+                {bucket && <AddToCollection type="bucket" id={id} />}
                 <button
                   type="button"
                   disabled={!bucket || !!task}

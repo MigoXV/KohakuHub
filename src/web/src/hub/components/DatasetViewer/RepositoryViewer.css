@@ -407,3 +407,86 @@
   margin-top: 8px;
   max-width: 360px;
 }
+
+.dataset-profile-name,
+.dataset-dist small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dataset-profile-name {
+  padding-right: 6px;
+}
+.dataset-sort {
+  display: grid;
+  place-content: center;
+  width: 25px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex: none;
+}
+.dataset-sort svg {
+  width: 12px;
+  height: 14px;
+  fill: currentColor;
+}
+.dataset-sort.asc .sort-up,
+.dataset-sort.desc .sort-down {
+  fill: var(--accent-strong);
+}
+.dataset-sort.asc .sort-down,
+.dataset-sort.desc .sort-up,
+.dataset-sort:disabled {
+  opacity: 0.32;
+}
+.dataset-sort:disabled {
+  cursor: default;
+}
+.dataset-dist {
+  width: clamp(72px, 100%, 148px);
+  max-width: 100%;
+  margin-top: 7px;
+  color: var(--accent-strong);
+}
+.dataset-dist.derived {
+  color: var(--text-tertiary);
+}
+.dataset-hist,
+.dataset-class-bars {
+  height: 25px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.dataset-hist i,
+.dataset-class-bars i {
+  background: currentColor;
+  border-radius: 2px 2px 0 0;
+}
+.dataset-hist i {
+  flex: 1;
+}
+.dataset-class-bars i,
+.dataset-hist i:only-child {
+  flex: 0 1 14px;
+  min-height: 2px;
+}
+.dataset-dist small,
+.dataset-stat-empty,
+.dataset-stats-status {
+  font: 400 12px/18px var(--font-sans);
+  color: var(--text-secondary);
+}
+.dataset-stat-empty {
+  display: block;
+  margin-top: 8px;
+}
+.dataset-stats-status {
+  margin: 0;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--border);
+}

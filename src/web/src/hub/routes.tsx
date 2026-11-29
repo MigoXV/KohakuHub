@@ -70,7 +70,11 @@ const Page34 = lazy(() => import("./pages/spaces.jsx"));
 const Page35 = lazy(() => import("./pages/terms.jsx"));
 const BucketsDirectory = lazy(() => import("./features/buckets/Workspace").then((module) => ({ default: module.BucketsDirectory })));
 const BucketWorkspace = lazy(() => import("./features/buckets/Workspace").then((module) => ({ default: module.BucketWorkspace })));
+const Collections = lazy(() => import("./features/collections/Collections.jsx").then(m => ({default: m.Directory})));
+const CollectionDetail = lazy(() => import("./features/collections/Collections.jsx").then(m => ({default: m.Detail})));
 export const pages = [
+  <Route path="/collections" element={<NavigationProvider><HubLayout><Collections /></HubLayout></NavigationProvider>} />,
+  <Route path="/collections/:namespace/:key" element={<NavigationProvider><HubLayout><CollectionDetail /></HubLayout></NavigationProvider>} />,
   <Route path="/buckets" element={<NavigationProvider><HubLayout><BucketsDirectory /></HubLayout></NavigationProvider>} />,
   <Route path="/buckets/:namespace/:name" element={<NavigationProvider><HubLayout><BucketWorkspace /></HubLayout></NavigationProvider>} />,
   <Route

@@ -6,6 +6,8 @@ from datetime import datetime, timedelta, timezone
 from functools import partial
 from uuid import uuid4
 
+from peewee import JOIN
+
 from kohakuhub.config import cfg
 from kohakuhub.db import DiscoveryFacet, DiscoveryIndex, Repository, db
 from kohakuhub.domain.discovery import (
@@ -29,6 +31,58 @@ from kohakuhub.utils.s3 import get_s3_client, parse_s3_uri
 logger = get_logger("DISCOVERY")
 BATCH_SIZE = 12
 MANIFEST_LIMIT = 10000
+
+
+def with_discovery_index(query):
+    return query.join(
+        DiscoveryIndex,
+        JOIN.LEFT_OUTER,
+        on=(Repository.id == DiscoveryIndex.repository) & DiscoveryIndex.ready,
+    )
+
+
+def repository_cards(query):
+    """Serialize repository cards from an already authorized query."""
+    repos = list(
+        query.select(
+            Repository.id,
+            Repository.full_id,
+            Repository.private,
+            Repository.created_at,
+            Repository.downloads,
+            Repository.likes_count,
+            DiscoveryIndex.modified_at.alias("modified_at"),
+            DiscoveryIndex.size.alias("size"),
+            DiscoveryIndex.dataset_config.alias("dataset_config"),
+        ).dicts()
+    )
+    by_repo = {}
+    if repos:
+        for facet in (
+            DiscoveryFacet.select()
+            .join(DiscoveryIndex)
+            .where(
+                DiscoveryFacet.repository.in_([repo["id"] for repo in repos])
+                & DiscoveryIndex.ready
+            )
+            .order_by(DiscoveryFacet.value)
+        ):
+            by_repo.setdefault(facet.repository_id, {}).setdefault(
+                facet.dimension, []
+            ).append(facet.value)
+    return {
+        repo["id"]: {
+            "id": repo["full_id"],
+            "private": repo["private"],
+            "updated_at": repo["modified_at"] or repo["created_at"],
+            "downloads": repo["downloads"],
+            "likes": repo["likes_count"],
+            "size": repo["size"],
+            "dataset_config": repo["dataset_config"],
+            "metadata": by_repo.get(repo["id"], {}),
+        }
+        for repo in repos
+    }
 
 
 def now():

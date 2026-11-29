@@ -8,31 +8,6 @@ import type { Bucket, Entry } from "./model";
 
 type Choice = { label: string; path: string };
 
-export function FilterInput({
-  value,
-  onChange,
-  label,
-  scope,
-}: {
-  value: string;
-  onChange: (_value: string) => void;
-  label: string;
-  scope?: string;
-}) {
-  return (
-    <label className="bucket-filter">
-      <span className="i-carbon-search" aria-hidden="true" />
-      <input
-        type="search"
-        aria-label={scope || label}
-        placeholder={label}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </label>
-  );
-}
-
 export function BucketPath({
   namespace,
   name,

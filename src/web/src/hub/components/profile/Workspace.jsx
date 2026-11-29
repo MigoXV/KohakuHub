@@ -25,6 +25,7 @@ export function ProfileTabs({ base, current = "", counts }) {
           {counts && <span> · {counts[type] || 0}</span>}
         </RouterLink>
       ))}
+      <RouterLink to={"/collections?owner="+encodeURIComponent(base.split("/").filter(Boolean).at(-1))}>合集</RouterLink>
       {bucketsEnabled && <RouterLink to={`/buckets?namespace=${encodeURIComponent(base.split("/").filter(Boolean).at(-1))}`}>存储桶</RouterLink>}
     </nav>
   );

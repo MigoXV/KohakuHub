@@ -107,12 +107,24 @@ def preview_entry(item):
 
 
 async def preview_sources(repo, client, storage, commit):
-    page = await client.list_objects(repository=storage, ref=commit, amount=256)
-    objects = {
-        item["path"]: item
-        for item in page.get("results", [])
-        if item.get("path_type") == "object"
-    }
+    objects = {}
+    cursor = ""
+    for _ in range(8):
+        page = await client.list_objects(
+            repository=storage, ref=commit, amount=512, after=cursor
+        )
+        objects.update(
+            (item["path"], item)
+            for item in page.get("results", [])
+            if item.get("path_type") == "object"
+        )
+        pagination = page.get("pagination", {})
+        if not pagination.get("has_more"):
+            break
+        next_cursor = pagination.get("next_offset")
+        if not next_cursor or next_cursor == cursor:
+            break
+        cursor = next_cursor
     candidates = [entry for item in objects.values() if (entry := preview_entry(item))]
     candidates.sort(key=lambda item: preview_priority(item["path"], item["format"]))
     if candidates and candidates[0]["format"] != "tar":
@@ -128,7 +140,7 @@ async def preview_sources(repo, client, storage, commit):
         )
     except (BotoCoreError, ClientError, OSError, xet.StorageUnavailable):
         card = {}
-    return candidates, preview_subsets(card, candidates)
+    return candidates, preview_subsets(card, candidates), not pagination.get("has_more", False)
 
 
 @router.get("/{namespace}/{name}/files", dependencies=[Depends(no_store)])
@@ -150,7 +162,7 @@ async def list_dataset_files(
     subsets = []
     try:
         if auto_preview and not folder and not cursor:
-            sources, subsets = await preview_sources(repo, client, storage, commit)
+            sources, subsets, _ = await preview_sources(repo, client, storage, commit)
             if sources:
                 suggested = sources[0]
                 if subsets:

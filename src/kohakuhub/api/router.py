@@ -10,6 +10,7 @@ from kohakuhub.api import (
     avatar,
     branches,
     buckets,
+    collections,
     files,
     likes,
     meta,
@@ -48,6 +49,7 @@ def create_router() -> APIRouter:
     router.include_router(
         external_tokens.router, prefix=cfg.app.api_base, tags=["auth"]
     )
+    router.include_router(collections.router, prefix=cfg.app.api_base)
     if cfg.xet.enabled:
         router.include_router(buckets.router, prefix=cfg.app.api_base, tags=["buckets"])
         router.include_router(buckets.download_router, tags=["buckets"])
@@ -89,7 +91,9 @@ def create_router() -> APIRouter:
     if not cfg.app.disable_dataset_viewer:
         from kohakuhub.api.datasetviewer.audio import router as dataset_audio
         from kohakuhub.api.datasetviewer.repository import router as dataset_viewer
+        from kohakuhub.api.datasetviewer.statistics import router as dataset_statistics
 
+        router.include_router(dataset_statistics, prefix=cfg.app.api_base)
         router.include_router(dataset_viewer, prefix=cfg.app.api_base)
         router.include_router(dataset_audio, prefix=cfg.app.api_base)
         logger.info("Dataset Viewer enabled (Kohaku Software License 1.0)")

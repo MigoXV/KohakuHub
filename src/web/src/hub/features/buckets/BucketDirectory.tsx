@@ -1,10 +1,10 @@
+import ResourceDirectoryFilter from "@/components/pages/ResourceDirectoryFilter";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import api from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
-import { FilterInput } from "./BucketControls";
 import { detailPath, errorText, formatSize } from "./model";
 import type { Bucket } from "./model";
 
@@ -61,6 +61,7 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
     <section
       className="container-main resource-directory bucket-workspace bucket-directory"
       aria-labelledby="bucket-directory"
+      aria-busy={buckets === null && !error}
     >
       <div className="resource-directory-toolbar">
         <h1 id="bucket-directory">
@@ -70,7 +71,7 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
           <div className="resource-directory-actions">
             <button
               type="button"
-              className="bucket-button bucket-primary bucket-create-button"
+              className="resource-directory-create"
               onClick={() => setCreating(true)}
             >
               新建存储桶
@@ -114,16 +115,11 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
           </button>
         </form>
       )}
-      <FilterInput label="筛选存储桶" value={filter} onChange={setFilter} />
+      <ResourceDirectoryFilter label="筛选存储桶" value={filter} onChange={setFilter} />
       {error && (
         <p className="bucket-message" role="alert">
           {error}
         </p>
-      )}
-      {buckets === null && !error && (
-        <div className="resource-directory-state" role="status">
-          正在加载存储桶…
-        </div>
       )}
       {listed?.length === 0 && (
         <div className="resource-directory-state" role="status">
@@ -132,9 +128,9 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
       )}
       {!!listed?.length && (
         <>
-          <ul className="bucket-cards">
+          <ul className="bucket-cards resource-directory-grid">
             {listed.map((bucket) => (
-              <li className="bucket-card" key={bucket.id}>
+              <li className="bucket-card resource-directory-card" key={bucket.id}>
                 <div className="bucket-card-row">
                   <Link className="bucket-card-name" to={detailPath(bucket.id)}>
                     {bucket.id}

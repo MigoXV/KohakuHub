@@ -7,6 +7,7 @@ RESERVED_NAMES = {
     "resolve",
     "health",
     "datasets",
+    "collections",
     "new",
     "stats",
     "cache",

@@ -17,9 +17,14 @@ export function HubLayout({
   const workspace =
     /^\/organizations\/[^/]+/.test(pathname) &&
     !/^\/organizations\/new\/?$/.test(pathname);
+  const isBucketOrCollectionDirectory =
+    /^\/(?:buckets|collections)\/?$/.test(pathname);
+  const isResourceDirectory =
+    isBucketOrCollectionDirectory ||
+    /^\/(?:models|datasets|spaces)\/?$/.test(pathname);
   return (
     <div
-      className={`hub-shell${workspace ? " hub-shell--workspace" : ""}${datasetDetail ? " hub-shell--dataset-detail" : ""}`}
+      className={`hub-shell${workspace ? " hub-shell--workspace" : ""}${datasetDetail ? " hub-shell--dataset-detail" : ""}${isResourceDirectory ? " hub-shell--resource-directory" : ""}`}
     >
       <TheHeader />
       <main
@@ -29,9 +34,11 @@ export function HubLayout({
       >
         <Suspense
           fallback={
-            <div role="status" className="container-main py-8">
-              加载中…
-            </div>
+            isBucketOrCollectionDirectory ? null : (
+              <div role="status" className="container-main py-8">
+                加载中…
+              </div>
+            )
           }
         >
           {children}

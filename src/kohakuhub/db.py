@@ -233,6 +233,27 @@ class Bucket(BaseModel):
         indexes = ((("namespace", "name"), True),)
 
 
+class Collection(BaseModel):
+    key = CharField(unique=True, default=lambda: uuid4().hex)
+    owner = ForeignKeyField(User, on_delete="CASCADE")
+    created_by = ForeignKeyField(User, null=True, on_delete="SET NULL", backref="created_collections")
+    title = CharField(max_length=120)
+    description = TextField(default="")
+    private = BooleanField(default=False)
+    updated_at = DateTimeField(default=partial(datetime.now, tz=timezone.utc))
+
+
+class CollectionItem(BaseModel):
+    collection = ForeignKeyField(Collection, on_delete="CASCADE")
+    repository = ForeignKeyField(Repository, null=True, on_delete="CASCADE")
+    bucket = ForeignKeyField(Bucket, null=True, on_delete="CASCADE")
+    note = TextField(default="")
+    position = IntegerField()
+
+    class Meta:
+        indexes = ((("collection", "repository"), True), (("collection", "bucket"), True))
+
+
 class BucketFile(BaseModel):
     bucket = ForeignKeyField(Bucket, on_delete="CASCADE")
     path = TextField()
@@ -693,6 +714,8 @@ def init_db():
             XetMigrationFailure,
             Bucket,
             BucketFile,
+            Collection,
+            CollectionItem,
             File,
             StagingUpload,
             UserOrganization,

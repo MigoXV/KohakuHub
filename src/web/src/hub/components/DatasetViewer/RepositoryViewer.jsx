@@ -8,6 +8,7 @@ import {
   selectDatasetSource,
 } from "@/features/dataset-detail/sources";
 import { AudioControls } from "@/components/common/AudioControls.jsx";
+import ColumnProfile from "./ColumnProfile";
 import DatasetColumnResize from "./DatasetColumnResize";
 import "./RepositoryViewer.css";
 
@@ -31,7 +32,9 @@ async function request(url, signal, body) {
     new Error(
       typeof error.error === "string" && error.error
         ? error.error
-        : `读取失败（HTTP ${response.status}）`,
+        : typeof error.detail === "string"
+          ? error.detail
+          : `读取失败（HTTP ${response.status}）`,
     ),
     { status: response.status },
   );
@@ -108,6 +111,7 @@ function previewType(value) {
 
 function AudioPreview({
   directUrl,
+  location,
   api,
   task,
   rowIndex,
@@ -133,9 +137,9 @@ function AudioPreview({
     let timer;
     const locator = {
       revision: task.revision,
-      path: task.path,
-      row: task.offset + rowIndex,
-      column,
+      path: location?.path ?? task.path,
+      row: location?.row ?? task.offset + rowIndex,
+      column: location?.columns[column] ?? column,
       member: task.member,
     };
     const deadline = Date.now() + 120_000;
@@ -162,7 +166,7 @@ function AudioPreview({
       controller.abort();
       clearTimeout(timer);
     };
-  }, [active, api, attempt, column, directUrl, rowIndex, task]);
+  }, [active, api, attempt, column, directUrl, location, rowIndex, task]);
 
   if (active && error)
     return (
@@ -199,6 +203,7 @@ function AudioPreview({
 }
 
 function RowDialog({
+  location,
   api,
   task,
   columns,
@@ -254,6 +259,7 @@ function RowDialog({
                 {previewColumn === index && audio && (
                   <AudioPreview
                     directUrl={audio.directUrl}
+                    location={location}
                     api={api}
                     task={task}
                     rowIndex={rowIndex}
@@ -518,6 +524,7 @@ export default function RepositoryViewer({
   const [previousPages, setPreviousPages] = useState([]);
   const [pendingPage, setPendingPage] = useState(null);
   const [result, setResult] = useState(null);
+  const [distribution, setDistribution] = useState(null);
   const [knownCount, setKnownCount] = useState(null);
   const [rowError, setRowError] = useState("");
   const [expandedRow, setExpandedRow] = useState(null);
@@ -541,7 +548,34 @@ export default function RepositoryViewer({
   const shardIndex = shards.indexOf(file?.path);
   const nextShard = shardIndex < 0 ? null : shards[shardIndex + 1];
   const hasPreviousPage = previousPages.length > 0;
-  const hasNextPage = Boolean(result?.has_more || nextShard);
+  const hasNextPage = Boolean(
+    result?.has_more || (!task?.direction && nextShard),
+  );
+  const profileScope =
+    catalog?.api === api && file
+      ? JSON.stringify({
+          revision: snapshot,
+          ...(selection
+            ? { subset: selection.subset.name, split: selection.split.name }
+            : { path: file.path }),
+        })
+      : null;
+  const profileKey = api + profileScope;
+  const stats = distribution?.key === profileKey ? distribution : null;
+  useEffect(() => {
+    if (!profileScope || collapsed) return;
+    const controller = new AbortController();
+    request(api + "/statistics", controller.signal, JSON.parse(profileScope))
+      .then((data) => {
+        if (!controller.signal.aborted && data.columns)
+          setDistribution({ key: profileKey, data });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setDistribution({ key: profileKey, error: error.message });
+      });
+    return () => controller.abort();
+  }, [api, profileScope, profileKey, collapsed]);
   const countKey = JSON.stringify([
     api,
     snapshot,
@@ -552,10 +586,14 @@ export default function RepositoryViewer({
   ]);
   const exactRows =
     catalog?.api === api && task?.revision === snapshot
-      ? exactPreviewCount(result, shards, file, pageOffset)
+      ? task.direction
+        ? result?.total_rows
+        : exactPreviewCount(result, shards, file, pageOffset)
       : null;
   const totalRows =
-    exactRows ?? (knownCount?.key === countKey ? knownCount.rows : null);
+    exactRows ??
+    (stats?.data && !stats.data.partial ? stats.data.row_count : null) ??
+    (knownCount?.key === countKey ? knownCount.rows : null);
   const twoFields =
     result?.columns.length === 2 &&
     (result.column_count ?? result.columns.length) === 2;
@@ -638,7 +676,11 @@ export default function RepositoryViewer({
     )
       return;
     const controller = new AbortController();
-    request(`${api}/rows`, controller.signal, requestedTask)
+    request(
+      api + (requestedTask.direction ? "/sorted-rows" : "/rows"),
+      controller.signal,
+      requestedTask,
+    )
       .then((data) => {
         if (controller.signal.aborted) return;
         if (pendingPage) {
@@ -797,6 +839,23 @@ export default function RepositoryViewer({
     });
   }
 
+  function sortBy(column) {
+    if (isPaging || !profileScope) return;
+    const direction =
+      task.column !== column
+        ? "asc"
+        : task.direction === "asc"
+          ? "desc"
+          : task.direction === "desc"
+            ? null
+            : "asc";
+    const path = shards[0] ?? file.path;
+    const next = { path, revision: snapshot, offset: 0, limit: PAGE_SIZE };
+    if (direction)
+      Object.assign(next, JSON.parse(profileScope), { column, direction });
+    requestPage(next, []);
+  }
+
   function activateRow(index) {
     if (compact) {
       onOpenRow?.({
@@ -919,6 +978,17 @@ export default function RepositoryViewer({
             </div>
             {file || (compact && waitingForFiles) ? (
               <div className="dataset-standard-card">
+                {stats?.data && (
+                  <p className="dataset-stats-status">
+                    {stats.data.partial ? "抽样统计" : "全量统计"} ·{" "}
+                    {stats.data.row_count.toLocaleString("zh-CN")} 行
+                  </p>
+                )}
+                {stats?.error && (
+                  <p className="dataset-stats-status">
+                    列统计暂不可用 · {stats.error}
+                  </p>
+                )}
                 <div
                   className={`dataset-table-scroll dataset-scrollbar subtle-scrollbar${reservePreview ? " dataset-table-loading" : ""}`}
                   tabIndex={0}
@@ -946,7 +1016,7 @@ export default function RepositoryViewer({
                       </ElButton>
                     </div>
                   )}
-                  {result && result.rows.length > 0 && (
+                  {result && result.columns.length > 0 && (
                     <table
                       className={
                         columnWidths
@@ -997,22 +1067,26 @@ export default function RepositoryViewer({
                                 key={column}
                                 className={media}
                                 aria-label={column}
+                                aria-sort={
+                                  task.column !== column
+                                    ? undefined
+                                    : task.direction === "asc"
+                                      ? "ascending"
+                                      : "descending"
+                                }
                               >
-                                <span
-                                  className="dataset-column-name"
-                                  title={column}
-                                >
-                                  {column}
-                                </span>
-                                {type && (
-                                  <span
-                                    className="dataset-column-type"
-                                    title="根据当前页样本推断"
-                                    aria-hidden="true"
-                                  >
-                                    {type}
-                                  </span>
-                                )}
+                                <ColumnProfile
+                                  column={column}
+                                  fallback={type}
+                                  profile={stats?.data?.columns[column]}
+                                  order={
+                                    task.column === column
+                                      ? task.direction
+                                      : null
+                                  }
+                                  onSort={() => sortBy(column)}
+                                  disabled={isPaging}
+                                />
                                 <DatasetColumnResize
                                   column={column}
                                   index={index + 1}
@@ -1100,6 +1174,7 @@ export default function RepositoryViewer({
                                     <div className="dataset-cell-audio">
                                       <AudioPreview
                                         directUrl={audio.directUrl}
+                                        location={result.locations?.[index]}
                                         api={api}
                                         task={task}
                                         rowIndex={index}
@@ -1216,6 +1291,9 @@ export default function RepositoryViewer({
                 )}
                 {detail && result && (
                   <RowDialog
+                    location={
+                      result.locations?.[detail.number - pageOffset - 1]
+                    }
                     api={api}
                     task={task}
                     columns={result.columns}

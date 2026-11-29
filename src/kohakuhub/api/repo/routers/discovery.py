@@ -3,9 +3,10 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from peewee import JOIN, fn
+from peewee import fn
 
 from kohakuhub.api.repo.routers.info import _filter_repos_by_privacy
+from kohakuhub.application.discovery import repository_cards, with_discovery_index
 from kohakuhub.auth.dependencies import get_optional_user
 from kohakuhub.db import DiscoveryFacet, DiscoveryIndex, Repository, User
 from kohakuhub.domain.discovery import MAX_SIZE, REPO_TYPES
@@ -63,12 +64,10 @@ async def discover(
 
     # No shared cache may expose a member's private options or result count.
     response.headers["Cache-Control"] = "private, no-store"
-    base = _filter_repos_by_privacy(
-        Repository.select().where(Repository.repo_type == repo_type), user
-    ).join(
-        DiscoveryIndex,
-        JOIN.LEFT_OUTER,
-        on=(Repository.id == DiscoveryIndex.repository) & DiscoveryIndex.ready,
+    base = with_discovery_index(
+        _filter_repos_by_privacy(
+            Repository.select().where(Repository.repo_type == repo_type), user
+        )
     )
     if search.strip():
         base = base.where(fn.LOWER(Repository.full_id).contains(search.strip().lower()))
@@ -93,49 +92,13 @@ async def discover(
         "likes": Repository.likes_count,
     }[sort]
 
-    repos = list(
-        matches.select(
-            Repository.id,
-            Repository.full_id,
-            Repository.private,
-            Repository.created_at,
-            Repository.downloads,
-            Repository.likes_count,
-            DiscoveryIndex.modified_at.alias("modified_at"),
-            DiscoveryIndex.size.alias("size"),
-            DiscoveryIndex.dataset_config.alias("dataset_config"),
-        )
-        .order_by(sort_column.desc(), Repository.id.asc())
-        .paginate(page, PAGE_SIZE)
-        .dicts()
-    )
-    by_repo = {}
-    if repos:
-        for facet in (
-            DiscoveryFacet.select()
-            .join(DiscoveryIndex)
-            .where(
-                DiscoveryFacet.repository.in_([repo["id"] for repo in repos])
-                & DiscoveryIndex.ready
+    items = list(
+        repository_cards(
+            matches.order_by(sort_column.desc(), Repository.id.asc()).paginate(
+                page, PAGE_SIZE
             )
-            .order_by(DiscoveryFacet.value)
-        ):
-            by_repo.setdefault(facet.repository_id, {}).setdefault(
-                facet.dimension, []
-            ).append(facet.value)
-    items = [
-        {
-            "id": repo["full_id"],
-            "private": repo["private"],
-            "updated_at": repo["modified_at"] or repo["created_at"],
-            "downloads": repo["downloads"],
-            "likes": repo["likes_count"],
-            "size": repo["size"],
-            "dataset_config": repo["dataset_config"],
-            "metadata": by_repo.get(repo["id"], {}),
-        }
-        for repo in repos
-    ]
+        ).values()
+    )
 
     facets = {}
     for dimension in dimensions:

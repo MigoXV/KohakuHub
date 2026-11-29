@@ -5,6 +5,11 @@
   color: var(--text-primary);
   background: var(--bg-primary);
 }
+@media (min-width: 768px) {
+  html:has(.hub-shell--resource-directory) {
+    scrollbar-gutter: stable;
+  }
+}
 .hub-main {
   flex: 1;
   min-width: 0;

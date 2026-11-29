@@ -1,4 +1,6 @@
+import "./ResourceDirectory.css";
 import "./RepoListPage.css";
+import { Link } from "react-router-dom";
 import { DesignIcon } from "@shared/DesignIcon";
 import {
   view,
@@ -211,9 +213,6 @@ export default view(function Page_RepoListPage({
       get props() {
         return props;
       },
-      get router() {
-        return router;
-      },
       get authStore() {
         return authStore;
       },
@@ -298,19 +297,20 @@ export default view(function Page_RepoListPage({
     },
   );
   return () => (
-    <div className="container-main discovery-page">
-      <div className="discovery-heading">
+    <div className="container-main resource-directory discovery-page">
+      <div className="resource-directory-toolbar discovery-heading">
         <div>
           <h1>{_ctx.pageTitle}</h1>
           <p>{_ctx.pageDescription}</p>
         </div>
-        <ElButton
-          type="primary"
-          onClick={() => _ctx.router.push("/new?type=" + _ctx.repoType)}
-        >
-          <span className="i-carbon-add" aria-hidden="true" />
-          新建{_ctx.repoTypeLabel}
-        </ElButton>
+        <div className="resource-directory-actions">
+          <Link
+            className="resource-directory-create"
+            to={"/new?type=" + _ctx.repoType}
+          >
+            新建{_ctx.repoTypeLabel}
+          </Link>
+        </div>
       </div>
       <div className="discovery-toolbar">
         <ElInput

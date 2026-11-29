@@ -37,11 +37,7 @@ export default function DatasetReadingSurface({
 
   return (
     <div
-      className={
-        overview
-          ? "repo-reading-surface dataset-overview-reading"
-          : "repo-reading-surface"
-      }
+      className="repo-reading-surface"
       role={overview ? "region" : undefined}
       aria-label={overview ? "数据集概览内容" : undefined}
       ref={ref}

@@ -1,3 +1,4 @@
+import { AddToCollection } from "@/features/collections/Collections.jsx";
 import { DesignIcon } from "@shared/DesignIcon";
 import { PaperBreadcrumb } from "@shared/PaperBreadcrumb";
 import "./RepoViewer.css";
@@ -1318,6 +1319,7 @@ export default view(function Page_RepoViewer({
                     下载
                   </ElButton>
                 )}
+                {!_ctx.isExternalRepo && <AddToCollection type={_ctx.repoType} id={_ctx.namespace+"/"+_ctx.name} />}
                 {_ctx.isOwner && (!_ctx.datasetDetail || !_ctx.isExternalRepo) && (
                   <ElButton onClick={_ctx.navigateToSettings}>
                     <span className="i-carbon-settings" />
@@ -1384,7 +1386,7 @@ export default view(function Page_RepoViewer({
                 {_ctx.activeTab === "card" ? (
                   <div
                     data-rafe6623f={""}
-                    className={classes("card overflow-hidden")}
+                    className="card overflow-hidden repo-readme"
                   >
                     <div
                       data-rafe6623f={""}

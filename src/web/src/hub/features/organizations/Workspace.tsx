@@ -1,3 +1,4 @@
+import { OwnerCollections } from "@/features/collections/Collections.jsx";
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
@@ -180,6 +181,7 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
             {label}
           </Link>
         ))}
+        <Link to={"/collections?owner="+encodeURIComponent(orgname)}>合集</Link>
         {bucketsEnabled && <Link to={`/buckets?namespace=${encodeURIComponent(orgname)}`}>存储桶</Link>}
       </nav>
       {(loading || status || (error && memberDialog !== "add")) && (
@@ -212,6 +214,7 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
                     </a>
                   )}
                 </div>
+                <OwnerCollections owner={orgname} />
                 <dl>
                   <dt>成员</dt>
                   <dd>{org.numUsers}</dd>

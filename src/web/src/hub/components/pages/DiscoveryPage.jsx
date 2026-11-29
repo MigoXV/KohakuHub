@@ -3,16 +3,13 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { DesignIcon } from "@shared/DesignIcon";
 import { ElDialog } from "@shared/ui";
-import AccountAvatar from "@/components/profile/AccountAvatar";
 import api from "@/utils/api";
-import { formatHumanReadable } from "@/utils/safetensors";
 import { useAuthStore } from "@/stores/auth";
 import {
   DiscoveryFilters,
   dimensions,
-  formatCount,
-  labelFor,
 } from "./DiscoveryFilters";
+import ResourceCard from "./ResourceCard";
 import "./DiscoveryPage.css";
 import "./ResourceDirectory.css";
 
@@ -22,12 +19,6 @@ const sorts = [
   ["downloads", "最多下载"],
   ["likes", "最多喜欢"],
 ];
-const dateFormat = new Intl.DateTimeFormat("zh-CN", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-});
-
 function validInteger(value, minimum) {
   if (!value || !/^\d+$/.test(value)) return false;
   const n = Number(value);
@@ -67,82 +58,6 @@ function queryFor(kind, locationParams) {
   return params;
 }
 
-function ResourceCard({ repo, kind }) {
-  const model = kind === "models";
-  const fields = repo.metadata || {};
-  const summary = fields.task?.[0]
-    ? labelFor("task", fields.task[0])
-    : fields[model ? "library" : "format"]?.[0];
-  const date = repo.updated_at && new Date(repo.updated_at);
-  const sizeLabel = model ? "参数" : "行";
-  const config = repo.dataset_config
-    ? "（" + repo.dataset_config + " 配置）"
-    : "";
-  const title = repo.id.replace("/", " / ");
-  return (
-    <li>
-      <Link
-        to={
-          "/" +
-          kind +
-          "/" +
-          repo.id.split("/").map(encodeURIComponent).join("/")
-        }
-        className="discovery-card"
-        title={title}
-        aria-label={repo.id + (repo.private ? "，私有" : "")}
-      >
-        <div className="discovery-card-title">
-          <AccountAvatar namespace={repo.author || repo.id.split("/")[0]} loading="lazy" />
-          <span className="discovery-card-name">{title}</span>
-          {repo.private && <span className="discovery-card-private">私有</span>}
-        </div>
-        <div className="discovery-card-meta">
-          <div className="discovery-card-description">
-            {summary && (
-              <span className="discovery-card-topic" title={summary}>
-                {summary}
-              </span>
-            )}
-            {repo.size != null && (
-              <span
-                className="discovery-card-size"
-                title={
-                  repo.size.toLocaleString("zh-CN") + " " + sizeLabel + config
-                }
-              >
-                {model ? formatHumanReadable(repo.size) : formatCount(repo.size)} {sizeLabel}
-                {repo.dataset_config ? "（配置）" : ""}
-              </span>
-            )}
-          </div>
-          <div className="discovery-card-stats">
-            {date && !Number.isNaN(date.getTime()) && (
-              <time dateTime={date.toISOString()} title="最近更新">
-                {dateFormat.format(date)}
-              </time>
-            )}
-            <span
-              className="discovery-stat discovery-stat-downloads"
-              title={"下载 " + repo.downloads.toLocaleString("zh-CN")}
-            >
-              <DesignIcon name="resultDownload" />
-              {formatCount(repo.downloads)}
-            </span>
-            <span
-              className="discovery-stat discovery-stat-likes"
-              title={"喜欢 " + repo.likes.toLocaleString("zh-CN")}
-            >
-              <DesignIcon name="resultLike" />
-              {formatCount(repo.likes)}
-            </span>
-          </div>
-        </div>
-      </Link>
-    </li>
-  );
-}
-
 export default observer(function DiscoveryPage({ kind }) {
   const title = kind === "models" ? "模型" : "数据集";
   const type = kind === "models" ? "model" : "dataset";
@@ -159,6 +74,8 @@ export default observer(function DiscoveryPage({ kind }) {
   const [attempt, setAttempt] = useState(0);
   const [filterOpen, setFilterOpen] = useState(false);
   const result = data?.account === account ? data.result : null;
+  const resultLabel =
+    result && !failed ? result.total.toLocaleString("zh-CN") + " 个结果" : "";
   const count =
     dimensions[kind].reduce(
       (n, [field]) => n + params.getAll(field).length,
@@ -276,11 +193,13 @@ export default observer(function DiscoveryPage({ kind }) {
         <div className="resource-directory-toolbar">
           <div className="hub-discovery-title">
             <h1 id="hub-discovery-title">{title}</h1>
-            {result && !failed && (
-              <span aria-live="polite">
-                {result.total.toLocaleString("zh-CN")} 个结果
-              </span>
-            )}
+            <span
+              className="hub-discovery-result-count"
+              aria-live="polite"
+              title={resultLabel || undefined}
+            >
+              {resultLabel}
+            </span>
           </div>
           <label className="hub-discovery-search">
             <DesignIcon name="search" />
@@ -325,13 +244,10 @@ export default observer(function DiscoveryPage({ kind }) {
                 </option>
               ))}
             </select>
-            <Link
-              className="resource-directory-create"
-              to={"/new?type=" + type}
-            >
-              新建{title}
-            </Link>
           </div>
+          <Link className="resource-directory-create" to={"/new?type=" + type}>
+            新建{title}
+          </Link>
         </div>
         <div className="hub-discovery-content" aria-busy={fetching}>
           {failed ? (
@@ -348,7 +264,7 @@ export default observer(function DiscoveryPage({ kind }) {
           ) : result?.items?.length ? (
             <ul className="discovery-grid">
               {result.items.map((repo) => (
-                <ResourceCard key={repo.id} repo={repo} kind={kind} />
+                <li key={repo.id}><ResourceCard repo={repo} kind={kind} /></li>
               ))}
             </ul>
           ) : (

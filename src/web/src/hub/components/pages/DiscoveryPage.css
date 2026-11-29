@@ -21,14 +21,35 @@
   min-width: 0;
 }
 
+.hub-discovery .resource-directory-toolbar {
+  display: grid;
+  grid-template-areas: "title search filters create";
+  grid-template-columns: max-content minmax(0, 320px) minmax(max-content, 1fr) auto;
+  align-items: center;
+}
+
 .hub-discovery-title {
+  grid-area: title;
   display: flex;
   align-items: center;
   gap: 12px;
   white-space: nowrap;
+  min-width: 0;
 }
 
-.hub-discovery-title span,
+.hub-discovery-title h1 {
+  flex-shrink: 0;
+}
+
+.hub-discovery-result-count {
+  inline-size: 9em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-discovery-result-count,
 .discovery-range-domain,
 .discovery-filter-note {
   font-size: 12px;
@@ -72,12 +93,21 @@
 }
 
 .hub-discovery-search {
+  grid-area: search;
   display: flex;
   align-items: center;
   gap: 8px;
   padding-inline: 10px;
-  flex: 1 1 168px;
-  max-width: 320px;
+  min-width: 0;
+}
+
+.hub-discovery-actions {
+  grid-area: filters;
+}
+
+.hub-discovery .resource-directory-create {
+  grid-area: create;
+  align-self: start;
 }
 
 .hub-discovery-search input {
@@ -93,7 +123,6 @@
   color: var(--text-secondary);
 }
 .hub-discovery-search:focus-within,
-.discovery-card:focus-visible,
 .discovery-filter-options button:focus-visible,
 .discovery-range-fields input:focus-visible {
   outline: 2px solid var(--focus);
@@ -104,138 +133,12 @@
   display: none;
 }
 
-.discovery-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  gap: 12px;
-}
-
-.discovery-grid > li {
-  container: discovery-card / inline-size;
-}
-
-.discovery-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  gap: 4px;
-  box-sizing: border-box;
-  min-height: 64px;
-  padding: 9px 13px;
-  border-radius: var(--av-radius-sm);
-  background: var(--surface);
-  color: var(--text-primary);
-}
-
-.discovery-card:hover {
-  background: var(--hover);
-}
-
 .hub-discovery-actions :is(select, button):hover,
 .hub-discovery-pagination button:not(:disabled):hover,
 .hub-discovery-content .resource-directory-state button:hover,
 .discovery-filter-options button:hover {
   background: var(--hover);
   border-color: var(--border-strong);
-}
-
-.discovery-card-title,
-.discovery-card-description,
-.discovery-stat {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.discovery-card-title {
-  gap: 8px;
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-}
-
-.discovery-card-title .repo-avatar {
-  width: 20px;
-  height: 20px;
-  font-size: 11px;
-}
-
-.discovery-card-name,
-.discovery-card-topic {
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-  min-width: 0;
-}
-.discovery-card-private {
-  font-weight: 400;
-  font-size: 11px;
-  line-height: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  padding-inline: 4px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.discovery-card-meta {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  color: var(--text-secondary);
-  gap: 10px;
-  font-size: 12px;
-  line-height: 18px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.discovery-card-description {
-  gap: 10px;
-}
-.discovery-card-description:empty {
-  display: none;
-}
-.discovery-card-size {
-  flex-shrink: 0;
-  color: var(--accent-strong);
-}
-.discovery-card-stats {
-  display: grid;
-  grid-template-columns: 104px repeat(2, 54px);
-  grid-column: -2 / -1;
-  align-items: center;
-  justify-self: end;
-  gap: 8px;
-}
-.discovery-card-stats time {
-  grid-column: 1;
-  text-align: end;
-}
-.discovery-stat {
-  justify-content: flex-end;
-  gap: 3px;
-}
-.discovery-stat-downloads {
-  grid-column: 2;
-}
-.discovery-stat-likes {
-  grid-column: 3;
-}
-.discovery-card-stats > * {
-  grid-row: 1;
-}
-.discovery-stat .design-icon {
-  width: 13px;
-  height: 13px;
-}
-
-@container discovery-card (width < 400px) {
-  .discovery-card-meta {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 4px;
-  }
 }
 
 .discovery-filters {
@@ -428,22 +331,14 @@
 
 @media (max-width: 767px) {
   .hub-discovery .resource-directory-toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title create"
+      "search search"
+      "filters filters";
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px;
   }
-  .hub-discovery-search {
-    max-width: none;
-  }
   .hub-discovery .hub-discovery-actions {
-    margin: 0;
-    flex-wrap: wrap;
-  }
-  .hub-discovery-actions .resource-directory-create {
-    margin-inline-start: auto;
-  }
-  .discovery-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    margin-inline-start: 0;
   }
 }

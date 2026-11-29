@@ -1,9 +1,8 @@
-.discovery-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+.resource-directory-toolbar.discovery-heading {
   margin-bottom: 24px;
+}
+.discovery-heading > :first-child {
+  min-width: 0;
 }
 .discovery-heading h1 {
   margin: 0 0 4px;
@@ -13,9 +12,6 @@
   line-height: 26px;
   color: var(--text-secondary);
   font-size: 16px;
-}
-.discovery-heading .el-button {
-  min-width: 140px;
 }
 .discovery-toolbar {
   display: flex;
@@ -42,18 +38,7 @@
   color: var(--text-secondary);
   margin: 28px 0 0;
 }
-@media (min-width: 768px) {
-  .discovery-heading .i-carbon-add {
-    display: none;
-  }
-}
 @media (max-width: 767px) {
-  .discovery-heading {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 16px;
-    margin-bottom: 40px;
-  }
   .hub-main .discovery-heading h1 {
     font-size: 24px;
     line-height: 32px;

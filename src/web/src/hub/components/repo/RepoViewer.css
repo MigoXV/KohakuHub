@@ -193,6 +193,9 @@
 .repo-reading-surface {
   min-width: 0;
 }
+.repo-body-reading .repo-readme {
+  padding-block-start: 16px;
+}
 .repo-reading-surface .markdown-body h1,
 .repo-reading-surface .markdown-body h2 {
   border-bottom: 0;
@@ -213,6 +216,9 @@
   }
   .repo-body-reading > .repo-reading-surface {
     grid-column: span 8;
+  }
+  .repo-body-reading .repo-readme {
+    padding-block-start: 24px;
   }
   .repo-body-reading > aside {
     grid-column: span 4;
@@ -289,7 +295,7 @@
   color: var(--text-primary);
 }
 .repo-reading-surface .markdown-body[data-r495adda8] {
-  color: var(--text-secondary);
+  color: var(--text-primary);
   line-height: 24px;
   font-size: 16px;
 }
