@@ -10,6 +10,25 @@ function formatTime(seconds) {
   return `${prefix}:${twoDigits(whole % 60)}`;
 }
 
+function seekWindow(audio) {
+  const { currentTime, duration, seekable, buffered } = audio;
+  for (let index = 0; index < seekable.length; index += 1) {
+    const start = seekable.start(index);
+    const end = seekable.end(index);
+    if (Number.isFinite(duration) && start <= 0.01 && end >= duration - 0.01) {
+      return [0, duration];
+    }
+    for (let chunk = 0; chunk < buffered.length; chunk += 1) {
+      const low = Math.max(start, buffered.start(chunk));
+      const high = Math.min(end, buffered.end(chunk));
+      if (high > low && currentTime >= low - 0.01 && currentTime <= high) {
+        return [low, high];
+      }
+    }
+  }
+  return [0, 0];
+}
+
 /**
  * @param {{
  *   source: string,
@@ -17,9 +36,17 @@ function formatTime(seconds) {
  *   onActivate?: (event: import("react").MouseEvent<HTMLButtonElement>) => void,
  *   label: string,
  *   focusPlayer?: boolean,
- *   onError: () => void,
+ *   onError: (position: number, resume: boolean) => void,
  *   inline?: boolean,
  *   objectPreview?: boolean,
+ *   autoPlay?: boolean,
+ *   progressive?: boolean,
+ *   startWhenReady?: boolean,
+ *   durationMs?: number,
+ *   startOffset?: number,
+ *   initialSeek?: number,
+ *   loadId?: number,
+ *   onSeek?: (position: number, resume: boolean) => void,
  * }} props
  */
 export function AudioControls({
@@ -31,30 +58,48 @@ export function AudioControls({
   onError,
   inline = false,
   objectPreview = false,
+  autoPlay = true,
+  progressive = false,
+  startWhenReady = false,
+  durationMs,
+  startOffset = 0,
+  initialSeek = 0,
+  loadId,
+  onSeek,
 }) {
   const player = useRef(null);
   const playButton = useRef(null);
   const volumeButton = useRef(null);
   const scrubbing = useRef(null);
+  const pendingSeek = useRef(0);
+  const shouldPlay = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [seekBounds, setSeekBounds] = useState([0, 0]);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [volumeOpen, setVolumeOpen] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
   const silent = muted || volume === 0;
   const elapsed = formatTime(source ? position : 0);
-  const canSeek = Boolean(source && duration);
-  const total = canSeek ? formatTime(duration) : "–:–";
+  const fullDuration = durationMs ? durationMs / 1000 : duration;
+  const [seekStart, seekEnd] =
+    progressive && !onSeek ? seekBounds : [0, fullDuration];
+  const canSeek = Boolean(source && seekEnd > seekStart);
+  const total = source && fullDuration ? formatTime(fullDuration) : "–:–";
+  const seekPosition = Math.max(seekStart, Math.min(position, seekEnd));
   const showVolume = Boolean(source && volumeOpen);
 
   useEffect(() => {
+    scrubbing.current = null;
+    setPlaying(false);
+    setPosition(startOffset || initialSeek);
+    setDuration(0);
+    setSeekBounds([0, 0]);
+    pendingSeek.current = initialSeek;
+    shouldPlay.current = autoPlay || startWhenReady;
     if (!source) {
-      scrubbing.current = null;
-      setPlaying(false);
-      setPosition(0);
-      setDuration(0);
       setVolume(1);
       setMuted(false);
       setVolumeOpen(false);
@@ -63,6 +108,11 @@ export function AudioControls({
     }
     const audio = player.current;
     audio.setAttribute("src", source);
+    if (startWhenReady && !initialSeek) {
+      // 显式播放可以在浏览器已解码首段时开始，autoplay 可能等待更多缓冲。
+      // 正常媒体错误由 onError 处理，自动播放受限时仍可点击播放。
+      audio.play().catch(() => {});
+    }
     if (focusPlayer && document.activeElement === document.body) {
       playButton.current.focus({ preventScroll: true });
     }
@@ -71,18 +121,51 @@ export function AudioControls({
       audio.removeAttribute("src");
       audio.load();
     };
-  }, [source, focusPlayer]);
+  }, [
+    source,
+    focusPlayer,
+    autoPlay,
+    startWhenReady,
+    startOffset,
+    initialSeek,
+    loadId,
+  ]);
 
   function updateDuration(event) {
     const next = event.currentTarget.duration;
     setDuration(Number.isFinite(next) && next > 0 ? next : 0);
+    updateSeekBounds(event);
+  }
+
+  function loadMetadata(event) {
+    updateDuration(event);
+    const audio = event.currentTarget;
+    if (pendingSeek.current) {
+      const target = pendingSeek.current;
+      pendingSeek.current = 0;
+      audio.currentTime = Number.isFinite(audio.duration)
+        ? Math.min(target, audio.duration)
+        : target;
+      if (shouldPlay.current) audio.play().catch(() => {});
+    }
+  }
+
+  function updateSeekBounds(event) {
+    if (!progressive) return;
+    const next = seekWindow(event.currentTarget);
+    setSeekBounds((previous) =>
+      previous[0] === next[0] && previous[1] === next[1] ? previous : next,
+    );
   }
 
   function updatePosition(event) {
     const audio = event.currentTarget;
-    if (scrubbing.current === null && !audio.seeking) {
-      setPosition(audio.currentTime);
+    if (scrubbing.current === null && !audio.seeking && !pendingSeek.current) {
+      setPosition(
+        Math.min(startOffset + audio.currentTime, fullDuration || Infinity),
+      );
     }
+    updateSeekBounds(event);
   }
 
   async function togglePlayback(event) {
@@ -92,20 +175,41 @@ export function AudioControls({
     }
     const audio = player.current;
     if (!audio.paused) {
+      shouldPlay.current = false;
       audio.pause();
       return;
     }
+    shouldPlay.current = true;
+    if (audio.ended && startOffset > 0 && onSeek) {
+      onSeek(0, true);
+      return;
+    }
+    if (pendingSeek.current) return;
     try {
+      if (progressive && audio.ended && !audio.seekable.length) audio.load();
       await audio.play();
     } catch (error) {
-      if (player.current === audio && error.name !== "AbortError") onError();
+      if (player.current === audio && error.name !== "AbortError") {
+        onError(position, shouldPlay.current);
+      }
+    }
+  }
+
+  function seekTo(next) {
+    if (onSeek) {
+      onSeek(next, shouldPlay.current);
+    } else if (player.current.readyState) {
+      player.current.currentTime = next;
+    } else {
+      pendingSeek.current = next;
     }
   }
 
   function finishScrubbing() {
     if (scrubbing.current === null || !player.current) return;
-    player.current.currentTime = scrubbing.current;
+    const next = scrubbing.current;
     scrubbing.current = null;
+    seekTo(next);
   }
 
   function toggleMute() {
@@ -141,20 +245,29 @@ export function AudioControls({
         <audio
           ref={player}
           hidden
-          autoPlay
+          autoPlay={autoPlay && !initialSeek}
           preload="metadata"
-          onLoadedMetadata={updateDuration}
+          onLoadedMetadata={loadMetadata}
           onDurationChange={updateDuration}
-          onPlay={() => setPlaying(true)}
+          onProgress={updateSeekBounds}
+          onCanPlay={updateSeekBounds}
+          onPlay={() => {
+            shouldPlay.current = true;
+            setPlaying(true);
+          }}
           onPause={() => setPlaying(false)}
-          onEnded={() => setPlaying(false)}
+          onEnded={() => {
+            shouldPlay.current = false;
+            setPlaying(false);
+            if (fullDuration) setPosition(fullDuration);
+          }}
           onTimeUpdate={updatePosition}
           onSeeked={updatePosition}
           onVolumeChange={(event) => {
             setVolume(event.currentTarget.volume);
             setMuted(event.currentTarget.muted);
           }}
-          onError={onError}
+          onError={() => onError(position, shouldPlay.current)}
         />
       )}
       <div
@@ -166,7 +279,11 @@ export function AudioControls({
           className="dataset-audio-button"
           ref={playButton}
           aria-label={
-            source ? (playing ? "暂停" : "继续播放") : `播放音频，${label}`
+            source && playing
+              ? "暂停"
+              : source && (position > 0 || autoPlay)
+                ? "继续播放"
+                : `播放音频，${label}`
           }
           aria-disabled={preparing || undefined}
           onClick={togglePlayback}
@@ -194,27 +311,27 @@ export function AudioControls({
           aria-label="播放进度"
           aria-valuetext={canSeek ? `${elapsed}，共 ${total}` : undefined}
           type="range"
-          min="0"
-          max={canSeek ? duration : 1}
+          min={canSeek ? seekStart : 0}
+          max={canSeek ? seekEnd : 1}
           step="any"
-          value={canSeek ? Math.min(position, duration) : 0}
+          value={canSeek ? seekPosition : 0}
           disabled={!canSeek}
           style={{
-            "--audio-progress": `${canSeek ? Math.min(100, (position / duration) * 100) : 0}%`,
+            "--audio-progress": `${canSeek ? ((seekPosition - seekStart) / (seekEnd - seekStart)) * 100 : 0}%`,
           }}
           onPointerDown={() => {
-            scrubbing.current = player.current.currentTime;
+            scrubbing.current = seekPosition;
           }}
           onPointerUp={finishScrubbing}
           onBlur={finishScrubbing}
           onPointerCancel={() => {
             scrubbing.current = null;
-            setPosition(player.current?.currentTime ?? 0);
+            setPosition(startOffset + (player.current?.currentTime ?? 0));
           }}
           onChange={(event) => {
             const next = Number(event.target.value);
             setPosition(next);
-            if (scrubbing.current === null) player.current.currentTime = next;
+            if (scrubbing.current === null) seekTo(next);
             else scrubbing.current = next;
           }}
         />

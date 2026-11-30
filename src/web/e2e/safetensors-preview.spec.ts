@@ -58,6 +58,16 @@ test("clicking a large Safetensors file previews stored and logical shapes", asy
   await page.goto(root + "/tree/main");
   await page.getByText("model.safetensors", { exact: true }).click();
   await expect(page).toHaveURL(root + "/blob/main/" + path);
+  const identity = page.locator(".repo-qualified-name");
+  await expect(identity.getByRole("link", { name: "alice" })).toHaveAttribute(
+    "href",
+    "/alice",
+  );
+  await expect(identity.getByRole("link", { name: "demo" })).toHaveAttribute(
+    "href",
+    root,
+  );
+  await expect(page.getByRole("navigation", { name: "仓库位置" })).toHaveCount(0);
   const preview = page.getByRole("region", { name: "Safetensors 预览" });
   await expect(
     preview.getByText("27,356,728,560", { exact: true }),

@@ -8,6 +8,7 @@ import sys
 import time
 from contextlib import closing
 from pathlib import Path
+from urllib.parse import quote
 from uuid import uuid4
 
 import httpx
@@ -186,6 +187,7 @@ def test_repo_xet_upload_download(instance, tmp_path, kind):
     endpoint, owner, _, env = instance
     repo = f"{owner['username']}/xet-{uuid4().hex[:12]}"
     api = HfApi(endpoint=endpoint, token=owner["token"])
+    auth = {"Authorization": f"Bearer {owner['token']}"}
     path = tmp_path / "weights.safetensors"
     path.write_bytes(b"a native Xet transfer" * 32768)
     api.create_repo(repo, repo_type=kind, private=True)
@@ -197,7 +199,7 @@ def test_repo_xet_upload_download(instance, tmp_path, kind):
         prefix = f"datasets/{repo}" if kind == "dataset" else repo
         response = httpx.head(
             f"{endpoint}/{prefix}/resolve/main/{path.name}",
-            headers={"Authorization": f"Bearer {owner['token']}"},
+            headers=auth,
         )
         response.raise_for_status()
         assert len(response.headers["X-Xet-Hash"]) == 64
@@ -216,11 +218,41 @@ def test_repo_xet_upload_download(instance, tmp_path, kind):
         fallback = httpx.get(
             f"{endpoint}/{prefix}/resolve/main/{path.name}",
             follow_redirects=True,
-            headers={"Authorization": f"Bearer {owner['token']}"},
+            headers=auth,
         )
         assert fallback.content == path.read_bytes()
+
+        if kind == "dataset":
+            old_repo = repo
+            renamed = f"{old_repo}-语音"
+            httpx.post(
+                f"{endpoint}/api/repos/move",
+                headers=auth,
+                json={"type": kind, "fromRepo": old_repo, "toRepo": renamed},
+            ).raise_for_status()
+            repo = renamed
+            historical = httpx.head(
+                f"{endpoint}/datasets/{old_repo}/resolve/{committed}/{path.name}",
+                headers=auth,
+            ).raise_for_status()
+            assert historical.headers["X-Xet-Hash"] == response.headers["X-Xet-Hash"]
+            refresh = historical.headers["X-Xet-Refresh-Route"]
+            assert f"/api/datasets/{quote(repo, safe='/')}/xet-read-token/" in refresh
+            assert httpx.get(refresh, headers=auth).status_code == 200
+            assert (
+                httpx.get(
+                    f"{endpoint}/api/datasets/{old_repo}/xet-write-token/main",
+                    headers=auth,
+                ).status_code
+                == 404
+            )
     finally:
-        api.delete_repo(repo, repo_type=kind, missing_ok=True)
+        httpx.request(
+            "DELETE",
+            f"{endpoint}/api/repos/delete",
+            headers=auth,
+            json={"type": kind, "name": repo.split("/", 1)[1]},
+        ).raise_for_status()
 
 
 @pytest.mark.skipif(

@@ -28,7 +28,7 @@ export function HubLayout({
     >
       <TheHeader />
       <main
-        className={`hub-main${datasetReading ? " hub-main--dataset-reading subtle-scrollbar" : ""}`}
+        className={`hub-main${datasetDetail ? " subtle-scrollbar" : ""}${datasetReading ? " hub-main--dataset-reading" : ""}`}
         aria-label={datasetReading ? "数据集详情内容" : undefined}
         tabIndex={datasetReading ? 0 : undefined}
       >

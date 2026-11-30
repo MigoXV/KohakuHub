@@ -89,7 +89,7 @@ export default function DatasetVersions({
       aria-label={history ? "提交历史" : "文件与版本"}
     >
       <div className="dataset-versions-toolbar">
-        <div>
+        <div className="dataset-versions-location">
           <DatasetRevisionPicker
             namespace={namespace}
             name={name}
@@ -126,7 +126,7 @@ export default function DatasetVersions({
               </span>
             )}
         </div>
-        <div>
+        <div className="dataset-versions-actions">
           {history ? (
             <button
               type="button"
@@ -167,7 +167,7 @@ export default function DatasetVersions({
                 </button>
               )}
               {!external && isOwner && (
-                <ElButton type="primary" onClick={onUpload}>
+                <ElButton type="primary" size="small" onClick={onUpload}>
                   上传文件
                 </ElButton>
               )}

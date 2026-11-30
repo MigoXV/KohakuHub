@@ -10,6 +10,7 @@ import os
 import uuid
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import quote
 
 import httpx
 import pytest
@@ -251,6 +252,108 @@ def test_lfs_unicode_and_tags(storage_repo):
     tree = list(api.list_repo_tree(rid, expand=True))
     assert tree[0].blob_id == info.siblings[0].blob_id
     assert len(list(api.list_repo_commits(rid))) >= 2
+
+
+def test_private_dataset_rename_keeps_versions_and_old_read_addresses():
+    endpoint = os.environ["HF_VERIFY_ENDPOINT"]
+    actors = json.loads(Path(os.environ["HF_VERIFY_ACTORS"]).read_text())
+    owner, outsider = actors["verify-admin"], actors["verify-outsider"]
+    suffix = uuid.uuid4().hex[:10]
+    namespace = owner["username"]
+    before = f"{namespace}/rename-{suffix}"
+    after_name = f"数据集-{suffix}"
+    after = f"{namespace}/{after_name}"
+    api = HfApi(endpoint=endpoint, token=owner["token"])
+    auth = {"Authorization": f"Bearer {owner['token']}"}
+    other_auth = {"Authorization": f"Bearer {outsider['token']}"}
+    api.create_repo(before, repo_type="dataset", private=True)
+    with httpx.Client(base_url=endpoint, timeout=30) as client:
+        current = before
+        try:
+            original = api.upload_file(
+                repo_id=before,
+                repo_type="dataset",
+                path_or_fileobj=b"original",
+                path_in_repo="version.txt",
+            )
+            latest = api.upload_file(
+                repo_id=before,
+                repo_type="dataset",
+                path_or_fileobj=b"latest",
+                path_in_repo="version.txt",
+            )
+            api.create_tag(
+                before, repo_type="dataset", tag="first", revision=original.oid
+            )
+            api.upload_file(
+                repo_id=before,
+                repo_type="dataset",
+                path_or_fileobj=b"other",
+                path_in_repo="other.txt",
+            )
+            client.post(
+                "/api/repos/move",
+                headers=auth,
+                json={"type": "dataset", "fromRepo": before, "toRepo": after},
+            ).raise_for_status()
+            current = after
+
+            for repo_id in (before, after):
+                for revision, content in (
+                    (original.oid, b"original"),
+                    ("first", b"original"),
+                    (latest.oid, b"latest"),
+                    ("main", b"latest"),
+                ):
+                    url = f"/datasets/{repo_id}/resolve/{revision}/version.txt"
+                    assert (
+                        client.get(url, headers=auth, follow_redirects=True)
+                        .raise_for_status()
+                        .content
+                        == content
+                    )
+                historical = f"/datasets/{repo_id}/resolve/{original.oid}/version.txt"
+                assert client.head(historical, headers=auth).status_code == 200
+                for headers in ({}, other_auth):
+                    for method in ("GET", "HEAD"):
+                        denied = client.request(method, historical, headers=headers)
+                        assert denied.status_code == 404
+                        if repo_id == before:
+                            assert before in denied.headers["X-Error-Message"]
+
+            page = client.get(
+                f"/api/datasets/{before}/tree/main", params={"limit": 1}, headers=auth
+            ).raise_for_status()
+            next_url = str(page.links["next"]["url"])
+            assert f"/api/datasets/{quote(after, safe='/')}/tree/main?" in next_url
+            following = client.get(next_url, headers=auth).raise_for_status()
+            assert {record["path"] for record in page.json() + following.json()} == {
+                "version.txt",
+                "other.txt",
+            }
+            paths = client.post(
+                f"/api/datasets/{before}/paths-info/{original.oid}",
+                data={"paths": "version.txt"},
+                headers=auth,
+            ).raise_for_status()
+            assert [record["path"] for record in paths.json()] == ["version.txt"]
+
+            old_name = before.split("/", 1)[1]
+            assert (
+                client.post(
+                    "/api/repos/create",
+                    headers=auth,
+                    json={"type": "dataset", "name": old_name},
+                ).status_code
+                == 409
+            )
+        finally:
+            client.request(
+                "DELETE",
+                "/api/repos/delete",
+                headers=auth,
+                json={"type": "dataset", "name": current.split("/", 1)[1]},
+            ).raise_for_status()
 
 
 @pytest.mark.parametrize("filename", ["state.txt", "state.safetensors"])

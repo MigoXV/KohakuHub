@@ -214,7 +214,12 @@ test("repository headers share circular author avatars and deduplicated metadata
 
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto("/models/alice/demo");
-  const avatars = page.locator(".repo-location .repo-avatar, .repo-author .repo-avatar");
+  const avatars = page.locator(".repo-heading-owner .repo-avatar, .repo-author .repo-avatar");
+  const heading = page.getByRole("heading", { level: 1, name: "alice / demo" });
+  await expect(heading.getByRole("link", { name: "alice" })).toHaveAttribute("href", "/alice");
+  await expect(page.getByRole("navigation", { name: "仓库位置" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "复制仓库 ID" })).toBeVisible();
+  await expect(heading).toHaveCSS("font-size", "24px");
   await expect(avatars.locator("img[data-ready=true]")).toHaveCount(2);
   await expect(avatars.first()).toHaveCSS("border-radius", "50%");
   const tags = page.getByRole("list", { name: "仓库标签" });
@@ -231,9 +236,11 @@ test("repository headers share circular author avatars and deduplicated metadata
 
   type = "org";
   await page.goto("/datasets/alice/demo");
-  const location = page.getByRole("navigation", { name: "仓库位置" });
-  const last = location.getByRole("listitem").last();
-  await expect(last).toHaveCSS("--breadcrumb-tip", "8px");
+  await expect(heading.getByRole("link", { name: "alice" })).toHaveAttribute(
+    "href",
+    "/organizations/alice",
+  );
+  await expect(page.getByRole("navigation", { name: "仓库位置" })).toHaveCount(0);
   await expect(page.locator(".repo-author")).toHaveAttribute("href", "/organizations/alice");
   await expect(avatars.first()).toHaveText("A");
   await expect(avatars.last()).toHaveText("A");

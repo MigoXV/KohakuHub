@@ -21,7 +21,12 @@ repo=Repository.create(repo_type="model",namespace=o.username,name="shared",full
 SchemaMigration.delete().execute()
 from playhouse.migrate import migrate,SqliteMigrator
 migrate(SqliteMigrator(db).drop_column("repository", "created_by_id", legacy=True))
+db.execute_sql('ALTER TABLE "user" DROP COLUMN dataset_audio_opus')
 init_db()
+assert User.get_by_id(u.id).dataset_audio_opus is True
+User.update(dataset_audio_opus=False).where(User.id==u.id).execute()
+init_db()
+assert User.get_by_id(u.id).dataset_audio_opus is False
 assert UserOrganization.get_by_id(r.id).role=="write"
 assert "created_by_id" in [c.name for c in db.get_columns("repository")]
 previous=json.loads(SchemaMigration.get(SchemaMigration.name=="016-hf-roles").previous_values)

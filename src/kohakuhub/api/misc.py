@@ -110,6 +110,7 @@ def whoami_v2(user: User | None = Depends(get_optional_user)):
         "fullname": user.username,
         "email": user.email,
         "emailVerified": user.email_verified,
+        "datasetAudioOpus": user.dataset_audio_opus,
         "canPay": False,
         "isPro": False,
         "orgs": orgs_list,

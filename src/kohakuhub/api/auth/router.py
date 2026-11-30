@@ -342,6 +342,7 @@ def get_me(user: User = Depends(get_current_user)):
         "username": user.username,
         "email": user.email,
         "email_verified": user.email_verified,
+        "dataset_audio_opus": user.dataset_audio_opus,
         "created_at": safe_isoformat(user.created_at),
     }
 

@@ -87,6 +87,7 @@ export const useAuthStore = createStore("auth", {
           username: data.name,
           email: data.email,
           email_verified: data.emailVerified,
+          dataset_audio_opus: data.datasetAudioOpus !== false,
           id: data.id,
         };
         this.userOrganizations = data.orgs || [];

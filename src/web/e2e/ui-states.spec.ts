@@ -1,5 +1,31 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
+
+test("account playback preference defaults on and survives reload", async ({ page, authenticate, errors }) => {
+  void errors;
+  authenticate();
+  let saved: boolean | undefined;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/whoami-v2", (route) =>
+    route.fulfill({ json: { id: "1", name: "alice", orgs: [], datasetAudioOpus: saved } }),
+  );
+  await page.route("**/api/users/alice/settings", async (route) => {
+    expect(route.request().method()).toBe("PUT");
+    expect(route.request().postDataJSON()).toEqual({ dataset_audio_opus: false });
+    saved = false;
+    await route.fulfill({ json: { success: true } });
+  });
+  await page.goto("/settings");
+  const tab = page.getByRole("tab", { name: "播放偏好" });
+  const setting = page.getByRole("switch", { name: "优先使用 Opus" });
+  await tab.click();
+  await expect(setting).toBeChecked();
+  await setting.press("Space");
+  await expect(setting).not.toBeChecked();
+  await page.reload();
+  await tab.click();
+  await expect(setting).not.toBeChecked();
+});
 async function loginAdmin(page: Page) {
   await page.goto("/admin/login");
   await page.getByPlaceholder("管理员令牌").fill("test-admin-token");

@@ -137,6 +137,8 @@ def create_app() -> FastAPI:
         """
 
         async def dispatch(self, request: Request, call_next):
+            from kohakuhub.application.dataset_addresses import resolve_read_path
+            resolve_read_path(request.scope, cfg.app.api_base)
             incoming = request.headers.get("x-request-id")
             request_id = incoming or uuid.uuid4().hex
             response = await call_next(request)
@@ -171,7 +173,8 @@ def create_app() -> FastAPI:
         "local namespace wins absolutely" rule applies even when the local
         layer is hiding the repo.
         """
-        return hf_repo_not_found(exc.repo_id, exc.repo_type)
+        repo_id = getattr(request.state, "original_dataset_id", exc.repo_id)
+        return hf_repo_not_found(repo_id, exc.repo_type)
 
     app.add_middleware(
         CORSMiddleware,

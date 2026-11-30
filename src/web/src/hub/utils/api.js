@@ -190,6 +190,12 @@ export const repoAPI = {
   getInfo: (type, namespace, name) =>
     api.get(`/api/${type}s/${namespace}/${name}`),
 
+  getNamespaceType: (namespace, signal) =>
+    api.get(`/api/users/${encodeURIComponent(namespace)}/type`, {
+      params: { fallback: true },
+      signal,
+    }),
+
   getRevisionInfo: (type, namespace, name, revision, signal) =>
     api.get(
       `/api/${type}s/${[namespace, name].map(encodeURIComponent).join("/")}/revision/${encodeURIComponent(revision)}`,

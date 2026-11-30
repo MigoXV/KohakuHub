@@ -14,7 +14,7 @@ import kohakuhub.api.repo.utils.hf as hf_utils
 @pytest.mark.asyncio
 async def test_siblings_and_tree_mark_only_files_with_matching_xet_storage(monkeypatch):
     from kohakuhub.api.repo.routers.tree import _make_tree_item
-    from kohakuhub.db import Repository, RepositoryXetBlob
+    from kohakuhub.db import DatasetAddress, Repository, RepositoryXetBlob
     from kohakuhub.infrastructure import xet
 
     repo = Repository(id=1, repo_type="dataset")
@@ -39,6 +39,7 @@ async def test_siblings_and_tree_mark_only_files_with_matching_xet_storage(monke
 
     class Client:
         async def list_objects(self, **kwargs):
+            assert kwargs["repository"] == "existing-dataset-storage"
             assert kwargs["ref"] == "requested-commit"
             return {"results": objects}
 
@@ -57,9 +58,15 @@ async def test_siblings_and_tree_mark_only_files_with_matching_xet_storage(monke
     monkeypatch.setattr(xet.cfg.xet, "signing_key", "test")
 
     database = SqliteDatabase(":memory:")
-    with database.bind_ctx([RepositoryXetBlob], bind_refs=False, bind_backrefs=False):
+    models = [DatasetAddress, RepositoryXetBlob]
+    with database.bind_ctx(models, bind_refs=False, bind_backrefs=False):
         with database.connection_context():
-            database.create_tables([RepositoryXetBlob])
+            database.create_tables(models)
+            DatasetAddress.create(
+                full_id="alice/demo",
+                repository=repo,
+                storage_repo="existing-dataset-storage",
+            )
             RepositoryXetBlob.create(
                 repository=repo, sha256="1" * 64, size=32, xet_hash=native_hash
             )

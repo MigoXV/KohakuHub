@@ -178,6 +178,10 @@ def lakefs_repo_name(repo_type: str, repo_id: str) -> str:
         - "model", "org/very-long-repository-name-with-version-v2.3.4-final"
           → "m" + "-" + "org-very-long-repository-name-with-ver" (38 chars) + "-" +  hash(22 chars)
     """
+    if repo_type == "dataset":
+        from kohakuhub.application.dataset_addresses import storage_name
+        if physical := storage_name(repo_id):
+            return physical
     # Map repo type to single character
     type_char = {"model": "m", "dataset": "d", "space": "s"}.get(repo_type, "m")
 

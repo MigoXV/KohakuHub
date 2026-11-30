@@ -43,6 +43,25 @@ def test_auth_session_survives_unmatched_requests(client):
     assert client.get("/api/auth/me").status_code == 401
 
 
+def test_dataset_audio_preference_persists_across_sessions(client):
+    import uuid
+
+    name = f"audio-{uuid.uuid4().hex[:10]}"
+    credentials = {"username": name, "password": "Testing-React-123"}
+    assert client.post(
+        "/api/auth/register", json={**credentials, "email": f"{name}@example.com"}
+    ).is_success
+    assert client.post("/api/auth/login", json=credentials).is_success
+    assert client.get("/api/auth/me").json()["dataset_audio_opus"] is True
+    url = f"/api/users/{name}/settings"
+    assert client.put(url, json={"dataset_audio_opus": "false"}).status_code == 422
+    assert client.put(url, json={"dataset_audio_opus": False}).is_success
+    assert client.put(url, json={"bio": "Updated profile"}).is_success
+    assert client.post("/api/auth/logout").is_success
+    assert client.post("/api/auth/login", json=credentials).is_success
+    assert client.get("/api/whoami-v2").json()["datasetAudioOpus"] is False
+
+
 def test_repeated_concurrent_api_requests(client):
     paths = ["/health", "/api/missing"] * 100
 

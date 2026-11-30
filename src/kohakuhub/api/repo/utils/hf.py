@@ -59,7 +59,7 @@ class HFErrorCode:
 
 def _sanitize_header_value(value: str) -> str:
     """Normalize header values so HTTP servers can emit them safely."""
-    return " ".join(str(value).split())
+    return " ".join(str(value).split()).encode("ascii", "backslashreplace").decode("ascii")
 
 
 def hf_error_response(

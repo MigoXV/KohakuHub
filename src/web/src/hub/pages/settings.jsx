@@ -6,10 +6,10 @@ import {
   storeFields,
   classes,
 } from "@shared/state";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import * as UI from "@shared/ui";
-const { ElTabs, ElTabPane, ElForm, ElFormItem, ElInput, ElButton } = UI;
+const { ElTabs, ElTabPane, ElForm, ElFormItem, ElInput, ElButton, ElSwitch } = UI;
 import { useAuthStore } from "@/stores/auth";
 import { authAPI, settingsAPI } from "@/utils/api";
 import { copyToClipboard } from "@/utils/clipboard";
@@ -21,6 +21,48 @@ import {
 import { ElMessage, ElMessageBox } from "@shared/ui";
 import dayjs from "dayjs";
 import AvatarUpload from "@/components/profile/AvatarUpload.jsx";
+
+function PlaybackPreferences({ user }) {
+  const authStore = useAuthStore();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save(enabled) {
+    setSaving(true);
+    setError("");
+    try {
+      await settingsAPI.updateUserSettings(user.username, {
+        dataset_audio_opus: enabled,
+      });
+      if (authStore.user?.username === user.username) {
+        authStore.user = { ...authStore.user, dataset_audio_opus: enabled };
+      }
+    } catch {
+      setError("播放偏好保存失败，请重试。");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="account-playback-preferences" aria-label="数据集音频预览">
+      <div className="account-playback-option">
+        <div>
+          <strong id="dataset-opus-label">优先使用 Opus</strong>
+          <p id="dataset-opus-help">压缩支持的预览音频以节省流量，从下一次播放生效。</p>
+        </div>
+        <ElSwitch
+          aria-labelledby="dataset-opus-label"
+          aria-describedby="dataset-opus-help"
+          modelValue={user?.dataset_audio_opus !== false}
+          disabled={!user || saving}
+          onChange={save}
+        />
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}
 
 function OrganizationSettingsFocus({ activeTab, tabName, enabled }) {
   const { key, search } = useLocation();
@@ -812,6 +854,9 @@ export default view(function Page_settings({
                   )}
               </section>
             </section>
+          </ElTabPane>
+          <ElTabPane label="播放偏好" name="playback">
+            <PlaybackPreferences user={_ctx.user} />
           </ElTabPane>
         </ElTabs>
       </div>

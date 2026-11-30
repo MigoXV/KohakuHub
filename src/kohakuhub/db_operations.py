@@ -97,7 +97,8 @@ def update_user(user: User, **fields) -> None:
     """Update user fields."""
     for key, value in fields.items():
         setattr(user, key, value)
-    user.save()
+    if fields:
+        user.save(only=[getattr(User, key) for key in fields])
 
 
 def delete_user(user: User) -> None:
