@@ -74,6 +74,8 @@ KOHAKU_WEB_HOST=127.0.0.1 pnpm --dir src/web run start
 
 API 也可用 `poetry run uvicorn kohakuhub.main:app` 独立启动。Fastify 提供浏览器路由刷新和静态资源缓存。客户端可继续使用同一个公开地址访问 Hub API、Git/LFS 和 Xet 接口。
 
+数据集音频预览的 Opus 加速依赖服务端 PATH 中带 `libopus` 的 FFmpeg。API 镜像已包含该依赖。本机缺少编码器时，查看器会流式播放原格式。
+
 ## 开发与调试
 
 VS Code 中选择 `.venv/bin/python` 为解释器。“KohakuHub API”与“KohakuHub Web”分别调试两个进程，均读取根目录 `.env`。Web 调试会先执行 `web: build`。

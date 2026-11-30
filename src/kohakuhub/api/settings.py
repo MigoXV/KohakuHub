@@ -6,7 +6,7 @@ import json
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, StrictBool
 
 from kohakuhub.config import cfg
 from kohakuhub.db import User
@@ -47,6 +47,7 @@ class UpdateUserSettingsRequest(BaseModel):
     bio: Optional[str] = None
     website: Optional[str] = None
     social_media: Optional[dict] = None  # {twitter_x, threads, github, huggingface}
+    dataset_audio_opus: StrictBool | None = None
 
 
 @router.put("/users/{username}/settings")
@@ -89,6 +90,9 @@ async def update_user_settings(
 
     if req.website is not None:
         update_fields["website"] = req.website
+
+    if req.dataset_audio_opus is not None:
+        update_fields["dataset_audio_opus"] = req.dataset_audio_opus
 
     if req.social_media is not None:
         # Validate social_media structure

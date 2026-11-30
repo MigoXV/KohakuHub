@@ -5,6 +5,7 @@ import "./RepoViewer.css";
 import "@/features/dataset-detail/detail.css";
 import DatasetCopy from "@/features/dataset-detail/DatasetCopy";
 import RepositoryTabs from "./RepositoryTabs";
+import RepositoryName from "./RepositoryName";
 import AccountAvatar from "@/components/profile/AccountAvatar";
 import RepositoryTags from "./RepositoryTags";
 import ModelCardMetadata from "./ModelCardMetadata";
@@ -17,7 +18,6 @@ import { RouterLink } from "@shared/router";
 import * as UI from "@shared/ui";
 const { ElIcon, ElButton, ElTag, ElSelect, ElOption, ElInput, ElDialog } = UI;
 import { ElMessage, ElMessageBox } from "@shared/ui";
-import axios from "axios";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { useAuthStore } from "@/stores/auth";
@@ -117,6 +117,13 @@ export default view(function Page_RepoViewer({
   // Computed
   const activeTab = derived(() => props.tab);
   const datasetDetail = derived(() => Boolean(props.datasetState));
+  const datasetWorkbench = derived(
+    () => datasetDetail.value && activeTab.value === "viewer",
+  );
+  const workbenchHeaderExpanded = cell(true);
+  const repoHeaderHidden = derived(
+    () => datasetWorkbench.value && !workbenchHeaderExpanded.value,
+  );
   const repositoryBase = () => `/${props.repoType}s/${encodeURIComponent(props.namespace)}/${encodeURIComponent(props.name)}`;
   const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
   const datasetTree = (path = "", revision = currentBranch.value) =>
@@ -208,6 +215,7 @@ export default view(function Page_RepoViewer({
   });
 
   const metadataInHeader = derived(() => props.repoType === "model" || datasetDetail.value);
+  const compactHeader = derived(() => ["model", "dataset"].includes(props.repoType));
   const mainRepoInfo = derived(() => currentBranch.value === "main" ? repoInfo.value : null);
   const repositoryMetadata = derived(() => ({
     ...normalizeMetadata(mainRepoInfo.value?.cardData),
@@ -338,11 +346,7 @@ export default view(function Page_RepoViewer({
   async function checkIfNamespaceIsOrg() {
     try {
       // Check namespace type (works with fallback sources)
-      const { data } = await axios.get(`/api/users/${props.namespace}/type`, {
-        params: {
-          fallback: true,
-        },
-      });
+      const { data } = await repoAPI.getNamespaceType(props.namespace);
       isNamespaceOrg.value = data.type === "org";
     } catch {
       // If unknown, assume user
@@ -820,7 +824,10 @@ export default view(function Page_RepoViewer({
   __life.observe(
     () => props.tab,
     async (newTab) => {
-      if (datasetDetail.value) return;
+      if (datasetDetail.value) {
+        if (newTab !== "viewer") workbenchHeaderExpanded.value = true;
+        return;
+      }
       if (newTab === "files" && (props.repoType === "model" || fileTree.value.length === 0)) {
         await loadFileTree();
       } else if (
@@ -968,6 +975,15 @@ export default view(function Page_RepoViewer({
       get datasetDetail() {
         return datasetDetail;
       },
+      get datasetWorkbench() {
+        return datasetWorkbench;
+      },
+      get workbenchHeaderExpanded() {
+        return workbenchHeaderExpanded;
+      },
+      get repoHeaderHidden() {
+        return repoHeaderHidden;
+      },
       get changeDatasetRevision() {
         return changeDatasetRevision;
       },
@@ -1009,6 +1025,9 @@ export default view(function Page_RepoViewer({
       },
       get metadataInHeader() {
         return metadataInHeader;
+      },
+      get compactHeader() {
+        return compactHeader;
       },
       get mainRepoInfo() {
         return mainRepoInfo;
@@ -1121,9 +1140,6 @@ export default view(function Page_RepoViewer({
       get ElMessageBox() {
         return ElMessageBox;
       },
-      get axios() {
-        return axios;
-      },
       get dayjs() {
         return dayjs;
       },
@@ -1173,35 +1189,37 @@ export default view(function Page_RepoViewer({
       <div
         className={classes([
           "container-main repo-page",
+          _ctx.compactHeader && "repo-page-compact",
           _ctx.datasetDetail && "dataset-detail",
-          (_ctx.repoType === "model" ||
-            (_ctx.datasetDetail && ["card", "metadata"].includes(_ctx.activeTab))) &&
+          (_ctx.repoType === "model" || _ctx.datasetDetail) &&
             "repo-page-reading",
         ])}
       >
-        <div className="repo-location">
-          <PaperBreadcrumb
-            label="仓库位置"
-            items={[
-              { label: _ctx.repoTypeLabel, to: "/" + _ctx.repoType + "s" },
-              {
-                label: _ctx.namespace,
-                to: _ctx.namespaceLink,
-                icon: !_ctx.loading && !_ctx.error ? (
-                  <AccountAvatar namespace={_ctx.namespace} namespaceLink={_ctx.namespaceLink} />
-                ) : undefined,
-              },
-              { label: _ctx.name },
-            ]}
-          />
-          <button
-            onClick={_ctx.copyRepoId}
-            aria-label="复制仓库 ID"
-            className="repo-copy-id"
-          >
-            <span className="i-carbon-copy" aria-hidden="true" />
-          </button>
-        </div>
+        {!_ctx.compactHeader && (
+          <div className="repo-location">
+            <PaperBreadcrumb
+              label="仓库位置"
+              items={[
+                { label: _ctx.repoTypeLabel, to: "/" + _ctx.repoType + "s" },
+                {
+                  label: _ctx.namespace,
+                  to: _ctx.namespaceLink,
+                  icon: !_ctx.loading && !_ctx.error ? (
+                    <AccountAvatar namespace={_ctx.namespace} namespaceLink={_ctx.namespaceLink} />
+                  ) : undefined,
+                },
+                { label: _ctx.name },
+              ]}
+            />
+            <button
+              onClick={_ctx.copyRepoId}
+              aria-label="复制仓库 ID"
+              className="repo-copy-id"
+            >
+              <span className="i-carbon-copy" aria-hidden="true" />
+            </button>
+          </div>
+        )}
         {_ctx.loading ? (
           <div data-rafe6623f={""} className={classes("text-center py-20")}>
             <ElIcon
@@ -1241,109 +1259,161 @@ export default view(function Page_RepoViewer({
           </div>
         ) : (
           <>
-            <div className="repo-identity">
-              <div>
-                <div className="repo-name-line">
-                  <h1>{_ctx.name}</h1>
-                  <span className="repo-visibility-label">
-                    {_ctx.repoInfo?.private ? "私有" : "公开"}
-                  </span>
-                  {_ctx.isExternalRepo && (
-                    <ElTag>{_ctx.repoInfo._source}</ElTag>
-                  )}
-                </div>
-                <div className="repo-activity">
-                  {!_ctx.metadataInHeader && _ctx.readmeMetadata?.pipeline_tag && (
-                    <ElTag>
-                      {{
-                        "text-generation": "文本生成",
-                        "feature-extraction": "特征提取",
-                        "image-classification": "图像分类",
-                      }[_ctx.readmeMetadata.pipeline_tag] ||
-                        _ctx.readmeMetadata.pipeline_tag}
-                    </ElTag>
-                  )}
-                  {!_ctx.datasetDetail && (
-                    <span>
-                      <DesignIcon name="download" />
-                      {Number(_ctx.repoInfo?.downloads || 0).toLocaleString()} 次下载
-                    </span>
-                  )}
-                  <button
-                    disabled={
-                      _ctx.likingInProgress ||
-                      (!_ctx.datasetDetail && !_ctx.authStore.isAuthenticated)
-                    }
-                    onClick={_ctx.toggleLike}
-                    className="repo-like"
-                    aria-label={_ctx.isLiked ? "取消喜欢" : "喜欢仓库"}
-                    aria-pressed={_ctx.isLiked}
-                  >
-                    <span
-                      className={
-                        _ctx.isLiked
-                          ? "i-carbon-favorite-filled"
-                          : "i-carbon-favorite"
-                      }
-                    />
-                    {_ctx.likesCount}
-                  </button>
-                  {!_ctx.datasetDetail && _ctx.repoInfo?.lastModified && (
-                    <span>{_ctx.formatDate(_ctx.repoInfo.lastModified)}更新</span>
-                  )}
-                </div>
-              </div>
-              <div className="repo-identity-actions">
-                <ElButton
-                  type="primary"
-                  onClick={() => {
-                    _ctx.showCloneDialog = true;
-                  }}
-                >
-                  {!_ctx.datasetDetail && <DesignIcon name="clone" />}
-                  {_ctx.datasetDetail ? "使用数据集" : "克隆"}
-                </ElButton>
-                {_ctx.datasetDetail ? (
-                  !_ctx.isExternalRepo && (
-                    <DatasetCopy
-                      namespace={_ctx.namespace}
-                      name={_ctx.name}
-                      revision={_ctx.currentBranch}
-                      isPrivate={_ctx.repoInfo.private}
-                      hasXet={_ctx.currentBranch === "main" && _ctx.repoInfo.hasXetFiles === true}
-                    />
-                  )
-                ) : (
-                  <ElButton onClick={_ctx.downloadRepo}>
-                    <span className="i-carbon-document-download" />
-                    下载
-                  </ElButton>
-                )}
-                {!_ctx.isExternalRepo && <AddToCollection type={_ctx.repoType} id={_ctx.namespace+"/"+_ctx.name} />}
-                {_ctx.isOwner && (!_ctx.datasetDetail || !_ctx.isExternalRepo) && (
-                  <ElButton onClick={_ctx.navigateToSettings}>
-                    <span className="i-carbon-settings" />
-                    设置
-                  </ElButton>
-                )}
-                {_ctx.isExternalRepo && _ctx.repoInfo._source_url && (
-                  <ElButton onClick={_ctx.openExternalRepo}>查看来源</ElButton>
-                )}
-              </div>
-            </div>
-            {_ctx.metadataInHeader && (
-              <RepositoryTags
-                metadata={_ctx.repositoryMetadata}
-                info={_ctx.mainRepoInfo}
-                hasSafetensors={_ctx.hasSafetensors}
-              />
+            {_ctx.repoHeaderHidden && (
+              <h1 className="sr-only">{_ctx.namespace} / {_ctx.name}</h1>
             )}
+            <div
+              id={_ctx.datasetDetail ? "dataset-repository-header" : undefined}
+              hidden={_ctx.repoHeaderHidden}
+            >
+              <div className="repo-identity">
+                <div>
+                  <div className="repo-name-line">
+                    {_ctx.compactHeader ? (
+                      <RepositoryName
+                        namespace={_ctx.namespace}
+                        namespaceLink={_ctx.namespaceLink}
+                        name={_ctx.name}
+                      />
+                    ) : (
+                      <h1>{_ctx.name}</h1>
+                    )}
+                    {_ctx.compactHeader && (
+                      <button
+                        type="button"
+                        onClick={_ctx.copyRepoId}
+                        aria-label="复制仓库 ID"
+                        className="repo-copy-id"
+                      >
+                        <span className="i-carbon-copy" aria-hidden="true" />
+                      </button>
+                    )}
+                    <span className="repo-visibility-label">
+                      {_ctx.repoInfo?.private ? "私有" : "公开"}
+                    </span>
+                    {_ctx.isExternalRepo && (
+                      <ElTag>{_ctx.repoInfo._source}</ElTag>
+                    )}
+                  </div>
+                  <div className="repo-activity">
+                    {!_ctx.metadataInHeader && _ctx.readmeMetadata?.pipeline_tag && (
+                      <ElTag>
+                        {{
+                          "text-generation": "文本生成",
+                          "feature-extraction": "特征提取",
+                          "image-classification": "图像分类",
+                        }[_ctx.readmeMetadata.pipeline_tag] ||
+                          _ctx.readmeMetadata.pipeline_tag}
+                      </ElTag>
+                    )}
+                    {!_ctx.datasetDetail && (
+                      <span>
+                        <DesignIcon name="download" />
+                        {Number(_ctx.repoInfo?.downloads || 0).toLocaleString()} 次下载
+                      </span>
+                    )}
+                    <button
+                      disabled={
+                        _ctx.likingInProgress ||
+                        (!_ctx.datasetDetail && !_ctx.authStore.isAuthenticated)
+                      }
+                      onClick={_ctx.toggleLike}
+                      className="repo-like"
+                      aria-label={_ctx.isLiked ? "取消喜欢" : "喜欢仓库"}
+                      aria-pressed={_ctx.isLiked}
+                    >
+                      <span
+                        className={
+                          _ctx.isLiked
+                            ? "i-carbon-favorite-filled"
+                            : "i-carbon-favorite"
+                        }
+                      />
+                      {_ctx.likesCount}
+                    </button>
+                    {!_ctx.datasetDetail && _ctx.repoInfo?.lastModified && (
+                      <span>{_ctx.formatDate(_ctx.repoInfo.lastModified)}更新</span>
+                    )}
+                  </div>
+                </div>
+                <div className="repo-identity-actions">
+                  <ElButton
+                    type="primary"
+                    onClick={() => {
+                      _ctx.showCloneDialog = true;
+                    }}
+                  >
+                    {!_ctx.datasetDetail && <DesignIcon name="clone" />}
+                    {_ctx.datasetDetail ? "使用数据集" : "克隆"}
+                  </ElButton>
+                  {_ctx.datasetDetail ? (
+                    !_ctx.isExternalRepo && (
+                      <DatasetCopy
+                        namespace={_ctx.namespace}
+                        name={_ctx.name}
+                        revision={_ctx.currentBranch}
+                        isPrivate={_ctx.repoInfo.private}
+                        hasXet={_ctx.currentBranch === "main" && _ctx.repoInfo.hasXetFiles === true}
+                      />
+                    )
+                  ) : (
+                    <ElButton onClick={_ctx.downloadRepo}>
+                      <span className="i-carbon-document-download" />
+                      下载
+                    </ElButton>
+                  )}
+                  {!_ctx.isExternalRepo && <AddToCollection type={_ctx.repoType} id={_ctx.namespace+"/"+_ctx.name} />}
+                  {_ctx.isOwner && (!_ctx.datasetDetail || !_ctx.isExternalRepo) && (
+                    <ElButton onClick={_ctx.navigateToSettings}>
+                      <span className="i-carbon-settings" />
+                      设置
+                    </ElButton>
+                  )}
+                  {_ctx.isExternalRepo && _ctx.repoInfo._source_url && (
+                    <ElButton onClick={_ctx.openExternalRepo}>查看来源</ElButton>
+                  )}
+                </div>
+              </div>
+              {_ctx.metadataInHeader && (
+                <RepositoryTags
+                  metadata={_ctx.repositoryMetadata}
+                  info={_ctx.mainRepoInfo}
+                  hasSafetensors={_ctx.hasSafetensors}
+                />
+              )}
+            </div>
             <RepositoryTabs
               type={_ctx.repoType}
               tab={_ctx.activeTab}
               datasetDetail={_ctx.datasetDetail}
               external={_ctx.isExternalRepo}
               onTab={_ctx.navigateToTab}
+              headerAction={_ctx.datasetWorkbench && (
+                <button
+                  type="button"
+                  className="repo-header-toggle"
+                  aria-controls="dataset-repository-header"
+                  aria-expanded={_ctx.workbenchHeaderExpanded}
+                  aria-label={
+                    _ctx.repoHeaderHidden ? "展开仓库页头" : "收起仓库页头"
+                  }
+                  onClick={() => {
+                    _ctx.workbenchHeaderExpanded = !_ctx.workbenchHeaderExpanded;
+                  }}
+                >
+                  <span
+                    className={
+                      _ctx.repoHeaderHidden
+                        ? "i-carbon-chevron-down"
+                        : "i-carbon-chevron-up"
+                    }
+                    aria-hidden="true"
+                  />
+                  <span className="repo-header-toggle-label">
+                    {_ctx.repoHeaderHidden ? "展开页头" : "收起页头"}
+                  </span>
+                </button>
+              )}
               filesBadge={(_ctx.datasetDetail || _ctx.repoType === "model") && (
                 <RepositoryXetBadge
                   repo={_ctx.repoInfo}

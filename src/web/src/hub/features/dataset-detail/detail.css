@@ -16,6 +16,8 @@
   }
   .hub-shell--dataset-detail .hub-main {
     min-height: 0;
+    overflow-y: hidden;
+    scrollbar-gutter: stable;
   }
   .hub-shell--dataset-detail > .paper-footer {
     display: none;
@@ -39,9 +41,8 @@
     :is(.repo-body > aside, .repo-reading-surface) {
     overflow: auto;
   }
-  .hub-main--dataset-reading {
+  .hub-shell--dataset-detail .hub-main--dataset-reading {
     overflow-y: auto;
-    scrollbar-gutter: stable;
   }
   .hub-main--dataset-reading .dataset-detail {
     flex: 0 0 auto;
@@ -58,15 +59,15 @@
   outline-offset: -2px;
 }
 @media (max-width: 899px) {
+  html:has(.hub-shell--dataset-detail) {
+    scrollbar-gutter: stable;
+  }
   .dataset-detail {
     padding-inline: 16px;
   }
   .dataset-detail .repo-body:not(.repo-body-reading) {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-.repo-page.dataset-detail:not(.repo-page-reading) {
-  max-width: none;
 }
 .dataset-sheet,
 .dataset-standard-card,
@@ -304,7 +305,8 @@
   grid-template-rows: auto minmax(0, 1fr);
 }
 .dataset-versions-toolbar,
-.dataset-versions-toolbar > div,
+.dataset-versions-location,
+.dataset-versions-actions,
 .dataset-revision-controls,
 .dataset-latest-commit {
   display: flex;
@@ -328,7 +330,16 @@
   font-size: 13px;
 }
 .dataset-versions-toolbar input {
-  width: min(200px, 55%);
+  width: clamp(132px, 14vw, 200px);
+}
+@media (min-width: 1024px) {
+  .dataset-versions-location {
+    flex: 1 1 380px;
+  }
+  .dataset-versions-actions {
+    margin-inline-start: auto;
+    justify-content: flex-end;
+  }
 }
 .dataset-latest-commit {
   border: 1px solid var(--border);

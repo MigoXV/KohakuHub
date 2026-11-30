@@ -24,6 +24,10 @@
   color: var(--text-primary);
 }
 
+.discovery-grid:is([data-kind="models"], [data-kind="datasets"]) .discovery-card {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
 .discovery-card:hover {
   background: var(--hover);
 }
@@ -77,6 +81,9 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.discovery-grid:is([data-kind="models"], [data-kind="datasets"]) .discovery-card-meta {
+  grid-auto-rows: minmax(18px, auto);
+}
 .discovery-card-description {
   gap: 10px;
 }
@@ -121,6 +128,9 @@
   .discovery-card-meta {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 4px;
+  }
+  .discovery-grid:is([data-kind="models"], [data-kind="datasets"]) .discovery-card-stats {
+    grid-row: 2;
   }
 }
 

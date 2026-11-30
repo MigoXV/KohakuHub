@@ -95,6 +95,7 @@ test("desktop discovery cards, metadata filters and pagination share the URL", a
   await page.goto("/models");
   const cards = page.locator(".discovery-card");
   await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toHaveCSS("box-shadow", /0px 0px 0px 1px inset$/);
   await expect(cards.nth(0).locator(".repo-avatar img[data-ready=true]")).toHaveAttribute("src", "/api/users/alice/avatar");
   await expect(cards.nth(1).locator(".repo-avatar img[data-ready=true]")).toHaveAttribute("src", "/api/organizations/bob/avatar");
 
@@ -179,14 +180,14 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
     }
     const items = query.has("modality")
       ? []
-      : ["alice/dataset", "bob/dataset"].map((id) => ({
+      : ["alice/dataset", "bob/dataset"].map((id, index) => ({
           id,
           updated_at: "2026-10-01",
           downloads: 2,
           likes: 0,
-          size: 2711,
-          dataset_config: "default",
-          metadata: { format: ["parquet"] },
+          size: index === 0 ? 2711 : null,
+          dataset_config: index === 0 ? "default" : null,
+          metadata: index === 0 ? { format: ["parquet"] } : {},
         }));
     await route.fulfill({
       json: {
@@ -207,6 +208,7 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
   await page.getByRole("button", { name: "重试" }).click();
   const cards = page.locator(".discovery-card");
   await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toHaveCSS("box-shadow", /0px 0px 0px 1px inset$/);
   expect((await cards.nth(0).boundingBox())?.x).toEqual(
     (await cards.nth(1).boundingBox())?.x,
   );
@@ -218,6 +220,13 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
       .boundingBox())!;
     const stats = (await card.locator(".discovery-card-stats").boundingBox())!;
     const bounds = (await card.boundingBox())!;
+    const secondBounds = (await cards.nth(1).boundingBox())!;
+    const secondStats = (await cards
+      .nth(1)
+      .locator(".discovery-card-stats")
+      .boundingBox())!;
+    expect(secondBounds.height).toBe(bounds.height);
+    expect(secondStats.y - secondBounds.y).toBeCloseTo(stats.y - bounds.y, 0);
     expect(stats.y).toBeGreaterThanOrEqual(description.y + description.height);
     expect(stats.x).toBeGreaterThan(bounds.x);
     expect(bounds.x + bounds.width - stats.x - stats.width).toBeCloseTo(13, 0);

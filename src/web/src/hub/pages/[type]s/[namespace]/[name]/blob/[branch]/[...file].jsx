@@ -4,7 +4,9 @@ import { PaperBreadcrumb } from "@shared/PaperBreadcrumb";
 const { ElIcon, ElButton, ElRadioGroup, ElRadioButton } = UI;
 import MarkdownViewer from "@/components/common/MarkdownViewer.jsx";
 import CodeViewer from "@/components/common/CodeViewer.jsx";
+import RepositoryName from "@/components/repo/RepositoryName";
 import SafetensorsFilePreview from "@/components/repo/SafetensorsFilePreview";
+import AudioFilePreview, { VideoFilePreview } from "@/components/repo/AudioFilePreview.jsx";
 import { copyToClipboard } from "@/utils/clipboard";
 import { ElMessage, ElMessageBox } from "@shared/ui";
 import { useAuthStore } from "@/stores/auth";
@@ -68,6 +70,11 @@ export default view(function Page_____file_({
   const pathSegments = derived(() => {
     return filePath.value ? filePath.value.split("/").filter(Boolean) : [];
   });
+  const repositoryLink = derived(() => {
+    if (repoType.value === "space") return null;
+    const owner = encodeURIComponent(namespace.value);
+    return `/${repoType.value}s/${owner}/${encodeURIComponent(name.value)}`;
+  });
   const treePath = derived(() =>
     `/${repoType.value}s/${namespace.value}/${name.value}/tree/${encodeURIComponent(branch.value)}`,
   );
@@ -117,10 +124,10 @@ export default view(function Page_____file_({
     );
   });
   const isVideo = derived(() => {
-    return ["mp4", "webm", "ogg", "mov", "avi"].includes(fileExtension.value);
+    return ["mp4", "webm", "ogv", "mov", "avi"].includes(fileExtension.value);
   });
   const isAudio = derived(() => {
-    return ["mp3", "wav", "ogg", "flac", "m4a", "aac"].includes(
+    return ["mp3", "wav", "ogg", "oga", "opus", "weba", "flac", "m4a", "aac"].includes(
       fileExtension.value,
     );
   });
@@ -446,6 +453,9 @@ export default view(function Page_____file_({
       get repoTypeLabel() {
         return repoTypeLabel;
       },
+      get repositoryLink() {
+        return repositoryLink;
+      },
       get fileName() {
         return fileName;
       },
@@ -555,19 +565,30 @@ export default view(function Page_____file_({
   );
   return () => (
     <>
-      <div data-r31691f21={""} className={classes("container-main")}>
-        <div className="mb-6">
-          <PaperBreadcrumb
-            label="仓库位置"
-            items={[
-              { label: "首页", to: "/" },
-              { label: _ctx.repoTypeLabel, to: `/${_ctx.repoType}s` },
-              { label: _ctx.namespace, to: `/${_ctx.namespace}` },
-              { label: _ctx.name, to: `/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}` },
-              { label: _ctx.fileName },
-            ]}
+      <div
+        data-r31691f21={""}
+        className={classes(["container-main", _ctx.repositoryLink && "repo-page-reading repo-subpage"])}
+      >
+        {_ctx.repositoryLink ? (
+          <RepositoryName
+            namespace={_ctx.namespace}
+            name={_ctx.name}
+            repositoryLink={_ctx.repositoryLink}
           />
-        </div>
+        ) : (
+          <div className="mb-6">
+            <PaperBreadcrumb
+              label="仓库位置"
+              items={[
+                { label: "首页", to: "/" },
+                { label: _ctx.repoTypeLabel, to: `/${_ctx.repoType}s` },
+                { label: _ctx.namespace, to: `/${_ctx.namespace}` },
+                { label: _ctx.name, to: `/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}` },
+                { label: _ctx.fileName },
+              ]}
+            />
+          </div>
+        )}
         {_ctx.loading ? (
           <div data-r31691f21={""} className={classes("text-center py-20")}>
             <ElIcon
@@ -621,10 +642,6 @@ export default view(function Page_____file_({
                   data-r31691f21={""}
                   className={classes("flex items-start gap-3 min-w-0 flex-1")}
                 >
-                  <div
-                    data-r31691f21={""}
-                    className={classes("text-2xl sm:text-3xl flex-shrink-0")}
-                  ></div>
                   <div
                     data-r31691f21={""}
                     className={classes("min-w-0 flex-1")}
@@ -782,41 +799,14 @@ export default view(function Page_____file_({
                   />
                 </div>
               ) : _ctx.isVideo ? (
-                <div data-r31691f21={""} className={classes("text-center")}>
-                  <video
-                    data-r31691f21={""}
-                    src={_ctx.fileUrl}
-                    controls={true}
-                    className={classes("max-w-full h-auto mx-auto")}
-                    style={styleObject("max-height: 600px")}
-                    aria-label={`Video: ${_ctx.fileName}`}
-                  >
-                    <track
-                      data-r31691f21={""}
-                      kind={"captions"}
-                      label={`${_ctx.fileName} captions`}
-                    />
-                    {" Your browser does not support video playback. "}
-                  </video>
-                </div>
+                <VideoFilePreview source={_ctx.fileUrl} name={_ctx.fileName} />
               ) : _ctx.isAudio ? (
-                <div
-                  data-r31691f21={""}
-                  className={classes("text-center py-8")}
-                >
-                  <div
-                    data-r31691f21={""}
-                    className={classes(
-                      "i-carbon-music text-6xl text-muted mb-4 inline-block",
-                    )}
-                  ></div>
-                  <audio
-                    data-r31691f21={""}
-                    src={_ctx.fileUrl}
-                    controls={true}
-                    className={classes("w-full max-w-xl mx-auto")}
-                  ></audio>
-                </div>
+                <AudioFilePreview
+                  key={_ctx.fileUrl}
+                  source={_ctx.fileUrl}
+                  name={_ctx.fileName}
+                  ambiguous={_ctx.fileExtension === "ogg"}
+                />
               ) : _ctx.isPDF ? (
                 <div data-r31691f21={""} className={classes("h-[800px]")}>
                   <iframe

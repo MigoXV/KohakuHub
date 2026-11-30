@@ -67,6 +67,14 @@ def store_audio(key, audio, reference=None):
         )
 
 
+def store_opus(key, source):
+    source.seek(0)
+    with closing(get_s3_client(connect_timeout=4, read_timeout=20, retries=1)) as s3:
+        s3.put_object(
+            Bucket=cfg.s3.bucket, Key=key, Body=source, ContentType="audio/ogg"
+        )
+
+
 def prune_audio_cache(cursor):
     cutoff = datetime.now(timezone.utc) - CACHE_TTL
     with closing(get_s3_client()) as s3:

@@ -1,0 +1,69 @@
+.hub-main .repo-qualified-name {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+.repo-heading-owner,
+.repo-heading-separator {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.repo-heading-owner:hover,
+.repo-heading-repository:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+.repo-heading-owner .repo-avatar {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+  font-size: 12px;
+}
+.repo-heading-repository {
+  color: var(--text-primary);
+}
+.container-main.repo-page-reading {
+  --repo-reading-width: 768px;
+  --repo-sidebar-width: 256px;
+  max-width: var(--repo-reading-width);
+  padding-inline: 16px;
+}
+.container-main.repo-subpage {
+  padding-block-start: 16px;
+}
+.repo-subpage > .repo-qualified-name {
+  margin-block-end: 16px;
+}
+@media (min-width: 900px) {
+  html:has(.repo-page-reading:not(.dataset-detail)) {
+    scrollbar-gutter: stable;
+  }
+}
+@media (min-width: 1024px) {
+  .container-main.repo-page-reading {
+    --repo-reading-width: 1024px;
+    --repo-sidebar-width: 320px;
+  }
+}
+@media (min-width: 1280px) {
+  .container-main.repo-page-reading {
+    --repo-reading-width: 1280px;
+    --repo-sidebar-width: 384px;
+  }
+}
+@media (min-width: 1536px) {
+  .container-main.repo-page-reading {
+    --repo-reading-width: 1400px;
+  }
+}
+@media (max-width: 767px) {
+  .hub-main .repo-qualified-name {
+    font-size: 20px;
+    line-height: 28px;
+  }
+}

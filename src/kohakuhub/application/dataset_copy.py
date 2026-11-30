@@ -103,6 +103,9 @@ async def inventory(client, source, storage_repo, commit):
 
 
 def ensure_destination(namespace, name, storage_repo, *, pending=True):
+    from kohakuhub.application.dataset_addresses import storage_name
+    if storage_name(f"{namespace}/{name}"):
+        raise HTTPException(409, "同名数据集已存在")
     conflicts = Repository.select(Repository.name).where(
         Repository.repo_type == "dataset", Repository.namespace == namespace
     )
@@ -261,7 +264,8 @@ async def recover_dataset_copies():
 
 async def duplicate_dataset(actor, source, namespace, name, private, revision):
     source_storage = lakefs_repo_name("dataset", source.full_id)
-    target_storage = lakefs_repo_name("dataset", f"{namespace}/{name}")
+    target_id = f"{namespace}/{name}"
+    target_storage = lakefs_repo_name("dataset", target_id)
     client = get_lakefs_client()
     async with AsyncExitStack() as locks:
         for key in sorted({source_storage, target_storage}):
@@ -271,6 +275,8 @@ async def duplicate_dataset(actor, source, namespace, name, private, revision):
             raise HTTPException(404, "源数据集不存在")
         check_repo_read_permission(current, actor)
         check_namespace_permission(namespace, actor)
+        if lakefs_repo_name("dataset", target_id) != target_storage:
+            raise HTTPException(409, "目标数据集存储发生变化，请重试")
         ensure_destination(namespace, name, target_storage)
         if await client.repository_exists(target_storage):
             raise HTTPException(409, "目标数据集已存在")

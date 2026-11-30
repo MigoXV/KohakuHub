@@ -122,14 +122,16 @@ function AudioPreview({
   focusPlayer,
   inline = false,
 }) {
-  const [source, setSource] = useState("");
+  const [media, setMedia] = useState(null);
+  const [playback, setPlayback] = useState(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    setMedia(null);
+    setPlayback(null);
+    setError("");
     if (!active) {
-      setSource("");
-      setError("");
       return;
     }
     const controller = new AbortController();
@@ -141,6 +143,9 @@ function AudioPreview({
       row: location?.row ?? task.offset + rowIndex,
       column: location?.columns[column] ?? column,
       member: task.member,
+      delivery: "progressive",
+      accept_opus: Boolean(document.createElement("audio").canPlayType('audio/ogg; codecs="opus"')),
+      include_timing: true,
     };
     const deadline = Date.now() + 120_000;
 
@@ -149,7 +154,7 @@ function AudioPreview({
         const result = await request(`${api}/audio/prepare`, signal, locator);
         if (signal.aborted) return;
         if (result.status === "ready" && result.src) {
-          setSource(result.src);
+          setMedia(result);
         } else if (result.status === "preparing" && Date.now() < deadline) {
           timer = setTimeout(prepare, (result.retry_after || 2) * 1000);
         } else {
@@ -160,13 +165,38 @@ function AudioPreview({
       }
     }
 
-    if (directUrl) setSource(directUrl);
+    if (directUrl) setMedia({ src: directUrl });
     else prepare();
     return () => {
       controller.abort();
       clearTimeout(timer);
     };
   }, [active, api, attempt, column, directUrl, location, rowIndex, task]);
+
+  function useOriginal(position, resume) {
+    setMedia({
+      src: media.fallback_src,
+      duration_ms: media.duration_ms,
+      seek_mode: "native",
+    });
+    setPlayback({ initialSeek: position, resume });
+  }
+
+  function seek(position, resume) {
+    const startMs = Math.max(0, Math.min(
+      Math.round(position * 1000), media.duration_ms - 1,
+    ));
+    if (media.seek_mode === "original") {
+      useOriginal(startMs / 1000, resume);
+      return;
+    }
+    setPlayback((previous) => ({
+      src: startMs ? `${media.src}&start_ms=${startMs}` : media.src,
+      offset: startMs / 1000,
+      resume,
+      loadId: (previous?.loadId || 0) + 1,
+    }));
+  }
 
   if (active && error)
     return (
@@ -177,7 +207,8 @@ function AudioPreview({
         <ElButton
           size="small"
           onClick={() => {
-            setSource("");
+            setMedia(null);
+            setPlayback(null);
             setError("");
             setAttempt((n) => n + 1);
           }}
@@ -186,18 +217,33 @@ function AudioPreview({
         </ElButton>
       </div>
     );
+  const source = playback?.src || media?.src;
+  const resume = playback?.resume ?? true;
+  const canRequestSeek = media?.seek_mode === "server" || media?.seek_mode === "original";
   if (!inline && !source) return <p role="status">正在准备音频…</p>;
   return (
     <AudioControls
-      source={active ? source : ""}
+      source={active ? source || "" : ""}
       preparing={active && !source}
       onActivate={onActivate}
       label={label}
       focusPlayer={focusPlayer}
       inline={inline}
-      onError={() =>
-        setError("无法播放音频，请检查文件是否可访问或格式是否受浏览器支持。")
-      }
+      autoPlay={resume}
+      startWhenReady={resume}
+      progressive={Boolean(media?.fallback_src) && media?.seek_mode !== "native"}
+      durationMs={media?.duration_ms}
+      startOffset={playback?.offset}
+      initialSeek={playback?.initialSeek}
+      loadId={playback?.loadId}
+      onSeek={canRequestSeek ? seek : undefined}
+      onError={(position, wasPlaying) => {
+        if (media?.fallback_src) {
+          useOriginal(position, wasPlaying);
+        } else {
+          setError("无法播放音频，请检查文件是否可访问或格式是否受浏览器支持。");
+        }
+      }}
     />
   );
 }

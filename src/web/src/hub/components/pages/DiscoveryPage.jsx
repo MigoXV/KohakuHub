@@ -262,7 +262,7 @@ export default observer(function DiscoveryPage({ kind }) {
               正在加载{title}…
             </div>
           ) : result?.items?.length ? (
-            <ul className="discovery-grid">
+            <ul className="discovery-grid" data-kind={kind}>
               {result.items.map((repo) => (
                 <li key={repo.id}><ResourceCard repo={repo} kind={kind} /></li>
               ))}

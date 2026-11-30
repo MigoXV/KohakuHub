@@ -67,6 +67,7 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
       path: file.path,
       row,
       column: 0,
+      delivery: "progressive",
     });
     preparations += 1;
     if (preparations === 1) {
@@ -90,17 +91,23 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
       : route.fulfill({
           json: {
             status: "ready",
-            src: source(row === 1 ? "second" : "first"),
+            src: source(row === 1 ? "second" : row === 0 ? "first-opus" : "first"),
+            fallback_src: row === 0 ? source("first") : undefined,
           },
         });
   });
   let mediaRequests = 0;
+  let failedOpusRequests = 0;
   let releaseMetadata!: () => void;
   const firstMedia = new Promise<void>((resolve) => {
     releaseMetadata = resolve;
   });
   await page.route(`**${api}/audio?*`, async (route) => {
     mediaRequests += 1;
+    if (new URL(route.request().url()).searchParams.get("path") === "first-opus.wav") {
+      failedOpusRequests += 1;
+      return route.fulfill({ status: 415 });
+    }
     if (mediaRequests === 1) await firstMedia;
     const pcmBytes = 8 * 16000;
     const wave = Buffer.alloc(44 + pcmBytes);
@@ -300,6 +307,7 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
   await page.getByRole("button", { name: "播放音频，第 1 行，audio" }).click();
   await expect(player).toHaveCount(1);
   await expect(player).toHaveAttribute("src", source("first"));
+  expect(failedOpusRequests).toBe(1);
   await expectStable();
   await expect(play).toBeVisible();
   await expect(duration).toHaveText("–:–");
@@ -566,12 +574,12 @@ test("dataset overview and full viewer select nested training data and render em
     });
   });
   await page.goto("/datasets/alice/demo");
-  const location = page.getByRole("navigation", { name: "仓库位置" });
-  await expect(location.getByRole("link", { name: "数据集" })).toHaveAttribute(
+  const heading = page.getByRole("heading", { level: 1, name: "alice / demo" });
+  await expect(heading.getByRole("link", { name: "alice" })).toHaveAttribute(
     "href",
-    "/datasets",
+    "/alice",
   );
-  await expect(location.locator('[aria-current="page"]')).toHaveText("demo");
+  await expect(page.getByRole("navigation", { name: "仓库位置" })).toHaveCount(0);
   const viewer = page.getByRole("region", { name: "数据集查看器" });
   const viewport = viewer.getByLabel("数据预览", { exact: true });
   const height = () => viewport.evaluate((element) => element.offsetHeight);
@@ -1079,6 +1087,19 @@ test("metadata, workbench and file history keep version-specific state", async (
       ],
     }),
   );
+  await page.route(`**/api${root}/commit/123456789`, (route) =>
+    route.fulfill({
+      json: {
+        message: "Add records",
+        author: "alice",
+        date: 1793527200,
+        commit_id: "123456789",
+      },
+    }),
+  );
+  await page.route(`**/api${root}/commit/123456789/diff`, (route) =>
+    route.fulfill({ json: { files: [] } }),
+  );
   await page.route(`**${viewerApi}/files?*`, (route) => {
     const revision = new URL(route.request().url()).searchParams.get(
       "revision",
@@ -1112,10 +1133,18 @@ test("metadata, workbench and file history keep version-specific state", async (
   });
 
   const tabs = page.getByRole("navigation", { name: "数据集详情" });
+  const tabEdges = () =>
+    tabs.evaluate((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return [left, right];
+    });
+  const header = page.locator("#dataset-repository-header");
+  const toggleHeader = tabs.getByRole("button", { name: /仓库页头$/ });
   const workspace = () => tabs.getByRole("button", { name: "数据工作台" });
   const overview = () =>
     tabs.getByRole("button", { name: "概览", exact: true });
   const viewer = page.getByRole("region", { name: "数据集查看器" });
+  await page.setViewportSize({ width: 1590, height: 820 });
   await page.goto(root);
   const readmeError = page
     .getByRole("alert")
@@ -1130,8 +1159,15 @@ test("metadata, workbench and file history keep version-specific state", async (
     page.getByRole("cell", { name: "string", exact: true }),
   ).toBeVisible();
   await expect(page.getByText(csv.path, { exact: true })).toBeVisible();
+  const overviewEdges = await tabEdges();
 
   await workspace().click();
+  await expect(header).toBeVisible();
+  await expect(toggleHeader).toHaveAttribute("aria-expanded", "true");
+  expect(await tabEdges()).toEqual(overviewEdges);
+  await toggleHeader.press("Enter");
+  await expect(header).toBeHidden();
+  await expect(toggleHeader).toBeFocused();
   await expect(
     viewer.getByRole("cell", { name: "commit-main-0" }),
   ).toBeVisible();
@@ -1150,6 +1186,7 @@ test("metadata, workbench and file history keep version-specific state", async (
 
   await viewer.getByRole("combobox", { name: "版本" }).selectOption("v1");
   await expect(page).toHaveURL(/revision=v1/);
+  await expect(toggleHeader).toHaveAttribute("aria-expanded", "false");
   await expect(viewer.getByRole("cell", { name: "commit-v1-0" })).toBeVisible();
   await expect(query).not.toHaveValue(sql);
   await viewer.getByRole("combobox", { name: "版本" }).selectOption("main");
@@ -1161,6 +1198,11 @@ test("metadata, workbench and file history keep version-specific state", async (
   await viewer.getByRole("button", { name: "样本预览" }).click();
   await expect(viewer.getByLabel("数据预览")).toHaveCount(0);
   await workspace().click();
+  await expect(toggleHeader).toHaveAttribute("aria-expanded", "true");
+  await toggleHeader.press("Space");
+  await expect(header).toBeHidden();
+  await toggleHeader.press("Enter");
+  await expect(header).toBeVisible();
   await overview().click();
   await expect(
     viewer.getByRole("button", { name: "样本预览" }),
@@ -1168,6 +1210,8 @@ test("metadata, workbench and file history keep version-specific state", async (
   await viewer.getByRole("button", { name: "样本预览" }).click();
 
   await page.goto(`${root}/tree/v1/data`);
+  await expect(header).toBeVisible();
+  expect(await tabEdges()).toEqual(overviewEdges);
   const folderPath = page.getByRole("navigation", { name: "目录位置" });
   await expect(folderPath.getByText("data", { exact: true })).toHaveAttribute(
     "aria-current",
@@ -1188,6 +1232,7 @@ test("metadata, workbench and file history keep version-specific state", async (
   await expect(page.getByRole("button", { name: "上传文件" })).toHaveCount(0);
   await page.getByRole("button", { name: "提交历史" }).click();
   await expect(page).toHaveURL(/commits\/v1$/);
+  expect(await tabEdges()).toEqual(overviewEdges);
   await expect(
     page.getByRole("heading", { name: "2026年11月1日" }),
   ).toBeVisible();
@@ -1217,4 +1262,32 @@ test("metadata, workbench and file history keep version-specific state", async (
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
+
+  authenticate();
+  await page.setViewportSize({ width: 1590, height: 820 });
+  await page.goto(`${root}/tree/v1/data`);
+  const upload = page.getByRole("button", { name: "上传文件" });
+  const removeFolder = page.getByRole("button", { name: "删除文件夹" });
+  await expect(upload).toBeVisible();
+  for (const action of [
+    search,
+    page.getByRole("button", { name: "提交历史" }),
+    removeFolder,
+    upload,
+  ]) {
+    const box = (await action.boundingBox())!;
+    const row = (await search.boundingBox())!;
+    expect(box.y + box.height / 2).toBeCloseTo(row.y + row.height / 2, 0);
+  }
+  await upload.click();
+  await expect(page).toHaveURL(/upload\/v1$/);
+
+  await page.goto(`${root}/commits/v1`);
+  await timeline.getByRole("button", { name: "Add records" }).click();
+  await expect(page).toHaveURL(/commit\/123456789$/);
+  await expect(page.getByRole("heading", { name: "Add records" })).toBeVisible();
+  await expect(
+    page.locator(".repo-qualified-name").getByRole("link", { name: "demo" }),
+  ).toHaveAttribute("href", root);
+  await expect(page.locator(".el-breadcrumb")).toHaveCount(0);
 });

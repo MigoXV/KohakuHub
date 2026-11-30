@@ -530,6 +530,28 @@
 .account-settings .account-api-tokens {
   max-width: 736px;
 }
+.account-playback-preferences {
+  max-width: 536px;
+}
+.account-playback-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.account-playback-option p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.account-playback-option .el-switch {
+  flex: none;
+}
+.account-playback-preferences > [role="alert"] {
+  margin-top: 12px;
+}
 .account-settings {
   padding-top: 32px;
 }

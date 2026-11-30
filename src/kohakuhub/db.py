@@ -21,6 +21,7 @@ from peewee import (
     IntegerField,
     Model,
     PostgresqlDatabase,
+    SQL,
     SqliteDatabase,
     TextField,
 )
@@ -83,6 +84,7 @@ class User(BaseModel):
     password_hash = CharField(null=True)
     email_verified = BooleanField(default=False)
     is_active = BooleanField(default=True)
+    dataset_audio_opus = BooleanField(default=True, constraints=[SQL("DEFAULT TRUE")])
 
     # Separate quotas for private and public repositories
     private_quota_bytes = BigIntegerField(null=True)  # NULL = unlimited
@@ -192,6 +194,12 @@ class Repository(BaseModel):
     class Meta:
         # Unique constraint on (repo_type, namespace, name) allows same name across types
         indexes = ((("repo_type", "namespace", "name"), True),)
+
+
+class DatasetAddress(BaseModel):
+    full_id = CharField(primary_key=True)
+    repository = ForeignKeyField(Repository, on_delete="CASCADE")
+    storage_repo = CharField()
 
 
 class RepositoryXetBlob(BaseModel):
@@ -710,6 +718,7 @@ def init_db():
             Token,
             UserExternalToken,
             Repository,
+            DatasetAddress,
             RepositoryXetBlob,
             XetMigrationFailure,
             Bucket,
@@ -740,6 +749,11 @@ def init_db():
         ],
         safe=True,
     )
-    from kohakuhub.infrastructure.migrations import upgrade_identity, upgrade_repository_ownership
+    from kohakuhub.infrastructure.migrations import (
+        upgrade_audio_preference,
+        upgrade_identity,
+        upgrade_repository_ownership,
+    )
+    upgrade_audio_preference()
     upgrade_identity()
     upgrade_repository_ownership()

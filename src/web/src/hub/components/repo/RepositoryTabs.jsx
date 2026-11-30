@@ -19,6 +19,7 @@ export default function RepositoryTabs({
   external,
   onTab,
   filesBadge,
+  headerAction,
 }) {
   const tabs = datasetDetail
     ? datasetTabs
@@ -34,7 +35,10 @@ export default function RepositoryTabs({
     : tab;
 
   return (
-    <nav className="repo-tabs" aria-label={datasetDetail ? "数据集详情" : "仓库页签"}>
+    <nav
+      className={headerAction ? "repo-tabs repo-tabs-with-action" : "repo-tabs"}
+      aria-label={datasetDetail ? "数据集详情" : "仓库页签"}
+    >
       <div>
         {tabs.map(([id, label]) =>
           datasetDetail && id === "viewer" && external ? null : (
@@ -52,6 +56,7 @@ export default function RepositoryTabs({
           ),
         )}
       </div>
+      {headerAction}
     </nav>
   );
 }

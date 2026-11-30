@@ -95,6 +95,59 @@
   margin-left: auto;
   padding: 0 8px 4px 4px;
 }
+.audio-playback-rate {
+  min-height: 28px;
+  padding-inline: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.repo-audio-preview {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+}
+.repo-audio-preview .dataset-audio-player {
+  border: 1px solid var(--border);
+}
+.repo-audio-preview .dataset-audio-controls {
+  grid-template-columns: 32px auto minmax(0, 1fr) 32px auto;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 8px;
+}
+.repo-audio-preview
+  .dataset-audio-controls
+  > .dataset-audio-button:first-child {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}
+.repo-audio-preview
+  .dataset-audio-controls
+  > .dataset-audio-button:first-child:not([aria-disabled="true"]):hover {
+  background: color-mix(
+    in srgb,
+    var(--button-primary-bg) 90%,
+    var(--button-primary-text)
+  );
+}
+.repo-audio-error {
+  margin: 8px 0 0;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+@media (max-width: 540px) {
+  .repo-audio-preview .dataset-audio-controls {
+    grid-template-columns: 32px minmax(0, 1fr) 32px auto;
+    gap: 2px 6px;
+    padding-block: 4px;
+  }
+  .repo-audio-preview .dataset-audio-controls > .dataset-audio-range {
+    grid-area: 2 / 1 / 3 / -1;
+    height: 24px;
+  }
+}
 .dataset-audio-inline {
   --dataset-inline-audio-button-size: 36px;
 

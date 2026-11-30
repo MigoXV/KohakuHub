@@ -486,7 +486,7 @@ async def _get_file_metadata(
         if native:
             response_headers["X-Xet-Hash"] = native.xet_hash
             response_headers["X-Xet-Refresh-Route"] = (
-                f"{cfg.app.base_url}{cfg.app.api_base}/{repo_type}s/{repo_id}/xet-read-token/{quote(commit_hash, safe='')}"
+                f"{cfg.app.base_url}{cfg.app.api_base}/{repo_type}s/{quote(repo_id, safe='/')}/xet-read-token/{quote(commit_hash, safe='')}"
             )
 
     if not download:

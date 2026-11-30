@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from kohakuhub.config import cfg
 from kohakuhub.infrastructure.write_guard import publication_guard
 from kohakuhub.async_utils import run_in_s3_executor
+from kohakuhub.application.dataset_addresses import record_move, storage_name
 from kohakuhub.db import (
     DatasetCopy,
     File,
@@ -280,6 +281,12 @@ async def create_repo(
     async with publication_guard(-1, lakefs_repo), publication_guard(-2, namespace):
         from kohakuhub.db import CleanupTask
 
+        if (
+            payload.type == "dataset"
+            and lakefs_repo_name(payload.type, full_id) != lakefs_repo
+        ):
+            raise HTTPException(409, "Repository storage changed; retry later")
+
         if DatasetCopy.get_or_none(DatasetCopy.storage_repo == lakefs_repo):
             raise HTTPException(409, "Repository copy is pending; retry later")
 
@@ -287,7 +294,10 @@ async def create_repo(
             CleanupTask.select()
             .where(
                 (CleanupTask.repo_type == payload.type)
-                & (CleanupTask.full_id == full_id)
+                & (
+                    (CleanupTask.full_id == full_id)
+                    | (CleanupTask.storage_repo == lakefs_repo)
+                )
                 & CleanupTask.state.not_in(["completed", "cancelled"])
             )
             .exists()
@@ -304,7 +314,7 @@ async def create_repo(
         # empty — it must include a `url` field even though the error info also lives in
         # X-Error-* headers per HF's header-based error protocol.
         existing_repo = get_repository(payload.type, namespace, payload.name)
-        if existing_repo:
+        if existing_repo or (payload.type == "dataset" and storage_name(full_id)):
             return _repo_exists_response(payload.type, full_id)
 
         # Check for normalized name conflicts
@@ -503,6 +513,12 @@ async def delete_repo(
 
         # 2. Check if user has permission to delete this repository (admin bypasses)
         check_repo_delete_permission(repo_row, user, is_admin=is_admin)
+
+        if (
+            repo_type == "dataset"
+            and lakefs_repo_name(repo_type, full_id) != lakefs_repo
+        ):
+            raise HTTPException(409, "Repository storage changed; retry later")
 
         from kohakuhub.application.cleanup import prepare_cleanup, run_cleanup
 
@@ -854,7 +870,7 @@ def _update_repository_database_records(
     ).where(Repository.id == repo_row.id).execute()
     from kohakuhub.application.discovery import queue_discovery
 
-    queue_discovery(repo_row)
+    queue_discovery(Repository.get_by_id(repo_row.id))
 
     # NOTE: File and StagingUpload records don't need updating!
     # They use ForeignKey to Repository.id (which doesn't change on move).
@@ -897,7 +913,7 @@ async def move_repo(
     payload: MoveRepoPayload,
     auth: tuple[User | None, bool] = Depends(get_current_user_or_admin),
 ):
-    """Move/rename a repository.
+    """Move/rename a repository. Dataset moves preserve commit history and historical read addresses.
 
     Matches HuggingFace Hub API: POST /api/repos/move
     Accepts both user authentication and admin token (X-Admin-Token header).
@@ -937,6 +953,11 @@ async def move_repo(
     async with AsyncExitStack() as locks:
         for key in sorted({from_lakefs_repo, to_lakefs_repo}):
             await locks.enter_async_context(publication_guard(-1, key))
+        if repo_type == "dataset" and (
+            lakefs_repo_name(repo_type, from_id) != from_lakefs_repo
+            or lakefs_repo_name(repo_type, to_id) != to_lakefs_repo
+        ):
+            raise HTTPException(409, "Repository storage changed; retry later")
         if DatasetCopy.get_or_none(DatasetCopy.storage_repo == to_lakefs_repo):
             raise HTTPException(409, "Repository copy is pending; retry later")
         return await _move_repo_locked(repo_type, from_id, to_id, from_lakefs_repo, user, is_admin)
@@ -1001,6 +1022,21 @@ async def _move_repo_locked(repo_type, from_id, to_id, from_lakefs_repo, user, i
             f"Quota check passed for moving {from_id} to {to_namespace} "
             f"(repo size: {repo_size:,} bytes)"
         )
+
+    if repo_type == "dataset":
+        from kohakuhub.db import DatasetAddress
+        address = DatasetAddress.get_or_none(DatasetAddress.full_id == to_id)
+        if address and address.repository_id != repo_row.id:
+            return _repo_exists_response(repo_type, to_id)
+        with db.atomic():
+            record_move(repo_row, from_id, to_id, from_lakefs_repo)
+            _update_repository_database_records(repo_row, from_id, to_id, from_namespace, to_namespace,
+                                                to_name, moving_namespace, repo_size)
+        cache = get_fallback_cache()
+        cache.invalidate_repo(repo_type, from_namespace, from_name)
+        cache.invalidate_repo(repo_type, to_namespace, to_name)
+        return {"success": True, "url": f"{cfg.app.base_url}/datasets/{to_id}",
+                "message": f"Repository moved from {from_id} to {to_id}"}
 
     # Migrate LakeFS repository FIRST (before updating DB)
     # This ensures File table queries use correct from_id

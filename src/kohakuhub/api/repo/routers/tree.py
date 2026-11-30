@@ -6,7 +6,7 @@ import asyncio
 from datetime import datetime, timezone
 from functools import partial
 from typing import Literal
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 import httpx
 from botocore.exceptions import BotoCoreError, ClientError
@@ -125,7 +125,7 @@ def _build_public_link(
     query_params = dict(request.query_params)
     query_params["limit"] = str(limit)
     query_params["cursor"] = cursor
-    return f"{cfg.app.base_url.rstrip('/')}{request.url.path}?{urlencode(query_params)}"
+    return f"{cfg.app.base_url.rstrip('/')}{quote(request.url.path, safe='/')}?{urlencode(query_params)}"
 
 
 async def fetch_lakefs_objects_page(

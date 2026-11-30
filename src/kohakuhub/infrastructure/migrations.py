@@ -10,6 +10,20 @@ from playhouse.migrate import migrate, SqliteMigrator, PostgresqlMigrator
 from kohakuhub.domain.identity import LEGACY_ROLES, OrganizationRole
 
 
+def upgrade_audio_preference():
+    from kohakuhub.db import db
+
+    sqlite = isinstance(db, SqliteDatabase)
+    with db.atomic("IMMEDIATE") if sqlite else db.atomic():
+        if not sqlite:
+            db.execute_sql("SELECT pg_advisory_xact_lock(%s)", (0x4B48554200000012,))
+        columns = {column.name for column in db.get_columns("user")}
+        if "dataset_audio_opus" not in columns:
+            db.execute_sql(
+                'ALTER TABLE "user" ADD COLUMN dataset_audio_opus BOOLEAN NOT NULL DEFAULT TRUE'
+            )
+
+
 def upgrade_identity():
     from kohakuhub.db import (
         CleanupTask,

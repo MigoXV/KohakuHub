@@ -1,5 +1,6 @@
 import { view, bindings, cell, derived, classes, styleObject, display, each } from "@shared/state";
 import { RouterLink } from "@shared/router";
+import RepositoryName from "@/components/repo/RepositoryName";
 import * as UI from "@shared/ui";
 const { ElBreadcrumb, ElBreadcrumbItem, ElIcon, ElButton, ElDialog, ElAlert, ElSelect, ElOption, ElCheckbox, ElInput, ElTag, ElCollapse, ElCollapseItem } = UI;
 import axios from "axios";
@@ -25,6 +26,11 @@ export default view(function Page__commit_id_({
   const name = derived(() => route.params.name);
   const commitId = derived(() => route.params.commit_id);
   const repoId = derived(() => `${namespace.value}/${name.value}`);
+  const repositoryLink = derived(() => {
+    if (type.value === "space") return null;
+    const owner = encodeURIComponent(namespace.value);
+    return `/${type.value}s/${owner}/${encodeURIComponent(name.value)}`;
+  });
   const loading = cell(true);
   const error = cell(null);
   const commitData = cell(null);
@@ -346,6 +352,9 @@ export default view(function Page__commit_id_({
       get repoId() {
         return repoId;
       },
+      get repositoryLink() {
+        return repositoryLink;
+      },
       get loading() {
         return loading;
       },
@@ -443,55 +452,66 @@ export default view(function Page__commit_id_({
   );
   return () => (
     <>
-      <div data-r9445fc62={""} className={classes("container-main")}>
-        <ElBreadcrumb
-          data-r9445fc62={""}
-          separator={"/"}
-          className={classes("mb-6 text-ink dark:text-muted")}
-        >
-          <ElBreadcrumbItem
+      <div
+        data-r9445fc62={""}
+        className={classes(["container-main", _ctx.repositoryLink && "repo-page-reading repo-subpage"])}
+      >
+        {_ctx.repositoryLink ? (
+          <RepositoryName
+            namespace={_ctx.namespace}
+            name={_ctx.name}
+            repositoryLink={_ctx.repositoryLink}
+          />
+        ) : (
+          <ElBreadcrumb
             data-r9445fc62={""}
-            to={{
-              path: "/",
-            }}
+            separator={"/"}
+            className={classes("mb-6 text-ink dark:text-muted")}
           >
-            {"首页"}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-r9445fc62={""}
-            to={{
-              path: `/${_ctx.type}s`,
-            }}
-          >
-            {display(
-              _ctx.type === "model"
-                ? "模型"
-                : _ctx.type === "dataset"
-                  ? "数据集"
-                  : "应用空间",
-            )}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-r9445fc62={""}
-            to={{
-              path: `/${_ctx.namespace}`,
-            }}
-          >
-            {display(_ctx.namespace)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-r9445fc62={""}
-            to={{
-              path: `/${_ctx.type}s/${_ctx.namespace}/${_ctx.name}`,
-            }}
-          >
-            {display(_ctx.name)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem data-r9445fc62={""}>
-            {"提交 "}
-            {display(_ctx.commitId?.substring(0, 8))}
-          </ElBreadcrumbItem>
-        </ElBreadcrumb>
+            <ElBreadcrumbItem
+              data-r9445fc62={""}
+              to={{
+                path: "/",
+              }}
+            >
+              {"首页"}
+            </ElBreadcrumbItem>
+            <ElBreadcrumbItem
+              data-r9445fc62={""}
+              to={{
+                path: `/${_ctx.type}s`,
+              }}
+            >
+              {display(
+                _ctx.type === "model"
+                  ? "模型"
+                  : _ctx.type === "dataset"
+                    ? "数据集"
+                    : "应用空间",
+              )}
+            </ElBreadcrumbItem>
+            <ElBreadcrumbItem
+              data-r9445fc62={""}
+              to={{
+                path: `/${_ctx.namespace}`,
+              }}
+            >
+              {display(_ctx.namespace)}
+            </ElBreadcrumbItem>
+            <ElBreadcrumbItem
+              data-r9445fc62={""}
+              to={{
+                path: `/${_ctx.type}s/${_ctx.namespace}/${_ctx.name}`,
+              }}
+            >
+              {display(_ctx.name)}
+            </ElBreadcrumbItem>
+            <ElBreadcrumbItem data-r9445fc62={""}>
+              {"提交 "}
+              {display(_ctx.commitId?.substring(0, 8))}
+            </ElBreadcrumbItem>
+          </ElBreadcrumb>
+        )}
         {_ctx.loading ? (
           <div
             data-r9445fc62={""}
