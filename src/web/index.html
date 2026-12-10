@@ -3,18 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <link
-      id="site-favicon"
       rel="icon"
       type="image/svg+xml"
       sizes="any"
-      href="/favicon.svg?v=3"
-      data-light-href="/favicon.svg?v=3"
-      data-dark-href="/images/favicon-dark.svg?v=3"
+      href="/favicon.svg?v=4"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      sizes="any"
+      href="/images/favicon-dark.svg?v=4"
+      media="(prefers-color-scheme: dark)"
     />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="/images/logo-square.svg"
+      href="/images/logo-square.svg?v=4"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>KohakuHub</title>
@@ -24,8 +29,6 @@
         if (localStorage.getItem("theme") === "dark") {
           document.documentElement.dataset.theme = "abyssus";
           document.documentElement.classList.add("dark");
-          const icon = document.getElementById("site-favicon");
-          icon.href = icon.dataset.darkHref;
         }
       } catch {}
     </script>

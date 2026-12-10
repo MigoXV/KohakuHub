@@ -48,7 +48,7 @@ cd KohakuHub
 poetry run python scripts/generate_docker_compose.py
 \`\`\`
 
-This creates \`docker-compose.yml\` with:
+This creates \`docker/docker-compose.yml\` with:
 - Secure random passwords
 - LakeFS credentials
 - Admin token
@@ -57,7 +57,7 @@ This creates \`docker-compose.yml\` with:
 **Option B: Manual Configuration**
 
 \`\`\`bash
-cp docker-compose.example.yml docker-compose.yml
+cp docker/docker-compose.example.yml docker/docker-compose.yml
 # Edit docker-compose.yml to change:
 # - POSTGRES_PASSWORD
 # - KOHAKU_HUB_SESSION_SECRET (use: python scripts/generate_secret.py)
@@ -80,7 +80,7 @@ poetry run python scripts/deploy.py
 ### Step 4: Start Services
 
 \`\`\`bash
-docker compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 \`\`\`
 
 **Services Started:**
@@ -372,22 +372,22 @@ KOHAKU_HUB_FALLBACK_SOURCES: |
 
 \`\`\`bash
 # All services
-docker compose logs -f
+docker compose -f docker/docker-compose.yml logs -f
 
 # Specific service
-docker compose logs -f kohaku-hub
-docker compose logs -f postgres
-docker compose logs -f lakefs
+docker compose -f docker/docker-compose.yml logs -f hub-api
+docker compose -f docker/docker-compose.yml logs -f postgres
+docker compose -f docker/docker-compose.yml logs -f lakefs
 \`\`\`
 
 ### Restart Services
 
 \`\`\`bash
 # Restart all
-docker compose restart
+docker compose -f docker/docker-compose.yml restart
 
 # Restart backend only
-docker compose restart kohaku-hub
+docker compose -f docker/docker-compose.yml restart hub-api
 \`\`\`
 
 ### Update KohakuHub
@@ -400,7 +400,7 @@ git pull origin main
 pnpm --dir src/web run build
 
 # Rebuild and restart
-docker compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 \`\`\`
 
 ### Database Migrations
@@ -574,11 +574,11 @@ kohaku-hub connects to:
 
 \`\`\`bash
 # Check logs
-docker compose logs
+docker compose -f docker/docker-compose.yml logs
 
 # Check individual service
-docker compose ps
-docker compose logs kohaku-hub
+docker compose -f docker/docker-compose.yml ps
+docker compose -f docker/docker-compose.yml logs hub-api
 \`\`\`
 
 **Common issues:**
@@ -594,14 +594,14 @@ docker compose logs kohaku-hub
 pnpm --dir src/web run build
 
 # Check application logs
-docker compose logs hub-api
+docker compose -f docker/docker-compose.yml logs hub-api
 \`\`\`
 
 ### Database Connection Errors
 
 \`\`\`bash
 # Check postgres is running
-docker compose ps postgres
+docker compose -f docker/docker-compose.yml ps postgres
 
 # Check credentials match
 # DATABASE_URL must match POSTGRES_* vars
@@ -614,7 +614,7 @@ docker compose ps postgres
 cat docker/hub-meta/hub-api/credentials.env
 
 # Restart LakeFS
-docker compose restart lakefs
+docker compose -f docker/docker-compose.yml restart lakefs
 \`\`\`
 
 ### Performance Issues
@@ -682,7 +682,7 @@ BACKUP_DIR="./backups"
 docker exec kohakuhub-postgres pg_dump -U hub kohakuhub | gzip > $BACKUP_DIR/db-$DATE.sql.gz
 
 # Config backup
-cp docker-compose.yml $BACKUP_DIR/docker-compose-$DATE.yml
+cp docker/docker-compose.yml $BACKUP_DIR/docker-compose-$DATE.yml
 cp docker/hub-meta/hub-api/credentials.env $BACKUP_DIR/credentials-$DATE.env
 \`\`\`
 
@@ -693,7 +693,7 @@ cp docker/hub-meta/hub-api/credentials.env $BACKUP_DIR/credentials-$DATE.env
 gunzip < backup.sql.gz | docker exec -i kohakuhub-postgres psql -U hub kohakuhub
 
 # Restart services
-docker compose restart
+docker compose -f docker/docker-compose.yml restart
 \`\`\`
 
 ---

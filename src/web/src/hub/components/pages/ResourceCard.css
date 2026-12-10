@@ -25,7 +25,17 @@
 }
 
 .discovery-grid:is([data-kind="models"], [data-kind="datasets"]) .discovery-card {
-  box-shadow: inset 0 0 0 1px var(--border);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+[data-theme="abyssus"] .discovery-grid {
+  --discovery-card-hover-border: var(--av-startrace);
+}
+
+.discovery-grid:is([data-kind="models"], [data-kind="datasets"]) .discovery-card:hover {
+  border-color: var(--discovery-card-hover-border, var(--border-strong));
 }
 
 .discovery-card:hover {

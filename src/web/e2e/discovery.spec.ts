@@ -92,10 +92,17 @@ test("desktop discovery cards, metadata filters and pagination share the URL", a
       },
     });
   });
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/models");
   const cards = page.locator(".discovery-card");
   await expect(cards).toHaveCount(2);
-  await expect(cards.first()).toHaveCSS("box-shadow", /0px 0px 0px 1px inset$/);
+  await expect(cards.first()).toHaveCSS("border-top-width", "1px");
+  await expect(cards.first()).toHaveCSS("border-top-color", "rgb(39, 55, 70)");
+  await expect(cards.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await cards.first().hover();
+  await expect(cards.first()).toHaveCSS("border-top-color", "rgb(96, 125, 153)");
+  await expect(cards.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(cards.nth(1)).toHaveCSS("border-top-color", "rgb(39, 55, 70)");
   await expect(cards.nth(0).locator(".repo-avatar img[data-ready=true]")).toHaveAttribute("src", "/api/users/alice/avatar");
   await expect(cards.nth(1).locator(".repo-avatar img[data-ready=true]")).toHaveAttribute("src", "/api/organizations/bob/avatar");
 
@@ -208,7 +215,10 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
   await page.getByRole("button", { name: "重试" }).click();
   const cards = page.locator(".discovery-card");
   await expect(cards).toHaveCount(2);
-  await expect(cards.first()).toHaveCSS("box-shadow", /0px 0px 0px 1px inset$/);
+  await page.mouse.move(0, 0);
+  await expect(cards.first()).toHaveCSS("border-top-width", "1px");
+  await expect(cards.first()).toHaveCSS("border-top-color", "rgb(216, 220, 215)");
+  await expect(cards.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   expect((await cards.nth(0).boundingBox())?.x).toEqual(
     (await cards.nth(1).boundingBox())?.x,
   );

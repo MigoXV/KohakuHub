@@ -96,14 +96,16 @@ poetry run kohaku-hub build-web
 
 ## Docker 部署
 
-`Dockerfile` 构建 Python API 镜像，`Dockerfile.web` 构建 Fastify 和 React 镜像。
+`docker/Dockerfile` 构建 Python API 镜像，`docker/Dockerfile.web` 构建 Fastify 和 React 镜像。
 
 ```bash
 poetry run python scripts/generate_docker_compose.py
-docker compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
-也可复制 `docker-compose.example.yml` 为 `docker-compose.yml` 并修改配置。公开端口 `28080` 映射到 `hub-web:8080`，API 在容器网络的 `hub-api:48888` 提供服务。只更新 Web 时运行 `docker compose up -d --no-deps --build hub-web`。
+已有根目录 `docker-compose.yml` 的部署可重新运行生成脚本并选择迁移，生成的新配置位于 `docker/docker-compose.yml`，数据目录仍位于仓库根目录。原有配置如有手工修改，迁移后请核对新配置。
+
+也可复制 `docker/docker-compose.example.yml` 为 `docker/docker-compose.yml` 并修改配置。公开端口 `28080` 映射到 `hub-web:8080`，API 在容器网络的 `hub-api:48888` 提供服务。只更新 Web 时运行 `docker compose -f docker/docker-compose.yml up -d --no-deps --build hub-web`。
 
 API 容器继续负责等待 lakeFS、初始化凭据和执行数据库迁移。`KOHAKU_HUB_WORKERS` 控制 API 进程数。 [部署手册](docs/deployment.md)
 

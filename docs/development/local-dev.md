@@ -35,7 +35,7 @@ pip install -e ".[dev]"
 ### 2. Frontend dependencies
 
 ```bash
-pnpm install
+pnpm --dir src/web install --frozen-lockfile
 ```
 
 ### 3. Create your local env file
@@ -139,36 +139,13 @@ make seed-demo
 
 This writes a local manifest to `hub-meta/dev/demo-seed-manifest.json`.
 
-## Start The Frontends
-
-Main UI:
+## Start The Frontend
 
 ```bash
-pnpm run dev:ui
+pnpm --dir src/web run dev
 ```
 
-Or:
-
-```bash
-make ui
-```
-
-Admin UI:
-
-```bash
-pnpm run dev:admin
-```
-
-Or:
-
-```bash
-make admin
-```
-
-Access:
-
-- Main UI: `http://127.0.0.1:5173`
-- Admin UI: `http://127.0.0.1:5174`
+Access the main UI at `http://127.0.0.1:5173` and the admin UI at `http://127.0.0.1:5173/admin`.
 
 The Vite configs already proxy API traffic to the backend at `127.0.0.1:48888`.
 

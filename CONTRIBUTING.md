@@ -358,7 +358,7 @@ pnpm --dir src/web install --frozen-lockfile
 pnpm --dir src/web run build
 
 # Start with Docker
-cp docker-compose.example.yml docker-compose.yml
+cp docker/docker-compose.example.yml docker/docker-compose.yml
 # IMPORTANT: Edit docker-compose.yml to change default passwords and secrets
 poetry run python ./scripts/deploy.py
 ```
@@ -375,7 +375,7 @@ poetry run python ./scripts/deploy.py
 
 ```bash
 # Start infrastructure
-docker-compose up -d lakefs minio postgres
+docker compose -f docker/docker-compose.yml up -d lakefs minio postgres
 
 # Single worker (development with hot reload)
 poetry run uvicorn kohakuhub.main:app --reload --port 48888
@@ -401,10 +401,10 @@ pnpm --dir src/web run dev
 ```bash
 # Build frontend and start all services
 pnpm --dir src/web run build
-docker-compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 
 # View logs
-docker-compose logs -f hub-api
+docker compose -f docker/docker-compose.yml logs -f hub-api
 
 ```
 

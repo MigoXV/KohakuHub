@@ -1,5 +1,31 @@
 import { test, expect } from "./fixtures";
 
+for (const path of ["/", "/admin/login"]) {
+  test(`site and browser themes select their own logo on ${path}`, async ({
+    page,
+    authenticate,
+  }) => {
+    void authenticate;
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.goto(path);
+
+    const logo = page.locator(".design-icon-brand img:visible");
+    const favicon = () =>
+      page.locator('link[rel="icon"]').evaluateAll((links) =>
+        links
+          .filter((link) => matchMedia((link as HTMLLinkElement).media).matches)
+          .map((link) => new URL((link as HTMLLinkElement).href).pathname),
+      );
+
+    await expect(logo).toHaveAttribute("src", "/images/logo-square-dark.svg?v=4");
+    expect(await favicon()).toEqual(["/favicon.svg"]);
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await favicon()).toEqual(["/images/favicon-dark.svg"]);
+    await expect(logo).toHaveAttribute("src", "/images/logo-square-dark.svg?v=4");
+  });
+}
+
 test("homepage, theme and navigation follow the Figma UI", async ({
   page,
   errors,

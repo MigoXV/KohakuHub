@@ -51,7 +51,7 @@ cd KohakuHub
 Copy the example file and manually edit it to fit your environment.
 
 ```bash
-cp docker-compose.example.yml docker-compose.yml
+cp docker/docker-compose.example.yml docker/docker-compose.yml
 ```
 
 ### 3. Build the Frontend
@@ -59,8 +59,8 @@ cp docker-compose.example.yml docker-compose.yml
 Before starting the services, you need to build the frontend applications:
 
 ```bash
-pnpm install
-pnpm run build
+pnpm --dir src/web install --frozen-lockfile
+pnpm --dir src/web run build
 ```
 
 ### 4. Start the Services
@@ -68,7 +68,7 @@ pnpm run build
 To start all services in detached mode, run:
 
 ```bash
-docker-compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
 ## Security Configuration
@@ -114,13 +114,13 @@ The Docker Compose setup includes the following services:
 To view the logs for all services, use:
 
 ```bash
-docker-compose logs -f
+docker compose -f docker/docker-compose.yml logs -f
 ```
 
 To view the logs for a specific service, use:
 
 ```bash
-docker-compose logs -f hub-api
+docker compose -f docker/docker-compose.yml logs -f hub-api
 ```
 
 ### Stop the Services
@@ -128,7 +128,7 @@ docker-compose logs -f hub-api
 To stop all running services, use:
 
 ```bash
-docker-compose down
+docker compose -f docker/docker-compose.yml down
 ```
 
 ## Accessing the Application

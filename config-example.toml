@@ -1,6 +1,6 @@
 # KohakuHub Configuration Example
 # NOTE: This is for DIRECT uvicorn execution (development/testing only)
-# For Docker deployment, use docker-compose.yml or generate with:
+# For Docker deployment, use docker/docker-compose.yml or generate with:
 #   python scripts/generate_docker_compose.py
 
 [s3]

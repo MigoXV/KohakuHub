@@ -10,12 +10,12 @@
 poetry env use python3.10
 poetry install
 poetry run python scripts/generate_docker_compose.py
-docker compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
-也可复制 `docker-compose.example.yml`，根据环境调整数据库、S3、lakeFS、公开地址与密钥。
+也可复制 `docker/docker-compose.example.yml`，根据环境调整数据库、S3、lakeFS、公开地址与密钥。
 
-API 镜像从 `Dockerfile` 构建。Web 镜像从 `Dockerfile.web` 构建，包含 React 的 `dist` 与 Fastify 的 `dist-server`。
+API 镜像从 `docker/Dockerfile` 构建。Web 镜像从 `docker/Dockerfile.web` 构建，包含 React 的 `dist` 与 Fastify 的 `dist-server`。
 
 Compose 把 `28080` 映射到 `hub-web:8080`。同一网络内的 `hub-api:48888` 可供 Web 转发或内部 SDK 调用。
 
@@ -33,13 +33,13 @@ Compose 把 `28080` 映射到 `hub-web:8080`。同一网络内的 `hub-api:48888
 API 容器启动时等待 lakeFS、初始化凭据和执行数据库迁移。`KOHAKU_HUB_WORKERS` 指定 Uvicorn 进程数。日志可按服务查询。
 
 ```bash
-docker compose logs -f hub-web hub-api
+docker compose -f docker/docker-compose.yml logs -f hub-web hub-api
 ```
 
 单独发布 Web 时，可以保留运行中的 API。
 
 ```bash
-docker compose up -d --no-deps --build hub-web
+docker compose -f docker/docker-compose.yml up -d --no-deps --build hub-web
 ```
 
 ## 本地运行

@@ -1,1 +1,0 @@
-"""Git utility test package."""

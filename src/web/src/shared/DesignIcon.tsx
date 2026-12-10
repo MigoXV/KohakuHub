@@ -21,10 +21,19 @@ const assets = {
 /** Original Figma vectors keep their exported intrinsic dimensions. */
 export function DesignIcon({ name }: { name: keyof typeof assets }) {
   const [light, dark] = assets[name];
+  const version = name === "brand" ? "?v=4" : "";
   return (
     <span className={`design-icon design-icon-${name}`} aria-hidden="true">
-      <img className="design-icon-light" src={`/images/${light}.svg`} alt="" />
-      <img className="design-icon-dark" src={`/images/${dark}.svg`} alt="" />
+      <img
+        className="design-icon-light"
+        src={`/images/${light}.svg${version}`}
+        alt=""
+      />
+      <img
+        className="design-icon-dark"
+        src={`/images/${dark}.svg${version}`}
+        alt=""
+      />
     </span>
   );
 }

@@ -314,7 +314,9 @@ def write_docker_compose(
     """
     if base_content is None:
         # Read from example file as template
-        example_path = Path(__file__).parent.parent / "docker-compose.example.yml"
+        example_path = (
+            Path(__file__).parent.parent / "docker" / "docker-compose.example.yml"
+        )
         if example_path.exists():
             with open(example_path, "r", encoding="utf-8") as f:
                 base_content = f.read()
@@ -431,8 +433,8 @@ def main():
     )
     parser.add_argument(
         "--docker-compose",
-        default="docker-compose.yml",
-        help="Path to docker-compose.yml (default: docker-compose.yml)",
+        default=None,
+        help="Path to docker-compose.yml (default: docker/docker-compose.yml)",
     )
     parser.add_argument(
         "--config",
@@ -447,7 +449,11 @@ def main():
     print("=" * 60)
 
     repo_root = Path(__file__).parent.parent
-    docker_compose_path = repo_root / args.docker_compose
+    docker_compose_path = repo_root / (
+        args.docker_compose or "docker/docker-compose.yml"
+    )
+    if args.docker_compose is None and not docker_compose_path.exists():
+        docker_compose_path = repo_root / "docker-compose.yml"
     config_toml_path = repo_root / args.config
 
     # Check if files exist

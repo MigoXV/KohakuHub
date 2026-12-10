@@ -4,9 +4,6 @@ export function applyTheme(isDark: boolean) {
   const html = document.documentElement;
   html.classList.toggle("dark", isDark);
   html.dataset.theme = isDark ? "abyssus" : "vallum";
-  const icon = document.querySelector<HTMLLinkElement>("#site-favicon");
-  const iconHref = isDark ? icon?.dataset.darkHref : icon?.dataset.lightHref;
-  if (icon && iconHref) icon.href = iconHref;
   try {
     localStorage.setItem("theme", isDark ? "dark" : "light");
   } catch {

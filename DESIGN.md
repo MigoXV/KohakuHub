@@ -235,7 +235,7 @@ components:
 
 文首的 `display` 来自首页标题，`headline` 来自公开页常规标题，`title` 来自表单侧栏和区块标题，`body` 来自全局正文，`label` 来自紧凑元信息。管理页标题沿用 28px 字号、36px 行高，共享弹窗标题为 20px 字号、24px 行高。 [管理页公共样式](src/web/src/admin/styles/admin-common.css) · [共享样式](src/web/src/shared/styles/theme.css)
 
-模型和数据集发现页使用 24px 标题、15px 仓库名称和 12px 元数据。卡片由名称与元数据两行组成，通过表面色区分卡片与页面，圆角为 6px。来源见 [发现页样式](src/web/src/hub/components/pages/DiscoveryPage.css)。
+模型和数据集发现页使用 24px 标题、15px 仓库名称和 12px 元数据。卡片由名称与元数据两行组成，与页面同底，采用 1px 描边和 6px 圆角。苍渊默认用铸铁，悬停用星痕。白垣默认用 `border`，悬停用 `borderStrong`。来源见 [卡片样式](src/web/src/hub/components/pages/ResourceCard.css)。
 
 ## Layout
 

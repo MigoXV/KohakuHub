@@ -113,9 +113,9 @@ Admin Secret: XyZ789...
 
 Next steps:
 1. Review the generated docker-compose.yml
-2. Install frontend deps: pnpm install
-3. Build frontend: pnpm run build
-3. Start services: docker-compose up -d
+2. 安装前端依赖：pnpm --dir src/web install --frozen-lockfile
+3. 构建前端：pnpm --dir src/web run build
+3. 启动服务：docker compose -f docker/docker-compose.yml up -d
 
    Note: Databases will be created automatically on first startup:
    - kohakuhub (hub-api)

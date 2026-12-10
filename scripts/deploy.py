@@ -42,7 +42,11 @@ def main():
 
     # Docker 构建包含 React 前端，不再依赖宿主机上的 Node.js 构建产物。
     run_command(
-        ["docker", "compose", "up", "-d", "--build"],
+        [
+            "docker", "compose", "-f",
+            str(root_dir / "docker" / "docker-compose.yml"),
+            "up", "-d", "--build",
+        ],
         cwd=root_dir,
         description="Starting Docker containers",
     )
@@ -55,7 +59,7 @@ def main():
     print("   Admin UI:   http://localhost:28080/admin")
     print("   API:        http://localhost:28080/api")
     print("   API Docs:   http://localhost:28080/api/docs")
-    print("\nTip: View logs with: docker compose logs -f")
+    print("\nTip: View logs with: docker compose -f docker/docker-compose.yml logs -f")
 
 
 if __name__ == "__main__":

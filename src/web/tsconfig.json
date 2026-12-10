@@ -13,11 +13,10 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "types": ["vite/client"],
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/hub/*"],
-      "@admin/*": ["src/admin/*"],
-      "@shared/*": ["src/shared/*"]
+      "@/*": ["./src/hub/*"],
+      "@admin/*": ["./src/admin/*"],
+      "@shared/*": ["./src/shared/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"]

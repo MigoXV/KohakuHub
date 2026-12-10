@@ -28,7 +28,7 @@ def main():
         print("If you want fully standalone deployment, use:")
         print("  python scripts/deploy_board.py")
         print("\nIf you want to deploy KohakuHub first:")
-        print("  1. cp docker-compose.example.yml docker-compose.yml")
+        print("  1. cp docker/docker-compose.example.yml docker/docker-compose.yml")
         print("  2. Edit docker-compose.yml (change passwords and secrets)")
         print("  3. ./deploy.sh")
         print("\nContinuing anyway (will fail if database is not accessible)...")

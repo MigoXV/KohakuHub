@@ -40,7 +40,7 @@ def find_credentials_path_from_docker_compose(docker_compose_path: Path) -> Path
 
         # Look for volume mount pattern: ./path/to/dir:/hub-api-creds
         # Example: - ./hub-meta/hub-api:/hub-api-creds
-        match = re.search(r"- (\.[\w\-/\\]+):/hub-api-creds", content)
+        match = re.search(r"- (\.{1,2}/[\w\-/\\]+):/hub-api-creds", content)
         if match:
             host_path = match.group(1)
             # Resolve relative path
@@ -178,8 +178,8 @@ def main():
     parser.add_argument(
         "--docker-compose",
         type=Path,
-        default=Path("docker-compose.yml"),
-        help="Path to docker-compose.yml (default: docker-compose.yml)",
+        default=None,
+        help="Path to docker-compose.yml (default: docker/docker-compose.yml)",
     )
 
     args = parser.parse_args()
@@ -188,6 +188,11 @@ def main():
     print("LakeFS Credentials Sync Tool")
     print("=" * 60)
     print()
+
+    if args.docker_compose is None:
+        args.docker_compose = Path("docker/docker-compose.yml")
+        if not args.docker_compose.exists() and Path("docker-compose.yml").exists():
+            args.docker_compose = Path("docker-compose.yml")
 
     # Determine credentials path
     credentials_path = args.credentials_path
@@ -212,7 +217,7 @@ def main():
     if not credentials_path.exists():
         print(f"✗ Credentials file not found: {credentials_path}")
         print("\n💡 Make sure docker-compose is running and LakeFS has initialized:")
-        print("   docker-compose up -d")
+        print("   docker compose -f docker/docker-compose.yml up -d")
         print("   # Wait for LakeFS to start and create credentials.env")
         sys.exit(1)
 
