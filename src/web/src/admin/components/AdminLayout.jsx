@@ -52,7 +52,7 @@ export default function AdminLayout({ children }) {
             退出
           </button>
         }
-        mobileActions={(closeMenu) => (
+        mobileFooter={(closeMenu) => (
           <button
             type="button"
             onClick={() => {

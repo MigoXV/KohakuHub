@@ -48,7 +48,6 @@ code[data-r15f3ecf1] {
 }
 .registration-invite-dialog.el-dialog {
   padding: 32px;
-  border-radius: 0;
 }
 .registration-invite-dialog .el-dialog__header {
   padding: 0 0 24px;

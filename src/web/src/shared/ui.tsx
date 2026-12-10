@@ -966,6 +966,8 @@ const dialogStack: HTMLDivElement[] = [];
 let savedBodyOverflow = "";
 
 export const ElDialog = (p: Props) => {
+  const mobileNavigation = p.presentation === "mobile-navigation";
+  const modal = !mobileNavigation && p.presentation !== "drawer";
   const dialog = useRef<HTMLDivElement>(null),
     close = () => {
       p.onUpdateModelValue?.(false);
@@ -1046,7 +1048,10 @@ export const ElDialog = (p: Props) => {
   if (!p.modelValue) return null;
   return createPortal(
     <div
-      className="el-overlay"
+      className={cx("el-overlay", {
+        "react-modal-overlay": modal,
+        "paper-mobile-overlay": mobileNavigation,
+      })}
       style={{ zIndex: p.zIndex || 2000 }}
       onClick={(event) => {
         if (
@@ -1071,14 +1076,18 @@ export const ElDialog = (p: Props) => {
           ref={dialog}
           className={cx(
             "el-dialog",
-            { "is-fullscreen": p.fullscreen },
+            { "is-fullscreen": p.fullscreen, "react-modal-panel": modal },
             p.className,
           )}
-          style={{
-            width: p.fullscreen ? "100%" : p.width || "50%",
-            marginTop: p.top || "15vh",
-            ...p.style,
-          }}
+          style={
+            mobileNavigation
+              ? undefined
+              : {
+                  width: p.fullscreen ? "100%" : p.width || "50%",
+                  marginTop: p.top || "15vh",
+                  ...p.style,
+                }
+          }
           role="dialog"
           aria-modal="true"
           aria-label={p.title || "Dialog"}
@@ -1095,7 +1104,11 @@ export const ElDialog = (p: Props) => {
                 aria-label="关闭"
                 onClick={close}
               >
-                <span className="i-carbon-close" aria-hidden="true" />
+                {mobileNavigation ? (
+                  "关闭"
+                ) : (
+                  <span className="i-carbon-close" aria-hidden="true" />
+                )}
               </button>
             )}
           </header>
@@ -1113,6 +1126,7 @@ export const ElDrawer = (p: Props) =>
   p.modelValue ? (
     <ElDialog
       {...p}
+      presentation="drawer"
       width={p.size || "30%"}
       top="0"
       className={cx(

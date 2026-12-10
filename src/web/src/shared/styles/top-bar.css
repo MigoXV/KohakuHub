@@ -81,7 +81,7 @@
   content: "";
   position: absolute;
   height: 1px;
-  bottom: 19px;
+  bottom: 15px;
   inset-inline: 4px;
   background: var(--text-primary);
 }
@@ -168,18 +168,76 @@
   overflow-y: auto;
 }
 
-.paper-header .paper-account-dropdown .react-dropdown-menu {
-  background: var(--bg-primary);
-  border: 1px solid var(--border);
-  box-shadow: none;
+.mobile-menu-trigger {
+  display: none;
 }
 
-.paper-account-dropdown .el-dropdown-menu {
+.el-overlay.paper-mobile-overlay {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: color-mix(in srgb, var(--bg-primary) 75%, transparent);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+.paper-mobile-overlay .el-overlay-dialog {
+  inset: 0;
+  overflow: hidden;
+}
+
+.el-dialog.paper-mobile-menu {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: 100%;
+  margin: 0;
+  padding: max(16px, env(safe-area-inset-top))
+    max(23px, env(safe-area-inset-right))
+    max(23px, env(safe-area-inset-bottom))
+    max(23px, env(safe-area-inset-left));
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
   background: transparent;
 }
 
-.mobile-menu-trigger {
-  display: none;
+.paper-mobile-menu .el-dialog__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 12px;
+}
+
+.paper-mobile-menu .el-dialog__headerbtn {
+  position: static;
+  width: auto;
+  min-width: 44px;
+  height: 44px;
+  padding-inline: 12px;
+  border-radius: var(--control-radius);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.paper-mobile-menu .el-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.paper-mobile-menu .el-dialog__footer {
+  display: block;
+  flex: none;
+  padding: 8px 0 0;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
 .paper-mobile-links {
@@ -188,7 +246,10 @@
 }
 
 .paper-mobile-links > a,
-.paper-mobile-links > button {
+.paper-mobile-links > button,
+.paper-mobile-auth a,
+.paper-mobile-external a,
+.paper-mobile-menu .el-dialog__footer button {
   min-height: 40px;
   display: flex;
   align-items: center;
@@ -202,8 +263,46 @@
 }
 
 .paper-mobile-links > a:hover,
-.paper-mobile-links > button:hover {
+.paper-mobile-links > button:hover,
+.paper-mobile-external a:hover,
+.paper-mobile-menu .el-dialog__headerbtn:hover,
+.paper-mobile-menu .el-dialog__footer button:hover {
   background: var(--hover);
+}
+
+.paper-mobile-menu .el-dialog__footer button {
+  width: 100%;
+}
+
+.paper-mobile-auth,
+.paper-mobile-external {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.paper-mobile-auth {
+  flex-direction: column;
+}
+
+.paper-mobile-auth a {
+  justify-content: center;
+}
+
+.paper-mobile-auth a:hover {
+  background: var(--hover);
+}
+
+.paper-mobile-auth .paper-mobile-register {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}
+
+.paper-mobile-links .paper-account-identity {
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
 }
 
 .paper-mobile-links > [aria-current="page"] {

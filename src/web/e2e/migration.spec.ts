@@ -221,7 +221,11 @@ test("account avatar follows profile uploads and the dropdown uses the page surf
   let avatar: Buffer | undefined;
   await page.route("**/api/users/alice/avatar?*", (route) =>
     avatar
-      ? route.fulfill({ contentType: "image/png", body: avatar })
+      ? route.fulfill({
+          contentType: "image/png",
+          headers: { "X-Avatar-Source": "custom" },
+          body: avatar,
+        })
       : route.fulfill({ status: 404, body: "" }),
   );
   let image: Buffer;
@@ -265,14 +269,20 @@ test("account avatar follows profile uploads and the dropdown uses the page surf
     "data-ready",
     "true",
   );
-  await expect(popup).toHaveCSS("background-color", "rgb(248, 247, 242)");
+  await expect(popup).toHaveCSS("background-color", /color\(srgb 0\.972549 .* \/ 0\.75\)/);
   await expect(popup).toHaveCSS("border-top-width", "1px");
+  await expect(popup).toHaveCSS("border-top-color", "rgb(199, 205, 200)");
+  await expect(popup).toHaveCSS("border-radius", "6px");
+  await expect(popup).toHaveCSS("backdrop-filter", "blur(24px)");
+  await expect(menu).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".el-overlay")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(account).toBeFocused();
   await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
   await account.click();
-  await expect(popup).toHaveCSS("background-color", "rgb(8, 10, 13)");
-  await expect(popup).toHaveCSS("border-top-color", "rgb(39, 55, 70)");
+  await expect(popup).toHaveCSS("background-color", /color\(srgb 0\.031372[56] .* \/ 0\.75\)/);
+  await expect(popup).toHaveCSS("border-top-color", "rgb(58, 82, 104)");
+  await expect(popup).toHaveCSS("backdrop-filter", "blur(24px)");
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "菜单", exact: true }).click();
@@ -544,14 +554,70 @@ test("mobile navigation opens and closes", async ({
   void authenticate;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "菜单", exact: true }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const trigger = page.getByRole("button", { name: "菜单", exact: true });
+  const dialog = page.getByRole("dialog", { name: "菜单", exact: true });
+  const overlay = page.locator(".paper-mobile-overlay");
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  await expect(overlay).toHaveCSS("background-color", /color\(srgb 0\.972549 .* \/ 0\.75\)/);
+  await expect(overlay).toHaveCSS("backdrop-filter", "blur(24px)");
+  await expect(dialog).toHaveCSS("border-radius", "0px");
+  await expect(dialog).toHaveCSS("border-top-width", "1px");
+  await expect(dialog).toHaveCSS("border-top-color", "rgb(199, 205, 200)");
+  await expect(dialog.getByRole("link", { name: "登录", exact: true })).toHaveAttribute("href", "/login");
+  await expect(dialog.getByRole("link", { name: "注册", exact: true })).toHaveAttribute("href", "/register");
+  const close = dialog.getByRole("button", { name: "关闭", exact: true });
+  await expect(close).toHaveCSS("height", "44px");
+  expect((await close.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await close.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.click();
   await page
     .getByRole("dialog")
     .getByRole("link", { name: "模型", exact: true })
     .click();
   await expect(page).toHaveURL(/\/models$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("short dark mobile menu scrolls without moving close or logout", async ({
+  page,
+  authenticate,
+}) => {
+  authenticate();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.goto("/datasets");
+  const trigger = page.getByRole("button", { name: "菜单", exact: true });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "菜单", exact: true });
+  const overlay = page.locator(".paper-mobile-overlay");
+  const close = dialog.getByRole("button", { name: "关闭", exact: true });
+  const logout = dialog.getByRole("button", { name: "退出登录", exact: true });
+  expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 320, height: 568 });
+  await expect(overlay).toHaveCSS("background-color", /color\(srgb 0\.031372[56] .* \/ 0\.75\)/);
+  await expect(dialog).toHaveCSS("border-top-color", "rgb(58, 82, 104)");
+  const closeBefore = await close.boundingBox();
+  const logoutBefore = await logout.boundingBox();
+  const body = dialog.locator(".el-dialog__body");
+  expect(await body.evaluate((node) => {
+    node.scrollTop = node.scrollHeight;
+    return node.scrollTop;
+  })).toBeGreaterThan(0);
+  expect(await close.boundingBox()).toEqual(closeBefore);
+  expect(await logout.boundingBox()).toEqual(logoutBefore);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "abyssus");
+  await expect(page).toHaveURL(/\/datasets$/);
+  await trigger.click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(dialog).toHaveCount(0);
 });
 
 test("small file upload hashes, preuploads and commits selected files", async ({

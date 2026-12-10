@@ -22,7 +22,6 @@
 }
 .fallback-source-dialog.el-dialog {
   padding: 32px;
-  border-radius: 0;
 }
 .fallback-source-dialog .el-dialog__header {
   padding: 0 0 24px;

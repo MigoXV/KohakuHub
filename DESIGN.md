@@ -249,13 +249,13 @@ components:
 
 ## Elevation & Depth
 
-页面、菜单和弹窗通过表面色和 1px 边界建立层次。共享卡片、下拉菜单和弹窗的 `box-shadow` 均为 `none`。弹窗使用 28% 深渊色遮罩，背景内容仍可辨认。动效扩展与组件预览记录在设计侧车。 [设计侧车](.impeccable/design.json)
+页面、菜单和弹窗通过表面色和 1px 边界建立层次。共享卡片、桌面下拉菜单和模态弹窗均无投影。模态遮罩沿用页面底色，白垣为 10%，苍渊为 16%，并虚化其下方内容 8px。动效扩展与组件预览记录在设计侧车。 [设计侧车](.impeccable/design.json)
 
 共享交互的基础时长为（160ms），锁定的缓动定义于 `--av-transition`；按钮适配层使用同样的时长切换背景与边框。尊重 `prefers-reduced-motion`，不为对齐设计稿添加装饰性入场动画。
 
 ## Shapes
 
-按钮、输入、标签、方形复选框、下拉浮层及通用弹窗使用 3px 控件圆角。独立管理弹窗按画板使用方角。连续页面分区以透明底承载内容，头像使用圆形。
+按钮、输入、标签及方形复选框使用 3px 控件圆角。桌面下拉菜单使用 6px，模态弹窗使用 12px，手机全屏菜单使用方角。连续页面分区以透明底承载内容，头像使用圆形。
 
 一般边界为细线（1px），选中标签通过下划线（2px）表达。键盘焦点保留描边（2px）与偏移（2px），不要依赖颜色变化作为唯一焦点提示。
 
@@ -285,20 +285,22 @@ React 控件位于 [ui.tsx](src/web/src/shared/ui.tsx)，[theme.css](src/web/src
 
 ### Dropdowns
 
-下拉浮层使用 `surface-raised`、加强边框与 3px 圆角。菜单内边距 8px，菜单项最小高度 40px，悬停和键盘焦点使用 `hover`。方向键在可用项间移动，Escape 关闭菜单并恢复触发按钮的焦点。 [共享样式](src/web/src/shared/styles/theme.css) · [共享控件](src/web/src/shared/ui.tsx)
+桌面下拉菜单锚定触发按钮，使用 75% 的 `bg-primary` 填充、24px 背景虚化、1px 加强边框和 6px 圆角。虚化限于菜单范围，文字与控件保持清晰。菜单内边距 8px，菜单项最小高度 40px，悬停和键盘焦点使用 `hover`。方向键在可用项间移动，Escape 关闭菜单并恢复触发按钮的焦点。 [共享样式](src/web/src/shared/styles/controls.css) · [共享控件](src/web/src/shared/ui.tsx)
+
+手机导航菜单覆盖整个视口，使用 75% 的 `bg-primary` 填充、24px 背景虚化和 1px 加强边框。关闭按钮和登录态的退出按钮固定在菜单顶部及底部，中间内容独立滚动。 [顶栏样式](src/web/src/shared/styles/top-bar.css)
 
 ### Dialogs
 
-共享弹窗使用 `surface`、加强边框和 3px 圆角，默认内边距 24px，最大宽度为视口减去 32px。标题与操作区通过留白分隔。Escape 关闭最上层弹窗，关闭后恢复焦点。
+共享模态弹窗使用实色 `bg-primary`、1px 加强边框和 12px 圆角，默认内边距 24px，最大宽度为视口减去 32px。标题与操作区通过留白分隔。Escape 关闭最上层弹窗，关闭后恢复焦点。
 
 | 页面变体 | 桌面外观与位置 | 来源 |
 | --- | --- | --- |
-| 创建用户 | 宽（736px），顶部（112px），方角，内边距（32px），`surface` 背景、加强边框、无投影；移动端内边距与顶部均为（24px） | [页面](src/web/src/admin/pages/users.jsx)、[样式](src/web/src/admin/pages/users.css) |
-| 回退源 | 宽 736px，方角，内边距 32px，移动端内边距 24px | [页面](src/web/src/admin/pages/fallback-sources.jsx) |
-| 创建注册邀请 | 宽（736px），方角，内边距（32px），保留该页自己的表单布局 | [页面](src/web/src/admin/pages/invitations.jsx)、[样式](src/web/src/admin/pages/invitations.css) |
-| 全局搜索 | 宽（864px），顶部（112px），方角，内边距（32px），页面底色、无投影；移动端内边距与顶部均为（24px） | [组件](src/web/src/admin/components/GlobalSearch.jsx)、[样式](src/web/src/admin/components/GlobalSearch.css) |
+| 创建用户 | 宽 736px，顶部 112px，内边距 32px。移动端内边距与顶部均为 24px | [页面](src/web/src/admin/pages/users.jsx)、[样式](src/web/src/admin/pages/users.css) |
+| 回退源 | 宽 736px，内边距 32px，移动端内边距 24px | [页面](src/web/src/admin/pages/fallback-sources.jsx) |
+| 创建注册邀请 | 宽 736px，内边距 32px，沿用现有表单布局 | [页面](src/web/src/admin/pages/invitations.jsx)、[样式](src/web/src/admin/pages/invitations.css) |
+| 全局搜索 | 宽 864px，顶部 112px，内边距 32px。移动端内边距与顶部均为 24px | [组件](src/web/src/admin/components/GlobalSearch.jsx)、[样式](src/web/src/admin/components/GlobalSearch.css) |
 
-组织成员邀请弹窗宽 640px，后台仓库详情宽 960px。两者采用方角、加强边框和 32px 桌面内边距，手机内边距为 20px。 [组织工作区](src/web/src/hub/features/organizations/Workspace.tsx) · [仓库详情](src/web/src/admin/pages/repositories.jsx)
+组织成员邀请弹窗宽 640px，后台仓库详情宽 960px。两者的桌面内边距为 32px，手机内边距为 20px。 [组织工作区](src/web/src/hub/features/organizations/Workspace.tsx) · [仓库详情](src/web/src/admin/pages/repositories.jsx)
 
 图标经 [DesignIcon.tsx](src/web/src/shared/DesignIcon.tsx) 配对浅色与深色 SVG。已保留实际引用的原始矢量（28个）；来源与维护要求见 [资源说明](src/web/public/images/figma/README.md)，不要在运行时依赖 Figma 临时资源地址。
 

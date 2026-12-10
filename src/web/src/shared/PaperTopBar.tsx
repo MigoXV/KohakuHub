@@ -27,6 +27,7 @@ type Props = {
   };
   desktopActions?: ReactNode;
   mobileActions?: (_closeMenu: () => void) => ReactNode;
+  mobileFooter?: (_closeMenu: () => void) => ReactNode;
 };
 
 export const PaperTopBar = observer(function PaperTopBar({
@@ -37,6 +38,7 @@ export const PaperTopBar = observer(function PaperTopBar({
   search,
   desktopActions,
   mobileActions,
+  mobileFooter,
 }: Props) {
   const theme = useThemeStore();
   const { key } = useLocation();
@@ -165,10 +167,12 @@ export const PaperTopBar = observer(function PaperTopBar({
       <ElDialog
         title="菜单"
         className="paper-mobile-menu"
+        presentation="mobile-navigation"
         modelValue={menuOpen}
         onUpdateModelValue={closeMenu}
-        top="64px"
-        width="calc(100% - 32px)"
+        slots={
+          mobileFooter ? { footer: () => mobileFooter(closeMenu) } : undefined
+        }
       >
         <nav
           id={menuId}

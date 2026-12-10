@@ -338,7 +338,6 @@
 }
 .org-member-dialog.el-dialog {
   padding: 32px;
-  border-radius: 0;
 }
 .org-dialog-form {
   display: grid;

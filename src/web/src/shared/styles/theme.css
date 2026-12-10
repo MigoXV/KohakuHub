@@ -456,6 +456,19 @@ p {
 .el-overlay {
   background: var(--modal-mask);
 }
+.el-dialog.react-modal-panel {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--av-radius-lg);
+}
+.el-overlay.react-modal-overlay {
+  background: color-mix(in srgb, var(--bg-primary) 10%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+[data-theme="abyssus"] .el-overlay.react-modal-overlay {
+  background: color-mix(in srgb, var(--bg-primary) 16%, transparent);
+}
 .el-dropdown-menu {
   background: var(--surface-raised);
   padding: 8px;

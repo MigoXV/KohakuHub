@@ -172,6 +172,35 @@ export default observer(function TheHeader() {
                   {label}
                 </Link>
               ))}
+            </>
+          ) : (
+            <>
+              <Link to="/docs" onClick={closeMenu}>
+                文档
+              </Link>
+              <div className="paper-mobile-auth">
+                <Link to="/login" onClick={closeMenu}>
+                  登录
+                </Link>
+                <Link className="paper-mobile-register" to="/register" onClick={closeMenu}>
+                  注册
+                </Link>
+              </div>
+            </>
+          )}
+          <div className="paper-mobile-external">
+            <a href={github} target="_blank" rel="noreferrer" onClick={closeMenu}>
+              GitHub
+            </a>
+            <a href="https://discord.gg/xWYrkyvJ2s" target="_blank" rel="noreferrer" onClick={closeMenu}>
+              Discord
+            </a>
+          </div>
+        </>
+      )}
+      mobileFooter={
+        showAccount
+          ? (closeMenu) => (
               <button
                 type="button"
                 onClick={() => {
@@ -181,30 +210,9 @@ export default observer(function TheHeader() {
               >
                 退出登录
               </button>
-            </>
-          ) : (
-            <>
-              <Link to="/docs" onClick={closeMenu}>
-                文档
-              </Link>
-              <Link to={accountEntry[0]} onClick={closeMenu}>
-                {accountEntry[1]}
-              </Link>
-            </>
-          )}
-          <a href={github} target="_blank" rel="noreferrer" onClick={closeMenu}>
-            GitHub
-          </a>
-          <a
-            href="https://discord.gg/xWYrkyvJ2s"
-            target="_blank"
-            rel="noreferrer"
-            onClick={closeMenu}
-          >
-            Discord
-          </a>
-        </>
-      )}
+            )
+          : undefined
+      }
     />
   );
 });
