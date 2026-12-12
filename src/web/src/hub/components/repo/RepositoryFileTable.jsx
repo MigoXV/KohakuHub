@@ -55,11 +55,11 @@ export default function RepositoryFileTable({
       <thead>
         <tr>
           <th scope="col">名称</th>
-          <th scope="col" className="repository-file-size">
-            大小与下载
-          </th>
           <th scope="col" className="repository-file-commit">
             最近提交
+          </th>
+          <th scope="col" className="repository-file-size">
+            大小与下载
           </th>
           <th scope="col" className="repository-file-time">
             提交时间
@@ -95,6 +95,9 @@ export default function RepositoryFileTable({
                   <CommitTime date={file.lastCommit?.date} />
                 </div>
               </th>
+              <td className="repository-file-commit">
+                <CommitTitle commit={file.lastCommit} commitHref={commitHref} />
+              </td>
               <td className="repository-file-size">
                 {!directory && (
                   <div className="repository-file-actions">
@@ -113,9 +116,6 @@ export default function RepositoryFileTable({
                     </a>
                   </div>
                 )}
-              </td>
-              <td className="repository-file-commit">
-                <CommitTitle commit={file.lastCommit} commitHref={commitHref} />
               </td>
               <td className="repository-file-time">
                 <CommitTime date={file.lastCommit?.date} />

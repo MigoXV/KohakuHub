@@ -49,16 +49,12 @@ function useGet(url) {
     refresh: () => refresh((v) => v + 1),
   };
 }
-function CollectionCards({ items, directory = false }) {
+function CollectionCards({ items }) {
   return (
-    <div className={directory ? "resource-directory-grid" : "collection-grid"}>
+    <div className="collection-grid">
       {items.map((c) => (
         <Link
-          className={
-            directory
-              ? "collection-card resource-directory-card"
-              : "collection-card"
-          }
+          className="collection-card"
           key={c.slug}
           to={"/collections/" + c.slug}
         >
@@ -66,11 +62,11 @@ function CollectionCards({ items, directory = false }) {
             <AccountAvatar namespace={c.owner} />
             {c.owner}
           </span>
-          <strong>{c.title}</strong>
+          <strong title={c.title}>{c.title}</strong>
           {c.description && <p>{c.description}</p>}
           <small>
             <span>{c.itemCount} 个资源</span>
-            {c.private ? "私有" : "公开"}
+            <span>{c.private ? "私有" : "公开"}</span>
           </small>
         </Link>
       ))}
@@ -248,7 +244,7 @@ export const Directory = observer(function Directory() {
               className="resource-directory-create"
               onClick={() => setCreate(true)}
             >
-              新建合集
+              <span className="i-carbon-add" aria-hidden="true" /> 新建合集
             </button>
           </div>
         )}
@@ -288,7 +284,7 @@ export const Directory = observer(function Directory() {
       ) : !list.data ? (
         null
       ) : list.data.length ? (
-        <CollectionCards items={list.data} directory />
+        <CollectionCards items={list.data} />
       ) : (
         <div className="resource-directory-state" role="status">
           {text.trim()
@@ -427,9 +423,9 @@ function ResourceCollectionAction({ id, type }) {
   return (
     auth.isAuthenticated && (
       <>
-        <button className="collection-trigger" onClick={() => setOpen(true)}>
+        <button className="collection-trigger" title="添加到合集" onClick={() => setOpen(true)}>
           <span aria-hidden="true" className="i-carbon-bookmark" />
-          添加到合集
+          <span className={type === "bucket" ? undefined : "sr-only"}>添加到合集</span>
         </button>
         {open && <Picker id={id} type={type} close={() => setOpen(false)} />}
       </>

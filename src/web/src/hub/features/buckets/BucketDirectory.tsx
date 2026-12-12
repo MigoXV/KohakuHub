@@ -74,7 +74,7 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
               className="resource-directory-create"
               onClick={() => setCreating(true)}
             >
-              新建存储桶
+              <span className="i-carbon-add" aria-hidden="true" /> 新建存储桶
             </button>
           </div>
         )}

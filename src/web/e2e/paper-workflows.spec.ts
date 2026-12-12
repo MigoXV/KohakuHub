@@ -29,7 +29,11 @@ test("窄屏登录校验在文档流中，主题可刷新恢复", async ({
     }, errorId),
   ).toBe(true);
   expect((await button.boundingBox())!.y).toBeGreaterThan(before!.y);
-  await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
+  await page.getByRole("button", { name: "菜单", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "切换苍渊深色主题" })
+    .click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "abyssus");
   await expect(page.locator(".paper-header")).toHaveCSS(

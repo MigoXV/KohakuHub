@@ -5,11 +5,8 @@ import { DesignIcon } from "@shared/DesignIcon";
 import { ElDialog } from "@shared/ui";
 import api from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
-import {
-  DiscoveryFilters,
-  dimensions,
-} from "./DiscoveryFilters";
-import ResourceCard from "./ResourceCard";
+import { DiscoveryFilters, dimensions } from "./DiscoveryFilters";
+import RepositoryRows from "./RepositoryRows";
 import "./DiscoveryPage.css";
 import "./ResourceDirectory.css";
 
@@ -182,6 +179,21 @@ export default observer(function DiscoveryPage({ kind }) {
 
   return (
     <div className="container-main resource-directory hub-discovery">
+      <div className="resource-directory-toolbar">
+        <div className="hub-discovery-title">
+          <h1 id="hub-discovery-title">{title}</h1>
+          <span
+            className="hub-discovery-result-count"
+            aria-live="polite"
+            title={resultLabel || undefined}
+          >
+            {resultLabel}
+          </span>
+        </div>
+        <Link className="resource-directory-create" to={"/new?type=" + type}>
+          <span className="i-carbon-add" aria-hidden="true" /> 新建{title}
+        </Link>
+      </div>
       <aside className="hub-discovery-sidebar" aria-label={title + "筛选"}>
         <h2>筛选</h2>
         <DiscoveryFilters {...filters} />
@@ -190,17 +202,7 @@ export default observer(function DiscoveryPage({ kind }) {
         className="hub-discovery-results"
         aria-labelledby="hub-discovery-title"
       >
-        <div className="resource-directory-toolbar">
-          <div className="hub-discovery-title">
-            <h1 id="hub-discovery-title">{title}</h1>
-            <span
-              className="hub-discovery-result-count"
-              aria-live="polite"
-              title={resultLabel || undefined}
-            >
-              {resultLabel}
-            </span>
-          </div>
+        <div className="discovery-tools">
           <label className="hub-discovery-search">
             <DesignIcon name="search" />
             <input
@@ -231,6 +233,7 @@ export default observer(function DiscoveryPage({ kind }) {
               <span className="i-carbon-filter" aria-hidden="true" />
               筛选{count ? " " + count : ""}
             </button>
+            <span className="i-carbon-sort-descending" aria-hidden="true" />
             <select
               aria-label="排序方式"
               value={params.get("sort") || "updated"}
@@ -245,9 +248,6 @@ export default observer(function DiscoveryPage({ kind }) {
               ))}
             </select>
           </div>
-          <Link className="resource-directory-create" to={"/new?type=" + type}>
-            新建{title}
-          </Link>
         </div>
         <div className="hub-discovery-content" aria-busy={fetching}>
           {failed ? (
@@ -262,11 +262,7 @@ export default observer(function DiscoveryPage({ kind }) {
               正在加载{title}…
             </div>
           ) : result?.items?.length ? (
-            <ul className="discovery-grid" data-kind={kind}>
-              {result.items.map((repo) => (
-                <li key={repo.id}><ResourceCard repo={repo} kind={kind} /></li>
-              ))}
-            </ul>
+            <RepositoryRows discovery repos={result.items} kind={kind} />
           ) : (
             <div className="resource-directory-state">
               <p>

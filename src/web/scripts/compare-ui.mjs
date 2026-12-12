@@ -1,3 +1,4 @@
+import astra from "../e2e/astra-routes.json" with { type: "json" };
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -43,6 +44,7 @@ const references = {
   "admin-repo-actions": ["12:32108", "12:32720"],
 };
 
+const astraMode = process.argv.includes("--astra");
 const browser = await chromium.launch();
 await mkdir(output, { recursive: true });
 const report = [];
@@ -78,7 +80,9 @@ async function capture(page, theme, state) {
     fullPage: true,
     animations: "disabled",
   });
-  const node = references[state]?.[theme === "light" ? 0 : 1];
+  const node = astraMode
+    ? astra.states.find((ref) => ref.name === state)[theme]
+    : references[state]?.[theme === "light" ? 0 : 1];
   report.push({ name, ...page.viewportSize(), screenshot, node, ...metrics });
   console.log(
     name + (metrics.overflow || metrics.pageError ? " [检查失败]" : ""),
@@ -118,6 +122,20 @@ async function session(theme, authenticated) {
       trackError(new Error(message.text()));
   });
   await page.clock.setFixedTime(designTime);
+  // Small swatches exercise the embedded PNG path without remote media.
+  const thumbnails = await page.evaluate(() =>
+    ["#96836e", "#859a9e", "#849267", "#ae9781"].map((color, i) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 64;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 64, 64);
+      ctx.fillStyle = "#ffffff88";
+      ctx.font = "24px monospace";
+      ctx.fillText("0" + (i + 1), 18, 40);
+      return canvas.toDataURL();
+    }),
+  );
   let createdToken;
   await page.route(
     (url) =>
@@ -146,7 +164,17 @@ async function session(theme, authenticated) {
         return route.fulfill({
           json: { tokens: [...designTokens, createdToken] },
         });
-      return route.fulfill(designFixture(url, request.method(), authenticated));
+      return route.fulfill(
+        designFixture(
+          url,
+          request.method(),
+          authenticated,
+          url.pathname.endsWith("/rows") && request.postData()
+            ? request.postDataJSON()
+            : undefined,
+          thumbnails,
+        ),
+      );
     },
   );
   return page;
@@ -215,11 +243,6 @@ async function captureFront(theme, page) {
   for (const [state, path] of front) {
     await captureRoute(page, theme, state, path);
     if (state === "diff") {
-      await page
-        .locator(".commit-diff-collapse")
-        .locator("summary")
-        .first()
-        .click();
       await page.locator(".diff-addition").first().waitFor();
       await capture(page, theme, "expanded-diff");
     }
@@ -247,15 +270,10 @@ async function captureFront(theme, page) {
     "dataset-viewer",
     "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
   );
-  const csv = page.getByRole("button", { name: /train\.csv/ });
-  await csv.press("Enter");
-  if ((await csv.getAttribute("aria-pressed")) !== "true") {
-    throw new Error("键盘选择数据文件后未更新选中状态");
-  }
   await page
     .getByText("An open sample for machine learning research.", { exact: true })
+    .first()
     .waitFor();
-  await page.getByRole("button", { name: "SQL", exact: true }).click();
   await page.getByLabel("SQL 查询").fill("SELECT * FROM dataset LIMIT 10");
   const sql = page.waitForResponse((response) =>
     response.url().endsWith("/api/dataset-viewer/kohaku/Kohaku-Corpus/rows"),
@@ -368,8 +386,77 @@ async function captureAdmin(theme, page) {
   await capture(page, theme, "mobile-admin-repositories");
 }
 
+async function captureAstra(page, theme) {
+  for (const { name, route, width, height } of astra.states) {
+    await page.setViewportSize({ width, height });
+    await page.goto(base + route);
+    await page.waitForLoadState("networkidle");
+    if (name === "clone" || name === "duplicate") {
+      await page.getByRole("button", { name: "克隆与下载" }).click();
+      if (name === "duplicate")
+        await page.getByRole("button", { name: "复制到新仓库" }).click();
+      await page.getByRole("dialog").waitFor();
+    } else if (name === "workbench" || name === "mobile-sql") {
+      if (name === "mobile-sql")
+        await page.getByRole("button", { name: "SQL 查询" }).click();
+      await page
+        .getByRole("textbox", { name: "SQL 查询" })
+        .fill(
+          "SELECT label,\n  COUNT(*) AS total\nFROM dataset\nGROUP BY label\nORDER BY total DESC",
+        );
+      await page.getByRole("button", { name: "运行查询" }).click();
+      await page.locator(".dataset-sql-results tbody tr").first().waitFor();
+    } else if (name === "commit") {
+      await page.locator(".diff-addition").first().waitFor();
+    } else if (name === "dataset" || name === "mobile-overview") {
+      await page.locator(".dataset-table-scroll tbody tr").first().waitFor();
+    } else if (
+      ["datasets", "models", "mobile-directory", "profile"].includes(name)
+    ) {
+      await page.locator(".repository-row").first().waitFor();
+    }
+    await capture(page, theme, name);
+    if (!name.startsWith("mobile-")) {
+      const metrics = report.at(-1);
+      metrics.overflowWidths = [];
+      for (const w of [
+        320, 360, 390, 768, 900, 1024, 1099, 1100, 1280, 1440, 1920,
+      ]) {
+        await page.setViewportSize({ width: w, height: 844 });
+        // The viewer updates column widths via ResizeObserver after a breakpoint.
+        const fits = await page
+          .waitForFunction(
+            () =>
+              document.documentElement.scrollWidth <= innerWidth + 1 &&
+              Array.from(
+                document.querySelectorAll(
+                  ".hub-main,.repo-workspace,.el-dialog",
+                ),
+              ).every(
+                (element) => element.scrollWidth <= element.clientWidth + 1,
+              ),
+            null,
+            { timeout: 1000 },
+          )
+          .catch((error) => {
+            if (error.name !== "TimeoutError") throw error;
+            return null;
+          });
+        if (!fits) metrics.overflowWidths.push(w);
+        else await fits.dispose();
+      }
+    }
+  }
+}
+
 try {
   for (const theme of ["light", "dark"]) {
+    if (astraMode) {
+      const page = await session(theme, true);
+      await captureAstra(page, theme);
+      await page.context().close();
+      continue;
+    }
     await captureAuth(theme);
     const page = await session(theme, true);
     await captureFront(theme, page);
@@ -383,6 +470,7 @@ try {
     JSON.stringify(
       {
         base,
+        ...(astraMode ? { fileKey: astra.fileKey } : {}),
         fixture: "e2e/design-fixtures.ts",
         fixedTime: designTime,
         report,
@@ -397,10 +485,11 @@ if (
     (item) =>
       item.error ||
       item.overflow ||
+      item.overflowWidths?.length ||
       item.pageError ||
       (item.header &&
         (item.header.height !==
-          (item.header.inlineSearch && item.width < 1100 ? 112 : 64) ||
+          (item.header.inlineSearch && item.width < 1100 ? 56 : 64) ||
           item.header.background !== item.background)),
   )
 )

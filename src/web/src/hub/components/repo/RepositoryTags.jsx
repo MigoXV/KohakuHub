@@ -1,11 +1,5 @@
-import { getLicenseName } from "@/utils/metadata-helpers";
+import { labelFor } from "@/utils/repository-labels";
 import { parseTags } from "@/utils/tag-parser";
-
-const taskLabels = new Map([
-  ["text-generation", "文本生成"],
-  ["feature-extraction", "特征提取"],
-  ["image-classification", "图像分类"],
-]);
 
 const tagIcons = {
   task: "i-carbon-task",
@@ -22,7 +16,7 @@ function strings(value) {
     .filter(Boolean);
 }
 
-export default function RepositoryTags({ metadata, info, hasSafetensors }) {
+export function repositoryTags({ metadata, info, hasSafetensors }) {
   const allTags = [...strings(info?.tags), ...strings(metadata.tags)];
   const valuesFor = (kind) =>
     allTags
@@ -42,35 +36,32 @@ export default function RepositoryTags({ metadata, info, hasSafetensors }) {
     ...valuesFor("pipeline"),
     ...valuesFor("task_categories"),
   ];
-  tasks.forEach((task) => add(task, taskLabels.get(task), "task"));
+  tasks.forEach((task) => add(task, labelFor("task", task), "task"));
   const libraries = [
     ...strings(metadata.library_name ?? info?.library_name),
     ...valuesFor("library"),
   ];
   libraries.forEach((library) =>
-    add(
-      library,
-      library === "transformers" ? "Transformers" : undefined,
-      "library",
-    ),
+    add(library, labelFor("library", library), "library"),
   );
   if (hasSafetensors) add("safetensors", "Safetensors", "format");
   valuesFor("format").forEach((format) =>
-    add(
-      format,
-      format.toLowerCase() === "safetensors" ? "Safetensors" : undefined,
-      "format",
-    ),
+    add(format, labelFor("format", format), "format"),
   );
   const licenses = strings(metadata.license);
   (licenses.length ? licenses : valuesFor("license")).forEach((license) =>
-    add(license, getLicenseName(license), "license"),
+    add(license, labelFor("license", license), "license"),
   );
   parseTags(allTags).cleanTags.forEach((tag) => {
     if (tag.toLowerCase() === "safetensors") add(tag, "Safetensors", "format");
     else add(tag);
   });
 
+  return tags;
+}
+
+export default function RepositoryTags(props) {
+  const tags = repositoryTags(props);
   return (
     tags.size > 0 && (
       <ul className="repo-tags" role="list" aria-label="仓库标签">

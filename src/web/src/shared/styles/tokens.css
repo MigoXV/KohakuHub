@@ -32,8 +32,19 @@
   /* Theme-independent roles from Semantic · 苍渊白垣. */
   --text-on-dark: var(--av-starleaf);
   --text-on-light: var(--av-ink-bone);
+  --content-width: 1248px;
+  --page-gutter: 32px;
+  --aside-width: 296px;
+  --column-gap: clamp(24px, 3.75vw, 48px);
+  --action-height: 36px;
   --control-radius: 3px;
   --modal-mask: color-mix(in srgb, var(--av-abyss) 28%, transparent);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --page-gutter: 20px;
+  }
 }
 
 [data-theme="abyssus"] {

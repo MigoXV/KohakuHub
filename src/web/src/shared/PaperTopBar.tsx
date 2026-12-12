@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { observer } from "mobx-react-lite";
@@ -41,17 +41,28 @@ export const PaperTopBar = observer(function PaperTopBar({
   mobileFooter,
 }: Props) {
   const theme = useThemeStore();
-  const { key } = useLocation();
+  const { key, pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
   const menuId = useId();
   const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => setMenuOpen(false), [key]);
+  useEffect(() => setSearchOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (searchOpen) searchField.current?.focus();
+  }, [searchOpen]);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1100px)");
     const closeOnDesktop = () => {
-      if (desktop.matches) setMenuOpen(false);
+      if (desktop.matches) {
+        setMenuOpen(false);
+        setSearchOpen(false);
+      }
     };
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
@@ -104,31 +115,59 @@ export const PaperTopBar = observer(function PaperTopBar({
         className={`paper-header${submitSearch ? " paper-header--inline-search" : ""}`}
       >
         {brand}
+        <nav className="paper-nav" aria-label={label}>
+          {navLinks()}
+        </nav>
         {submitSearch && (
           <form
             role="search"
-            className="paper-inline-search"
+            className={
+              searchOpen ? "paper-inline-search is-open" : "paper-inline-search"
+            }
+            onKeyDown={(event) => {
+              if (searchOpen && event.key === "Escape") {
+                event.preventDefault();
+                setSearchOpen(false);
+                searchButton.current?.focus();
+              }
+            }}
             onSubmit={(event) => {
               event.preventDefault();
               const query = new FormData(event.currentTarget).get("search");
-              if (typeof query === "string" && query.trim())
+              if (typeof query === "string" && query.trim()) {
+                setSearchOpen(false);
                 submitSearch(query.trim());
+              }
             }}
           >
             <DesignIcon name="search" />
             <input
+              ref={searchField}
               type="search"
               name="search"
               aria-label={search.label}
-              placeholder={search.label}
+              placeholder="搜索模型和数据集"
               enterKeyHint="search"
             />
           </form>
         )}
-        <nav className="paper-nav" aria-label={label}>
-          {navLinks()}
-        </nav>
         <div className="paper-header-actions">
+          {submitSearch && (
+            <button
+              ref={searchButton}
+              type="button"
+              className="paper-action mobile-search-trigger"
+              aria-label={searchOpen ? "关闭搜索" : search.label}
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen(!searchOpen)}
+            >
+              {searchOpen ? (
+                <span className="i-carbon-close" />
+              ) : (
+                <DesignIcon name="search" />
+              )}
+            </button>
+          )}
           {!submitSearch && (
             <button
               type="button"
@@ -142,7 +181,7 @@ export const PaperTopBar = observer(function PaperTopBar({
           )}
           <button
             type="button"
-            className="paper-action"
+            className="paper-action paper-theme-trigger"
             onClick={() => theme.toggle()}
             aria-label={themeLabel}
             title={themeLabel}
@@ -155,12 +194,13 @@ export const PaperTopBar = observer(function PaperTopBar({
           <button
             type="button"
             className="paper-action mobile-menu-trigger"
+            aria-label="菜单"
             aria-haspopup="dialog"
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? menuId : undefined}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            菜单
+            {submitSearch ? <span className="i-carbon-menu" /> : "菜单"}
           </button>
         </div>
       </header>
@@ -193,6 +233,12 @@ export const PaperTopBar = observer(function PaperTopBar({
             </button>
           )}
           {navLinks(true)}
+          {submitSearch && (
+            <button type="button" onClick={() => theme.toggle()}>
+              <DesignIcon name="theme" />
+              {themeLabel}
+            </button>
+          )}
           {mobileActions?.(closeMenu)}
         </nav>
       </ElDialog>

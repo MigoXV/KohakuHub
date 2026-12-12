@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { DesignIcon } from "@shared/DesignIcon";
 import AccountAvatar from "@/components/profile/AccountAvatar";
 import { formatHumanReadable } from "@/utils/safetensors";
-import { formatCount, labelFor } from "./DiscoveryFilters";
+import { formatCount, labelFor } from "@/utils/repository-labels";
 import "./ResourceCard.css";
 
 const dateFormat = new Intl.DateTimeFormat("zh-CN", {

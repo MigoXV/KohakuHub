@@ -450,7 +450,7 @@ function SampleSql({ api, file, snapshot, draft, onDraft, enabled }) {
   return (
     <aside className="dataset-sql-panel" aria-label="样本 SQL">
       <h2>
-        <span>样本 SQL</span>
+        <span>SQL 查询</span><small>只读</small>
       </h2>
       {enabled ? (
         <div className="dataset-sql-content">
@@ -561,6 +561,8 @@ export default function RepositoryViewer({
 }) {
   const root = [namespace, name].map(encodeURIComponent).join("/");
   const api = `/api/dataset-viewer/${root}`;
+  const [mobilePane, setMobilePane] = useState("data");
+  const [showProfiles, setShowProfiles] = useState(false);
   const [generation, refresh] = useState(0);
   const [catalog, setCatalog] = useState(null);
   const [fileError, setFileError] = useState("");
@@ -954,7 +956,7 @@ export default function RepositoryViewer({
       aria-label="数据集查看器"
     >
       {compact && (
-        <header className="dataset-sample-heading">
+        <header className="dataset-sample-heading dataset-standard-toolbar">
           <div className="dataset-sample-label">
             <h2>
               <button
@@ -986,51 +988,40 @@ export default function RepositoryViewer({
               </span>
             )}
           </div>
-          <ElButton text size="small" onClick={onOpen}>
-            完整查看器
-          </ElButton>
+          {!collapsed && selection && <DatasetSourcePicker subsets={catalog.subsets} selection={selection} onSelect={selectSubset} />}
+          <button type="button" className="dataset-open" onClick={onOpen}>进入数据工作台 <span className="i-carbon-arrow-right" /></button>
         </header>
+      )}
+      {!compact && (
+        <nav className="dataset-pane-switch" aria-label="工作台视图">
+          <button type="button" aria-pressed={mobilePane === "data"} onClick={() => setMobilePane("data")}>浏览数据</button>
+          <button type="button" aria-pressed={mobilePane === "sql"} onClick={() => { setActiveAudio(null); setMobilePane("sql"); }}>SQL 查询</button>
+        </nav>
       )}
       {!collapsed && (
         <div
+          data-pane={mobilePane}
           id={compact ? "dataset-preview-content" : undefined}
           className="dataset-standard-layout"
         >
           <div className="dataset-standard-data">
-            <div className="dataset-standard-toolbar">
-              {compact && waitingForFiles && (
-                <div
-                  className="dataset-toolbar-placeholder"
-                  aria-hidden="true"
-                />
-              )}
-              {selection && (
-                <DatasetSourcePicker
-                  subsets={catalog.subsets}
-                  selection={selection}
-                  total={compact ? null : totalRows}
-                  onSelect={selectSubset}
-                />
-              )}
-              {!compact && (
-                <DatasetRevisionPicker
-                  namespace={namespace}
-                  name={name}
-                  revision={branch}
-                  onChange={onRevisionChange}
-                  onRefresh={refreshVersion}
-                />
-              )}
-            </div>
+            {!compact && (
+              <div className="dataset-standard-toolbar">
+                <h2>数据浏览</h2>
+                {totalRows != null && <span className="dataset-sample-count">共 {totalRows.toLocaleString("zh-CN")} 行</span>}
+                {selection && <DatasetSourcePicker subsets={catalog.subsets} selection={selection} onSelect={selectSubset} />}
+                <DatasetRevisionPicker namespace={namespace} name={name} revision={branch} onChange={onRevisionChange} onRefresh={refreshVersion} />
+              </div>
+            )}
             {file || (compact && waitingForFiles) ? (
-              <div className="dataset-standard-card">
-                {stats?.data && (
+              <div className="dataset-standard-card" data-profiles={showProfiles}>
+                {showProfiles && stats?.data && (
                   <p className="dataset-stats-status">
                     {stats.data.partial ? "抽样统计" : "全量统计"} ·{" "}
                     {stats.data.row_count.toLocaleString("zh-CN")} 行
                   </p>
                 )}
-                {stats?.error && (
+                {showProfiles && stats?.error && (
                   <p className="dataset-stats-status">
                     列统计暂不可用 · {stats.error}
                   </p>
@@ -1215,7 +1206,7 @@ export default function RepositoryViewer({
                                 activeAudio.row === index &&
                                 activeAudio.column === col;
                               return (
-                                <td key={col} title={cellText(value)}>
+                                <td key={col} data-media={audio ? "audio" : embeddedImage(value) ? "image" : undefined} data-field={result.columns[col]} title={cellText(value)}>
                                   {audio ? (
                                     <div className="dataset-cell-audio">
                                       <AudioPreview
@@ -1293,6 +1284,9 @@ export default function RepositoryViewer({
                       </span>
                     )}
                     <div>
+                      <button className="dataset-name-button" type="button" aria-pressed={showProfiles} onClick={() => setShowProfiles(!showProfiles)}>
+                        {showProfiles ? "收起列统计" : "列统计"}
+                      </button>
                       {pendingPage && rowError && (
                         <>
                           <span role="alert" title={rowError}>
@@ -1381,7 +1375,7 @@ export default function RepositoryViewer({
           )}
         </div>
       )}
-      {compact && !collapsed && <DatasetLicense />}
+      {compact && !collapsed && <><button type="button" className="dataset-open dataset-open-mobile" onClick={onOpen}>进入数据工作台 <span className="i-carbon-arrow-right" /></button><DatasetLicense /></>}
     </section>
   );
 }

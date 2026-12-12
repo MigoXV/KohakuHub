@@ -1,0 +1,75 @@
+.el-overlay.react-modal-overlay:has(.repo-access-dialog, .dataset-copy-dialog) {
+  background: color-mix(in srgb, var(--bg-primary) 78%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.el-dialog:is(.repo-access-dialog, .dataset-copy-dialog) {
+  max-width: calc(100% - 32px);
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: var(--av-radius-md);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-strong);
+  box-shadow: none;
+}
+.repo-access-dialog .el-dialog__body,
+.dataset-copy-dialog .el-dialog__body {
+  padding: 0;
+}
+.repo-access-dialog section {
+  margin-top: 24px;
+}
+.repo-access-dialog h3 {
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 500;
+}
+.repo-access-dialog p,
+.repo-access-copy,
+.repo-access-source {
+  color: var(--text-secondary);
+  margin: 8px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.repo-access-source [class*="i-carbon"] {
+  margin: 0 6px 0 12px;
+  vertical-align: middle;
+}
+.repo-command,
+.repo-access-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.repo-command {
+  padding: 16px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+.repo-command pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font: 13px/1.9 var(--font-mono);
+  margin: 0;
+}
+.repo-access-dialog :is(.repo-command, .repo-access-copy) button {
+  background: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--accent-strong);
+  flex-shrink: 0;
+}
+.repo-access-dialog button:hover {
+  color: var(--text-primary);
+}
+.repo-access-copy {
+  padding-top: 16px;
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}

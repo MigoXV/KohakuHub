@@ -28,6 +28,7 @@ export function useRepositorySummary(type, namespace, name, revision) {
   const key = JSON.stringify([type, namespace, name, revision]);
   const [response, setResponse] = useState(null);
   useEffect(() => {
+    if (type !== "dataset" && type !== "model") return;
     const controller = new AbortController();
     repoAPI.getSummary(type, namespace, name, revision, controller.signal).then(
       ({ data }) => {
@@ -83,66 +84,68 @@ export const RepositoryDownloadTrend = observer(
       .trim();
     return (
       <section className="repo-download-trend" aria-label="近 30 天下载量">
-        <div>
-          <h3>近 30 天下载量</h3>
-          <strong className="repo-summary-number">
-            {data?.total.toLocaleString("zh-CN") ?? "—"}
-          </strong>
-        </div>
-        {data && (
-          <div className="repo-download-plot">
-            <Line
-              aria-label={`${data.days[0].date} 至 ${data.days.at(-1).date}每日下载趋势`}
-              data={{
-                labels: data.days.map(({ date }) => date),
-                datasets: [
-                  {
-                    data: data.days.map(({ downloads }) => downloads),
-                    borderColor: color,
-                    borderWidth: 2,
-                    pointRadius: 0,
-                    pointHoverRadius: 3,
-                    fill: "origin",
-                    backgroundColor: ({ chart: { ctx, chartArea } }) => {
-                      if (!chartArea) return "transparent";
-                      const gradient = ctx.createLinearGradient(
-                        0,
-                        chartArea.top,
-                        0,
-                        chartArea.bottom,
-                      );
-                      gradient.addColorStop(
-                        0,
-                        `color-mix(in srgb, ${color} 18%, transparent)`,
-                      );
-                      gradient.addColorStop(1, "transparent");
-                      return gradient;
+        <details>
+          <summary>
+            <span>近 30 天下载量</span>
+            <strong className="repo-summary-number">
+              {data?.total.toLocaleString("zh-CN") ?? "—"}
+            </strong>
+          </summary>
+          {data && (
+            <div className="repo-download-plot">
+              <Line
+                aria-label={`${data.days[0].date} 至 ${data.days.at(-1).date}每日下载趋势`}
+                data={{
+                  labels: data.days.map(({ date }) => date),
+                  datasets: [
+                    {
+                      data: data.days.map(({ downloads }) => downloads),
+                      borderColor: color,
+                      borderWidth: 2,
+                      pointRadius: 0,
+                      pointHoverRadius: 3,
+                      fill: "origin",
+                      backgroundColor: ({ chart: { ctx, chartArea } }) => {
+                        if (!chartArea) return "transparent";
+                        const gradient = ctx.createLinearGradient(
+                          0,
+                          chartArea.top,
+                          0,
+                          chartArea.bottom,
+                        );
+                        gradient.addColorStop(
+                          0,
+                          `color-mix(in srgb, ${color} 18%, transparent)`,
+                        );
+                        gradient.addColorStop(1, "transparent");
+                        return gradient;
+                      },
+                    },
+                  ],
+                }}
+                options={{
+                  animation: false,
+                  maintainAspectRatio: false,
+                  interaction: { mode: "index", intersect: false },
+                  layout: { padding: 3 },
+                  scales: {
+                    x: { display: false },
+                    y: { display: false, min: 0, suggestedMax: 1 },
+                  },
+                  plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                      callbacks: {
+                        label: ({ parsed }) =>
+                          `${parsed.y.toLocaleString("zh-CN")} 次`,
+                      },
                     },
                   },
-                ],
-              }}
-              options={{
-                animation: false,
-                maintainAspectRatio: false,
-                interaction: { mode: "index", intersect: false },
-                layout: { padding: 3 },
-                scales: {
-                  x: { display: false },
-                  y: { display: false, min: 0, suggestedMax: 1 },
-                },
-                plugins: {
-                  legend: { display: false },
-                  tooltip: {
-                    callbacks: {
-                      label: ({ parsed }) =>
-                        `${parsed.y.toLocaleString("zh-CN")} 次`,
-                    },
-                  },
-                },
-              }}
-            />
-          </div>
-        )}
+                }}
+              />
+            </div>
+          )}
+        </details>
       </section>
     );
   },
@@ -156,13 +159,16 @@ const dtypeLabels = {
   F8_E5M2: "FP8 E5M2",
 };
 
-function ModelWeights({ summary }) {
+export function ModelWeights({ summary }) {
   const types = Object.entries(summary?.parameters ?? {}).sort(
     (a, b) => b[1] - a[1],
   );
   return (
     <section className="repo-weights">
-      <h3>Safetensors 权重</h3>
+      <div className="repo-summary-pair">
+        <span>权重格式</span>
+        <strong>Safetensors</strong>
+      </div>
       <div className="repo-summary-metric">
         <span>总参数量</span>
         <strong className="repo-summary-number">
@@ -179,15 +185,5 @@ function ModelWeights({ summary }) {
         </ul>
       </div>
     </section>
-  );
-}
-
-export function ModelRepositorySummary({ namespace, name, revision }) {
-  const summary = useRepositorySummary("model", namespace, name, revision);
-  return (
-    <div className="repo-model-summary">
-      <ModelWeights summary={summary?.safetensors} />
-      <RepositoryDownloadTrend type="model" namespace={namespace} name={name} />
-    </div>
   );
 }

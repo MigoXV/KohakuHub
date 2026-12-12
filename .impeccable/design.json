@@ -3,6 +3,28 @@
   "generatedAt": "2026-11-20T05:25:20.003Z",
   "title": "Design System: KohakuHub",
   "extensions": {
+    "astra": {
+      "fileKey": "2MOYllIFr27jnZW8l2OvUJ",
+      "contentWidth": 1248,
+      "pageGutter": 32,
+      "mobileGutter": 20,
+      "asideWidth": 296,
+      "columnGap": 48,
+      "actionHeight": 36,
+      "headerHeight": 64,
+      "mobileHeaderHeight": 56,
+      "repositoryGrid": {
+        "twoColumnMinWidth": 768,
+        "twoColumnGap": 16,
+        "discoveryThreeColumnMinWidth": 1600,
+        "threeColumnGap": 16,
+        "rowGap": 16,
+        "mobileRowGap": 12,
+        "borderWidth": 1,
+        "borderRadius": 3,
+        "profileMaxColumns": 2
+      }
+    },
     "colorMeta": {
       "av-abyss": {
         "displayName": "深渊黑",
@@ -341,7 +363,7 @@
       "name": "标签导航",
       "kind": "nav",
       "refersTo": "navigation-tabs",
-      "description": "常规内容标签；账户和仓库设置另有页面专用宽度。",
+      "description": "常规内容标签。仓库页签按内容定宽，选中项使用 2px 下划线。",
       "html": "<nav class=\"ds-tabs\" aria-label=\"仓库内容\"><a class=\"ds-tab\" href=\"#readme\" aria-current=\"page\">模型卡</a><a class=\"ds-tab\" href=\"#files\">文件</a><a class=\"ds-tab\" href=\"#metadata\">元数据</a></nav>",
       "css": ".ds-tabs{display:flex;gap:32px;border-bottom:1px solid var(--border);overflow-x:auto;font-family:var(--font-sans);font-size:14px}.ds-tab{display:inline-flex;align-items:center;flex-shrink:0;height:48px;padding:0;color:var(--text-secondary);font-weight:400;text-decoration:none}.ds-tab:hover{color:var(--text-primary)}.ds-tab[aria-current=\"page\"]{color:var(--text-primary);border-bottom:2px solid var(--accent-strong)}.ds-tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}"
     },

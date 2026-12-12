@@ -1,6 +1,6 @@
 import { OwnerCollections } from "@/features/collections/Collections.jsx";
 import { ProfileTabs, ProfileIdentity, StorageSummary } from "@/components/profile/Workspace.jsx";
-import RepoList from "@/components/repo/RepoList.jsx";
+import RepositoryRows from "@/components/pages/RepositoryRows.jsx";
 import { view, bindings, cell, derived } from "@shared/state";
 import { RouterLink } from "@shared/router";
 import * as UI from "@shared/ui";
@@ -97,19 +97,6 @@ export default view(function Page_index({
     return profileInfo.value?._avatar_url;
   });
 
-  // Helper to convert singular type to plural key
-  function getPluralKey(type) {
-    return type + "s";
-  }
-  function getCount(type) {
-    return repos.value[getPluralKey(type)]?.length || 0;
-  }
-  function displayedRepos(type) {
-    return (repos.value[getPluralKey(type)] || []).slice(0, MAX_DISPLAYED);
-  }
-  function hasMoreRepos(type) {
-    return getCount(type) > MAX_DISPLAYED;
-  }
   function formatDate(date) {
     return date ? dayjs(date).fromNow() : "never";
   }
@@ -302,9 +289,6 @@ export default view(function Page_index({
       get sortBy() {
         return sortBy;
       },
-      get MAX_DISPLAYED() {
-        return MAX_DISPLAYED;
-      },
       get isExternalUser() {
         return isExternalUser;
       },
@@ -319,18 +303,6 @@ export default view(function Page_index({
       },
       get externalAvatarUrl() {
         return externalAvatarUrl;
-      },
-      get getPluralKey() {
-        return getPluralKey;
-      },
-      get getCount() {
-        return getCount;
-      },
-      get displayedRepos() {
-        return displayedRepos;
-      },
-      get hasMoreRepos() {
-        return hasMoreRepos;
       },
       get formatDate() {
         return formatDate;
@@ -407,6 +379,7 @@ export default view(function Page_index({
         </div>
       ) : (
         <>
+          <aside className="profile-owner">
           <ProfileIdentity
             name={_ctx.username}
             fullName={_ctx.profileInfo?.full_name}
@@ -432,8 +405,9 @@ export default view(function Page_index({
             formatBytes={_ctx.formatBytes}
             onDetails={() => _ctx.router.push("/" + _ctx.username + "/storage")}
           />
-          <ProfileTabs base={"/" + _ctx.username} />
-          <div className="profile-overview-content">
+          </aside>
+          <div className="profile-repositories">
+            <ProfileTabs base={"/" + _ctx.username} />
             <ElSelect
               className="profile-overview-sort"
               aria-label="排序方式"
@@ -449,30 +423,32 @@ export default view(function Page_index({
             <OwnerCollections owner={_ctx.username} />
             {_ctx.userCard && <MarkdownViewer content={_ctx.userCard} />}
             {[
-              ["模型", "模型", "模型"],
-              ["数据集", "数据集", "数据集"],
-              ["应用空间", "应用空间", "应用空间"],
-            ].map(([type, key, label]) => (
-              <section className="profile-resource-section" key={type}>
-                <div className="profile-section-heading">
-                  <h2>{label}</h2>
-                  <span className="profile-count">{_ctx.getCount(key)}</span>
-                </div>
-                <RepoList
-                  repos={_ctx.displayedRepos(key)}
-                  type={type}
-                  variant="compact"
-                />
-                {_ctx.hasMoreRepos(key) && (
-                  <RouterLink
-                    className="profile-view-all"
-                    to={"/" + _ctx.username + "/" + key}
-                  >
-                    查看全部{label}
-                  </RouterLink>
-                )}
-              </section>
-            ))}
+              ["models", "模型"],
+              ["datasets", "数据集"],
+              ["spaces", "应用空间"],
+            ].map(([kind, label]) => {
+              const items = _ctx.repos[kind] || [];
+              return (
+                <section className="profile-resource-section" key={kind}>
+                  <div className="profile-section-heading">
+                    <h2>{label}</h2>
+                    <span className="profile-count">{items.length}</span>
+                  </div>
+                  <RepositoryRows
+                    repos={items.slice(0, MAX_DISPLAYED)}
+                    kind={kind}
+                  />
+                  {items.length > MAX_DISPLAYED && (
+                    <RouterLink
+                      className="profile-view-all"
+                      to={"/" + _ctx.username + "/" + kind}
+                    >
+                      查看全部{label}
+                    </RouterLink>
+                  )}
+                </section>
+              );
+            })}
           </div>
         </>
       )}

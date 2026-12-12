@@ -1310,7 +1310,7 @@ export const ElCollapse = (p: Props) => (
   </div>
 );
 export const ElCollapseItem = (p: Props) => (
-  <details {...scoped(p)} className="el-collapse-item">
+  <details {...scoped(p)} className="el-collapse-item" open={p.defaultOpen}>
     <summary className="el-collapse-item__header">
       {slot(p, "title") || p.title}
       <span className="el-collapse-item__arrow">›</span>

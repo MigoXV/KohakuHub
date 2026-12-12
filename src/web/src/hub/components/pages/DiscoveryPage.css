@@ -1,33 +1,44 @@
-.hub-discovery {
+.container-main.hub-discovery {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 28px 64px;
+  align-content: start;
 }
-
-.hub-discovery-sidebar {
-  min-width: 0;
-  padding-right: 24px;
-  border-inline-end: 1px solid var(--border);
-}
-
-.hub-discovery-sidebar h2 {
-  margin: 1px 0 22px;
-  font-size: 18px;
-  line-height: 28px;
-  font-weight: 500;
-}
-
+.hub-discovery-sidebar,
 .hub-discovery-results {
   min-width: 0;
 }
-
+.hub-discovery-sidebar h2 {
+  margin: 0 0 24px;
+  font-size: 17px;
+  line-height: 36px;
+}
 .hub-discovery .resource-directory-toolbar {
-  display: grid;
-  grid-template-areas: "title search filters create";
-  grid-template-columns: max-content minmax(0, 320px) minmax(max-content, 1fr) auto;
+  grid-column: 1/-1;
+  justify-content: space-between;
+  margin-bottom: 0;
   align-items: center;
 }
-
+.discovery-tools {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.discovery-tools .hub-discovery-search {
+  width: 340px;
+}
+.discovery-tools .hub-discovery-actions select,
+.discovery-tools .hub-discovery-actions button,
+.hub-discovery-pagination button {
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  padding-inline: 4px;
+}
+.discovery-tools .hub-discovery-actions select {
+  font-weight: 500;
+}
 .hub-discovery-title {
   grid-area: title;
   display: flex;
@@ -161,37 +172,38 @@
 }
 
 .discovery-filter-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
 }
-
 .discovery-filter-options button {
-  min-height: 30px;
-  display: inline-flex;
-  max-width: 100%;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 7px;
-  border: 1px solid var(--border);
-  border-radius: var(--av-radius-md);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 12px;
+  gap: 10px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 3px 0;
+  border: 0;
   text-align: start;
+  background: none;
+  color: var(--text-primary);
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
-
-.discovery-filter-options button[aria-pressed="true"] {
-  background: var(--selected);
-  border-color: var(--accent-strong);
+.discovery-filter-options button::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 1px solid var(--text-secondary);
 }
-
+.discovery-filter-options button[aria-pressed="true"]::before {
+  background: var(--button-primary-bg);
+  box-shadow: inset 0 0 0 2px var(--bg-primary);
+}
 .discovery-filter-options small {
+  margin-left: auto;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 13px;
 }
-
 .discovery-more {
   align-self: start;
   justify-self: start;
@@ -318,8 +330,9 @@
 }
 
 @media (max-width: 1099px) {
-  .hub-discovery {
-    display: block;
+  .container-main.hub-discovery {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
   }
   .hub-discovery-sidebar {
     display: none;
@@ -330,15 +343,22 @@
 }
 
 @media (max-width: 767px) {
-  .hub-discovery .resource-directory-toolbar {
-    grid-template-areas:
-      "title create"
-      "search search"
-      "filters filters";
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px;
+  .hub-discovery-title {
+    gap: 8px;
   }
-  .hub-discovery .hub-discovery-actions {
-    margin-inline-start: 0;
+  .hub-discovery-result-count {
+    inline-size: auto;
+  }
+  .discovery-tools {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .discovery-tools .hub-discovery-search,
+  .discovery-tools .hub-discovery-actions {
+    width: 100%;
+  }
+  .hub-discovery-actions .hub-discovery-filter-trigger {
+    margin-right: auto;
   }
 }

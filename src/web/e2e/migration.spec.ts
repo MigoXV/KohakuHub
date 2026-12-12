@@ -81,12 +81,13 @@ test("mobile homepage has one search field and keeps categories in the menu", as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const search = page.getByRole("searchbox", { name: "搜索资源" });
-  await expect(search).toHaveCount(1);
-  const searchRow = await search.boundingBox();
-  const brand = await page
-    .getByRole("link", { name: "KohakuHub" })
-    .boundingBox();
-  expect(searchRow!.y).toBeGreaterThan(brand!.y + brand!.height);
+  const trigger = page.getByRole("button", { name: "搜索资源" });
+  await expect(page.locator(".paper-header")).toHaveCSS("height", "56px");
+  await expect(search).toBeHidden();
+  await trigger.click();
+  await expect(search).toBeFocused();
+  await search.press("Escape");
+  await expect(trigger).toBeFocused();
   const footer = page.getByRole("navigation", { name: "页脚导航" });
   await expect(footer.getByRole("link")).toHaveText([
     "文档",
@@ -104,8 +105,9 @@ test("mobile homepage has one search field and keeps categories in the menu", as
   await expect(menu.getByRole("link", { name: "社区" })).toHaveCount(0);
   await menu.getByRole("link", { name: "数据集" }).click();
   await expect(page).toHaveURL(/\/datasets$/);
-  await expect(page.locator("header").getByRole("searchbox")).toHaveCount(1);
-  expect(await search.boundingBox()).toEqual(searchRow);
+  await expect(page.getByRole("heading", { name: "数据集", exact: true })).toBeVisible();
+  await trigger.click();
+  await expect(search).toBeFocused();
   await search.fill("demo");
   await search.press("Enter");
   await expect(page).toHaveURL(/\/datasets\?focus=search&search=demo$/);
@@ -138,7 +140,7 @@ test("organization discovery stays public outside the primary navigation", async
   ).toBeVisible();
 });
 
-test("account menu groups documentation and creation, with public docs and a bucket icon", async ({
+test("account menu groups documentation and creation, with public docs and a mobile bucket icon", async ({
   page,
   authenticate,
 }) => {
@@ -158,9 +160,7 @@ test("account menu groups documentation and creation, with public docs and a buc
   );
   await page.reload();
   await expect(
-    primary
-      .getByRole("link", { name: "存储桶" })
-      .locator(".i-carbon-object-storage"),
+    primary.getByRole("link", { name: "存储桶" }),
   ).toBeVisible();
   await expect(header.getByRole("link", { name: "文档" })).toHaveCount(0);
   await expect(
@@ -195,6 +195,7 @@ test("account menu groups documentation and creation, with public docs and a buc
     await menu.getByRole("menuitem", { name: label, exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname + url.search === href);
   }
+  await expect(page.getByRole("heading", { name: "新建组织" })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await header.getByRole("button", { name: "菜单" }).click();
   const mobile = page.getByRole("navigation", { name: "移动导航" });
@@ -293,6 +294,11 @@ test("account avatar follows profile uploads and the dropdown uses the page surf
   ).toHaveAttribute("data-ready", "true");
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/models");
+  await expect(
+    page.locator(".repository-row .repo-avatar img").first(),
+  ).toHaveAttribute("data-ready", "true");
+  await page.goto("/settings");
   await page
     .locator(".avatar-upload-container")
     .getByRole("button", { name: "删除", exact: true })
@@ -304,15 +310,13 @@ test("account avatar follows profile uploads and the dropdown uses the page surf
   await expect(triggerAvatar).toHaveText("A");
   await expect(triggerAvatar.locator("img")).toHaveCount(0);
 
-  await page.goto("/models");
-  const author = page.locator(".discovery-card .repo-avatar").first();
-  await expect(author).toHaveText("A");
-  await expect(author.locator("img")).toHaveCount(0);
-  await expect(author).toHaveCSS(
-    "background-color",
-    await triggerAvatar.evaluate((element) => getComputedStyle(element).backgroundColor),
-  );
-  await expect(author).toHaveCSS("border-radius", "50%");
+  for (const path of ["/models", "/datasets"]) {
+    await page.goto(path);
+    const card = page.locator(".repository-row").first();
+    await expect(card.locator(".repository-row-name")).toContainText("alice");
+    await expect(card.locator(".repo-avatar")).toHaveText("A");
+  }
+  await expect(triggerAvatar).toHaveCSS("border-radius", "50%");
 });
 
 test("account organization entry focuses the existing list on desktop, mobile, and reload", async ({

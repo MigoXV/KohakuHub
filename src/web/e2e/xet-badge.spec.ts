@@ -95,7 +95,7 @@ test("Xet badges describe the active version and its stored files", async ({
 
   await page.goto(`${dataset}/tree/main`);
   const tabs = page.getByRole("navigation", { name: "数据集详情" });
-  const filesTab = tabs.getByRole("button", { name: "文件与版本" });
+  const filesTab = tabs.getByRole("button", { name: "文件" });
   const table = page.getByRole("table");
   const row = (name: string) =>
     table
@@ -105,12 +105,12 @@ test("Xet badges describe the active version and its stored files", async ({
   await expect(filesTab.locator(`${badge} > *`)).toHaveCount(0);
   await expect(table.getByRole("columnheader")).toHaveText([
     "名称",
-    "大小与下载",
     "最近提交",
+    "大小与下载",
     "提交时间",
   ]);
   await expect(
-    row("weights.bin").getByRole("cell").first().locator(badge),
+    row("weights.bin").locator(".repository-file-size").locator(badge),
   ).toHaveText("Xet");
   const commit = (file: string, name: string) =>
     row(file).getByRole("link", { name, exact: true });
@@ -125,8 +125,8 @@ test("Xet badges describe the active version and its stored files", async ({
     "href",
     `${dataset}/commit/${folderCommit.id}`,
   );
-  await expect(row("data").getByRole("cell").first()).toBeEmpty();
-  await expect(row("README.md").getByRole("cell").nth(1)).toHaveText("—");
+  await expect(row("data").locator(".repository-file-size")).toBeEmpty();
+  await expect(row("README.md").getByRole("cell").first()).toHaveText("—");
   await expect(row("README.md").getByRole("cell").last()).toHaveText("—");
   for (const name of ["README.md", "legacy.bin", "data"]) {
     await expect(row(name)).toBeVisible();

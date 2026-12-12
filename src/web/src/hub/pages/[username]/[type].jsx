@@ -2,11 +2,11 @@ import {
   ProfileTabs,
   ProfileIdentity,
 } from "@/components/profile/Workspace.jsx";
-import RepoList from "@/components/repo/RepoList.jsx";
+import RepositoryRows from "@/components/pages/RepositoryRows.jsx";
 import { view, bindings, cell, derived } from "@shared/state";
 
 import * as UI from "@shared/ui";
-const { ElButton, ElTag, ElSelect, ElOption, ElInput } = UI;
+const { ElButton, ElSelect, ElOption, ElInput } = UI;
 import { repoAPI, orgAPI } from "@/utils/api";
 import axios from "axios";
 import dayjs from "dayjs";
@@ -298,13 +298,18 @@ export default view(function Page__type_({
         </div>
       ) : (
         <>
+          <aside className="profile-owner">
           <ProfileIdentity
             name={_ctx.username}
+            fullName={_ctx.userInfo?.full_name}
+            description={_ctx.userInfo?.bio}
             joined={
               _ctx.userInfo?.created_at &&
               _ctx.formatDate(_ctx.userInfo.created_at)
             }
           />
+          </aside>
+          <div className="profile-repositories">
           <ProfileTabs base={"/" + _ctx.username} current={_ctx.currentType} />
           <div className="profile-directory-toolbar">
             <h2>
@@ -314,7 +319,7 @@ export default view(function Page__type_({
                   _ctx.repoType
                 ]
               }{" "}
-              <ElTag>{_ctx.filteredRepos.length}</ElTag>
+              <small>{_ctx.filteredRepos.length} 个仓库</small>
             </h2>
             <div>
               <ElSelect
@@ -345,11 +350,8 @@ export default view(function Page__type_({
               />
             </div>
           </div>
-          <RepoList
-            repos={_ctx.filteredRepos}
-            type={_ctx.repoType}
-            variant="compact"
-          />
+          <RepositoryRows repos={_ctx.filteredRepos} kind={_ctx.repoType + "s"} />
+          </div>
         </>
       )}
     </div>

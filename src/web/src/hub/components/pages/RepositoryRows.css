@@ -1,0 +1,204 @@
+.repository-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.repository-row {
+  display: flex;
+  gap: 8px;
+  height: 100%;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.repository-row > .account-avatar {
+  border: 1px solid var(--border);
+}
+.repository-row-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+.repository-row-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 24px;
+  min-block-size: 2lh;
+  letter-spacing: -0.01em;
+}
+.repository-row-name > div {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  overflow: hidden;
+}
+.repository-row-name span {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.repository-row-name strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.repository-row-name small {
+  flex: none;
+  font-size: 12px;
+}
+.repository-row-description {
+  margin: 0;
+}
+.repository-row-description,
+.repository-row-details > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.repository-row-details,
+.repository-row-stats,
+.repository-row-stats > span {
+  display: flex;
+  align-items: center;
+}
+.repository-row-details > span + span::before {
+  content: "·";
+  margin-inline: 8px;
+}
+.repository-row-stats {
+  margin-top: auto;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  white-space: nowrap;
+}
+.repository-row-stats:empty {
+  display: none;
+}
+.repository-row-stats > span {
+  gap: 5px;
+}
+.repository-row-stats .design-icon {
+  width: 15px;
+  height: 15px;
+}
+.repository-row:hover,
+.repository-row:focus-visible {
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+@media (min-width: 1600px) {
+  .hub-discovery-results .repository-rows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.container-main.profile-directory,
+.container-main.profile-overview {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  column-gap: 64px;
+  align-content: start;
+  align-items: start;
+  max-width: calc(var(--content-width) + 2 * var(--page-gutter));
+  padding-inline: var(--page-gutter);
+}
+.profile-directory > .directory-empty,
+.profile-overview > .directory-empty {
+  grid-column: 1/-1;
+}
+.profile-repositories,
+.profile-owner {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile-owner .profile-identity,
+.profile-owner .profile-identity-name {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.profile-owner .profile-identity-name > .profile-avatar {
+  width: 64px;
+  height: 64px;
+}
+.profile-owner .profile-identity h1 {
+  font-size: 24px;
+  font-weight: 500;
+}
+.profile-owner .profile-identity p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.profile-owner .profile-storage {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}
+.profile-repositories .profile-tabs {
+  margin: 0 0 24px;
+  gap: 26px;
+  font-size: 14px;
+}
+.profile-repositories .profile-tabs a[aria-current] {
+  border-bottom: 2px solid currentColor;
+  font-weight: 600;
+}
+.profile-repositories .profile-directory-toolbar {
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.profile-repositories .profile-directory-toolbar h2 {
+  font-size: 20px;
+  white-space: nowrap;
+}
+.profile-repositories .profile-directory-toolbar small {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.profile-repositories .profile-directory-toolbar > div {
+  flex-direction: row-reverse;
+  min-width: 0;
+}
+.profile-repositories .profile-directory-toolbar .el-select {
+  width: 130px;
+}
+.profile-repositories .profile-directory-toolbar .el-input {
+  max-width: 280px;
+  min-width: 0;
+}
+@media (max-width: 1099px) {
+  .container-main.profile-directory,
+  .container-main.profile-overview {
+    display: block;
+  }
+  .profile-owner .profile-identity,
+  .profile-owner .profile-identity-name {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+@media (max-width: 767px) {
+  .repository-rows {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .repository-row {
+    padding-block: 12px;
+  }
+  .repository-row-name {
+    font-size: 15px;
+  }
+  .profile-repositories .profile-directory-toolbar > div {
+    width: 100%;
+  }
+}

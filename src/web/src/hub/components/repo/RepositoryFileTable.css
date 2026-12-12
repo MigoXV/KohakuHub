@@ -20,14 +20,25 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--surface-subtle);
+  background: var(--bg-primary);
+  height: 40px;
   font-weight: 500;
 }
 
 .repository-file-table thead th:first-child {
-  width: 40%;
+  width: 32%;
 }
 
+.repository-file-table tbody tr {
+  height: 58px;
+  font-size: 14px;
+}
+.repository-file-table tr > :first-child {
+  padding-inline-start: 0;
+}
+.repository-file-table tr > :last-child {
+  padding-inline-end: 0;
+}
 .repository-file-table tbody tr:hover {
   background: var(--hover);
 }

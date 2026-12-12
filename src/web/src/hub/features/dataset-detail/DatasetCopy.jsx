@@ -61,6 +61,7 @@ function DatasetCopyDialog({
       onUpdateModelValue={onClose}
     >
       <form onSubmit={submit} aria-busy={submitting}>
+        <p className="repo-access-source">{source.namespace} / {source.name} <span className="i-carbon-branch" /> <code>{revision}</code></p>
         <div className="dataset-copy-fields">
           <label>
             所有者
@@ -137,27 +138,17 @@ export default observer(function DatasetCopy({
   isPrivate,
   hasXet,
   revision,
+  onClose,
 }) {
   const auth = useAuthStore();
-  const [open, setOpen] = useState(false);
-  const username = auth.username;
-  if (!username) return null;
+  if (!auth.username) return null;
   return (
-    <>
-      <ElButton className="dataset-copy-trigger" onClick={() => setOpen(true)}>
-        复制数据集
-      </ElButton>
-      {open && (
-        <DatasetCopyDialog
-          source={{ namespace, name, private: isPrivate, hasXet }}
-          revision={revision}
-          username={username}
-          organizations={auth.organizations.filter(({ role }) =>
-            writableRoles.has(role),
-          )}
-          onClose={() => setOpen(false)}
-        />
-      )}
-    </>
+    <DatasetCopyDialog
+      source={{ namespace, name, private: isPrivate, hasXet }}
+      revision={revision}
+      username={auth.username}
+      organizations={auth.organizations.filter(({ role }) => writableRoles.has(role))}
+      onClose={onClose}
+    />
   );
 });

@@ -63,7 +63,7 @@ export const designRepos = Object.fromEntries(
       cardData: {
         license: "apache-2.0",
         language: ["en"],
-        library_name: "transformers",
+        library_name: type === "model" ? "transformers" : undefined,
       },
     })),
   ]),
@@ -132,8 +132,167 @@ const previewRows = [
     source: "示例",
   },
 ];
-export function designFixture(url: URL, method: string, authenticated = true) {
+const datasetRoot = "/api/datasets/kohaku/Kohaku-Corpus";
+const commits = [
+  "补充图像与音频的配对样本",
+  "更新数据集说明",
+  "调整标签映射",
+  "补全数据来源字段",
+  "增加样本",
+  "更新许可文件",
+  "创建数据集仓库",
+].map((title, i) => ({
+  id: [
+    "a1b2c3d",
+    "e4f5a6b",
+    "c8214ae",
+    "9aa1e82",
+    "76ab8c8",
+    "ee370d1",
+    "09ef1ba",
+  ][i],
+  title,
+  author: i === 2 ? "researcher" : "kohaku",
+  date: 1792319400 - 86400 * i,
+}));
+const train = {
+  path: "data/train.parquet",
+  format: "parquet",
+  size: 31200000,
+  directory: false,
+};
+const fields = ["image", "audio", "text", "label", "source"];
+const frequencies = [
+  ["example", 18],
+  ["research", 8],
+  ["open-source", 6],
+  ["evaluation", 2],
+];
+export function designFixture(
+  url: URL,
+  method: string,
+  authenticated = true,
+  body?: { query?: string },
+  thumbnails: string[] = [],
+) {
   const path = url.pathname;
+  if (path.startsWith("/api/discovery/")) {
+    const model = path.endsWith("models");
+    const tasks = model
+      ? ["text-generation", "feature-extraction", "image-classification"]
+      : [
+          "text-classification",
+          "image-classification",
+          "automatic-speech-recognition",
+        ];
+    const formats = model
+      ? ["transformers", "pytorch", "transformers"]
+      : ["Parquet", "JSONL", "WAV"];
+    const format = model ? "library" : "format";
+    const options = (values: string[]) =>
+      [...new Set(values)].map((value) => ({
+        value,
+        count: values.filter((x) => x === value).length,
+      }));
+    const items = designRepos[model ? "model" : "dataset"].map((r, i) => ({
+      id: r.id,
+      private: false,
+      updated_at: r.lastModified,
+      likes: r.likes,
+      downloads: r.downloads,
+      size: model ? [7e9, 385e6, 840e6][i] : [34, 5200, 420][i],
+      metadata: {
+        task: [tasks[i]],
+        [format]: [formats[i]],
+        language: ["zh", "en"],
+      },
+    }));
+    return {
+      json: {
+        items,
+        total: items.length,
+        size_range: {
+          min: Math.min(...items.map((item) => item.size)),
+          max: Math.max(...items.map((item) => item.size)),
+        },
+        page: 1,
+        page_size: 24,
+        facets: {
+          task: options(tasks),
+          [format]: options(formats),
+          license: options(["apache-2.0", "mit", "mit"]),
+        },
+      },
+    };
+  }
+  if (path.endsWith("/stats/recent"))
+    return {
+      json: {
+        period: { end: "2026-10-20" },
+        stats: [{ date: "2026-10-19", downloads: 8642 }],
+      },
+    };
+  if (path.endsWith("/summary"))
+    return {
+      json: path.startsWith("/api/models/")
+        ? {
+            revision: "a1b2c3d",
+            safetensors: { total: 7e9, parameters: { BF16: 7e9 } },
+          }
+        : {
+            revision: "a1b2c3d",
+            dataset_size_bytes: 31200000,
+            default_row_count: { rows: 34, subset: "default", split: "train" },
+          },
+    };
+  if (path === datasetRoot + "/commits/main")
+    return { json: { commits, hasMore: false } };
+  if (path === datasetRoot + "/commit/a1b2c3d")
+    return {
+      json: {
+        ...commits[0],
+        message: "调整标签映射",
+        commit_id: "a1b2c3d",
+        parent_commit: "b9e266a",
+      },
+    };
+  if (path === datasetRoot + "/commit/a1b2c3d/diff")
+    return {
+      json: {
+        files: [
+          {
+            path: "labels.json",
+            type: "changed",
+            size: 103,
+            diff: '--- a/labels.json\n+++ b/labels.json\n@@ -1,5 +1,6 @@\n {\n   "0": "example",\n   "1": "research",\n-  "2": "other"\n+  "2": "evaluation",\n+  "3": "open-source"\n }',
+          },
+        ],
+      },
+    };
+  if (path === "/api/dataset-viewer/kohaku/Kohaku-Corpus/statistics")
+    return {
+      json: {
+        row_count: 34,
+        partial: false,
+        columns: Object.fromEntries(
+          fields.map((key, i) => [
+            key,
+            {
+              type: ["image", "audio", "string", "ClassLabel", "string"][i],
+              missing: i < 2 ? 30 : 0,
+              kind:
+                i === 3
+                  ? "classes"
+                  : i === 2 || i === 4
+                    ? "lengths"
+                    : "unavailable",
+              sortable: i > 1,
+              ...(i === 3 ? { frequencies, unique: 4 } : {}),
+            },
+          ]),
+        ),
+      },
+    };
   if (path.endsWith("/avatar")) return { status: 404, body: "" };
   if (path === "/api/auth/tokens" && method === "GET")
     return { json: { tokens: designTokens } };
@@ -188,8 +347,16 @@ export function designFixture(url: URL, method: string, authenticated = true) {
         spaces: designRepos.space,
       },
     };
-  if (path === "/api/datasets/kohaku/Kohaku-Corpus/readme")
-    return { body: readme, contentType: "text/plain" };
+  if (path === datasetRoot + "/readme")
+    return {
+      body: "---\nlicense: apache-2.0\ntask_categories: [text-classification]\n---\n# 数据集说明\n\nKohaku-Corpus 包含配对的图像、音频与中英文描述，用于文本分类和多模态检索。\n\n## 快速开始\n\n```python\nfrom datasets import load_dataset\nsamples = load_dataset('kohaku/Kohaku-Corpus', split='train')\n```",
+      contentType: "text/plain",
+    };
+  if (path.startsWith("/spaces/kohaku/") && path.endsWith("/README.md"))
+    return {
+      body: "# 应用说明\n\n用于比较文本检索与图像检索结果。\n\n## 本地运行\n\n```bash\npython app.py\n```",
+      contentType: "text/plain",
+    };
   if (path.includes("/resolve/"))
     return {
       body: path.endsWith(".md")
@@ -198,11 +365,29 @@ export function designFixture(url: URL, method: string, authenticated = true) {
       contentType: "text/plain",
     };
   if (path === "/api/datasets/kohaku/Kohaku-Corpus/tree/main")
-    return { json: datasetFiles };
+    return {
+      json: [
+        "data",
+        "README.md",
+        "labels.json",
+        "preview.tar",
+        ".gitattributes",
+      ].map((path, i) => ({
+        path,
+        type: i === 0 ? "directory" : "file",
+        size: [0, 4200, 1200, 2670000, 1550][i],
+        lastCommit: commits[i],
+      })),
+    };
   if (path === "/api/dataset-viewer/kohaku/Kohaku-Corpus/files")
     return {
       json: {
-        commit: "a172f03403e6a8a458d7b521473be53bedc1afe0",
+        commit: "a1b2c3d",
+        suggested_file: train,
+        preview_files: [train],
+        preview_subsets: [
+          { name: "default", splits: [{ name: "train", files: [train.path] }] },
+        ],
         next_cursor: null,
         files: datasetFiles.map(({ path, size }) => ({
           path,
@@ -214,19 +399,39 @@ export function designFixture(url: URL, method: string, authenticated = true) {
     };
   if (path === "/api/dataset-viewer/kohaku/Kohaku-Corpus/rows")
     return {
-      json: {
-        rows: previewRows.map(({ text, label, source }) => [
-          text,
-          label,
-          source,
-        ]),
-        columns: ["text", "label", "source"],
-        column_count: 3,
-        total_rows: 3,
-        has_more: false,
-        sample_rows: 3,
-        format: "csv",
-      },
+      json: body?.query
+        ? {
+            rows: frequencies,
+            columns: ["label", "total"],
+            column_count: 2,
+            total_rows: 4,
+            sample_rows: 34,
+            has_more: false,
+          }
+        : {
+            rows: Array.from({ length: 34 }, (_, i) =>
+              i < 4
+                ? [
+                    thumbnails[i] || null,
+                    { type: "audio", deferred: true },
+                    [
+                      "一只猫端坐在石板上。",
+                      "木桌上放着一杯咖啡。",
+                      "一只山雀站在树枝上。",
+                      "一辆自行车停靠墙旁。",
+                    ][i],
+                    "example",
+                    "示例",
+                  ]
+                : [null, null, ...Object.values(previewRows[(i - 4) % 3])],
+            ),
+            columns: fields,
+            column_count: 5,
+            total_rows: 34,
+            has_more: false,
+            sample_rows: 34,
+            format: "parquet",
+          },
     };
   if (path.startsWith("/api/models/kohaku/Kohaku-7B/commit/")) {
     if (path.endsWith("/diff"))
@@ -254,18 +459,7 @@ export function designFixture(url: URL, method: string, authenticated = true) {
     };
   }
   if (path === "/api/models/kohaku/Kohaku-7B/commits/main")
-    return {
-      json: [
-        {
-          id: "a1b2c3d8a1b2c3d8",
-          date: "2026-10-18T10:30:00Z",
-          title: "更新模型说明",
-          message: "补充研究与实验信息。",
-          authors: [{ user: "kohaku" }],
-          parents: ["b2c3d4e9"],
-        },
-      ],
-    };
+    return { json: { commits, hasMore: false } };
   if (type && new RegExp(`^/api/${type}s/kohaku/[^/]+$`).test(path))
     return {
       json:

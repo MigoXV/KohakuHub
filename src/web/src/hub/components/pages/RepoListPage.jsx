@@ -308,7 +308,7 @@ export default view(function Page_RepoListPage({
             className="resource-directory-create"
             to={"/new?type=" + _ctx.repoType}
           >
-            新建{_ctx.repoTypeLabel}
+            <span className="i-carbon-add" aria-hidden="true" /> 新建{_ctx.repoTypeLabel}
           </Link>
         </div>
       </div>

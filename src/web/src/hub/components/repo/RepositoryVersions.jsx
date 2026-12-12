@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ElButton } from "@shared/ui";
+import { ElButton, ElMessage } from "@shared/ui";
+import { copyToClipboard } from "@/utils/clipboard";
 import { PaperBreadcrumb } from "@shared/PaperBreadcrumb";
 import RepositoryFileTable from "@/components/repo/RepositoryFileTable";
-import DatasetRevisionPicker from "./RevisionPicker";
+import DatasetRevisionPicker from "@/features/dataset-detail/RevisionPicker";
 
 const dateFormat = new Intl.DateTimeFormat("zh-CN", {
   year: "numeric",
@@ -17,21 +18,12 @@ function dateLabel(date) {
     : "未知日期";
 }
 
-function commitGroups(commits) {
-  const groups = new Map();
-  for (const commit of commits) {
-    const label = dateLabel(commit.date);
-    if (!groups.has(label)) groups.set(label, []);
-    groups.get(label).push(commit);
-  }
-  return groups;
-}
-
 function fileName(path) {
   return path.slice(path.lastIndexOf("/") + 1);
 }
 
-export default function DatasetVersions({
+export default function RepositoryVersions({
+  type,
   namespace,
   name,
   branch,
@@ -53,7 +45,7 @@ export default function DatasetVersions({
   onRefresh,
   onHistory,
   onReturn,
-  onFolder,
+  folderHref,
   onFile,
   downloadHref,
   commitHref,
@@ -90,22 +82,24 @@ export default function DatasetVersions({
     >
       <div className="dataset-versions-toolbar">
         <div className="dataset-versions-location">
+          {history && <h2>提交记录</h2>}
           <DatasetRevisionPicker
+            repoType={type}
             namespace={namespace}
             name={name}
             revision={branch}
             onChange={onBranch}
             onRefresh={onRefresh}
           />
+          {!history && !path && <strong>{name}</strong>}
           {!history && path && (
             <PaperBreadcrumb
-              label="目录位置"
+              label="仓库文件路径"
               items={[
-                { label: "文件", onClick: () => onFolder("") },
+                { label: "根目录", to: folderHref("") },
                 ...segments.map((segment, index) => ({
                   label: segment,
-                  onClick: () =>
-                    onFolder(segments.slice(0, index + 1).join("/")),
+                  to: folderHref(segments.slice(0, index + 1).join("/")),
                 })),
               ]}
             />
@@ -167,7 +161,8 @@ export default function DatasetVersions({
                 </button>
               )}
               {!external && isOwner && (
-                <ElButton type="primary" size="small" onClick={onUpload}>
+                <ElButton type="primary" onClick={onUpload}>
+                  <span className="i-carbon-upload" aria-hidden="true" />
                   上传文件
                 </ElButton>
               )}
@@ -196,30 +191,50 @@ export default function DatasetVersions({
                 {commitsError && <p role="alert">{commitsError}</p>}
                 {commits.length > 0 && (
                   <div className="dataset-commit-timeline">
-                    {[...commitGroups(commits)].map(([date, entries]) => (
-                      <section className="dataset-commit-group" key={date}>
-                        <h3>{date}</h3>
-                        <ol>
-                          {entries.map((commit) => (
-                            <li key={commit.id}>
-                              <div className="dataset-commit-summary">
-                                <button
-                                  type="button"
-                                  className="dataset-name-button"
-                                  onClick={() => onCommit(commit.id)}
-                                >
-                                  {commit.title}
-                                </button>
-                                <span>{commit.author}</span>
-                              </div>
-                              <code title={commit.id}>
-                                {commit.id.slice(0, 8)}
-                              </code>
-                            </li>
-                          ))}
-                        </ol>
-                      </section>
-                    ))}
+                    <div className="repository-history-head">
+                      <span>提交说明</span>
+                      <span>作者</span>
+                      <span>提交编号</span>
+                      <span>提交时间</span>
+                    </div>
+                    <ol>
+                      {commits.map((commit) => (
+                        <li key={commit.id}>
+                          <button
+                            type="button"
+                            className="dataset-name-button"
+                            onClick={() => onCommit(commit.id)}
+                          >
+                            <span
+                              className="i-carbon-commit"
+                              aria-hidden="true"
+                            />
+                            {commit.title ||
+                              commit.message ||
+                              commit.id.slice(0, 8)}
+                          </button>
+                          <span>{commit.author}</span>
+                          <button
+                            type="button"
+                            className="dataset-name-button"
+                            title={commit.id}
+                            aria-label={`复制提交编号 ${commit.id.slice(0, 8)}`}
+                            onClick={async () => {
+                              if (await copyToClipboard(commit.id))
+                                ElMessage.success("提交编号已复制");
+                              else ElMessage.error("复制失败");
+                            }}
+                          >
+                            <code>{commit.id.slice(0, 8)}</code>
+                            <span
+                              className="i-carbon-copy"
+                              aria-hidden="true"
+                            />
+                          </button>
+                          <time>{dateLabel(commit.date)}</time>
+                        </li>
+                      ))}
+                    </ol>
                   </div>
                 )}
                 {commitsLoading && <p role="status">正在读取提交…</p>}
@@ -244,7 +259,8 @@ export default function DatasetVersions({
         <div className="dataset-sheet dataset-file-panel dataset-version-panel">
           {latest && !external && (
             <div className="dataset-latest-commit">
-              <span>最近提交</span>
+              <span className="i-carbon-commit" aria-hidden="true" />
+              <span>{latest.author || "最近提交"}</span>
               <button
                 type="button"
                 className="dataset-name-button"

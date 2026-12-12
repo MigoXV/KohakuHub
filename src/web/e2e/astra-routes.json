@@ -1,0 +1,149 @@
+{
+  "fileKey": "2MOYllIFr27jnZW8l2OvUJ",
+  "states": [
+    {
+      "name": "datasets",
+      "route": "/datasets",
+      "width": 1440,
+      "height": 946,
+      "light": "2005:2205",
+      "dark": "2005:2834"
+    },
+    {
+      "name": "models",
+      "route": "/models",
+      "width": 1440,
+      "height": 946,
+      "light": "2005:2520",
+      "dark": "2005:3150"
+    },
+    {
+      "name": "profile",
+      "route": "/kohaku/models",
+      "width": 1440,
+      "height": 900,
+      "light": "2007:1666",
+      "dark": "2007:1826"
+    },
+    {
+      "name": "dataset",
+      "route": "/datasets/kohaku/Kohaku-Corpus",
+      "width": 1440,
+      "height": 968,
+      "light": "2005:360",
+      "dark": "2005:1337"
+    },
+    {
+      "name": "model",
+      "route": "/models/kohaku/Kohaku-7B",
+      "width": 1440,
+      "height": 942,
+      "light": "2005:935",
+      "dark": "2005:1793"
+    },
+    {
+      "name": "space",
+      "route": "/spaces/kohaku/Kohaku-Demo",
+      "width": 1440,
+      "height": 908,
+      "light": "2005:1134",
+      "dark": "2005:1993"
+    },
+    {
+      "name": "workbench",
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "width": 1440,
+      "height": 900,
+      "light": "2006:176",
+      "dark": "2006:1030"
+    },
+    {
+      "name": "metadata",
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=metadata",
+      "width": 1440,
+      "height": 900,
+      "light": "2006:779",
+      "dark": "2006:1510"
+    },
+    {
+      "name": "files",
+      "route": "/datasets/kohaku/Kohaku-Corpus/tree/main",
+      "width": 1440,
+      "height": 914,
+      "light": "2006:1764",
+      "dark": "2006:2438"
+    },
+    {
+      "name": "history",
+      "route": "/datasets/kohaku/Kohaku-Corpus/commits/main",
+      "width": 1440,
+      "height": 900,
+      "light": "2006:2011",
+      "dark": "2006:2681"
+    },
+    {
+      "name": "commit",
+      "route": "/datasets/kohaku/Kohaku-Corpus/commit/a1b2c3d",
+      "width": 1440,
+      "height": 911,
+      "light": "2006:2260",
+      "dark": "2006:2931"
+    },
+    {
+      "name": "clone",
+      "route": "/datasets/kohaku/Kohaku-Corpus",
+      "width": 1440,
+      "height": 968,
+      "light": "2006:3112",
+      "dark": "2006:4541"
+    },
+    {
+      "name": "duplicate",
+      "route": "/datasets/kohaku/Kohaku-Corpus",
+      "width": 1440,
+      "height": 968,
+      "light": "2006:3739",
+      "dark": "2006:5049"
+    },
+    {
+      "name": "settings",
+      "route": "/datasets/kohaku/Kohaku-Corpus/settings",
+      "width": 1440,
+      "height": 900,
+      "light": "2006:4369",
+      "dark": "2006:5558"
+    },
+    {
+      "name": "mobile-directory",
+      "route": "/datasets",
+      "width": 390,
+      "height": 844,
+      "light": "2006:7777",
+      "dark": "2006:8433"
+    },
+    {
+      "name": "mobile-overview",
+      "route": "/datasets/kohaku/Kohaku-Corpus",
+      "width": 390,
+      "height": 981,
+      "light": "2006:7934",
+      "dark": "2006:8589"
+    },
+    {
+      "name": "mobile-files",
+      "route": "/datasets/kohaku/Kohaku-Corpus/tree/main",
+      "width": 390,
+      "height": 844,
+      "light": "2006:8120",
+      "dark": "2006:8766"
+    },
+    {
+      "name": "mobile-sql",
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "width": 390,
+      "height": 844,
+      "light": "2006:8293",
+      "dark": "2006:8934"
+    }
+  ]
+}

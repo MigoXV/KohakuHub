@@ -1,6 +1,6 @@
 .container-main.resource-directory {
-  max-width: 1504px;
-  padding: 28px 32px 48px;
+  max-width: calc(var(--content-width) + 2 * var(--page-gutter));
+  padding: 36px var(--page-gutter) 48px;
 }
 
 .resource-directory-actions {
@@ -16,10 +16,10 @@
   margin-bottom: 18px;
 }
 
-.resource-directory-toolbar h1 {
+.resource-directory .resource-directory-toolbar h1 {
   min-width: 0;
   margin: 0;
-  font-size: 24px;
+  font-size: 28px;
   line-height: 36px;
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -35,11 +35,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: 112px;
-  min-block-size: var(--av-control-h);
-  padding: 0 16px;
+  inline-size: 120px;
+  min-block-size: var(--action-height);
+  gap: 6px;
+  padding: 0 10px;
   border: 1px solid var(--button-primary-bg);
-  border-radius: var(--av-radius-md);
+  border-radius: var(--control-radius);
   background: var(--button-primary-bg);
   color: var(--button-primary-text);
   font-size: 13px;
@@ -69,18 +70,12 @@
   color: var(--text-secondary);
 }
 
-@media (max-width: 1099px) {
-  .container-main.resource-directory {
-    padding-inline: 24px;
-  }
-}
-
 @media (max-width: 767px) {
   .container-main.resource-directory {
-    padding: 20px 16px 32px;
+    padding-block: 24px 32px;
   }
-  .resource-directory-create {
-    min-block-size: 32px;
+  .resource-directory .resource-directory-toolbar h1 {
+    font-size: 22px;
   }
 }
 

@@ -1,5 +1,76 @@
 import { expect, test } from "./fixtures";
 
+test("collection directory keeps card titles aligned and highlights only the border on hover", async ({
+  page,
+  errors,
+}) => {
+  void errors;
+  const items = ["语音评测合集".repeat(12), "对话", "文本", "图像"].map(
+    (title, index) => ({
+      slug: "alice/set-" + index,
+      title,
+      owner: "alice",
+      private: false,
+      description: index < 2 ? "评测所用的模型和数据集" : "",
+      itemCount: index,
+    }),
+  );
+  await page.route("**/api/collections?*", (route) =>
+    route.fulfill({ json: items }),
+  );
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.goto("/collections");
+  const cards = page.locator(".collection-directory .collection-card");
+  await expect(cards).toHaveCount(items.length);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(cards.first()).toHaveAttribute("href", "/collections/alice/set-0");
+  await expect(cards.first().locator("strong")).toHaveAttribute(
+    "title",
+    items[0].title,
+  );
+
+  for (const [width, columns] of [
+    [320, 1],
+    [768, 2],
+    [1099, 2],
+    [1100, 3],
+    [1620, 3],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    const bounds = await cards.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const card = node.getBoundingClientRect();
+        const title = node.querySelector("strong")!.getBoundingClientRect();
+        const description = node.querySelector("p")?.getBoundingClientRect();
+        return {
+          y: card.y,
+          titleHeight: title.height,
+          descriptionOffset: description && description.y - card.y,
+        };
+      }),
+    );
+    expect(bounds.filter(({ y }) => y === bounds[0].y)).toHaveLength(columns);
+    expect(bounds.every(({ titleHeight }) => titleHeight === 48)).toBe(true);
+    expect(bounds[0].descriptionOffset).toBe(bounds[1].descriptionOffset);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+      width,
+    );
+  }
+
+  const card = cards.first();
+  const title = card.locator("strong");
+  const color = await title.evaluate((node) => getComputedStyle(node).color);
+  await expect(card).toHaveCSS("border", "1px solid rgb(39, 55, 70)");
+  await expect(card).toHaveCSS("border-radius", "3px");
+  await expect(card).toHaveCSS("box-shadow", "none");
+  await card.hover();
+  await expect(card).toHaveCSS("border-color", "rgb(58, 82, 104)");
+  await expect(card).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(card).toHaveCSS("text-decoration-line", "none");
+  await expect(title).toHaveCSS("color", color);
+  await expect(title).toHaveCSS("text-decoration-line", "none");
+});
+
 test("create a private collection from the directory and return to its resource list", async ({
   page,
   authenticate,
@@ -43,13 +114,13 @@ test("create a private collection from the directory and return to its resource 
   await page.goto("/collections");
   await expect(page.getByText("暂无合集。")).toBeVisible();
   const directory = page.getByRole("region", { name: "合集", exact: true });
-  await expect(directory).toHaveCSS("max-width", "1504px");
+  await expect(directory).toHaveCSS("max-width", "1312px");
   const desktop = await directory.boundingBox();
-  expect(desktop?.width).toBe(1504);
-  expect(desktop?.x).toBe(54);
+  expect(desktop?.width).toBe(1312);
+  expect(desktop?.x).toBe(150);
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(directory).toHaveCSS("padding-left", "16px");
-  await expect(directory).toHaveCSS("padding-right", "16px");
+  await expect(directory).toHaveCSS("padding-left", "20px");
+  await expect(directory).toHaveCSS("padding-right", "20px");
   await page.getByRole("button", { name: "新建合集" }).click();
   const form = page.getByRole("dialog");
   await form.getByLabel("名称").fill(c.title);
@@ -58,7 +129,7 @@ test("create a private collection from the directory and return to its resource 
   await expect(page.getByRole("heading", { name: c.title })).toBeVisible();
   await expect(page.getByRole("region", { name: c.title })).toHaveCSS(
     "padding-left",
-    "16px",
+    "20px",
   );
   await expect(page.getByText("尚未添加资源")).toBeVisible();
 
@@ -214,6 +285,7 @@ test("column sort cycles on the split and playback uses the original shard, row 
     return r.fulfill({ status: 404, json: { error: "测试音频" } });
   });
   await page.goto("/datasets/alice/demo");
+  await page.getByRole("button", { name: "列统计", exact: true }).click();
   const category = page.getByRole("columnheader", { name: "relationship" });
   await expect(category.getByText("253 类 · 前 2 类")).toBeVisible();
   const chart = category.getByRole("img", {

@@ -1,8 +1,10 @@
 import { view, bindings, cell, derived, classes, styleObject, display, each } from "@shared/state";
 import { RouterLink } from "@shared/router";
-import RepositoryName from "@/components/repo/RepositoryName";
+import { RepositorySubpageHeader } from "@/components/repo/RepositoryHeader";
+import { copyToClipboard } from "@/utils/clipboard";
+import { useAuthStore } from "@/stores/auth";
 import * as UI from "@shared/ui";
-const { ElBreadcrumb, ElBreadcrumbItem, ElIcon, ElButton, ElDialog, ElAlert, ElSelect, ElOption, ElCheckbox, ElInput, ElTag, ElCollapse, ElCollapseItem } = UI;
+const { ElIcon, ElButton, ElDialog, ElAlert, ElSelect, ElOption, ElCheckbox, ElInput, ElTag, ElCollapse, ElCollapseItem } = UI;
 import axios from "axios";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -19,6 +21,7 @@ export default view(function Page__commit_id_({
   refs: $refs,
 }) {
   dayjs.extend(relativeTime);
+  const auth = useAuthStore();
   const route = $route;
   const router = $router;
   const type = derived(() => route.params.type);
@@ -27,7 +30,6 @@ export default view(function Page__commit_id_({
   const commitId = derived(() => route.params.commit_id);
   const repoId = derived(() => `${namespace.value}/${name.value}`);
   const repositoryLink = derived(() => {
-    if (type.value === "space") return null;
     const owner = encodeURIComponent(namespace.value);
     return `/${type.value}s/${owner}/${encodeURIComponent(name.value)}`;
   });
@@ -96,7 +98,7 @@ export default view(function Page__commit_id_({
           allow_empty: false,
         },
       );
-      ElMessage.success("Commit reverted successfully!");
+      ElMessage.success("已创建撤销提交");
       revertDialogVisible.value = false;
 
       // Redirect to commits page
@@ -132,7 +134,7 @@ export default view(function Page__commit_id_({
         `/api/${type.value}s/${repoId.value}/branch/${selectedBranch.value}/reset`,
         payload,
       );
-      ElMessage.success("Reset commit created successfully!");
+      ElMessage.success("已创建重置提交");
       resetDialogVisible.value = false;
 
       // Redirect to commits page to see the new commit
@@ -167,17 +169,17 @@ export default view(function Page__commit_id_({
     switch (type) {
       case "added":
         return {
-          label: "Added",
+          label: "新增",
           type: "success",
         };
       case "removed":
         return {
-          label: "Removed",
+          label: "删除",
           type: "danger",
         };
       case "changed":
         return {
-          label: "Modified",
+          label: "修改",
           type: "warning",
         };
       default:
@@ -314,16 +316,25 @@ export default view(function Page__commit_id_({
     return nonPrintable < sampleSize * 0.05;
   }
   function renderDiff(diff) {
-    const lines = (diff || "").split("\n");
-    return lines.map((line, index) => {
-      const text = index === lines.length - 1 ? line : line + "\n";
-      if (line.startsWith("@@") || line.startsWith("+++") || line.startsWith("---"))
-        return <span className="diff-context" key={index}>{text}</span>;
-      if (line.startsWith("+"))
-        return <span className="diff-addition" key={index}>{text}</span>;
-      if (line.startsWith("-"))
-        return <span className="diff-deletion" key={index}>{text}</span>;
-      return text;
+    let before, after;
+    return diff.replace(/\n$/, "").split("\n").map((line, index) => {
+      const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+      if (hunk) {
+        before = Number(hunk[1]);
+        after = Number(hunk[2]);
+      }
+      if (before == null || hunk || !/^[+ -]/.test(line)) {
+        return <span className="diff-context" key={index}>{line}{"\n"}</span>;
+      }
+      const addition = line.startsWith("+");
+      const deletion = line.startsWith("-");
+      return (
+        <span className={classes(["diff-line", addition && "diff-addition", deletion && "diff-deletion"])} key={index}>
+          <span aria-hidden="true">{addition ? "" : before++}</span>
+          <span aria-hidden="true">{deletion ? "" : after++}</span>
+          <span>{line}{"\n"}</span>
+        </span>
+      );
     });
   }
   __life.onMount(() => {
@@ -454,64 +465,13 @@ export default view(function Page__commit_id_({
     <>
       <div
         data-r9445fc62={""}
-        className={classes(["container-main", _ctx.repositoryLink && "repo-page-reading repo-subpage"])}
+        className="container-main repo-page-reading repo-commit-page"
       >
-        {_ctx.repositoryLink ? (
-          <RepositoryName
-            namespace={_ctx.namespace}
-            name={_ctx.name}
-            repositoryLink={_ctx.repositoryLink}
-          />
-        ) : (
-          <ElBreadcrumb
-            data-r9445fc62={""}
-            separator={"/"}
-            className={classes("mb-6 text-ink dark:text-muted")}
-          >
-            <ElBreadcrumbItem
-              data-r9445fc62={""}
-              to={{
-                path: "/",
-              }}
-            >
-              {"首页"}
-            </ElBreadcrumbItem>
-            <ElBreadcrumbItem
-              data-r9445fc62={""}
-              to={{
-                path: `/${_ctx.type}s`,
-              }}
-            >
-              {display(
-                _ctx.type === "model"
-                  ? "模型"
-                  : _ctx.type === "dataset"
-                    ? "数据集"
-                    : "应用空间",
-              )}
-            </ElBreadcrumbItem>
-            <ElBreadcrumbItem
-              data-r9445fc62={""}
-              to={{
-                path: `/${_ctx.namespace}`,
-              }}
-            >
-              {display(_ctx.namespace)}
-            </ElBreadcrumbItem>
-            <ElBreadcrumbItem
-              data-r9445fc62={""}
-              to={{
-                path: `/${_ctx.type}s/${_ctx.namespace}/${_ctx.name}`,
-              }}
-            >
-              {display(_ctx.name)}
-            </ElBreadcrumbItem>
-            <ElBreadcrumbItem data-r9445fc62={""}>
-              {"提交 "}
-              {display(_ctx.commitId?.substring(0, 8))}
-            </ElBreadcrumbItem>
-          </ElBreadcrumb>
-        )}
+        <RepositorySubpageHeader type={_ctx.type} namespace={_ctx.namespace} name={_ctx.name} revision={_ctx.commitId} historyRevision={route.query.revision || "main"} tab="commits" />
+        <div className="commit-navigation">
+          <RouterLink to={_ctx.repositoryLink + "/commits/" + encodeURIComponent(route.query.revision || "main")}>← 全部提交记录</RouterLink>
+          <RouterLink to={_ctx.repositoryLink + "/tree/" + encodeURIComponent(_ctx.commitId)}>浏览此版本 →</RouterLink>
+        </div>
         {_ctx.loading ? (
           <div
             data-r9445fc62={""}
@@ -540,7 +500,7 @@ export default view(function Page__commit_id_({
               data-r9445fc62={""}
               className={classes("text-2xl font-bold mb-2")}
             >
-              {"Failed to Load Commit"}
+              {"无法加载提交"}
             </h2>
             <p
               data-r9445fc62={""}
@@ -566,16 +526,10 @@ export default view(function Page__commit_id_({
                 data-r9445fc62={""}
                 className={classes("flex items-start gap-4 mb-4")}
               >
-                <div
-                  data-r9445fc62={""}
-                  className={classes(
-                    "i-carbon-commit text-4xl text-accent flex-shrink-0",
-                  )}
-                ></div>
                 <div data-r9445fc62={""} className={classes("flex-1 min-w-0")}>
                   <h1
                     data-r9445fc62={""}
-                    className={classes("text-2xl font-bold mb-2 break-words")}
+                    className="commit-title"
                   >
                     {display(_ctx.commitData.message)}
                   </h1>
@@ -630,6 +584,12 @@ export default view(function Page__commit_id_({
                       >
                         {display(_ctx.commitData.commit_id?.substring(0, 8))}
                       </code>
+                      <button type="button" aria-label="复制提交编号" className="dataset-name-button" onClick={async () => {
+                        if (await copyToClipboard(_ctx.commitId)) ElMessage.success("提交编号已复制");
+                        else ElMessage.error("复制失败");
+                      }}>
+                        <span className="i-carbon-copy" />
+                      </button>
                     </div>
                   </div>
                   {_ctx.commitData.description ? (
@@ -642,7 +602,7 @@ export default view(function Page__commit_id_({
                   ) : null}
                 </div>
               </div>
-              <div data-r9445fc62={""} className={classes("flex gap-3 mb-4")}>
+              {auth.canWriteToNamespace(_ctx.namespace) && <div data-r9445fc62={""} className={classes("flex gap-3 mb-4")}>
                 <ElButton
                   data-r9445fc62={""}
                   type="danger"
@@ -667,7 +627,7 @@ export default view(function Page__commit_id_({
                   ></div>
                   {" 重置到此状态 "}
                 </ElButton>
-              </div>
+              </div>}
               {_ctx.commitData.parent_commit ? (
                 <div
                   data-r9445fc62={""}
@@ -683,7 +643,7 @@ export default view(function Page__commit_id_({
                       data-r9445fc62={""}
                       className={classes("text-muted dark:text-muted")}
                     >
-                      {"Parent:"}
+                      {"父提交"}
                     </span>
                     <code
                       data-r9445fc62={""}
@@ -722,7 +682,7 @@ export default view(function Page__commit_id_({
                       onClick={_ctx.doRevert}
                       loading={_ctx.reverting}
                     >
-                      {" Revert "}
+                      {"确认撤销"}
                     </ElButton>
                   </>
                 ),
@@ -734,7 +694,7 @@ export default view(function Page__commit_id_({
                   className={classes("text-ink dark:text-muted")}
                 >
                   {
-                    " This will create a new commit that undoes the changes from commit "
+                    "将创建一次新提交，撤销以下提交引入的更改。"
                   }
                   <code
                     data-r9445fc62={""}
@@ -754,7 +714,7 @@ export default view(function Page__commit_id_({
                     title: (__slot) => (
                       <>
                         {
-                          " Revert creates a new commit that undoes changes. It does not delete history. "
+                          "撤销后，原提交仍保留在历史记录中。"
                         }
                       </>
                     ),
@@ -765,7 +725,7 @@ export default view(function Page__commit_id_({
                     data-r9445fc62={""}
                     className={classes("block text-sm font-medium mb-2")}
                   >
-                    {"Branch to revert on:"}
+                    {"目标分支"}
                   </label>
                   <ElSelect
                     data-r9445fc62={""}
@@ -773,7 +733,7 @@ export default view(function Page__commit_id_({
                     onUpdateModelValue={($event) => {
                       _ctx.selectedBranch = $event;
                     }}
-                    placeholder={"Select branch"}
+                    placeholder={"选择分支"}
                     className={classes("w-full")}
                   >
                     <ElOption
@@ -791,7 +751,7 @@ export default view(function Page__commit_id_({
                       _ctx.revertForce = $event;
                     }}
                   >
-                    {" Force revert (ignore conflicts) "}
+                    {"忽略冲突并强制撤销"}
                   </ElCheckbox>
                 </div>
               </div>
@@ -802,7 +762,7 @@ export default view(function Page__commit_id_({
               onUpdateModelValue={($event) => {
                 _ctx.resetDialogVisible = $event;
               }}
-              title={"Reset Branch to This Commit"}
+              title={"重置分支到此提交"}
               width={"500px"}
               slots={{
                 footer: (__slot) => (
@@ -821,7 +781,7 @@ export default view(function Page__commit_id_({
                       onClick={_ctx.doReset}
                       loading={_ctx.resetting}
                     >
-                      {" Create Reset Commit "}
+                      {"创建重置提交"}
                     </ElButton>
                   </>
                 ),
@@ -833,7 +793,7 @@ export default view(function Page__commit_id_({
                   className={classes("text-ink dark:text-muted")}
                 >
                   {
-                    " This will create a new commit that restores the branch to the state of commit "
+                    "将创建一次新提交，把分支恢复到以下版本。"
                   }
                   <code
                     data-r9445fc62={""}
@@ -853,7 +813,7 @@ export default view(function Page__commit_id_({
                     title: (__slot) => (
                       <>
                         {
-                          " Reset creates a new commit. History is preserved - newer commits remain accessible. "
+                          "重置后，仍可在提交记录中查看此版本之后的更改。"
                         }
                       </>
                     ),
@@ -864,7 +824,7 @@ export default view(function Page__commit_id_({
                     data-r9445fc62={""}
                     className={classes("block text-sm font-medium mb-2")}
                   >
-                    {"Branch to reset:"}
+                    {"目标分支"}
                   </label>
                   <ElSelect
                     data-r9445fc62={""}
@@ -872,7 +832,7 @@ export default view(function Page__commit_id_({
                     onUpdateModelValue={($event) => {
                       _ctx.selectedBranch = $event;
                     }}
-                    placeholder={"Select branch"}
+                    placeholder={"选择分支"}
                     className={classes("w-full")}
                   >
                     <ElOption
@@ -887,7 +847,7 @@ export default view(function Page__commit_id_({
                     data-r9445fc62={""}
                     className={classes("block text-sm font-medium mb-2")}
                   >
-                    {"Commit Message (optional):"}
+                    {"提交说明（可选）"}
                   </label>
                   <ElInput
                     data-r9445fc62={""}
@@ -895,7 +855,7 @@ export default view(function Page__commit_id_({
                     onUpdateModelValue={($event) => {
                       _ctx.resetMessage = $event;
                     }}
-                    placeholder={"Reset to previous state"}
+                    placeholder={"恢复到之前的版本"}
                     type={"textarea"}
                     rows={2}
                   ></ElInput>
@@ -908,7 +868,7 @@ export default view(function Page__commit_id_({
                       _ctx.resetForce = $event;
                     }}
                   >
-                    {" Force reset (required for main branch) "}
+                    {"强制重置（main 分支需要勾选）"}
                   </ElCheckbox>
                 </div>
               </div>
@@ -936,7 +896,7 @@ export default view(function Page__commit_id_({
                       "i-carbon-document-blank text-6xl mb-4 inline-block",
                     )}
                   ></div>
-                  <p data-r9445fc62={""}>{"No files changed in this commit"}</p>
+                  <p data-r9445fc62={""}>{"此次提交没有文件变更"}</p>
                 </div>
               ) : (
                 <ElCollapse
@@ -949,6 +909,7 @@ export default view(function Page__commit_id_({
                       (file, ___index) => (
                         <ElCollapseItem
                           data-r9445fc62={""}
+                          defaultOpen={___index === 0}
                           key={file.path}
                           name={file.path}
                           slots={{
@@ -957,7 +918,7 @@ export default view(function Page__commit_id_({
                                 <div
                                   data-r9445fc62={""}
                                   className={classes(
-                                    "flex items-center gap-3 flex-1 py-1",
+                                    "flex items-center gap-3 flex-1 min-w-0 py-1",
                                   )}
                                 >
                                   <ElTag
@@ -1235,7 +1196,7 @@ export default view(function Page__commit_id_({
                                 <pre
                                   data-r9445fc62={""}
                                   className={classes(
-                                    "text-xs overflow-x-auto p-4 bg-surface dark:bg-page rounded border border-line dark:border-line",
+                                    "overflow-x-auto",
                                   )}
                                 >
                                   <code>{_ctx.renderDiff(file.diff)}</code>

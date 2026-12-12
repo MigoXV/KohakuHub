@@ -61,35 +61,24 @@ test("copy dataset uses the active revision and supports an explicit public copy
   });
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/datasets/alice/demo?revision=experiment");
-  const trigger = page.getByRole("button", { name: "复制数据集", exact: true });
-  const useDataset = page.getByRole("button", { name: "使用数据集", exact: true });
-  await expect(useDataset).toHaveCSS("background-color", "rgb(159, 196, 226)");
-  await expect(trigger).toHaveCSS(
-    "border-top-color",
-    await useDataset.evaluate((button) => getComputedStyle(button).backgroundColor),
-  );
-  await expect(trigger).toHaveCSS("background-color", "rgb(8, 10, 13)");
-  await expect(trigger).toHaveCSS(
-    "color",
-    await page.locator("body").evaluate((body) => getComputedStyle(body).color),
-  );
-  const useBox = (await useDataset.boundingBox())!;
-  const copyBox = (await trigger.boundingBox())!;
-  expect(copyBox.height).toEqual(useBox.height);
-  expect(copyBox.y).toEqual(useBox.y);
-  expect(copyBox.x).toBeGreaterThan(useBox.x + useBox.width);
-  await trigger.press("Enter");
+  const trigger = page.getByRole("button", { name: "更多操作" });
+  const download = page.getByRole("button", { name: "克隆与下载" });
+  await expect(download).toHaveCSS("background-color", "rgb(159, 196, 226)");
+  await download.click();
+  const access = page.getByRole("dialog", { name: "克隆与下载" });
+  await expect(access.locator("pre").last()).toContainText("hf download alice/demo --repo-type dataset --revision experiment");
+  await access.getByRole("button", { name: "复制到新仓库" }).click();
   const dialog = page.getByRole("dialog", { name: "复制数据集" });
   await expect(dialog.getByLabel("数据集名称")).toHaveValue("demo");
   await expect(dialog.getByLabel("可见性")).toHaveValue("private");
   await expect(dialog.locator("option[value='read-team']")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
-  await expect(trigger).toBeFocused();
+  await expect(download).toBeFocused();
 
   await page.setViewportSize({ width: 390, height: 820 });
-  await page.getByRole("button", { name: "切换白垣浅色主题" }).click();
   await trigger.click();
+  await page.getByRole("menuitem", { name: "复制到新仓库" }).click();
   expect((await dialog.boundingBox())!.width).toBeLessThan(390);
   await dialog.getByLabel("所有者").selectOption("team");
   await dialog.getByLabel("数据集名称").fill("demo-copy");

@@ -1,6 +1,7 @@
+import { RepositorySubpageHeader } from "@/components/repo/RepositoryHeader";
 import { view, bindings, cell, derived, classes, display, each } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElBreadcrumb, ElBreadcrumbItem, ElTabs, ElTabPane, ElForm, ElFormItem, ElButton, ElInput, ElIcon, ElRadioGroup, ElRadio, ElInputNumber, ElProgress } = UI;
+const { ElTabs, ElTabPane, ElForm, ElFormItem, ElButton, ElInput, ElIcon, ElRadioGroup, ElRadio, ElInputNumber, ElProgress } = UI;
 import { repoAPI, settingsAPI, validationAPI, quotaAPI } from "@/utils/api";
 import { ElMessage, ElMessageBox } from "@shared/ui";
 import { useAuthStore } from "@/stores/auth";
@@ -19,6 +20,7 @@ export default view(function Page_settings({
   const router = $router;
   const authStore = useAuthStore();
   const activeTab = cell("general");
+  const repoInfo = cell(null);
   const settings = cell({
     private: false,
   });
@@ -74,6 +76,7 @@ export default view(function Page_settings({
         route.params.namespace,
         route.params.name,
       );
+      repoInfo.value = data;
       settings.value.private = data.private || false;
       moveToRepo.value = repoId.value;
     } catch (err) {
@@ -91,6 +94,7 @@ export default view(function Page_settings({
           private: settings.value.private,
         },
       );
+      repoInfo.value = { ...repoInfo.value, private: settings.value.private };
       ElMessage.success("设置已保存");
     } catch (err) {
       console.error("Failed to update settings:", err);
@@ -560,6 +564,7 @@ export default view(function Page_settings({
       get activeTab() {
         return activeTab;
       },
+      get repoInfo() { return repoInfo; },
       get settings() {
         return settings;
       },
@@ -695,57 +700,10 @@ export default view(function Page_settings({
     <>
       <div
         data-rabf00068={""}
-        className={classes("container-main repo-settings")}
+        className={classes("container-main repo-page-reading repo-settings")}
       >
-        <ElBreadcrumb
-          data-rabf00068={""}
-          separator={"/"}
-          className={classes("mb-6 text-ink dark:text-muted")}
-        >
-          <ElBreadcrumbItem
-            data-rabf00068={""}
-            to={{
-              path: "/",
-            }}
-          >
-            {"首页"}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-rabf00068={""}
-            to={{
-              path: `/${_ctx.repoType}s`,
-            }}
-          >
-            {display(
-              _ctx.repoType === "model"
-                ? "模型"
-                : _ctx.repoType === "dataset"
-                  ? "数据集"
-                  : "应用空间",
-            )}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-rabf00068={""}
-            to={{
-              path: `/${_ctx.route.params.namespace}`,
-            }}
-          >
-            {display(_ctx.route.params.namespace)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem
-            data-rabf00068={""}
-            to={{
-              path: `/${_ctx.repoType}s/${_ctx.route.params.namespace}/${_ctx.route.params.name}`,
-            }}
-          >
-            {display(_ctx.route.params.name)}
-          </ElBreadcrumbItem>
-          <ElBreadcrumbItem data-rabf00068={""}>{"设置"}</ElBreadcrumbItem>
-        </ElBreadcrumb>
-        <h1 data-rabf00068={""} className={classes("text-3xl font-bold mb-6")}>
-          {"仓库设置"}
-        </h1>
-        <p className="repo-settings-name">{_ctx.route.params.name}</p>
+        <RepositorySubpageHeader type={_ctx.repoType} namespace={_ctx.route.params.namespace} name={_ctx.route.params.name} info={_ctx.repoInfo} tab="settings" />
+        <h1 className="sr-only">仓库设置</h1>
         <ElTabs
           data-rabf00068={""}
           modelValue={_ctx.activeTab ?? undefined}
@@ -756,7 +714,7 @@ export default view(function Page_settings({
           <ElTabPane data-rabf00068={""} label={"常规"} name={"general"}>
             <div className="repo-general-settings">
               <section>
-                <h2>可见性</h2>
+                <h2>仓库可见性</h2>
                 <ElRadioGroup
                   className="settings-visibility"
                   modelValue={_ctx.settings.private}

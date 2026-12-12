@@ -5,11 +5,6 @@
   color: var(--text-primary);
   background: var(--bg-primary);
 }
-@media (min-width: 768px) {
-  html:has(.hub-shell--resource-directory) {
-    scrollbar-gutter: stable;
-  }
-}
 .hub-main {
   flex: 1;
   min-width: 0;
@@ -435,9 +430,6 @@
   margin-bottom: 32px;
   width: 100%;
 }
-.profile-overview-content {
-  max-width: 864px;
-}
 .profile-resource-section {
   margin-top: 32px;
 }
@@ -567,22 +559,6 @@
 }
 .account-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(3) {
   width: 78px;
-}
-.repo-settings > .el-tabs > .el-tabs__header .el-tabs__item {
-  flex-shrink: 0;
-  justify-content: flex-start;
-}
-.repo-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(1) {
-  width: 57px;
-}
-.repo-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(2) {
-  width: 113px;
-}
-.repo-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(3) {
-  width: 84px;
-}
-.repo-settings > .el-tabs > .el-tabs__header .el-tabs__item:nth-child(4) {
-  width: 114px;
 }
 .account-settings .account-external-tokens h2,
 .account-settings .account-api-tokens h2 {

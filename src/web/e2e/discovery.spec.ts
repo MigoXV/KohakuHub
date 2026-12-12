@@ -44,7 +44,23 @@ test("the discovery search keeps its position as the result count loads and chan
   }
 });
 
-test("desktop discovery cards, metadata filters and pagination share the URL", async ({
+test("资源目录的页头、标题和页脚使用同一条左边线", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/datasets");
+  const header = page.locator(".paper-header");
+  const toolbar = page.locator(".resource-directory-toolbar");
+  const footer = page.locator(".paper-footer");
+  await expect(toolbar).toBeVisible();
+  for (const width of [320, 767, 768, 900, 1099, 1100, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const left = Math.max(width < 768 ? 20 : 32, (width - 1248) / 2);
+    await expect(header).toHaveCSS("padding-left", left + "px");
+    expect((await toolbar.boundingBox())!.x).toBe(left);
+    expect((await footer.boundingBox())!.x).toBe(left);
+  }
+});
+
+test("desktop discovery grid, metadata filters and pagination share the URL", async ({
   page,
   authenticate,
   errors,
@@ -53,12 +69,6 @@ test("desktop discovery cards, metadata filters and pagination share the URL", a
   void errors;
   const requests: URLSearchParams[] = [];
   const longTask = "long-task-".repeat(9);
-  const avatar = {
-    contentType: "image/svg+xml",
-    body: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><rect width="12" height="12"/></svg>',
-  };
-  await page.route("**/api/users/alice/avatar", (route) => route.fulfill(avatar));
-  await page.route("**/api/organizations/bob/avatar", (route) => route.fulfill(avatar));
   await page.route("**/api/discovery/models*", async (route) => {
     const query = new URL(route.request().url()).searchParams;
     requests.push(query);
@@ -94,51 +104,61 @@ test("desktop discovery cards, metadata filters and pagination share the URL", a
   });
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/models");
-  const cards = page.locator(".discovery-card");
+  const cards = page.locator(".repository-row");
   await expect(cards).toHaveCount(2);
-  await expect(cards.first()).toHaveCSS("border-top-width", "1px");
-  await expect(cards.first()).toHaveCSS("border-top-color", "rgb(39, 55, 70)");
-  await expect(cards.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.mouse.move(0, 0);
+  await expect(cards.first()).toHaveCSS("border", "1px solid rgb(39, 55, 70)");
+  await expect(cards.first()).toHaveCSS("border-radius", "3px");
+  await expect(cards.first()).toHaveCSS("box-shadow", "none");
+  const name = cards.first().locator(".repository-row-name strong");
+  const nameColor = await name.evaluate(
+    (element) => getComputedStyle(element).color,
+  );
+  const textColor = await cards
+    .first()
+    .evaluate((element) => getComputedStyle(element).color);
   await cards.first().hover();
-  await expect(cards.first()).toHaveCSS("border-top-color", "rgb(96, 125, 153)");
+  await expect(cards.first()).toHaveCSS("border-color", "rgb(58, 82, 104)");
   await expect(cards.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(cards.nth(1)).toHaveCSS("border-top-color", "rgb(39, 55, 70)");
-  await expect(cards.nth(0).locator(".repo-avatar img[data-ready=true]")).toHaveAttribute("src", "/api/users/alice/avatar");
-  await expect(cards.nth(1).locator(".repo-avatar img[data-ready=true]")).toHaveAttribute("src", "/api/organizations/bob/avatar");
-
+  await expect(cards.first()).toHaveCSS("color", textColor);
+  await expect(cards.first()).toHaveCSS("text-decoration-line", "none");
+  await expect(name).toHaveCSS("color", nameColor);
+  await expect(name).toHaveCSS("text-decoration-line", "none");
+  await expect(cards.nth(1)).toHaveCSS("border-color", "rgb(39, 55, 70)");
   const first = await cards.nth(0).boundingBox();
   const second = await cards.nth(1).boundingBox();
-  expect(first?.y).toEqual(second?.y);
-  expect(second?.x).toBeGreaterThan(first!.x);
-  expect(first?.height).toBe(64);
-  const topic = cards.nth(1).locator(".discovery-card-topic");
+  expect(first!.y).toBe(second!.y);
+  expect(second!.x - first!.x - first!.width).toBeCloseTo(16, 0);
+  expect(second!.width).toBe(first!.width);
+  expect(second!.height).toBe(first!.height);
+  const [firstDetails, secondDetails] = await cards
+    .locator(".repository-row-details")
+    .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().y));
+  expect(firstDetails).toBe(secondDetails);
+  const topic = cards.nth(1).locator(".repository-row-task");
   await expect(topic).toHaveAttribute("title", longTask);
   expect(await topic.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
     true,
   );
   await expect(cards.nth(1).locator("time")).toHaveCount(0);
-  for (const selector of [
-    ".discovery-stat-downloads",
-    ".discovery-stat-likes",
-  ]) {
-    const [firstInset, secondInset] = await cards.evaluateAll(
-      (elements, sel) =>
-        elements.map(
-          (card) =>
-            card.getBoundingClientRect().right -
-            card.querySelector(sel)!.getBoundingClientRect().right,
-        ),
-      selector,
+  await expect(
+    cards.nth(1).locator(".repository-row-details"),
+  ).not.toContainText("—");
+  const counts = cards.nth(1).locator(".repository-row-downloads");
+  await expect(counts).toHaveAttribute("title", "下载 9,876,543,210");
+  const stats = await cards
+    .locator(".repository-row-stats")
+    .evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().bottom),
     );
-    expect(firstInset).toBeCloseTo(secondInset, 1);
-  }
+  expect(stats[0]).toBeCloseTo(stats[1], 1);
   await page.getByRole("button", { name: "下一页" }).click();
   await expect(page).toHaveURL(/page=2$/);
   await expect(
     page.getByRole("link", { name: "alice/page-two" }),
   ).toBeVisible();
   const text = page.getByRole("button", { name: /文本生成/ });
-  await expect(text).toHaveCSS("border-radius", "8px");
+  await expect(text).toHaveCSS("border-radius", "0px");
   await text.click();
   await expect(page).toHaveURL(/task=text-generation$/);
   await expect(text).toHaveAttribute("aria-pressed", "true");
@@ -168,6 +188,74 @@ test("desktop discovery cards, metadata filters and pagination share the URL", a
   await expect(page).toHaveURL(/\/models$/);
   await page.goBack();
   await expect(text).toHaveAttribute("aria-pressed", "true");
+});
+
+test("发现页在单列、双列、三列间切换，个人仓库最多两列", async ({
+  page,
+  authenticate,
+  errors,
+}) => {
+  authenticate();
+  void errors;
+  const items = Array.from({ length: 7 }, (_, i) => ({
+    id: "alice/" + (i ? "demo-" + i : "long-name-".repeat(18)),
+    private: i === 0,
+    updated_at: "2026-10-01",
+    likes: 0,
+    downloads: 10,
+    size: 7100,
+    metadata: i === 1 ? { format: ["parquet"] } : {},
+  }));
+  await page.route("**/api/discovery/*", (route) =>
+    route.fulfill({
+      json: { items, total: 7, page: 1, page_size: 24, facets: {} },
+    }),
+  );
+  await page.route("**/org/alice?*", (route) =>
+    route.fulfill({ status: 404, json: {} }),
+  );
+  await page.route("**/api/models?*", (route) =>
+    route.fulfill({ json: items }),
+  );
+
+  for (const path of ["/models", "/datasets", "/alice/models"]) {
+    await page.goto(path);
+    const grid = page.locator(".repository-rows").first();
+    const links = grid.locator(".repository-row");
+    await expect(links).toHaveCount(items.length);
+    await expect(links.locator(".repo-avatar")).toHaveCount(
+      path.startsWith("/alice") ? 0 : items.length,
+    );
+    await expect(links.first().getByText("私有")).toBeVisible();
+    await expect(links.first()).toHaveAttribute("title", items[0].id);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 767, 768, 1100, 1440, 1599, 1600, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const columns =
+        width < 768 ? 1 : width >= 1600 && !path.startsWith("/alice") ? 3 : 2;
+      const rects = await links.evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { x, y, height } = node.getBoundingClientRect();
+          const title = node.querySelector(".repository-row-name")!;
+          return {
+            x,
+            y,
+            height,
+            titleHeight: title.getBoundingClientRect().height,
+            overflow: node.scrollWidth > node.clientWidth + 1,
+          };
+        }),
+      );
+      expect(rects.filter((r) => r.y === rects[0].y)).toHaveLength(columns);
+      expect(rects[columns].x).toBe(rects[0].x);
+      expect(new Set(rects.map((r) => r.titleHeight))).toEqual(new Set([48]));
+      expect(rects[0].height).toBe(rects[columns].height);
+      expect(rects.some((r) => r.overflow)).toBe(false);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+    }
+  }
 });
 
 test("mobile dataset filters are keyboard dismissible and show loading recovery", async ({
@@ -213,11 +301,13 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
   await page.goto("/datasets");
   await expect(page.getByRole("alert")).toContainText("加载数据集失败");
   await page.getByRole("button", { name: "重试" }).click();
-  const cards = page.locator(".discovery-card");
+  const cards = page.locator(".repository-row");
   await expect(cards).toHaveCount(2);
   await page.mouse.move(0, 0);
-  await expect(cards.first()).toHaveCSS("border-top-width", "1px");
-  await expect(cards.first()).toHaveCSS("border-top-color", "rgb(216, 220, 215)");
+  await expect(cards.first()).toHaveCSS(
+    "border",
+    "1px solid rgb(216, 220, 215)",
+  );
   await expect(cards.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   expect((await cards.nth(0).boundingBox())?.x).toEqual(
     (await cards.nth(1).boundingBox())?.x,
@@ -225,21 +315,18 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const card = cards.first();
-    const description = (await card
-      .locator(".discovery-card-description")
-      .boundingBox())!;
-    const stats = (await card.locator(".discovery-card-stats").boundingBox())!;
     const bounds = (await card.boundingBox())!;
     const secondBounds = (await cards.nth(1).boundingBox())!;
-    const secondStats = (await cards
-      .nth(1)
-      .locator(".discovery-card-stats")
+    expect(secondBounds.y - bounds.y - bounds.height).toBeCloseTo(12, 0);
+    expect(secondBounds.height).toBeLessThan(bounds.height);
+    const likes = (await card
+      .locator(".repository-row-stats > span")
+      .last()
       .boundingBox())!;
-    expect(secondBounds.height).toBe(bounds.height);
-    expect(secondStats.y - secondBounds.y).toBeCloseTo(stats.y - bounds.y, 0);
-    expect(stats.y).toBeGreaterThanOrEqual(description.y + description.height);
-    expect(stats.x).toBeGreaterThan(bounds.x);
-    expect(bounds.x + bounds.width - stats.x - stats.width).toBeCloseTo(13, 0);
+    const time = (await card.locator(".repository-row-time").boundingBox())!;
+    expect(time.y).toBe(likes.y);
+    expect(time.x - likes.x - likes.width).toBeCloseTo(16, 0);
+    expect(time.x + time.width).toBeLessThan(bounds.x + bounds.width);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
@@ -250,7 +337,7 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
   const dialog = page.getByRole("dialog", { name: "数据集筛选" });
   await expect(dialog).toBeVisible();
   const audio = dialog.getByRole("button", { name: /音频/ });
-  await expect(audio).toHaveCSS("border-radius", "8px");
+  await expect(audio).toHaveCSS("border-radius", "0px");
   await audio.press("Enter");
   await expect(audio).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/modality=audio$/);
@@ -301,15 +388,17 @@ test("resource directories share the primary create action and bucket creation s
         await page.goto(path);
         if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
           const target = theme === "abyssus" ? "苍渊深色主题" : "白垣浅色主题";
+          if (width < 1100) await page.getByRole("button",{name:"菜单"}).click();
           await page.getByRole("button", { name: "切换" + target }).click();
+          if (width < 1100) await page.keyboard.press("Escape");
         }
         const action = page.getByRole(href ? "link" : "button", {
           name: "新建" + title,
           exact: true,
         });
         await expect(action).toBeVisible();
-        await expect(action).toHaveCSS("width", "112px");
-        await expect(action).toHaveCSS("height", width === 1440 ? "40px" : "32px");
+        await expect(action).toHaveCSS("width", "120px");
+        await expect(action).toHaveCSS("height", "36px");
         await expect(action).toHaveCSS("font-size", "13px");
         if (href) await expect(action).toHaveAttribute("href", href);
         const toolbar = page.locator(".resource-directory-toolbar");
@@ -317,6 +406,7 @@ test("resource directories share the primary create action and bucket creation s
           action.boundingBox(),
           toolbar.boundingBox(),
         ]);
+        expect(toolbarBox!.x).toBe(width === 1440 ? 96 : 20);
         expect(buttonBox!.x + buttonBox!.width).toBeCloseTo(
           toolbarBox!.x + toolbarBox!.width,
           0,

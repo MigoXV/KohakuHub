@@ -133,7 +133,8 @@ export default observer(function TheHeader() {
             }}
           >
             {accountAvatar()}
-            账户
+            <span className="sr-only">账户</span>
+            <span className="i-carbon-chevron-down" aria-hidden="true" />
           </ElDropdown>
         ) : (
           <>

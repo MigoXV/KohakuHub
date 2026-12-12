@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { RouterLink } from "@shared/router";
-import AccountAvatar from "@/components/profile/AccountAvatar";
 import { repoAPI } from "@/utils/api";
 import "./RepositoryName.css";
 
@@ -34,7 +33,6 @@ export default function RepositoryName({
   return (
     <Element className="repo-qualified-name">
       <RouterLink to={ownerPath} className="repo-heading-owner">
-        <AccountAvatar namespace={namespace} namespaceLink={ownerPath} />
         {namespace}
       </RouterLink>
       <span className="repo-heading-separator"> / </span>

@@ -1,6 +1,6 @@
 # KohakuHub 前端
 
-React 19 与 TypeScript 前端，用户界面和管理界面位于 `src/hub`、`src/admin`，由 Vite 双入口构建。当前视觉同步自 [KohakuHub Figma 设计稿](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn)，使用苍渊·白垣双主题，保留现有路由、业务接口与动态内容。
+React 19 与 TypeScript 前端，用户界面和管理界面位于 `src/hub`、`src/admin`，由 Vite 双入口构建。站点沿用[苍渊·白垣双主题](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn)。公开页导航、资源目录和仓库工作区参照 [Astra 副本](https://www.figma.com/design/2MOYllIFr27jnZW8l2OvUJ/?node-id=2008-176)，沿用已有业务接口、路由与权限。
 
 产品边界见 [PRODUCT.md](../../PRODUCT.md)，视觉规范见 [DESIGN.md](../../DESIGN.md)，验证范围见 [界面同步验证记录](../../docs/validation/ui-sync.md)。
 
@@ -63,11 +63,13 @@ KOHAKU_WEB_TEST_URL=http://127.0.0.1:5173 pnpm run test:e2e
 
 `e2e/figma-routes.json` 记录设计画板与路由、状态的对应关系；映射数量不等于已逐一验证的页面数量。`e2e/design-fixtures.ts` 是截图专用的合成样例，模拟时间与内容，不参与生产代码。
 
-Vite 或 Fastify Web 服务运行后，在当前目录执行以下命令。
+Vite 或 Fastify Web 服务运行后，在当前目录运行 Astra 对照检查。[`e2e/astra-routes.json`](e2e/astra-routes.json) 将 18 个界面状态分别关联到白垣和苍渊画板。脚本会打开弹窗、执行示例只读查询，并对 14 个桌面状态额外检查 320 至 1920 像素之间的 11 种宽度。
 
 ```bash
-node scripts/compare-ui.mjs
+KOHAKU_VISUAL_OUTPUT=../../.impeccable/review/astra node scripts/compare-ui.mjs --astra
 ```
+
+运行 `node scripts/compare-ui.mjs` 可检查原有的全站页面。两种模式都只访问前端并拦截样例请求，不会写入 Figma。
 
 脚本使用 Node.js 24 原生 TypeScript 导入和 Playwright Chromium。`KOHAKU_WEB_TEST_URL` 可覆盖默认地址 `http://127.0.0.1:5173`，`KOHAKU_VISUAL_OUTPUT` 可覆盖默认输出目录 `.impeccable/review`。输出包含双主题的完整页面截图和 `capture-report.json`，并记录捕获状态的页面溢出和运行时错误。
 

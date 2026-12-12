@@ -57,7 +57,7 @@ for (const theme of ["light", "dark"]) {
     });
     await page.goto("/models/alice/demo");
     await expect(
-      page.getByRole("button", { name: "模型说明", exact: true }),
+      page.getByRole("button", { name: "概览", exact: true }),
     ).toBeVisible();
     await expect(page.locator(".markdown-body")).toContainText("A test model.");
     const cardReadmeRequests = readmeRequests.length;
@@ -70,12 +70,12 @@ for (const theme of ["light", "dark"]) {
     await page.getByText("config.json", { exact: true }).first().click();
     await expect(page).toHaveURL(/\/blob\/main\/config.json$/);
     await page.goto("/models/alice/demo?tab=metadata");
-    await expect(page).toHaveURL(/\/models\/alice\/demo$/);
-    await expect(page.locator(".repo-tabs button")).toHaveCount(3);
-    await expect(page.locator(".markdown-body")).toContainText("A test model.");
-    await expect(page.locator(".repo-card-metadata")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/models\/alice\/demo\?tab=metadata$/);
+    await expect(page.locator('.repo-tabs [aria-current="page"]')).toHaveText("元数据");
+    await expect(page.locator(".repo-tabs button")).toHaveText(["概览", "文件", "提交记录", "元数据", "设置"]);
+    await expect(page.locator(".markdown-body")).toHaveCount(0);
     const redirectedReadmeRequests = readmeRequests.length;
-    await page.getByRole("button", { name: "提交", exact: true }).click();
+    await page.getByRole("button", { name: "提交记录", exact: true }).click();
     await expect(page).toHaveURL(/\/commits\/main$/);
     await expect(page.locator("main").first()).toContainText("暂无提交");
     expect(readmeRequests).toHaveLength(redirectedReadmeRequests);
@@ -326,7 +326,7 @@ test("create user submits fields and verification state", async ({
   });
 });
 
-test("legacy model metadata links return to the card with additional details", async ({
+test("model metadata links keep query, hash and details", async ({
   page,
   authenticate,
   errors,
@@ -340,14 +340,12 @@ test("legacy model metadata links return to the card with additional details", a
     }),
   );
   await page.goto("/models/alice/demo?tab=metadata&source=old#demo");
-  await expect(page).toHaveURL(/\/models\/alice\/demo\?source=old#demo$/);
+  await expect(page).toHaveURL(/\/models\/alice\/demo\?tab=metadata&source=old#demo$/);
   const tags = page.getByRole("list", { name: "仓库标签" });
   await expect(tags.getByText("MIT License", { exact: true })).toBeVisible();
-  const details = page.locator(".repo-card-metadata");
-  await expect(details.getByText("accuracy", { exact: true })).toBeHidden();
-  await details.locator("summary").click();
-  await expect(details.getByText("accuracy", { exact: true })).toBeVisible();
-  await expect(details.getByText("MIT License", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("accuracy", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "概览", exact: true }).click();
+  await expect(page.locator(".markdown-body")).toContainText("A test model.");
 });
 test("organization creation follows the two-column design and keeps keyboard focus visible", async ({
   page,

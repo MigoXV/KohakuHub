@@ -28,21 +28,62 @@
   line-height: 1.5;
 }
 
-/* Syntax highlighting for diff */
+.repo-commit-page .commit-title {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 32px;
+  overflow-wrap: anywhere;
+  margin: 0 0 12px;
+}
+.commit-navigation {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  color: var(--accent-strong);
+  font-size: 14px;
+  margin: 28px 0 16px;
+}
+.repo-commit-page .commit-diff-collapse .el-collapse-item__header {
+  padding-inline: 0;
+}
+.repo-commit-page .el-collapse-item__header .el-tag {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--text-secondary);
+}
+.diff-viewer[data-r9445fc62] pre {
+  padding: 0;
+  margin: 0;
+  background: var(--bg-secondary);
+}
 .diff-viewer[data-r9445fc62] code {
   display: block;
   min-width: max-content;
   white-space: pre;
   color: inherit;
+  font: 13px/28px var(--font-mono);
 }
-
+.diff-line {
+  display: grid;
+  grid-template-columns: 6ch 6ch 1fr;
+  gap: 12px;
+  border-left: 2px solid transparent;
+}
+.diff-line > :nth-child(-n + 2) {
+  color: var(--text-secondary);
+  user-select: none;
+  text-align: right;
+}
 .diff-addition {
-  background: color-mix(in srgb, var(--av-success) 14%, var(--surface));
+  border-color: var(--av-success);
+  background: color-mix(in srgb, var(--av-success) 14%, var(--bg-secondary));
 }
 .diff-deletion {
-  background: color-mix(in srgb, var(--av-danger) 14%, var(--surface));
+  border-color: var(--av-danger);
+  background: color-mix(in srgb, var(--av-danger) 14%, var(--bg-secondary));
 }
 .diff-context {
   color: var(--text-secondary);
-  font-weight: 500;
+  padding-inline-start: 16px;
 }
