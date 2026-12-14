@@ -310,3 +310,40 @@ test("column sort cycles on the split and playback uses the original shard, row 
     header.getByRole("button", { name: "score · 升序" }),
   ).toBeEnabled();
 });
+
+test("合集表单在提交中阻止关闭，失败后保留输入并恢复焦点", async ({
+  page, authenticate,
+}) => {
+  authenticate();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/collections?*", (r) => r.fulfill({ json: [] }));
+  let release!: () => void;
+  const respond = new Promise<void>((resolve) => { release = resolve; });
+  let attempts = 0;
+  await page.route("**/api/collections", async (r) => {
+    attempts++;
+    await respond;
+    await r.fulfill({ status: 409, json: { detail: "名称已占用" } });
+  });
+  await page.goto("/collections");
+  const trigger = page.getByRole("button", { name: "新建合集" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "新建合集" });
+  await expect(dialog).toHaveCSS("border-radius", "12px");
+  await expect(page.locator(".react-modal-overlay")).toHaveCSS("animation-name", "none");
+  expect((await dialog.boundingBox())!.width).toBeLessThanOrEqual(288);
+  await dialog.getByLabel("名称").fill("新名称");
+  const submit = dialog.getByRole("button", { name: "创建合集" });
+  await submit.click();
+  await expect(submit).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.mouse.click(4, 4);
+  await expect(dialog).toBeVisible();
+  release();
+  await expect(dialog.getByText("名称已占用")).toBeVisible();
+  await expect(dialog.getByLabel("名称")).toHaveValue("新名称");
+  expect(attempts).toBe(1);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});

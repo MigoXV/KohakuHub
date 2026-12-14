@@ -1,3 +1,4 @@
+import { ActionPanel } from "@shared/overlays";
 import ResourceDirectoryFilter from "@/components/pages/ResourceDirectoryFilter";
 import { AddToCollection } from "@/features/collections/Collections.jsx";
 import { useEffect, useRef, useState } from "react";
@@ -156,7 +157,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
   const [serial, refresh] = useState(0);
   const upload = useRef<AbortController | null>(null);
   const pageRequest = useRef<AbortController | null>(null);
-  const actionMenu = useRef<HTMLDetailsElement | null>(null);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const selectAll = useRef<HTMLInputElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 
@@ -189,7 +190,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
     setFilter("");
     setInspected(null);
     setListening(false);
-    actionMenu.current?.removeAttribute("open");
+    setActionsOpen(false);
   }, [base, prefix, auth.isAuthenticated]);
   useEffect(() => () => upload.current?.abort(), []);
 
@@ -206,7 +207,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
       setListening(false);
     } else next.delete("view");
     setParams(next, { replace: true });
-    actionMenu.current?.removeAttribute("open");
+    setActionsOpen(false);
   }
 
   function inspect(
@@ -261,7 +262,9 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
               const status = (failure as { response?: { status?: number } })
                 ?.response?.status;
               const detail =
-                status === 503 ? "存储服务暂时无法完成上传，请重试。" : errorText(failure);
+                status === 503
+                  ? "存储服务暂时无法完成上传，请重试。"
+                  : errorText(failure);
               throw new Error(`上传「${file.name}」失败。 ${detail}`);
             }
           }
@@ -295,7 +298,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
     } catch {
       return;
     }
-    actionMenu.current?.removeAttribute("open");
+    setActionsOpen(false);
     await act("正在删除…", async () => {
       if (!paths) {
         await api.delete(base);
@@ -407,15 +410,30 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
             onChange={setFilter}
           />
           <div className="bucket-object-actions">
-            <details className="bucket-actions-menu" ref={actionMenu}>
-              <summary aria-label="更多操作">
+            <div className="bucket-actions-menu">
+              <button
+                type="button"
+                aria-label="更多操作"
+                aria-expanded={actionsOpen}
+                onClick={() => setActionsOpen(!actionsOpen)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setActionsOpen(true);
+                  }
+                }}
+              >
                 <span className="bucket-more-label">更多操作</span>
                 <span
                   className="i-carbon-overflow-menu-horizontal"
                   aria-hidden="true"
                 />
-              </summary>
-              <div className="bucket-menu">
+              </button>
+              <ActionPanel
+                className="bucket-menu"
+                open={actionsOpen}
+                onDismiss={() => setActionsOpen(false)}
+              >
                 {bucket && <AddToCollection type="bucket" id={id} />}
                 <button
                   type="button"
@@ -438,8 +456,8 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                     删除所选文件
                   </button>
                 )}
-              </div>
-            </details>
+              </ActionPanel>
+            </div>
             {bucket?.canWrite && (
               <label className="bucket-button bucket-primary bucket-upload">
                 上传

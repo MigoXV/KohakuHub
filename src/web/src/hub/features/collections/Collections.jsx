@@ -6,7 +6,13 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import { ElDropdown, ElDropdownItem, ElDropdownMenu } from "@shared/ui";
+import {
+  ElDialog,
+  ElMessageBox,
+  ElDropdown,
+  ElDropdownItem,
+  ElDropdownMenu,
+} from "@shared/ui";
 import api from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
 import { useBucketsEnabled } from "@/features/buckets/useBucketsEnabled";
@@ -84,26 +90,18 @@ export function OwnerCollections({ owner }) {
     </section>
   ) : null;
 }
-function Dialog({ title, close, children }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    ref.current.showModal();
-  }, []);
+function Dialog({ title, close, children, busy }) {
   return (
-    <dialog
+    <ElDialog
+      modelValue
+      width="420px"
+      title={title}
       className="collection-dialog"
-      aria-label={title}
-      ref={ref}
+      busy={busy}
       onClose={close}
     >
-      <header>
-        <h2>{title}</h2>
-        <button type="button" aria-label="关闭" onClick={close}>
-          关闭
-        </button>
-      </header>
       {children}
-    </dialog>
+    </ElDialog>
   );
 }
 function useAction() {
@@ -138,7 +136,11 @@ const CollectionForm = observer(function CollectionForm({
     [description, describe] = useState(initial?.description || ""),
     [isPrivate, priv] = useState(initial?.private || false);
   return (
-    <Dialog title={initial ? "编辑合集" : "新建合集"} close={close}>
+    <Dialog
+      busy={action.busy}
+      title={initial ? "编辑合集" : "新建合集"}
+      close={close}
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -338,7 +340,7 @@ function Picker({ id, type, close }) {
     ...(list.data || []).filter((c) => c.slug !== created?.slug),
   ];
   return (
-    <Dialog title="添加到合集" close={close}>
+    <Dialog busy={action.busy} title="添加到合集" close={close}>
       {done ? (
         <p role="status">
           已添加到 <Link to={"/collections/" + done.slug}>{done.title}</Link>
@@ -440,7 +442,11 @@ function ItemForm({ entry, url, saved, close }) {
   const action = useAction(),
     buckets = useBucketsEnabled();
   return (
-    <Dialog title={entry ? "编辑条目" : "添加资源"} close={close}>
+    <Dialog
+      busy={action.busy}
+      title={entry ? "编辑条目" : "添加资源"}
+      close={close}
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -662,12 +668,20 @@ export function Detail() {
         <button
           className="collection-delete"
           disabled={action.busy}
-          onClick={() => {
-            if (window.confirm("删除这个合集？资源仍保留在各自仓库中。"))
-              action.run(async () => {
-                await api.delete(url);
-                nav("/collections");
-              });
+          onClick={async () => {
+            try {
+              await ElMessageBox.confirm(
+                "合集内的资源仍保留在各自仓库中。",
+                "删除这个合集？",
+                { confirmButtonText: "删除合集", type: "warning" },
+              );
+            } catch {
+              return;
+            }
+            action.run(async () => {
+              await api.delete(url);
+              nav("/collections");
+            });
           }}
         >
           删除合集

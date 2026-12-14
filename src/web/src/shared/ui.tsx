@@ -17,6 +17,7 @@ import { observer, Observer } from "mobx-react-lite";
 import { classes } from "./state";
 import { NavigationContext, RouterLink } from "./router";
 import "./styles/controls.css";
+import { AnchoredPanel } from "./overlays";
 
 // React controls retain the existing Element theme and DOM class names.
 type Props = Record<string, any>;
@@ -643,11 +644,14 @@ export function ElSelect(p: Props) {
     setQuery("");
   };
   const openOptions = () => {
+    const selectedIndex = options.findIndex(
+      (option) =>
+        !option.props.disabled && selected.includes(option.props.value),
+    );
     setActive(
-      Math.max(
-        0,
-        options.findIndex((option) => selected.includes(option.props.value)),
-      ),
+      selectedIndex < 0
+        ? options.findIndex((option) => !option.props.disabled)
+        : selectedIndex,
     );
     setOpen(true);
   };
@@ -655,6 +659,32 @@ export function ElSelect(p: Props) {
     p.onUpdateModelValue?.(value);
     p.onChange?.(value);
   };
+  const handleOptionsKey = (event: React.KeyboardEvent) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      for (let i = 1; i <= filtered.length; i++) {
+        const index =
+          (active + step * i + filtered.length * 2) % filtered.length;
+        if (!filtered[index].props.disabled) {
+          setActive(index);
+          break;
+        }
+      }
+    } else if (
+      filtered[active] &&
+      (event.key === "Enter" || (event.key === " " && !p.filterable))
+    ) {
+      event.preventDefault();
+      choose(filtered[active].props);
+    }
+  };
+  useEffect(() => {
+    if (open)
+      document
+        .getElementById(listId + "-option-" + active)
+        ?.scrollIntoView?.({ block: "nearest" });
+  }, [active, listId, open]);
   const choose = (option: Props) => {
     if (option.disabled) return;
     if (p.multiple)
@@ -731,13 +761,7 @@ export function ElSelect(p: Props) {
               openOptions();
               return;
             }
-            if (event.key === "ArrowDown")
-              setActive((active + 1) % Math.max(1, filtered.length));
-            else if (event.key === "ArrowUp")
-              setActive(
-                (active - 1 + filtered.length) % Math.max(1, filtered.length),
-              );
-            else if (filtered[active]) choose(filtered[active].props);
+            handleOptionsKey(event);
           }
         }}
       >
@@ -801,17 +825,32 @@ export function ElSelect(p: Props) {
         </div>
       </div>
       {open && (
-        <div className="el-popper is-light react-select-popup">
+        <AnchoredPanel
+          align="start"
+          matchWidth
+          className="el-popper is-light react-select-popup"
+        >
           <div className="el-select-dropdown">
             {p.filterable && (
               <input
                 className="react-select-filter"
                 placeholder="Search"
                 aria-label="Filter options"
+                autoFocus
+                onKeyDown={handleOptionsKey}
                 value={query}
                 onChange={(event) => {
-                  setQuery(event.target.value);
-                  setActive(0);
+                  const search = event.target.value;
+                  setQuery(search);
+                  setActive(
+                    options
+                      .filter((option) =>
+                        String(option.props.label ?? option.props.value)
+                          .toLowerCase()
+                          .includes(search.toLowerCase()),
+                      )
+                      .findIndex((option) => !option.props.disabled),
+                  );
                 }}
               />
             )}
@@ -833,7 +872,9 @@ export function ElSelect(p: Props) {
                     "is-disabled": option.props.disabled,
                     "is-hovering": index === active,
                   })}
-                  onMouseEnter={() => setActive(index)}
+                  onMouseEnter={() => {
+                    if (!option.props.disabled) setActive(index);
+                  }}
                   onClick={() => choose(option.props)}
                 >
                   {option.props.label ??
@@ -846,7 +887,7 @@ export function ElSelect(p: Props) {
               )}
             </ul>
           </div>
-        </div>
+        </AnchoredPanel>
       )}
     </div>
   );
@@ -962,6 +1003,8 @@ function Radio(p: Props) {
 export const ElRadio = (p: Props) => <Radio {...p} />;
 export const ElRadioButton = (p: Props) => <Radio {...p} button />;
 
+const isSubmitting = (node: HTMLElement | null, props: Props) =>
+  props.busy || !!node?.querySelector('button[aria-busy="true"]');
 const dialogStack: HTMLDivElement[] = [];
 let savedBodyOverflow = "";
 
@@ -970,6 +1013,11 @@ export const ElDialog = (p: Props) => {
   const modal = !mobileNavigation && p.presentation !== "drawer";
   const dialog = useRef<HTMLDivElement>(null),
     close = () => {
+      if (
+        isSubmitting(dialog.current, p) ||
+        dialogStack.at(-1) !== dialog.current
+      )
+        return;
       p.onUpdateModelValue?.(false);
       p.onClose?.();
       p.onClosed?.();
@@ -985,13 +1033,17 @@ export const ElDialog = (p: Props) => {
       document.body.style.overflow = "hidden";
     }
     dialogStack.push(node);
-    node.focus({ preventScroll: true });
+    const target = p.initialFocus
+      ? node.querySelector<HTMLElement>(p.initialFocus)
+      : null;
+    (target || node).focus({ preventScroll: true });
     p.onOpen?.();
     p.onOpened?.();
     const key = (event: KeyboardEvent) => {
       if (dialogStack.at(-1) !== node || event.defaultPrevented) return;
       if (
         event.key === "Escape" &&
+        !isSubmitting(node, callbacks.current) &&
         callbacks.current.closeOnPressEscape !== false
       ) {
         event.preventDefault();
@@ -1083,14 +1135,26 @@ export const ElDialog = (p: Props) => {
             mobileNavigation
               ? undefined
               : {
-                  width: p.fullscreen ? "100%" : p.width || "50%",
-                  marginTop: p.top || "15vh",
+                  width: p.fullscreen ? "100%" : p.width || "560px",
+                  marginTop: p.top || "min(15vh, 112px)",
                   ...p.style,
                 }
           }
           role="dialog"
           aria-modal="true"
-          aria-label={p.title || "Dialog"}
+          aria-label={p["aria-label"] || p.title || "Dialog"}
+          aria-busy={p.busy}
+          onClickCapture={(event) => {
+            if (
+              isSubmitting(dialog.current, p) &&
+              (event.target as Element).closest(
+                ".el-dialog__footer button, .el-dialog__headerbtn",
+              )
+            ) {
+              event.stopPropagation();
+              event.preventDefault();
+            }
+          }}
           tabIndex={-1}
         >
           <header className="el-dialog__header">
@@ -1101,6 +1165,7 @@ export const ElDialog = (p: Props) => {
               <button
                 type="button"
                 className="el-dialog__headerbtn"
+                disabled={p.busy}
                 aria-label="关闭"
                 onClick={close}
               >
@@ -1139,7 +1204,8 @@ export const ElDrawer = (p: Props) =>
 export const ElDropdown = (p: Props) => {
   const [open, setOpen] = useState(false),
     host = useRef<HTMLDivElement>(null),
-    trigger = useRef<HTMLButtonElement>(null);
+    trigger = useRef<HTMLButtonElement>(null),
+    openFromEnd = useRef(false);
   const popupId = useId();
   const items = () =>
     Array.from(
@@ -1157,7 +1223,11 @@ export const ElDropdown = (p: Props) => {
       if (!host.current?.contains(e.target as Node)) dismiss();
     };
     document.addEventListener("click", close);
-    if (p.trigger === "click") items()[0]?.focus();
+    if (p.trigger === "click")
+      items()
+        .at(openFromEnd.current ? -1 : 0)
+        ?.focus({ preventScroll: true });
+    openFromEnd.current = false;
     return () => document.removeEventListener("click", close);
   }, [open]);
   return (
@@ -1180,6 +1250,7 @@ export const ElDropdown = (p: Props) => {
         } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           if (!open) {
+            openFromEnd.current = event.key === "ArrowUp";
             setOpen(true);
             return;
           }
@@ -1211,7 +1282,7 @@ export const ElDropdown = (p: Props) => {
         {p.children}
       </button>
       {open && (
-        <div
+        <AnchoredPanel
           id={popupId}
           className="el-popper is-light react-dropdown-menu"
           onClick={(event) => {
@@ -1220,7 +1291,7 @@ export const ElDropdown = (p: Props) => {
           }}
         >
           {slot(p, "dropdown")}
-        </div>
+        </AnchoredPanel>
       )}
     </div>
   );
@@ -1780,7 +1851,10 @@ function messageBox(
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
+    let finished = false;
     const finish = (accepted: boolean, value = "") => {
+      if (finished) return;
+      finished = true;
       queueMicrotask(() => {
         root.unmount();
         host.remove();
@@ -1810,7 +1884,10 @@ function messageBox(
           modelValue
           title={title}
           width="420px"
-          closeOnClickModal={options.closeOnClickModal}
+          closeOnClickModal={options.closeOnClickModal ?? kind === "alert"}
+          initialFocus={
+            kind === "prompt" ? "input" : ".el-dialog__footer button"
+          }
           onUpdateModelValue={() => finish(false)}
           slots={{
             footer: () => (
@@ -1818,7 +1895,16 @@ function messageBox(
                 <ElButton onClick={() => finish(false)}>
                   {options.cancelButtonText || "取消"}
                 </ElButton>
-                <ElButton type="primary" onClick={submit}>
+                <ElButton
+                  type={
+                    options.type === "warning" ||
+                    options.type === "error" ||
+                    title.includes("删除")
+                      ? "danger"
+                      : "primary"
+                  }
+                  onClick={submit}
+                >
                   {options.confirmButtonText || "确认"}
                 </ElButton>
               </>

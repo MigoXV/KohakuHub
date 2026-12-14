@@ -283,22 +283,22 @@ export default view(function Page_repositories({
     if (!checkAuth()) return;
     try {
       await ElMessageBox.confirm(
-        `This will recalculate storage for ${repositories.value.length || "all"} repositories. This may take some time. Continue?`,
-        "Recalculate All Repository Storage",
+        `将重新计算所有仓库的存储用量。这可能需要一些时间，是否继续？`,
+        "重新计算全部仓库用量",
         {
           type: "warning",
-          confirmButtonText: "Recalculate",
+          confirmButtonText: "重新计算",
           cancelButtonText: "取消",
         },
       );
       recalculating.value = true;
-      ElMessage.info("Recalculating storage for all repositories...");
+      ElMessage.info("正在重新计算全部仓库用量…");
       const result = await recalculateAllRepoStorage(adminStore.token, {
         repo_type: filterRepoType.value || undefined,
         namespace: filterNamespace.value || undefined,
       });
       ElMessage.success(
-        `Storage recalculated: ${result.success_count}/${result.total} succeeded${result.failure_count > 0 ? `, ${result.failure_count} failed` : ""}`,
+        `用量已重新计算，${result.success_count}/${result.total} 成功${result.failure_count > 0 ? `, ${result.failure_count} 失败` : ""}`,
       );
 
       // Reload repositories to show updated storage
@@ -307,8 +307,7 @@ export default view(function Page_repositories({
       if (err !== "cancel") {
         console.error("Failed to recalculate storage:", err);
         ElMessage.error(
-          err.response?.data?.detail?.error ||
-            "Failed to recalculate repository storage",
+          err.response?.data?.detail?.error || "重新计算仓库存储用量失败",
         );
       }
     } finally {
@@ -318,15 +317,15 @@ export default view(function Page_repositories({
   // Repository actions
   async function confirmMoveRepo() {
     if (!moveForm.value.toNamespace || !moveForm.value.toName) {
-      ElMessage.warning("Please enter both namespace and name");
+      ElMessage.warning("请输入命名空间和仓库名称");
       return;
     }
     const from = selectedRepo.value.full_id;
     const to = `${moveForm.value.toNamespace}/${moveForm.value.toName}`;
     try {
       await ElMessageBox.confirm(
-        `Move repository from ${from} to ${to}?`,
-        "Confirm Move",
+        `将仓库从 ${from} 移动至 ${to}？`,
+        "确认移动",
         {
           type: "warning",
         },
@@ -340,14 +339,12 @@ export default view(function Page_repositories({
         moveForm.value.toNamespace,
         moveForm.value.toName,
       );
-      ElMessage.success("Repository moved successfully");
+      ElMessage.success("仓库已移动");
       repoDialogVisible.value = false;
       loadRepositories();
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error(
-          err.response?.data?.detail || "Failed to move repository",
-        );
+        ElMessage.error(err.response?.data?.detail || "移动仓库失败");
       }
     } finally {
       actionLoading.value = false;
@@ -356,11 +353,11 @@ export default view(function Page_repositories({
   async function confirmSquashRepo() {
     try {
       await ElMessageBox.prompt(
-        `Type "${selectedRepo.value.name}" to confirm squash`,
-        "Confirm Squash",
+        `输入仓库名称「${selectedRepo.value.name}」确认压缩提交历史。`,
+        "确认压缩历史",
         {
           inputPattern: new RegExp(`^${selectedRepo.value.name}$`),
-          inputErrorMessage: "Name does not match",
+          inputErrorMessage: "仓库名称不匹配",
         },
       );
       actionLoading.value = true;
@@ -370,11 +367,11 @@ export default view(function Page_repositories({
         selectedRepo.value.namespace,
         selectedRepo.value.name,
       );
-      ElMessage.success("Repository squashed successfully");
+      ElMessage.success("仓库历史已压缩");
       await handleViewRepo(selectedRepo.value);
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error(err.response?.data?.detail || "Failed to squash");
+        ElMessage.error(err.response?.data?.detail || "合并提交失败");
       }
     } finally {
       actionLoading.value = false;
@@ -383,11 +380,11 @@ export default view(function Page_repositories({
   async function confirmDeleteRepo() {
     try {
       await ElMessageBox.prompt(
-        'Type "DELETE" to confirm permanent deletion',
+        "输入 DELETE 确认永久删除仓库。此操作无法撤销。",
         "确认删除",
         {
           inputPattern: /^DELETE$/,
-          inputErrorMessage: "Must type DELETE",
+          inputErrorMessage: "请输入 DELETE",
         },
       );
       actionLoading.value = true;
@@ -397,12 +394,12 @@ export default view(function Page_repositories({
         selectedRepo.value.namespace,
         selectedRepo.value.name,
       );
-      ElMessage.success("Repository deleted successfully");
+      ElMessage.success("仓库已删除");
       repoDialogVisible.value = false;
       loadRepositories();
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error(err.response?.data?.detail || "Failed to delete");
+        ElMessage.error(err.response?.data?.detail || "删除失败");
       }
     } finally {
       actionLoading.value = false;
@@ -677,7 +674,7 @@ export default view(function Page_repositories({
               <ElEmpty data-r39dba704={""} description={"暂无仓库"}></ElEmpty>
             ) : (
               <ElTable
-                className="admin-repositories-table"
+                className="admin-repositories-table admin-records"
                 data-r39dba704={""}
                 data={_ctx.sortedRepos}
                 loading={_ctx.loading}
@@ -724,6 +721,7 @@ export default view(function Page_repositories({
                 />
                 <ElTableColumn
                   label="存储"
+                  align="right"
                   prop="used_bytes"
                   width={128}
                   sortable="custom"
@@ -737,6 +735,7 @@ export default view(function Page_repositories({
                 />
                 <ElTableColumn
                   label="配额"
+                  align="right"
                   width={144}
                   slots={{
                     default: ({ row }) => (
@@ -780,7 +779,7 @@ export default view(function Page_repositories({
                 />
                 <ElTableColumn
                   label="操作"
-                  width={248}
+                  width={112}
                   slots={{
                     default: ({ row }) => (
                       <ElButton

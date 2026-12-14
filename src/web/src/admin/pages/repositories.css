@@ -53,18 +53,8 @@
   margin-inline-start: 8px;
 }
 
-.repo-detail-dialog.el-dialog {
-  padding: 32px;
-}
 
-.repo-detail-dialog .el-dialog__header {
-  padding: 0 0 24px;
-  overflow-wrap: anywhere;
-}
 
-.repo-detail-dialog .el-dialog__footer {
-  justify-content: flex-start;
-}
 
 .repo-detail-dialog .el-tabs__item {
   min-width: 56px;
@@ -151,9 +141,6 @@
   .admin-repo-toolbar .admin-repo-search,
   .admin-repo-toolbar .admin-repo-namespace {
     width: 100%;
-  }
-  .repo-detail-dialog.el-dialog {
-    padding: 20px;
   }
   .repo-overview-grid,
   .repo-move-fields {

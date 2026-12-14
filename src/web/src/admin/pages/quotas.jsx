@@ -44,7 +44,7 @@ export default view(function Page_quotas({
   return () => (
     <>
       <div data-rd1e56dc5={""} className={classes("redirect-page")}>
-        <p data-rd1e56dc5={""}>{"Redirecting to Quota Overview..."}</p>
+        <p data-rd1e56dc5={""}>{"正在前往配额总览…"}</p>
       </div>
     </>
   );

@@ -130,6 +130,15 @@ test("存储桶卡片、逐级目录、游标分页和批量操作", async ({
   const switchBucket = path.getByRole("button", { name: "切换存储桶" });
   const bucketSegment = path.locator(".bucket-crumb").first();
   await expect(bucketSegment).toHaveCSS("--breadcrumb-tip", "8px");
+  const more = page.getByRole("button", { name: "更多操作", exact: true });
+  await more.press("ArrowDown");
+  const actions = page.locator(".bucket-actions-menu .hub-floating");
+  await expect(actions).toHaveCSS("backdrop-filter", "blur(24px)");
+  await expect(actions).toHaveCSS("border-radius", "6px");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  await expect(more).toBeFocused();
+  await expect(actions).toBeHidden();
   await switchBucket.click();
   await expect(
     path.getByRole("link", { name: "batch-outputs" }),

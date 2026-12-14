@@ -16,7 +16,7 @@ const router = createBrowserRouter(
       {pages}
       <Route
         path="*"
-        element={<div className="page-container">Page not found</div>}
+        element={<div className="page-container">找不到该管理页面</div>}
       />
     </Route>,
   ),

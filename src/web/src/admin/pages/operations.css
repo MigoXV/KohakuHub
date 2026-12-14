@@ -1,0 +1,77 @@
+.operations-tabs {
+  display: flex;
+  gap: 8px 28px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.operations-tabs button {
+  font: inherit;
+  font-size: 14px;
+  line-height: 36px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0;
+}
+.operations-tabs button[aria-pressed="true"] {
+  color: var(--text-primary);
+  font-weight: 500;
+  border-color: currentColor;
+}
+.operations-tabs button:hover {
+  color: var(--text-primary);
+}
+.operations-panel h2,
+.operations-panel h3 {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
+.operations-panel h3 {
+  font-size: 15px;
+  margin: 24px 0 12px;
+}
+.operations-user {
+  display: grid;
+  max-width: 300px;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+.operations-page .admin-table {
+  min-width: 660px;
+}
+.operations-page .cache-metrics tr > :not(:first-child) {
+  text-align: right;
+}
+.operations-page .admin-metrics {
+  margin: 16px 0 28px;
+}
+.operations-page .admin-stat dd {
+  font-size: 24px;
+  line-height: 32px;
+}
+.operations-page .admin-stat .admin-stat-detail {
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.operations-panel details {
+  margin-top: 24px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.operations-panel summary {
+  cursor: pointer;
+}
+.operations-panel pre {
+  overflow: auto;
+  max-height: 420px;
+}
+@media (max-width: 767px) {
+  .operations-tabs {
+    column-gap: 20px;
+  }
+}

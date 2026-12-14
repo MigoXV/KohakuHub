@@ -155,17 +155,7 @@ export default view(function Page_____file_({
     }
   }
   function cancelEdit() {
-    if (fileContent.value !== originalContent.value) {
-      if (
-        confirm(
-          "You have unsaved changes. Are you sure you want to leave this page?",
-        )
-      ) {
-        router.push(blobUrl.value);
-      }
-    } else {
-      router.push(blobUrl.value);
-    }
+    router.push(blobUrl.value);
   }
 
   // Lifecycle
@@ -186,18 +176,7 @@ export default view(function Page_____file_({
 
   // Warn on page leave if there are unsaved changes
   __life.beforeLeave((_to, _from, next) => {
-    if (fileContent.value !== originalContent.value) {
-      const answer = confirm(
-        "You have unsaved changes. Are you sure you want to leave this page?",
-      );
-      if (answer) {
-        next();
-      } else {
-        next(false);
-      }
-    } else {
-      next();
-    }
+    next(fileContent.value === originalContent.value);
   });
   const _ctx = bindings(
     {

@@ -10,14 +10,12 @@
 }
 .collection-heading,
 .collection-actions,
-.collection-dialog header,
 .collection-owner {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.collection-heading,
-.collection-dialog header {
+.collection-heading {
   justify-content: space-between;
   flex-wrap: wrap;
 }
@@ -40,7 +38,7 @@
 }
 .collections
   button:where(:not(.el-dropdown-menu__item, .resource-directory-create)),
-.collection-dialog button,
+.collection-dialog .el-dialog__body button,
 .collection-trigger {
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -220,18 +218,6 @@
   color: var(--text-primary);
   background: var(--hover);
 }
-.collection-dialog {
-  color: var(--text-primary);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  width: min(420px, calc(100% - 32px));
-  padding: 24px;
-  margin: auto;
-}
-.collection-dialog::backdrop {
-  background: rgb(0 0 0/0.45);
-}
 .collection-dialog form,
 .collection-dialog label {
   display: grid;
@@ -239,11 +225,6 @@
 }
 .collection-dialog form {
   gap: 16px;
-  margin-top: 18px;
-}
-.collection-dialog h2 {
-  font-size: 20px;
-  margin: 0;
 }
 .collection-dialog textarea {
   min-height: 72px;

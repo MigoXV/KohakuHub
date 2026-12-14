@@ -644,7 +644,9 @@ export function designFixture(
       json: {
         results: {
           users: [designUser],
-          repositories: designRepos.model,
+          repositories: adminRepos
+            .filter((item) => item.repo_type === "model")
+            .map((item) => ({ ...item, owner_username: item.namespace })),
           commits: [],
         },
         total: 4,

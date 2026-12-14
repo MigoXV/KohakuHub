@@ -100,7 +100,7 @@ export default view(function Page_storage({
     } catch (error) {
       console.error("Failed to load objects:", error);
       ElMessage.error(
-        error.response?.data?.detail?.error || "Failed to load storage objects",
+        error.response?.data?.detail?.error || "加载存储对象失败",
       );
     } finally {
       loading.value = false;
@@ -200,13 +200,11 @@ export default view(function Page_storage({
         prefix,
         prepareResult.confirm_token,
       );
-      ElMessage.success(`Deleted ${result.deleted_count} objects`);
+      ElMessage.success(`已删除 ${result.deleted_count} 个对象`);
       loadObjects(currentPath.value); // Refresh
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error(
-          err.response?.data?.detail || "删除文件夹失败，请重试",
-        );
+        ElMessage.error(err.response?.data?.detail || "删除文件夹失败，请重试");
       }
     }
   }
@@ -357,11 +355,12 @@ export default view(function Page_storage({
         </div>
         <div className="storage-table-wrap" aria-busy={_ctx.loading}>
           {_ctx.loading && <LoadingMask />}
-          <table className="storage-table">
+          <table className="storage-table admin-table admin-compact-table">
             <thead>
               <tr>
                 <th>名称</th>
                 <th>类型</th>
+                <th>修改时间</th>
                 <th>大小</th>
               </tr>
             </thead>
@@ -394,6 +393,7 @@ export default view(function Page_storage({
                   </td>
                   <td>文件夹</td>
                   <td>—</td>
+                  <td>—</td>
                 </tr>
               ))}
               {_ctx.folderStructure.files.map((file) => (
@@ -418,6 +418,11 @@ export default view(function Page_storage({
                     </label>
                   </td>
                   <td>文件</td>
+                  <td>
+                    {file.last_modified
+                      ? _ctx.formatDate(file.last_modified)
+                      : "—"}
+                  </td>
                   <td>{_ctx.formatBytes(file.size)}</td>
                 </tr>
               ))}

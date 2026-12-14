@@ -52,7 +52,7 @@
 
 .bucket-button,
 .bucket-quiet,
-.bucket-actions-menu summary {
+.bucket-actions-menu > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -72,14 +72,14 @@
 }
 
 .bucket-quiet,
-.bucket-actions-menu summary {
+.bucket-actions-menu > button {
   border-color: transparent;
   padding-inline: 7px;
 }
 
 .bucket-button:hover:not(:disabled),
 .bucket-quiet:hover:not(:disabled),
-.bucket-actions-menu summary:hover {
+.bucket-actions-menu > button:hover {
   background: var(--hover);
 }
 
@@ -286,57 +286,24 @@
   position: relative;
 }
 
-.bucket-actions-menu summary {
-  list-style: none;
-}
-
-.bucket-actions-menu summary::-webkit-details-marker {
-  display: none;
-}
-
 .bucket-actions-menu .i-carbon-overflow-menu-horizontal {
   display: none;
 }
 
-.bucket-menu {
-  z-index: 10;
-  position: absolute;
-  inset-block-start: calc(100% + 5px);
-  inset-inline-end: 0;
+.bucket-menu:not([hidden]) {
   display: flex;
   flex-direction: column;
-  overflow: auto;
   min-width: 144px;
-  max-width: min(300px, calc(100vw - 32px));
-  max-height: min(320px, 54dvh);
-  padding: 4px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--av-radius-sm);
-  background: var(--surface-raised);
-}
-
-.bucket-path-menu {
-  inset-inline: 0 auto;
 }
 
 .bucket-menu :is(button, a, p) {
-  display: block;
-  min-height: 32px;
   margin: 0;
-  padding: 7px 8px;
-  border: 0;
-  border-radius: var(--control-radius);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 13px;
-  text-align: start;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  flex-shrink: 0;
 }
 
-.bucket-menu :is(button, a):hover,
-.bucket-menu [aria-current] {
-  background: var(--hover);
+.bucket-menu p {
+  padding: 8px 12px;
 }
 
 .bucket-upload {

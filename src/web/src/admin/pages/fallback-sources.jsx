@@ -1,3 +1,4 @@
+import StatsCard from "@admin/components/StatsCard";
 import { view, bindings, cell } from "@shared/state";
 import * as UI from "@shared/ui";
 const {
@@ -70,11 +71,8 @@ export default view(function Page_fallback_sources({
     try {
       sources.value = await listFallbackSources(adminStore.token);
     } catch (error) {
-      console.error("Failed to load fallback sources:", error);
-      ElMessage.error(
-        error.response?.data?.detail?.error ||
-          "Failed to load fallback sources",
-      );
+      console.error("加载回退源失败:", error);
+      ElMessage.error(error.response?.data?.detail?.error || "加载回退源失败");
     } finally {
       loading.value = false;
     }
@@ -131,10 +129,8 @@ export default view(function Page_fallback_sources({
       await loadSources();
       await loadCacheStats();
     } catch (error) {
-      console.error("Failed to save fallback source:", error);
-      ElMessage.error(
-        error.response?.data?.detail?.error || "Failed to save fallback source",
-      );
+      console.error("保存回退源失败:", error);
+      ElMessage.error(error.response?.data?.detail?.error || "保存回退源失败");
     } finally {
       loading.value = false;
     }
@@ -143,7 +139,7 @@ export default view(function Page_fallback_sources({
     if (!checkAuth()) return;
     try {
       await ElMessageBox.confirm(
-        `Are you sure you want to delete "${source.name}"? This action cannot be undone.`,
+        `确定删除「${source.name}」？此操作无法撤销。`,
         "确认删除",
         {
           confirmButtonText: "删除",
@@ -153,15 +149,14 @@ export default view(function Page_fallback_sources({
       );
       loading.value = true;
       await deleteFallbackSource(adminStore.token, source.id);
-      ElMessage.success(`Fallback source "${source.name}" deleted`);
+      ElMessage.success(`已删除回退源「${source.name}」`);
       await loadSources();
       await loadCacheStats();
     } catch (error) {
       if (error !== "cancel") {
-        console.error("Failed to delete fallback source:", error);
+        console.error("删除回退源失败:", error);
         ElMessage.error(
-          error.response?.data?.detail?.error ||
-            "Failed to delete fallback source",
+          error.response?.data?.detail?.error || "删除回退源失败",
         );
       }
     } finally {
@@ -176,13 +171,13 @@ export default view(function Page_fallback_sources({
         enabled: !source.enabled,
       });
       ElMessage.success(
-        `Source "${source.name}" ${!source.enabled ? "已启用" : "已停用"}`,
+        `回退源「${source.name}」 ${!source.enabled ? "已启用" : "已停用"}`,
       );
       await loadSources();
     } catch (error) {
-      console.error("Failed to toggle source:", error);
+      console.error("更改回退源状态失败:", error);
       ElMessage.error(
-        error.response?.data?.detail?.error || "Failed to toggle source",
+        error.response?.data?.detail?.error || "更改回退源状态失败",
       );
     } finally {
       loading.value = false;
@@ -192,7 +187,7 @@ export default view(function Page_fallback_sources({
     if (!checkAuth()) return;
     try {
       await ElMessageBox.confirm(
-        "Are you sure you want to clear the fallback cache? This will remove all cached repository→source mappings.",
+        "将清除所有仓库与回退源的映射缓存。确定清空？",
         "确认清空缓存",
         {
           confirmButtonText: "清空缓存",
@@ -201,15 +196,13 @@ export default view(function Page_fallback_sources({
         },
       );
       loading.value = true;
-      const result = await clearFallbackCache(adminStore.token);
-      ElMessage.success(result.message);
+      await clearFallbackCache(adminStore.token);
+      ElMessage.success("缓存已清空");
       await loadCacheStats();
     } catch (error) {
       if (error !== "cancel") {
-        console.error("Failed to clear cache:", error);
-        ElMessage.error(
-          error.response?.data?.detail?.error || "Failed to clear cache",
-        );
+        console.error("清空缓存失败:", error);
+        ElMessage.error(error.response?.data?.detail?.error || "清空缓存失败");
       }
     } finally {
       loading.value = false;
@@ -333,37 +326,13 @@ export default view(function Page_fallback_sources({
             添加来源
           </ElButton>
         </div>
-        <div className="admin-summary-grid">
-          {[
-            ["缓存大小", _ctx.cacheStats?.size ?? "—"],
-            ["最大容量", _ctx.cacheStats?.maxsize ?? "—"],
-            [
-              "缓存有效期",
-              _ctx.cacheStats ? _ctx.cacheStats.ttl_seconds + " 秒" : "—",
-            ],
-            [
-              "使用率",
-              _ctx.cacheStats ? _ctx.cacheStats.usage_percent + "%" : "—",
-            ],
-          ].map(([label, value]) => (
-            <div className="admin-summary-stat" key={label}>
-              <span>{label}</span>
-              <strong>{value}</strong>
-            </div>
-          ))}
-        </div>
-        <ElButton
-          className="fallback-clear-cache"
-          onClick={_ctx.handleClearCache}
-          disabled={_ctx.loading}
-        >
-          清空缓存
-        </ElButton>
-        <section className="admin-data-section">
-          <h2>已配置来源</h2>
+        <section aria-label="已配置来源">
           <div aria-busy={_ctx.loading}>
             {_ctx.loading && <LoadingMask />}
-            <ElTable data={_ctx.sources}>
+            <ElTable
+              className="admin-fallback-sources-table admin-records"
+              data={_ctx.sources}
+            >
               <ElTableColumn
                 label="来源"
                 minWidth={300}
@@ -413,7 +382,7 @@ export default view(function Page_fallback_sources({
               />
               <ElTableColumn
                 label="操作"
-                width={260}
+                width={206}
                 slots={{
                   default: ({ row }) => (
                     <div className="fallback-row-actions">
@@ -435,6 +404,35 @@ export default view(function Page_fallback_sources({
               />
             </ElTable>
           </div>
+        </section>
+        <section className="admin-data-section">
+          <div className="admin-section-heading">
+            <h2>来源缓存</h2>
+            <ElButton
+              type="danger"
+              text
+              onClick={_ctx.handleClearCache}
+              disabled={_ctx.loading}
+            >
+              清空缓存
+            </ElButton>
+          </div>
+          <dl className="admin-metrics">
+            {[
+              ["缓存大小", _ctx.cacheStats?.size ?? "—"],
+              ["最大容量", _ctx.cacheStats?.maxsize ?? "—"],
+              [
+                "缓存有效期",
+                _ctx.cacheStats ? _ctx.cacheStats.ttl_seconds + " 秒" : "—",
+              ],
+              [
+                "使用率",
+                _ctx.cacheStats ? _ctx.cacheStats.usage_percent + "%" : "—",
+              ],
+            ].map(([label, value]) => (
+              <StatsCard title={label} value={value} key={label} />
+            ))}
+          </dl>
         </section>
         <ElDialog
           modelValue={_ctx.dialogVisible}

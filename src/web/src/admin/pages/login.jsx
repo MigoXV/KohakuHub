@@ -28,17 +28,16 @@ export default view(function Page_login({
   const loading = cell(false);
   async function handleLogin() {
     if (!tokenInput.value) {
-      ElMessage.error("Please enter admin token");
+      ElMessage.error("请输入管理员令牌");
       return;
     }
     loading.value = true;
     try {
       const success = await adminStore.login(tokenInput.value);
       if (success) {
-        ElMessage.success("登录成功");
         router.push("/");
       } else {
-        ElMessage.error("Invalid admin token");
+        ElMessage.error("管理员令牌无效");
         tokenInput.value = "";
       }
     } catch (error) {

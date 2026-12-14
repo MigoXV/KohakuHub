@@ -1,18 +1,92 @@
-.admin-chart {
-  border: 1px solid var(--border);
-  padding: 16px;
-  min-width: 0;
-  min-height: 304px;
+.activity-heading,
+.activity-summary,
+.activity-tabs,
+.activity-period {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
 }
-.admin-chart h2 {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
-  margin: 0 0 16px;
+.activity-heading,
+.activity-summary {
+  justify-content: space-between;
+  gap: 8px 20px;
 }
-.admin-chart-period {
+.activity-summary,
+.activity-empty {
   color: var(--text-secondary);
-  margin: 0 0 12px;
-  font-size: 12px;
-  line-height: 20px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.activity-summary {
+  margin: 20px 0 12px;
+}
+.activity-summary strong {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.activity-empty {
+  margin: 40px 0;
+  text-align: center;
+}
+.activity-period {
+  gap: 4px;
+}
+.activity-tabs {
+  gap: 28px;
+  margin-top: 12px;
+}
+.activity-tabs button,
+.activity-period button {
+  font: inherit;
+  font-size: 14px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  height: 36px;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.activity-period button {
+  font-size: 13px;
+  padding-inline: 12px;
+  border-radius: var(--control-radius);
+}
+.activity-tabs button {
+  border-bottom: 2px solid transparent;
+}
+.activity-tabs button:hover,
+.activity-period button:hover {
+  color: var(--text-primary);
+}
+.activity-tabs button[aria-selected="true"] {
+  color: var(--text-primary);
+  font-weight: 500;
+  border-color: currentColor;
+}
+.activity-period button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--text-primary);
+}
+.activity-plot {
+  height: clamp(210px, 24vh, 320px);
+  position: relative;
+}
+@media (max-width: 767px) {
+  .activity-period button {
+    padding-inline: 7px;
+    height: 40px;
+  }
+  .activity-tabs {
+    gap: 20px;
+  }
+  .activity-tabs button {
+    height: 40px;
+  }
+  .activity-summary {
+    font-size: 12px;
+  }
+}
+
+.activity-plot canvas {
+  max-width: 100%;
 }

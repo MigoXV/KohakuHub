@@ -481,6 +481,10 @@ for (const path of [
     await page.goto(path);
     await expect(page.locator("main")).toBeVisible();
     await expect(page.locator("main")).not.toHaveText("Loading...");
+    await expect(page.locator(".paper-header")).toHaveCSS(
+      "border-bottom-width",
+      "0px",
+    );
   });
 }
 for (const path of [
@@ -512,6 +516,10 @@ for (const path of [
     await expect(page.locator("main").first()).toBeVisible();
     await page.waitForTimeout(350);
     await expect(page.locator("body")).not.toHaveText("");
+    await expect(page.locator(".paper-header")).toHaveCSS(
+      "border-bottom-width",
+      "0px",
+    );
   });
 }
 
@@ -673,15 +681,19 @@ test("editing warns before navigating away from unsaved content", async ({
   const editor = page.locator(".cm-content");
   await expect(editor).toBeVisible();
   await editor.fill('{"changed":true}');
-  let warnings = 0;
-  page.on("dialog", async (dialog) => {
-    warnings++;
-    await dialog.dismiss();
-  });
-  await page
+  const link = page
     .locator("header")
-    .getByRole("link", { name: "模型", exact: true })
-    .click();
+    .getByRole("link", { name: "模型", exact: true });
+  await link.click();
+  const dialog = page.getByRole("dialog", { name: "放弃未保存的修改？" });
+  await expect(dialog.getByRole("button", { name: "继续编辑" })).toBeFocused();
+  await page.mouse.click(8, 8);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL(/\/edit\/main\/config.json$/);
-  expect(warnings).toBe(1);
+  await expect(editor).toContainText("changed");
+  await link.click();
+  await dialog.getByRole("button", { name: "放弃修改" }).click();
+  await expect(page).toHaveURL(/\/models$/);
 });

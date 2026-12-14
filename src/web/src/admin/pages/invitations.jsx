@@ -1,9 +1,33 @@
-import { view, bindings, cell, derived, classes, styleObject, display } from "@shared/state";
+import {
+  view,
+  bindings,
+  cell,
+  derived,
+  classes,
+  styleObject,
+  display,
+} from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElButton, ElTable, ElTableColumn, ElTag, ElDialog, ElForm, ElFormItem, ElSelect, ElOption, ElDivider, ElInput } = UI;
+const {
+  ElButton,
+  ElTable,
+  ElTableColumn,
+  ElTag,
+  ElDialog,
+  ElForm,
+  ElFormItem,
+  ElSelect,
+  ElOption,
+  ElDivider,
+  ElInput,
+} = UI;
 import AdminLayout from "@admin/components/AdminLayout.jsx";
 import { useAdminStore } from "@admin/stores/admin";
-import { createRegisterInvitation, listInvitations, deleteInvitation } from "@admin/utils/api";
+import {
+  createRegisterInvitation,
+  listInvitations,
+  deleteInvitation,
+} from "@admin/utils/api";
 import { ElMessage, ElMessageBox } from "@shared/ui";
 import { copyToClipboard } from "@admin/utils/clipboard";
 import dayjs from "dayjs";
@@ -56,20 +80,18 @@ export default view(function Page_invitations({
         payload,
       );
       generatedLink.value = response.invitation_link;
-      ElMessage.success("Registration invitation created successfully");
+      ElMessage.success("注册邀请已创建");
     } catch (error) {
-      console.error("Failed to create invitation:", error);
-      ElMessage.error(
-        error.response?.data?.detail?.error || "Failed to create invitation",
-      );
+      console.error("创建邀请失败:", error);
+      ElMessage.error(error.response?.data?.detail?.error || "创建邀请失败");
     }
   }
   async function handleCopyLink() {
     const success = await copyToClipboard(generatedLink.value);
     if (success) {
-      ElMessage.success("Invitation link copied to clipboard");
+      ElMessage.success("已复制邀请链接");
     } else {
-      ElMessage.error("Failed to copy link");
+      ElMessage.error("复制链接失败");
     }
   }
   function resetForm() {
@@ -98,8 +120,8 @@ export default view(function Page_invitations({
       });
       invitations.value = response.invitations;
     } catch (error) {
-      console.error("Failed to load invitations:", error);
-      ElMessage.error("Failed to load invitations");
+      console.error("加载邀请失败:", error);
+      ElMessage.error("加载邀请失败");
     } finally {
       loading.value = false;
     }
@@ -107,12 +129,12 @@ export default view(function Page_invitations({
   async function handleDeleteInvitation(invitation) {
     try {
       await ElMessageBox.confirm(
-        `Delete this ${invitation.action === "register_account" ? "注册邀请" : "组织："} invitation?
+        `确定删除此${getActionLabel(invitation.action)}？
 
-Usage: ${invitation.usage_count} / ${invitation.max_usage === -1 ? "不限" : invitation.max_usage || 1}
-${invitation.email ? `Email: ${invitation.email}` : "通用链接"}
+已使用 ${invitation.usage_count} / ${invitation.max_usage === -1 ? "不限" : invitation.max_usage || 1}
+${invitation.email ? `邮箱 ${invitation.email}` : "通用链接"}
 
-This action cannot be undone.`,
+此操作无法撤销。`,
         "确认删除",
         {
           confirmButtonText: "删除",
@@ -121,12 +143,12 @@ This action cannot be undone.`,
         },
       );
       await deleteInvitation(adminStore.token, invitation.token);
-      ElMessage.success("Invitation deleted successfully");
+      ElMessage.success("邀请已删除");
       loadInvitations();
     } catch (error) {
       if (error !== "cancel" && error !== "close") {
-        console.error("Failed to delete invitation:", error);
-        ElMessage.error("Failed to delete invitation");
+        console.error("删除邀请失败:", error);
+        ElMessage.error("删除邀请失败");
       }
     }
   }
@@ -140,9 +162,9 @@ This action cannot be undone.`,
     }
     const success = await copyToClipboard(link);
     if (success) {
-      ElMessage.success("Invitation link copied to clipboard");
+      ElMessage.success("已复制邀请链接");
     } else {
-      ElMessage.error("Failed to copy link");
+      ElMessage.error("复制链接失败");
     }
   }
   function formatDate(dateStr) {
@@ -151,9 +173,9 @@ This action cannot be undone.`,
   function getActionLabel(action) {
     switch (action) {
       case "register_account":
-        return "Register Account";
+        return "注册邀请";
       case "join_org":
-        return "Join Organization";
+        return "组织邀请";
       default:
         return action;
     }
@@ -165,12 +187,12 @@ This action cannot be undone.`,
   }
   function getStatusLabel(invitation) {
     if (!invitation.is_available) {
-      return invitation.error_message || "Unavailable";
+      return invitation.error_message || "不可用";
     }
     if (invitation.usage_count === 0) {
-      return "Pending";
+      return "待使用";
     }
-    return `Used ${invitation.usage_count}x`;
+    return `已使用 ${invitation.usage_count} 次`;
   }
   const filteredInvitations = derived(() => {
     if (!invitations.value) return [];
@@ -315,7 +337,11 @@ This action cannot be undone.`,
             刷新
           </ElButton>
         </div>
-        <ElTable data={_ctx.filteredInvitations} loading={_ctx.loading}>
+        <ElTable
+          className="admin-invitations-table admin-records"
+          data={_ctx.filteredInvitations}
+          loading={_ctx.loading}
+        >
           <ElTableColumn
             label="邀请"
             minWidth={360}
@@ -453,32 +479,32 @@ This action cannot be undone.`,
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"1 use"}
+                  label={"1 次"}
                   value={1}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"5 uses"}
+                  label={"5 次"}
                   value={5}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"10 uses"}
+                  label={"10 次"}
                   value={10}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"25 uses"}
+                  label={"25 次"}
                   value={25}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"50 uses"}
+                  label={"50 次"}
                   value={50}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"100 uses"}
+                  label={"100 次"}
                   value={100}
                 ></ElOption>
                 <ElOption
@@ -491,7 +517,7 @@ This action cannot be undone.`,
                 data-r15f3ecf1={""}
                 className={classes("text-xs text-muted mt-1")}
               >
-                {" How many times this invitation can be used "}
+                {" 达到次数上限后，链接将失效。 "}
               </div>
             </ElFormItem>
             <ElFormItem data-r15f3ecf1={""} label={"有效期"}>
@@ -505,37 +531,37 @@ This action cannot be undone.`,
               >
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"1 day"}
+                  label={"1 天"}
                   value={1}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"3 days"}
+                  label={"3 天"}
                   value={3}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"7 days"}
+                  label={"7 天"}
                   value={7}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"14 days"}
+                  label={"14 天"}
                   value={14}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"30 days"}
+                  label={"30 天"}
                   value={30}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"90 days"}
+                  label={"90 天"}
                   value={90}
                 ></ElOption>
                 <ElOption
                   data-r15f3ecf1={""}
-                  label={"365 days"}
+                  label={"365 天"}
                   value={365}
                 ></ElOption>
               </ElSelect>
@@ -543,7 +569,7 @@ This action cannot be undone.`,
                 data-r15f3ecf1={""}
                 className={classes("text-xs text-muted mt-1")}
               >
-                {" Days until invitation expires "}
+                {" 有效期从邀请创建时开始计算。 "}
               </div>
             </ElFormItem>
             <ElDivider data-r15f3ecf1={""}></ElDivider>
@@ -555,13 +581,13 @@ This action cannot be undone.`,
                   _ctx.createForm.org_id = Number($event);
                 }}
                 type={"number"}
-                placeholder={"Leave empty for no auto-join"}
+                placeholder={"留空则不自动加入"}
               ></ElInput>
               <div
                 data-r15f3ecf1={""}
                 className={classes("text-xs text-muted mt-1")}
               >
-                {" Optional: Organization ID to join after registration "}
+                {" 填写组织 ID，注册后自动加入该组织。 "}
               </div>
             </ElFormItem>
             {_ctx.createForm.org_id ? (
@@ -594,7 +620,7 @@ This action cannot be undone.`,
                   data-r15f3ecf1={""}
                   className={classes("text-xs text-muted mt-1")}
                 >
-                  {" Role assigned when user joins organization "}
+                  {" 新成员加入时分配的角色 "}
                 </div>
               </ElFormItem>
             ) : null}
@@ -625,7 +651,7 @@ This action cannot be undone.`,
                   data-r15f3ecf1={""}
                   className={classes("text-xs text-accent mt-1")}
                 >
-                  {" ✓ Invitation created! Share this link with users. "}
+                  {" 邀请已创建，可以分享此链接。 "}
                 </div>
               </ElFormItem>
             ) : null}

@@ -336,9 +336,6 @@
 .org-member-table .org-text {
   min-width: 56px;
 }
-.org-member-dialog.el-dialog {
-  padding: 32px;
-}
 .org-dialog-form {
   display: grid;
   gap: 20px;
@@ -519,8 +516,5 @@
   }
   .org-member-table :is(th, td):last-child {
     width: 66px;
-  }
-  .org-member-dialog.el-dialog {
-    padding: 20px;
   }
 }

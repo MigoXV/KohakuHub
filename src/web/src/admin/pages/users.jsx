@@ -9,6 +9,9 @@ import {
 } from "@shared/state";
 import * as UI from "@shared/ui";
 const {
+  ElDropdown,
+  ElDropdownMenu,
+  ElDropdownItem,
   ElCheckbox,
   ElButton,
   ElCard,
@@ -177,14 +180,14 @@ export default view(function Page_users({
       });
       users.value = response.users;
     } catch (error) {
-      console.error("Failed to load users:", error);
+      console.error("加载用户列表失败:", error);
       if (error.response?.status === 401 || error.response?.status === 403) {
         ElMessage.error("管理员令牌无效，请重新登录。");
         adminStore.logout();
         router.push("/login");
       } else {
         ElMessage.error(
-          error.response?.data?.detail?.error || "Failed to load users",
+          error.response?.data?.detail?.error || "加载用户列表失败",
         );
       }
     } finally {
@@ -214,7 +217,7 @@ export default view(function Page_users({
       userDialogVisible.value = true;
     } catch (error) {
       ElMessage.error(
-        error.response?.data?.detail?.error || "Failed to load user info",
+        error.response?.data?.detail?.error || "加载用户信息失败",
       );
     }
   }
@@ -222,28 +225,20 @@ export default view(function Page_users({
     if (!checkAuth()) return;
     try {
       await createUser(adminStore.token, createForm.value);
-      ElMessage.success("User created successfully");
+      ElMessage.success("已创建用户");
       dialogVisible.value = false;
       resetForm();
       loadUsers();
     } catch (error) {
-      console.error("Failed to create user:", error);
-      ElMessage.error(
-        error.response?.data?.detail?.error || "Failed to create user",
-      );
+      console.error("创建用户失败:", error);
+      ElMessage.error(error.response?.data?.detail?.error || "创建用户失败");
     }
   }
   async function handleDeleteUser(row) {
     if (!checkAuth()) return;
     try {
       await ElMessageBox.confirm(
-        `Are you sure you want to delete user "${row.username}"?
-
-This will delete:
-- All sessions and tokens
-- All organization memberships
-
-Repositories owned by this user will NOT be deleted unless you use force delete.`,
+        `确认删除用户「${row.username}」？此操作将移除其会话、令牌及组织成员关系。若该用户拥有仓库，还需再次确认。`,
         "确认删除",
         {
           confirmButtonText: "删除",
@@ -254,7 +249,7 @@ Repositories owned by this user will NOT be deleted unless you use force delete.
         },
       );
       await deleteUser(adminStore.token, row.username, false);
-      ElMessage.success("User deleted successfully");
+      ElMessage.success("已删除用户");
       loadUsers();
     } catch (error) {
       if (error === "cancel" || error === "close") return;
@@ -264,32 +259,25 @@ Repositories owned by this user will NOT be deleted unless you use force delete.
         const repos = error.response.data.detail.owned_repositories;
         try {
           await ElMessageBox.confirm(
-            `User owns ${repos.length} repository(ies):
-
-${repos.join("\n")}
-
-Do you want to FORCE DELETE the user and ALL their repositories?
-This action CANNOT be undone!`,
-            "Force Delete Required",
+            `该用户拥有以下 ${repos.length} 个仓库。\n${repos.join("\n")}\n确定同时删除用户和所有仓库？此操作无法撤销。`,
+            "强制删除用户及仓库",
             {
-              confirmButtonText: "Force Delete Everything",
+              confirmButtonText: "删除用户及全部仓库",
               cancelButtonText: "取消",
               type: "error",
               confirmButtonClass: "el-button--danger",
             },
           );
           await deleteUser(adminStore.token, row.username, true);
-          ElMessage.success("User and repositories deleted successfully");
+          ElMessage.success("已删除用户及仓库");
           loadUsers();
         } catch (forceError) {
           if (forceError !== "cancel" && forceError !== "close") {
-            ElMessage.error("Failed to delete user");
+            ElMessage.error("删除用户失败");
           }
         }
       } else {
-        ElMessage.error(
-          error.response?.data?.detail?.error || "Failed to delete user",
-        );
+        ElMessage.error(error.response?.data?.detail?.error || "删除用户失败");
       }
     }
   }
@@ -331,14 +319,12 @@ This action CANNOT be undone!`,
         quotaForm.value.private_quota_bytes,
         quotaForm.value.public_quota_bytes,
       );
-      ElMessage.success("Quota updated successfully");
+      ElMessage.success("已更新存储配额");
       quotaDialogVisible.value = false;
       userDialogVisible.value = false;
       await loadUsers();
     } catch (error) {
-      ElMessage.error(
-        error.response?.data?.detail?.error || "Failed to update quota",
-      );
+      ElMessage.error(error.response?.data?.detail?.error || "更新配额失败");
     } finally {
       loading.value = false;
     }
@@ -348,14 +334,11 @@ This action CANNOT be undone!`,
     const newStatus = !row.email_verified;
     try {
       await setEmailVerification(adminStore.token, row.username, newStatus);
-      ElMessage.success(
-        `Email ${newStatus ? "已验证" : "未验证"} successfully`,
-      );
+      ElMessage.success(`${newStatus ? "邮箱已验证" : "已取消邮箱验证"}`);
       loadUsers();
     } catch (error) {
       ElMessage.error(
-        error.response?.data?.detail?.error ||
-          "Failed to update email verification",
+        error.response?.data?.detail?.error || "更新邮箱验证状态失败",
       );
     }
   }
@@ -610,9 +593,9 @@ This action CANNOT be undone!`,
                   data-r28cf7d42={""}
                   className={classes("text-sm text-muted")}
                 >
-                  {' Searching for: "'}
+                  {" 正在搜索“"}
                   {display(_ctx.searchQuery)}
-                  {'" '}
+                  {"”"}
                 </span>
               ) : null}
             </div>
@@ -622,11 +605,10 @@ This action CANNOT be undone!`,
               <ElEmpty data-r28cf7d42={""} description={"暂无用户"}></ElEmpty>
             ) : (
               <ElTable
-                className="admin-users-table"
+                className="admin-users-table admin-records"
                 data-r28cf7d42={""}
                 data={_ctx.sortedUsers}
                 loading={_ctx.loading}
-                stripe={true}
                 onSortChange={_ctx.handleSortChange}
                 defaultSort={{
                   prop: "id",
@@ -653,6 +635,7 @@ This action CANNOT be undone!`,
                 <ElTableColumn
                   prop="total_used"
                   label="存储"
+                  align="right"
                   width={240}
                   sortable="custom"
                   slots={{
@@ -688,7 +671,7 @@ This action CANNOT be undone!`,
                     default: ({ row }) => (
                       <div className="admin-cell-stack">
                         <span>{row.email_verified ? "已验证" : "未验证"}</span>
-                        <small>{row.is_active ? "活跃" : "非活跃"}</small>
+                        <small>{row.is_active ? "已启用" : "已停用"}</small>
                       </div>
                     ),
                   }}
@@ -710,7 +693,7 @@ This action CANNOT be undone!`,
                 />
                 <ElTableColumn
                   label="操作"
-                  width={288}
+                  width={152}
                   slots={{
                     default: ({ row }) => (
                       <div className="admin-row-actions">
@@ -721,23 +704,39 @@ This action CANNOT be undone!`,
                         >
                           查看
                         </ElButton>
-                        <ElButton
-                          size="small"
-                          text
-                          onClick={() =>
-                            _ctx.handleToggleEmailVerification(row)
-                          }
+                        <ElDropdown
+                          trigger="click"
+                          triggerClassName="admin-more"
+                          slots={{
+                            dropdown: () => (
+                              <ElDropdownMenu>
+                                <ElDropdownItem
+                                  onClick={() =>
+                                    _ctx.handleToggleEmailVerification(row)
+                                  }
+                                >
+                                  {row.email_verified
+                                    ? "取消邮箱验证"
+                                    : "验证邮箱"}
+                                </ElDropdownItem>
+                                <ElDropdownItem
+                                  divided
+                                  onClick={() => _ctx.handleDeleteUser(row)}
+                                >
+                                  <span className="text-danger">删除用户</span>
+                                </ElDropdownItem>
+                              </ElDropdownMenu>
+                            ),
+                          }}
                         >
-                          {row.email_verified ? "取消验证" : "验证"}
-                        </ElButton>
-                        <ElButton
-                          size="small"
-                          type="danger"
-                          text
-                          onClick={() => _ctx.handleDeleteUser(row)}
-                        >
-                          删除
-                        </ElButton>
+                          <span aria-label={row.username + "的更多操作"}>
+                            更多{" "}
+                            <span
+                              className="i-carbon-chevron-down"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </ElDropdown>
                       </div>
                     ),
                   }}
@@ -745,7 +744,9 @@ This action CANNOT be undone!`,
               </ElTable>
             )}
             {!_ctx.loading && _ctx.users.length > 0 && (
-              <p className="admin-users-count">本页 {_ctx.users.length} 个账户</p>
+              <p className="admin-users-count">
+                本页 {_ctx.users.length} 个账户
+              </p>
             )}
           </ElCard>
           <ElDialog
@@ -909,7 +910,7 @@ This action CANNOT be undone!`,
                       {display(_ctx.selectedUser.email_verified ? "是" : "否")}
                     </ElTag>
                   </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r28cf7d42={""} label={"活跃"}>
+                  <ElDescriptionsItem data-r28cf7d42={""} label="账户已启用">
                     <ElTag
                       data-r28cf7d42={""}
                       type={_ctx.selectedUser.is_active ? "success" : "danger"}
@@ -1013,7 +1014,7 @@ This action CANNOT be undone!`,
                   onBlur={(_$event) => {
                     _ctx.updateQuotaFromInput("public");
                   }}
-                  placeholder={"e.g., 10G, 500MB, unlimited"}
+                  placeholder={"例如 10G、500MB 或 unlimited"}
                   slots={{
                     append: (__slot) => (
                       <>
@@ -1037,7 +1038,7 @@ This action CANNOT be undone!`,
                   className={classes("text-xs text-muted mt-1")}
                 >
                   {
-                    ' Enter: 100G, 5TB, 500MB, or "unlimited" (decimal: 1GB = 1,000,000,000 bytes) '
+                    " 支持 100G、5TB、500MB 或 unlimited。1 GB 按十亿字节计算。 "
                   }
                 </div>
               </ElFormItem>
@@ -1121,7 +1122,7 @@ This action CANNOT be undone!`,
                   onBlur={(_$event) => {
                     _ctx.updateQuotaFromInput("private");
                   }}
-                  placeholder={"e.g., 10G, 500MB, unlimited"}
+                  placeholder={"例如 10G、500MB 或 unlimited"}
                   slots={{
                     append: (__slot) => (
                       <>
@@ -1144,7 +1145,7 @@ This action CANNOT be undone!`,
                   data-r28cf7d42={""}
                   className={classes("text-xs text-muted mt-1")}
                 >
-                  {' Enter: 100G, 5TB, 500MB, or "unlimited" '}
+                  {" 支持 100G、5TB、500MB 或 unlimited。 "}
                 </div>
               </ElFormItem>
               <ElFormItem data-r28cf7d42={""} label={"快捷预设"}>

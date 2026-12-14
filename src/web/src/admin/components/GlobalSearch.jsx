@@ -1,4 +1,12 @@
-import { view, bindings, cell, derived, classes, display, each } from "@shared/state";
+import {
+  view,
+  bindings,
+  cell,
+  derived,
+  classes,
+  display,
+  each,
+} from "@shared/state";
 import * as UI from "@shared/ui";
 const { ElDialog, ElInput, ElTag, ElButton } = UI;
 import { useAdminStore } from "@admin/stores/admin";
@@ -96,7 +104,7 @@ export default view(function Page_GlobalSearch({
       selectedIndex.value = 0; // Reset selection
     } catch (error) {
       console.error("Search failed:", error);
-      ElMessage.error("Search failed. Please try again.");
+      ElMessage.error("搜索失败，请重试。");
     } finally {
       loading.value = false;
     }
@@ -135,16 +143,13 @@ export default view(function Page_GlobalSearch({
     switch (result.type) {
       case "user":
         router.push(`/users`);
-        // Could expand to open user detail modal in the future
-        ElMessage.success(`Navigate to user: ${result.data.username}`);
+
         break;
       case "repo":
         router.push(`/repositories`);
-        ElMessage.success(`Navigate to repository: ${result.data.full_id}`);
         break;
       case "commit":
         router.push(`/commits`);
-        ElMessage.success(`Navigate to commits`);
         break;
     }
   }
@@ -179,11 +184,6 @@ export default view(function Page_GlobalSearch({
     if ((event.ctrlKey || event.metaKey) && event.key === "k") {
       event.preventDefault();
       openDialog();
-    }
-
-    // Escape to close
-    if (event.key === "Escape" && dialogVisible.value) {
-      closeDialog();
     }
   }
   __life.onMount(() => {
@@ -297,6 +297,8 @@ export default view(function Page_GlobalSearch({
         width={"864px"}
         top="112px"
         title="全局搜索"
+        initialFocus="input"
+        onClose={_ctx.closeDialog}
         slots={{
           footer: () => (
             <ElButton

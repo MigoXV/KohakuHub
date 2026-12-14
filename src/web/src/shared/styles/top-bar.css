@@ -162,10 +162,7 @@
 }
 
 .paper-header .react-dropdown-menu {
-  top: calc(100% + 8px);
-  min-width: 240px;
-  max-height: calc(100dvh - 64px);
-  overflow-y: auto;
+  --panel-width: 240px;
 }
 
 .mobile-menu-trigger {
@@ -330,7 +327,6 @@
 .paper-header--inline-search {
   padding-inline: max(var(--page-gutter), (100% - var(--content-width)) / 2);
   gap: 12px;
-  border-bottom: 1px solid var(--border);
 }
 .paper-header--inline-search .paper-brand {
   font-size: 20px;

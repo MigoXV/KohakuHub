@@ -1,3 +1,4 @@
+import { ActionPanel } from "@shared/overlays";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -153,13 +154,24 @@ export function BucketPath({
                 className="bucket-crumb-arrow"
                 aria-label={index === 0 ? "切换存储桶" : `${label} 的同级目录`}
                 aria-expanded={menu === depth}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setMenu(depth);
+                  }
+                }}
                 disabled={disabled}
                 onClick={() => setMenu(menu === depth ? null : depth)}
               >
                 <span className="i-carbon-chevron-down" aria-hidden="true" />
               </button>
               {menu === depth && (
-                <div className="bucket-menu bucket-path-menu">
+                <ActionPanel
+                  className="bucket-menu bucket-path-menu"
+                  align="start"
+                  open
+                  onDismiss={() => setMenu(null)}
+                >
                   {depth === -1 ? (
                     <Link
                       to={`/buckets?namespace=${encodeURIComponent(namespace)}`}
@@ -205,7 +217,7 @@ export function BucketPath({
                       </button>
                     ),
                   )}
-                </div>
+                </ActionPanel>
               )}
             </div>
           );

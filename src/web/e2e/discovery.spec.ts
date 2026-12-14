@@ -55,6 +55,7 @@ test("资源目录的页头、标题和页脚使用同一条左边线", async ({
     await page.setViewportSize({ width, height: 900 });
     const left = Math.max(width < 768 ? 20 : 32, (width - 1248) / 2);
     await expect(header).toHaveCSS("padding-left", left + "px");
+    await expect(header).toHaveCSS("border-bottom-width", "0px");
     expect((await toolbar.boundingBox())!.x).toBe(left);
     expect((await footer.boundingBox())!.x).toBe(left);
   }

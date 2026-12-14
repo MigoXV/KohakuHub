@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ElButton } from "@shared/ui";
+import { ElButton, ElDialog } from "@shared/ui";
 import hubApi from "@/utils/api";
 import DatasetRevisionPicker from "@/features/dataset-detail/RevisionPicker.jsx";
 import {
@@ -259,26 +259,15 @@ function RowDialog({
   onPlayAudio,
   onClose,
 }) {
-  const dialog = useRef(null);
   const [previewColumn, setPreviewColumn] = useState(null);
-  useEffect(() => {
-    dialog.current.showModal();
-  }, []);
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="dataset-row-title"
+    <ElDialog
+      modelValue
+      width="680px"
+      title={`第 ${number} 行`}
       onClose={onClose}
       className="data-row-dialog"
     >
-      <header>
-        <h3 id="dataset-row-title">第 {number} 行</h3>
-        <form method="dialog">
-          <ElButton nativeType="submit" size="small" text>
-            关闭
-          </ElButton>
-        </form>
-      </header>
       <dl>
         {columns.map((column, index) => {
           const value = row[index];
@@ -329,7 +318,7 @@ function RowDialog({
           );
         })}
       </dl>
-    </dialog>
+    </ElDialog>
   );
 }
 

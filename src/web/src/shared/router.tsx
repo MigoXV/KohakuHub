@@ -12,6 +12,7 @@ import {
   useNavigate,
   useParams,
 } from "react-router-dom";
+import { ElDialog, ElButton } from "./ui";
 import { observable } from "mobx";
 import type { ReactNode } from "react";
 
@@ -110,9 +111,7 @@ export function NavigationProvider({
   const blocker = useBlocker(
     ({ nextLocation }) => !navigation.allowed({ path: nextLocation.pathname }),
   );
-  useLayoutEffect(() => {
-    if (blocker.state === "blocked") blocker.reset();
-  }, [blocker]);
+
   // New models can read the current route immediately. Existing models are
   // notified after React commits, avoiding updates during another render.
   useLayoutEffect(() => {
@@ -131,6 +130,28 @@ export function NavigationProvider({
   return (
     <NavigationContext.Provider value={navigation}>
       {children}
+      {blocker.state === "blocked" && (
+        <ElDialog
+          modelValue
+          width="420px"
+          title="放弃未保存的修改？"
+          closeOnClickModal={false}
+          initialFocus=".el-dialog__footer button"
+          onClose={blocker.reset}
+          slots={{
+            footer: () => (
+              <>
+                <ElButton onClick={blocker.reset}>继续编辑</ElButton>
+                <ElButton type="danger" onClick={() => blocker.proceed()}>
+                  放弃修改
+                </ElButton>
+              </>
+            ),
+          }}
+        >
+          离开此页后，未提交的内容将丢失。
+        </ElDialog>
+      )}
     </NavigationContext.Provider>
   );
 }

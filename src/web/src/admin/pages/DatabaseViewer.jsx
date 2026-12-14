@@ -56,7 +56,7 @@ export default view(function Page_DatabaseViewer({
     } catch (error) {
       console.error("Failed to load tables:", error);
       ElMessage.error(
-        error.response?.data?.detail?.error || "Failed to load database tables",
+        error.response?.data?.detail?.error || "加载数据库表失败",
       );
     } finally {
       loadingTables.value = false;
@@ -86,34 +86,22 @@ export default view(function Page_DatabaseViewer({
       );
       queryResults.value = result;
 
-      // Debug logging
-      console.log("Query results:", {
-        columns: result.columns,
-        columnCount: result.columns.length,
-        rowCount: result.count,
-        firstRow: result.rows[0],
-      });
       if (result.truncated) {
-        ElMessage.warning(
-          "结果已截取前 1000 行，请使用 LIMIT 缩小查询范围。",
-        );
+        ElMessage.warning("结果已截取前 1000 行，请使用 LIMIT 缩小查询范围。");
       } else {
         ElMessage.success(
-          `Query executed: ${result.count} rows, ${result.columns.length} columns`,
+          `查询成功，共 ${result.count} 行，${result.columns.length} 列`,
         );
       }
     } catch (error) {
-      console.error("Query execution failed:", error);
-      ElMessage.error(
-        error.response?.data?.detail?.error || "Query execution failed",
-      );
+      ElMessage.error(error.response?.data?.detail?.error || "查询失败");
     } finally {
       executing.value = false;
     }
   }
   function loadTemplate(template) {
     queryText.value = template.sql;
-    ElMessage.success(`Loaded template: ${template.name}`);
+    ElMessage.success(`已载入模板「${template.name}」`);
   }
   function selectTable(table) {
     selectedTable.value = table;
@@ -392,7 +380,14 @@ export default view(function Page_DatabaseViewer({
                   {_ctx.templates.map((template) => (
                     <li key={template.name}>
                       <button onClick={() => _ctx.loadTemplate(template)}>
-                        <span>{template.name}{template.description && <small className="database-template-description">{template.description}</small>}</span>
+                        <span>
+                          {template.name}
+                          {template.description && (
+                            <small className="database-template-description">
+                              {template.description}
+                            </small>
+                          )}
+                        </span>
                       </button>
                     </li>
                   ))}

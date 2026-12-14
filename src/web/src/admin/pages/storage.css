@@ -25,6 +25,7 @@
   display: flex;
   gap: 8px;
   font-family: var(--font-mono);
+  flex-wrap: wrap;
   font-size: 14px;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
@@ -44,30 +45,25 @@
   position: relative;
 }
 .storage-table {
-  width: 100%;
-  border-collapse: collapse;
   table-layout: fixed;
-  font-size: 14px;
+  min-width: 720px;
 }
-.storage-table th {
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  font-weight: 400;
-  text-align: left;
-  height: 40px;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--border);
+.storage-table th:nth-child(3) {
+  width: 185px;
 }
 .storage-table th:first-child {
-  width: 65%;
+  width: 49%;
 }
-.storage-table td {
-  border-bottom: 1px solid var(--border);
-  height: 56px;
-  padding: 12px 16px;
+.admin-main .storage-table tr > :last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.storage-name span,
+.storage-folder {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-.storage-table .is-selected {
+.admin-main .storage-table tr.is-selected > td {
   background: var(--selected);
 }
 .storage-name {
@@ -87,9 +83,6 @@
   margin-top: 16px;
 }
 @media (max-width: 767px) {
-  .storage-table {
-    min-width: 480px;
-  }
   .storage-path {
     flex-basis: 100%;
     order: 1;

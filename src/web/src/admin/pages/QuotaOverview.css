@@ -1,13 +1,42 @@
-.quota-overview-page .quota-cell {
-  display: flex;
-  flex-direction: column;
+.quota-overview-page .admin-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.quota-overview-page .admin-table {
+  min-width: 520px;
+}
+.quota-overview-page .admin-table :is(th, td):not(:first-child) {
+  text-align: right;
+}
+.quota-overview-page .admin-data-section tr > :nth-child(2) {
+  text-align: left;
+}
+.quota-overview-page .admin-data-section tr > :first-child {
+  width: 64px;
+}
+.quota-overview-page .admin-table a {
+  color: var(--accent-strong);
+}
+.quota-overview-page .admin-table small {
+  margin-left: 8px;
+}
+.quota-alerts h2,
+.quota-alerts h3 {
+  font-weight: 500;
+  font-size: 16px;
+  margin: 20px 0 12px;
+}
+.quota-alerts h2 {
+  font-size: 18px;
+}
+.quota-alerts .admin-note {
+  margin: 8px 0 0;
+}
+.quota-cell {
+  display: grid;
   gap: 4px;
 }
-.quota-overview-page .percentage {
-  font-variant-numeric: tabular-nums;
-}
-.quota-overview-page .over-quota {
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--av-danger);
+@media (max-width: 600px) {
+  .quota-overview-page .admin-metrics {
+    grid-template-columns: 1fr;
+  }
 }
