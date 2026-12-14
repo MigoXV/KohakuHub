@@ -136,7 +136,7 @@ test("Xet badges describe the active version and its stored files", async ({
   await expect(row("notes.md")).toBeVisible();
   await row("data").getByRole("button", { name: "data", exact: true }).click();
   await expect(row(nestedName).locator(badge)).toHaveText("Xet");
-  await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
+  await page.getByRole("button", { name: /点击切换到深色/ }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   const fileBadge = row(nestedName).locator(badge);
   await expect(fileBadge).toHaveText("Xet");
@@ -155,11 +155,13 @@ test("Xet badges describe the active version and its stored files", async ({
     ),
   ).toBe(true);
   const revision = page.getByRole("combobox", { name: "版本" });
-  await revision.selectOption("plain");
+  await revision.click();
+  await page.getByRole("option", {name: "plain", exact: true}).click();
   await expect(page).toHaveURL(/\/tree\/plain/);
   await expect(row("legacy.bin")).toBeVisible();
   await expect(page.locator(badge)).toHaveCount(0);
-  await revision.selectOption("native");
+  await revision.click();
+  await page.getByRole("option", {name: "native", exact: true}).click();
   await expect(filesTab.locator(badge)).toHaveText("Xet");
   await expect(row("weights.bin").locator(badge)).toHaveText("Xet");
   await row("data").getByRole("button", { name: "data", exact: true }).click();
@@ -186,7 +188,8 @@ test("Xet badges describe the active version and its stored files", async ({
   await expect(row("weights.bin").locator(badge)).toHaveText("Xet");
   await page.getByRole("button", { name: "加载更多文件" }).click();
   await expect(row("notes.md")).toBeVisible();
-  await revision.selectOption("native");
+  await revision.click();
+  await page.getByRole("option", {name: "native", exact: true}).click();
   await expect(page).toHaveURL(`${model}/tree/native`);
   await row("data").getByRole("button", { name: "data", exact: true }).click();
   await expect(

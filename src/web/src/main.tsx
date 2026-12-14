@@ -1,3 +1,4 @@
+import { HubProviders } from "./shared/HubProviders";
 import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
 import { StrictMode } from "react";
@@ -14,7 +15,9 @@ void useAuthStore()
   .finally(() => {
     createRoot(document.getElementById("app")!).render(
       <StrictMode>
-        <App />
+        <HubProviders>
+          <App />
+        </HubProviders>
       </StrictMode>,
     );
   });

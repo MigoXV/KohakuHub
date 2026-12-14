@@ -1,7 +1,9 @@
+import { Button, Input } from "@eacsu/mina-ui";
+import { ChoiceField, ElTable, ElTableColumn } from "@shared/ui";
 import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import dayjs from "dayjs";
-import { ElButton, ElTable, ElTableColumn } from "@shared/ui";
+
 import { useAdminStore } from "@admin/stores/admin";
 import { listCommits } from "@admin/utils/api";
 import { Report, useReport } from "@admin/components/Report";
@@ -65,16 +67,16 @@ export default observer(function Commits() {
         >
           <label>
             仓库 ID
-            <input name="repo" placeholder="命名空间 / 仓库名" />
+            <Input name="repo" placeholder="命名空间 / 仓库名" />
           </label>
           <label>
             作者
-            <input name="author" placeholder="按用户名筛选" />
+            <Input name="author" placeholder="按用户名筛选" />
           </label>
-          <ElButton type="primary" nativeType="submit">
+          <Button variant="primary" type={"submit"}>
             应用筛选
-          </ElButton>
-          <ElButton nativeType="reset">重置</ElButton>
+          </Button>
+          <Button type={"reset"}>重置</Button>
         </form>
         <Report report={report} label="提交记录">
           {(data) => (
@@ -148,34 +150,34 @@ export default observer(function Commits() {
                 <p className="admin-note">暂无提交</p>
               )}
               <nav aria-label="提交分页" className="admin-actions">
-                <select
-                  aria-label="每页条数"
+                <ChoiceField
+                  label={"每页条数"}
                   value={query.size}
-                  onChange={(e) =>
-                    change({ size: Number(e.target.value), page: 1 })
+                  onValueChange={(selected) =>
+                    change({ size: Number(selected), page: 1 })
                   }
-                >
-                  {[10, 20, 50, 100].map((size) => (
-                    <option key={size} value={size}>
-                      每页 {size} 条
-                    </option>
-                  ))}
-                </select>
-                <ElButton
-                  text
+                  options={[
+                    ...[10, 20, 50, 100].map((size) => ({
+                      value: size,
+                      label: "每页 " + size + " 条",
+                    })),
+                  ]}
+                />
+                <Button
+                  variant="ghost"
                   disabled={query.page === 1}
                   onClick={() => change({ page: query.page - 1 })}
                 >
                   上一页
-                </ElButton>
+                </Button>
                 第 {query.page} 页
-                <ElButton
-                  text
+                <Button
+                  variant="ghost"
                   disabled={data.commits.length <= query.size}
                   onClick={() => change({ page: query.page + 1 })}
                 >
                   下一页
-                </ElButton>
+                </Button>
               </nav>
             </>
           )}

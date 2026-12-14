@@ -1,3 +1,5 @@
+import { Button, Loading } from "@eacsu/mina-ui";
+import { showMessage, FormField, ModelInput } from "@shared/ui";
 import {
   view,
   bindings,
@@ -10,8 +12,8 @@ import {
   withEvent,
 } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElButton, ElInput, ElForm, ElFormItem, ElProgress } = UI;
-import { ElMessage } from "@shared/ui";
+const { ElForm, ElProgress } = UI;
+
 import { repoAPI } from "@/utils/api";
 import { formatFileSize } from "@/utils/lfs";
 import "./FileUploader.css";
@@ -139,7 +141,7 @@ export default view(function Page_FileUploader({
         },
       );
       uploadStatus.value = "success";
-      ElMessage.success("文件上传成功");
+      showMessage.success("文件上传成功");
       emit("upload-success");
 
       // Clear form after short delay
@@ -155,7 +157,7 @@ export default view(function Page_FileUploader({
         err.response?.data?.error ||
         (typeof detail === "string" ? detail : detail?.error) ||
         "文件上传失败，请重试";
-      ElMessage.error(errorMsg);
+      showMessage.error(errorMsg);
       emit("upload-error", err);
       console.error("Upload error:", err);
     } finally {
@@ -234,8 +236,8 @@ export default view(function Page_FileUploader({
       get handleUpload() {
         return handleUpload;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
       get repoAPI() {
         return repoAPI;
@@ -292,14 +294,14 @@ export default view(function Page_FileUploader({
             disabled={_ctx.locked}
             onChange={_ctx.handleFileSelect}
           />
-          <ElButton
-            data-r57f3ceea={""}
-            type={"primary"}
+          <Button
+            variant="primary"
             disabled={_ctx.locked}
+            data-r57f3ceea={""}
             onClick={() => _ctx.$refs.fileInput?.click()}
           >
             选择文件
-          </ElButton>
+          </Button>
         </div>
         {_ctx.files.length > 0 ? (
           <div data-r57f3ceea={""} className={classes("mt-6")}>
@@ -313,11 +315,11 @@ export default view(function Page_FileUploader({
               >
                 待上传文件（{_ctx.files.length}）
               </h3>
-              <ElButton
-                data-r57f3ceea={""}
-                size={"small"}
-                text
+              <Button
+                variant="ghost"
+                data-size={"small"}
                 disabled={_ctx.locked}
+                data-r57f3ceea={""}
                 onClick={_ctx.clearFiles}
               >
                 <div
@@ -325,7 +327,7 @@ export default view(function Page_FileUploader({
                   className={classes("i-carbon-trash-can inline-block mr-1")}
                 ></div>
                 清空
-              </ElButton>
+              </Button>
             </div>
             <div data-r57f3ceea={""} className={classes("file-list")}>
               <>
@@ -361,27 +363,26 @@ export default view(function Page_FileUploader({
                           </div>
                         </div>
                         <div data-r57f3ceea={""} className="file-item-path">
-                          <ElInput
+                          <ModelInput
                             data-r57f3ceea={""}
-                            modelValue={fileItem.path ?? undefined}
-                            onUpdateModelValue={($event) => {
+                            value={fileItem.path ?? undefined}
+                            onValueChange={($event) => {
                               fileItem.path = $event;
                             }}
-                            size={"small"}
                             disabled={_ctx.locked}
                             aria-label={`${fileItem.file.name} 的仓库路径`}
                             placeholder="仓库内路径"
                             slots={{
                               prepend: (__slot) => <>{"/"}</>,
                             }}
-                          ></ElInput>
+                          />
                         </div>
                       </div>
-                      <ElButton
-                        data-r57f3ceea={""}
-                        size={"small"}
-                        text={true}
+                      <Button
+                        variant="ghost"
+                        data-size={"small"}
                         disabled={_ctx.locked}
+                        data-r57f3ceea={""}
                         aria-label={`移除 ${fileItem.file.name}`}
                         onClick={(_$event) => {
                           _ctx.removeFile(index);
@@ -392,7 +393,7 @@ export default view(function Page_FileUploader({
                           data-r57f3ceea={""}
                           className={classes("i-carbon-close text-lg")}
                         ></div>
-                      </ElButton>
+                      </Button>
                     </div>
                   ),
                   undefined,
@@ -419,36 +420,31 @@ export default view(function Page_FileUploader({
               model={_ctx.commitForm}
               labelPosition={"top"}
             >
-              <ElFormItem
-                data-r57f3ceea={""}
-                label={"提交信息"}
-                required={true}
-              >
-                <ElInput
+              <FormField data-r57f3ceea={""} label={"提交信息"} required={true}>
+                <ModelInput
                   data-r57f3ceea={""}
-                  modelValue={_ctx.commitForm.message ?? undefined}
-                  onUpdateModelValue={($event) => {
+                  value={_ctx.commitForm.message ?? undefined}
+                  onValueChange={($event) => {
                     _ctx.commitForm.message = $event;
                   }}
                   placeholder={"Upload files via web interface"}
                   disabled={_ctx.locked}
                   maxlength={"100"}
-                  showWordLimit={true}
-                ></ElInput>
-              </ElFormItem>
-              <ElFormItem data-r57f3ceea={""} label={"提交说明（选填）"}>
-                <ElInput
+                />
+              </FormField>
+              <FormField data-r57f3ceea={""} label={"提交说明（选填）"}>
+                <ModelInput
                   data-r57f3ceea={""}
-                  modelValue={_ctx.commitForm.description ?? undefined}
-                  onUpdateModelValue={($event) => {
+                  value={_ctx.commitForm.description ?? undefined}
+                  onValueChange={($event) => {
                     _ctx.commitForm.description = $event;
                   }}
                   type={"textarea"}
                   disabled={_ctx.locked}
                   rows={3}
                   placeholder="说明本次上传的内容"
-                ></ElInput>
-              </ElFormItem>
+                />
+              </FormField>
             </ElForm>
             {_ctx.uploading ? (
               <div data-r57f3ceea={""} className={classes("mb-4")}>
@@ -477,14 +473,15 @@ export default view(function Page_FileUploader({
               data-r57f3ceea={""}
               className={classes("flex items-center gap-3")}
             >
-              <ElButton
+              <Button
+                variant="primary"
+                data-size={"large"}
+                aria-busy={!!_ctx.uploading}
+                disabled={!_ctx.canUpload || _ctx.uploading}
                 data-r57f3ceea={""}
-                type={"primary"}
-                size={"large"}
-                disabled={!_ctx.canUpload}
-                loading={_ctx.uploading}
                 onClick={_ctx.handleUpload}
               >
+                {_ctx.uploading && <Loading label="" />}
                 {!_ctx.uploading ? (
                   <div
                     data-r57f3ceea={""}
@@ -495,7 +492,7 @@ export default view(function Page_FileUploader({
                 ) : null}
 
                 {display(_ctx.uploading ? "正在上传…" : "上传文件")}
-              </ElButton>
+              </Button>
             </div>
           </div>
         ) : null}

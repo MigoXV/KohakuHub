@@ -1,3 +1,4 @@
+import { Button } from "@eacsu/mina-ui";
 import { RouterLink } from "./router";
 import "./styles/breadcrumb-steps.css";
 import "./styles/paper-breadcrumb.css";
@@ -26,9 +27,14 @@ export function PaperBreadcrumb({ label, items }) {
                   )}
                 </RouterLink>
               ) : (
-                <button type="button" onClick={onClick} title={name}>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  onClick={onClick}
+                  title={name}
+                >
                   {name}
-                </button>
+                </Button>
               )}
             </li>
           );

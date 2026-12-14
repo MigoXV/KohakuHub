@@ -1,14 +1,25 @@
-import { view, bindings, cell, derived, classes, styleObject, display } from "@shared/state";
+import { Button, Loading } from "@eacsu/mina-ui";
+import {
+  view,
+  bindings,
+  cell,
+  derived,
+  classes,
+  styleObject,
+  display,
+} from "@shared/state";
 import * as UI from "@shared/ui";
 import { PaperBreadcrumb } from "@shared/PaperBreadcrumb";
-const { ElIcon, ElButton, ElRadioGroup, ElRadioButton } = UI;
+const { ElIcon, ElRadioGroup, ElRadioButton } = UI;
 import MarkdownViewer from "@/components/common/MarkdownViewer.jsx";
 import CodeViewer from "@/components/common/CodeViewer.jsx";
 import RepositoryName from "@/components/repo/RepositoryName";
 import SafetensorsFilePreview from "@/components/repo/SafetensorsFilePreview";
-import AudioFilePreview, { VideoFilePreview } from "@/components/repo/AudioFilePreview.jsx";
+import AudioFilePreview, {
+  VideoFilePreview,
+} from "@/components/repo/AudioFilePreview.jsx";
 import { copyToClipboard } from "@/utils/clipboard";
-import { ElMessage, ElMessageBox } from "@shared/ui";
+import { showMessage, dialogs } from "@shared/ui";
 import { useAuthStore } from "@/stores/auth";
 import { repoAPI } from "@/utils/api";
 export default view(function Page_____file_({
@@ -75,8 +86,9 @@ export default view(function Page_____file_({
     const owner = encodeURIComponent(namespace.value);
     return `/${repoType.value}s/${owner}/${encodeURIComponent(name.value)}`;
   });
-  const treePath = derived(() =>
-    `/${repoType.value}s/${namespace.value}/${name.value}/tree/${encodeURIComponent(branch.value)}`,
+  const treePath = derived(
+    () =>
+      `/${repoType.value}s/${namespace.value}/${name.value}/tree/${encodeURIComponent(branch.value)}`,
   );
   const fileUrl = derived(() => {
     return `/${repoType.value}s/${namespace.value}/${name.value}/resolve/${branch.value}/${filePath.value}`;
@@ -127,9 +139,17 @@ export default view(function Page_____file_({
     return ["mp4", "webm", "ogv", "mov", "avi"].includes(fileExtension.value);
   });
   const isAudio = derived(() => {
-    return ["mp3", "wav", "ogg", "oga", "opus", "weba", "flac", "m4a", "aac"].includes(
-      fileExtension.value,
-    );
+    return [
+      "mp3",
+      "wav",
+      "ogg",
+      "oga",
+      "opus",
+      "weba",
+      "flac",
+      "m4a",
+      "aac",
+    ].includes(fileExtension.value);
   });
   const isPDF = derived(() => {
     return fileExtension.value === "pdf";
@@ -317,17 +337,17 @@ export default view(function Page_____file_({
     const fullUrl = window.location.origin + fileUrl.value;
     const success = await copyToClipboard(fullUrl);
     if (success) {
-      ElMessage.success("File URL copied to clipboard");
+      showMessage.success("File URL copied to clipboard");
     } else {
-      ElMessage.error("Failed to copy");
+      showMessage.error("Failed to copy");
     }
   }
   async function copyContent() {
     const success = await copyToClipboard(fileContent.value);
     if (success) {
-      ElMessage.success("Content copied to clipboard");
+      showMessage.success("Content copied to clipboard");
     } else {
-      ElMessage.error("Failed to copy");
+      showMessage.error("Failed to copy");
     }
   }
   function editFile() {
@@ -337,14 +357,13 @@ export default view(function Page_____file_({
   }
   async function confirmDeleteFile() {
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         `Are you sure you want to delete "${fileName.value}"? This action cannot be undone.`,
         "删除文件",
         {
           confirmButtonText: "删除",
           cancelButtonText: "取消",
           type: "warning",
-          confirmButtonClass: "el-button--danger",
         },
       );
 
@@ -373,7 +392,7 @@ export default view(function Page_____file_({
           ],
         },
       );
-      ElMessage.success(`File "${fileName.value}" deleted successfully`);
+      showMessage.success(`File "${fileName.value}" deleted successfully`);
 
       // Navigate back to folder or repo root
       if (pathSegments.value.length > 1) {
@@ -390,7 +409,7 @@ export default view(function Page_____file_({
       console.error("Failed to delete file:", err);
       const errorMsg =
         err.response?.data?.detail?.error || "Failed to delete file";
-      ElMessage.error(errorMsg);
+      showMessage.error(errorMsg);
     } finally {
       deleting.value = false;
     }
@@ -543,11 +562,11 @@ export default view(function Page_____file_({
       get copyToClipboard() {
         return copyToClipboard;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
-      get ElMessageBox() {
-        return ElMessageBox;
+      get dialogs() {
+        return dialogs;
       },
       get useAuthStore() {
         return useAuthStore;
@@ -567,7 +586,10 @@ export default view(function Page_____file_({
     <>
       <div
         data-r31691f21={""}
-        className={classes(["container-main", _ctx.repositoryLink && "repo-page-reading repo-subpage"])}
+        className={classes([
+          "container-main",
+          _ctx.repositoryLink && "repo-page-reading repo-subpage",
+        ])}
       >
         {_ctx.repositoryLink ? (
           <RepositoryName
@@ -583,7 +605,10 @@ export default view(function Page_____file_({
                 { label: "首页", to: "/" },
                 { label: _ctx.repoTypeLabel, to: `/${_ctx.repoType}s` },
                 { label: _ctx.namespace, to: `/${_ctx.namespace}` },
-                { label: _ctx.name, to: `/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}` },
+                {
+                  label: _ctx.name,
+                  to: `/${_ctx.repoType}s/${_ctx.namespace}/${_ctx.name}`,
+                },
                 { label: _ctx.fileName },
               ]}
             />
@@ -620,14 +645,14 @@ export default view(function Page_____file_({
             >
               {display(_ctx.error)}
             </p>
-            <ElButton
+            <Button
               data-r31691f21={""}
               onClick={(_$event) => {
                 _ctx.$router.back();
               }}
             >
               {"返回"}
-            </ElButton>
+            </Button>
           </div>
         ) : (
           <div data-r31691f21={""}>
@@ -660,7 +685,8 @@ export default view(function Page_____file_({
                         "text-xs sm:text-sm text-muted dark:text-muted mt-1",
                       )}
                     >
-                      {_ctx.fileExtension !== "safetensors" && display(_ctx.formatSize(_ctx.fileSize))}
+                      {_ctx.fileExtension !== "safetensors" &&
+                        display(_ctx.formatSize(_ctx.fileSize))}
 
                       {_ctx.fileSize ? (
                         <span data-r31691f21={""} className={classes("mx-2")}>
@@ -680,10 +706,10 @@ export default view(function Page_____file_({
                   )}
                 >
                   {_ctx.canEdit ? (
-                    <ElButton
+                    <Button
+                      data-size={"small"}
                       data-r31691f21={""}
                       onClick={_ctx.editFile}
-                      size={"small"}
                       className={classes("flex-1 sm:flex-initial")}
                     >
                       <div
@@ -702,12 +728,12 @@ export default view(function Page_____file_({
                       >
                         {"编辑"}
                       </span>
-                    </ElButton>
+                    </Button>
                   ) : null}
-                  <ElButton
+                  <Button
+                    data-size={"small"}
                     data-r31691f21={""}
                     onClick={_ctx.copyFileUrl}
-                    size={"small"}
                     className={classes("flex-1 sm:flex-initial")}
                   >
                     <div
@@ -723,12 +749,12 @@ export default view(function Page_____file_({
                     <span data-r31691f21={""} className={classes("sm:hidden")}>
                       {"复制"}
                     </span>
-                  </ElButton>
-                  <ElButton
+                  </Button>
+                  <Button
+                    variant="primary"
+                    data-size={"small"}
                     data-r31691f21={""}
-                    type={"primary"}
                     onClick={_ctx.downloadFile}
-                    size={"small"}
                     className={classes("flex-1 sm:flex-initial")}
                   >
                     <div
@@ -736,16 +762,18 @@ export default view(function Page_____file_({
                       className={classes("i-carbon-download inline-block mr-1")}
                     ></div>
                     {" 下载 "}
-                  </ElButton>
+                  </Button>
                   {_ctx.canDelete ? (
-                    <ElButton
+                    <Button
+                      data-tone="danger"
+                      data-size={"small"}
+                      aria-busy={!!_ctx.deleting}
+                      disabled={_ctx.deleting}
                       data-r31691f21={""}
                       onClick={_ctx.confirmDeleteFile}
-                      type={"danger"}
-                      size={"small"}
                       className={classes("flex-1 sm:flex-initial")}
-                      loading={_ctx.deleting}
                     >
+                      {_ctx.deleting && <Loading label="" />}
                       <div
                         data-r31691f21={""}
                         className={classes(
@@ -753,7 +781,7 @@ export default view(function Page_____file_({
                         )}
                       ></div>
                       {" 删除 "}
-                    </ElButton>
+                    </Button>
                   ) : null}
                 </div>
               </div>
@@ -861,10 +889,10 @@ export default view(function Page_____file_({
                       className={classes("flex gap-2 w-full sm:w-auto")}
                     >
                       {_ctx.canEdit ? (
-                        <ElButton
+                        <Button
+                          variant="primary"
+                          data-size={"small"}
                           data-r31691f21={""}
-                          size={"small"}
-                          type={"primary"}
                           onClick={_ctx.editFile}
                           className={classes("flex-1 sm:flex-initial")}
                         >
@@ -875,12 +903,12 @@ export default view(function Page_____file_({
                             )}
                           ></div>
                           {" 编辑 "}
-                        </ElButton>
+                        </Button>
                       ) : null}
                       {_ctx.markdownView === "source" ? (
-                        <ElButton
+                        <Button
+                          data-size={"small"}
                           data-r31691f21={""}
-                          size={"small"}
                           onClick={_ctx.copyContent}
                           className={classes("flex-1 sm:flex-initial")}
                         >
@@ -891,7 +919,7 @@ export default view(function Page_____file_({
                             )}
                           ></div>
                           {" 复制 "}
-                        </ElButton>
+                        </Button>
                       ) : null}
                     </div>
                   </div>
@@ -942,10 +970,10 @@ export default view(function Page_____file_({
                         : "无法预览此文件类型。",
                     )}
                   </p>
-                  <ElButton
+                  <Button
+                    variant="primary"
+                    data-size={"large"}
                     data-r31691f21={""}
-                    type={"primary"}
-                    size={"large"}
                     onClick={_ctx.downloadFile}
                   >
                     <div
@@ -953,7 +981,7 @@ export default view(function Page_____file_({
                       className={classes("i-carbon-download inline-block mr-1")}
                     ></div>
                     {" 下载文件 "}
-                  </ElButton>
+                  </Button>
                 </div>
               )}
             </div>

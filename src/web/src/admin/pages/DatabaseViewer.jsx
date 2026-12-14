@@ -1,6 +1,8 @@
+import { Button, Loading } from "@eacsu/mina-ui";
+import { showMessage, ModelInput } from "@shared/ui";
 import { view, bindings, cell } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElButton, ElInput, ElTable, ElTableColumn, LoadingMask } = UI;
+const { ElTable, ElTableColumn } = UI;
 import AdminLayout from "@admin/components/AdminLayout.jsx";
 import { useAdminStore } from "@admin/stores/admin";
 import {
@@ -8,7 +10,7 @@ import {
   getDatabaseQueryTemplates,
   executeDatabaseQuery,
 } from "@admin/utils/api";
-import { ElMessage } from "@shared/ui";
+
 import "./DatabaseViewer.css";
 export default view(function Page_DatabaseViewer({
   props: __props,
@@ -55,7 +57,7 @@ export default view(function Page_DatabaseViewer({
       tables.value = response.tables || [];
     } catch (error) {
       console.error("Failed to load tables:", error);
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail?.error || "加载数据库表失败",
       );
     } finally {
@@ -74,7 +76,7 @@ export default view(function Page_DatabaseViewer({
   async function executeQuery() {
     if (!checkAuth()) return;
     if (!queryText.value || queryText.value.trim().length === 0) {
-      ElMessage.warning("请输入 SQL 查询");
+      showMessage.warning("请输入 SQL 查询");
       return;
     }
     executing.value = true;
@@ -87,21 +89,23 @@ export default view(function Page_DatabaseViewer({
       queryResults.value = result;
 
       if (result.truncated) {
-        ElMessage.warning("结果已截取前 1000 行，请使用 LIMIT 缩小查询范围。");
+        showMessage.warning(
+          "结果已截取前 1000 行，请使用 LIMIT 缩小查询范围。",
+        );
       } else {
-        ElMessage.success(
+        showMessage.success(
           `查询成功，共 ${result.count} 行，${result.columns.length} 列`,
         );
       }
     } catch (error) {
-      ElMessage.error(error.response?.data?.detail?.error || "查询失败");
+      showMessage.error(error.response?.data?.detail?.error || "查询失败");
     } finally {
       executing.value = false;
     }
   }
   function loadTemplate(template) {
     queryText.value = template.sql;
-    ElMessage.success(`已载入模板「${template.name}」`);
+    showMessage.success(`已载入模板「${template.name}」`);
   }
   function selectTable(table) {
     selectedTable.value = table;
@@ -113,7 +117,7 @@ export default view(function Page_DatabaseViewer({
   }
   function exportCSV() {
     if (!queryResults.value || !queryResults.value.rows) {
-      ElMessage.warning("暂无可导出的结果");
+      showMessage.warning("暂无可导出的结果");
       return;
     }
     const { columns, rows } = queryResults.value;
@@ -137,11 +141,11 @@ export default view(function Page_DatabaseViewer({
     a.download = `query_results_${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    ElMessage.success("结果已导出为 CSV");
+    showMessage.success("结果已导出为 CSV");
   }
   function exportJSON() {
     if (!queryResults.value || !queryResults.value.rows) {
-      ElMessage.warning("暂无可导出的结果");
+      showMessage.warning("暂无可导出的结果");
       return;
     }
     const json = JSON.stringify(queryResults.value.rows, null, 2);
@@ -156,7 +160,7 @@ export default view(function Page_DatabaseViewer({
     a.download = `query_results_${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    ElMessage.success("结果已导出为 JSON");
+    showMessage.success("结果已导出为 JSON");
   }
   __life.onMount(() => {
     loadTables();
@@ -236,8 +240,8 @@ export default view(function Page_DatabaseViewer({
       get executeDatabaseQuery() {
         return executeDatabaseQuery;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
     },
     __props,
@@ -263,33 +267,35 @@ export default view(function Page_DatabaseViewer({
             <label className="database-query-label" htmlFor="sql-query">
               SQL 查询
             </label>
-            <ElInput
+            <ModelInput
               id="sql-query"
               aria-label="SQL 查询"
               type="textarea"
               rows={7}
               placeholder={'SELECT * FROM "user" LIMIT 100;'}
-              modelValue={_ctx.queryText}
-              onUpdateModelValue={(value) => {
+              value={_ctx.queryText}
+              onValueChange={(value) => {
                 _ctx.queryText = value;
               }}
             />
             <div className="database-query-actions">
-              <ElButton
-                type="primary"
+              <Button
+                variant="primary"
+                aria-busy={!!_ctx.executing}
+                disabled={_ctx.executing}
                 onClick={_ctx.executeQuery}
-                loading={_ctx.executing}
               >
+                {_ctx.executing && <Loading label="" />}
                 执行查询
-              </ElButton>
-              <ElButton
+              </Button>
+              <Button
                 onClick={() => {
                   _ctx.queryText = "";
                   _ctx.queryResults = null;
                 }}
               >
                 清空
-              </ElButton>
+              </Button>
             </div>
             <p className="database-query-help">
               保留字表名请使用双引号，例如 <code>{'SELECT * FROM "user"'}</code>
@@ -307,8 +313,8 @@ export default view(function Page_DatabaseViewer({
                     </small>
                   </h2>
                   <div>
-                    <ElButton onClick={_ctx.exportCSV}>导出 CSV</ElButton>
-                    <ElButton onClick={_ctx.exportJSON}>导出 JSON</ElButton>
+                    <Button onClick={_ctx.exportCSV}>导出 CSV</Button>
+                    <Button onClick={_ctx.exportJSON}>导出 JSON</Button>
                   </div>
                 </div>
                 {_ctx.queryResults.count ? (
@@ -350,12 +356,13 @@ export default view(function Page_DatabaseViewer({
           <aside className="database-assist" aria-label="数据库参考">
             <section>
               <h2>数据表</h2>
-              {_ctx.loadingTables && <LoadingMask />}
+              {_ctx.loadingTables && <Loading label="加载中" />}
               {_ctx.tables.length ? (
                 <ul>
                   {_ctx.tables.map((table) => (
                     <li key={table.name}>
-                      <button
+                      <Button
+                        variant="ghost"
                         className={
                           _ctx.selectedTable?.name === table.name
                             ? "is-selected"
@@ -365,7 +372,7 @@ export default view(function Page_DatabaseViewer({
                       >
                         <span>{table.name}</span>
                         <small>{table.row_count ?? table.count ?? ""}</small>
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>
@@ -379,7 +386,10 @@ export default view(function Page_DatabaseViewer({
                 <ul>
                   {_ctx.templates.map((template) => (
                     <li key={template.name}>
-                      <button onClick={() => _ctx.loadTemplate(template)}>
+                      <Button
+                        variant="ghost"
+                        onClick={() => _ctx.loadTemplate(template)}
+                      >
                         <span>
                           {template.name}
                           {template.description && (
@@ -388,7 +398,7 @@ export default view(function Page_DatabaseViewer({
                             </small>
                           )}
                         </span>
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>

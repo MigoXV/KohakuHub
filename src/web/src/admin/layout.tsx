@@ -1,3 +1,4 @@
+import { Loading } from "@eacsu/mina-ui";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
@@ -16,8 +17,8 @@ export const AdminGate = observer(function AdminGate({
   return (
     <Suspense
       fallback={
-        <div role="status" className="page-container">
-          加载中…
+        <div className="page-container">
+          <Loading label="加载中…" />
         </div>
       }
     >

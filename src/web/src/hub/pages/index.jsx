@@ -1,12 +1,12 @@
 import { view } from "@shared/state";
-import { ElMessage } from "@shared/ui";
+import { showMessage } from "@shared/ui";
 import HomeFlow from "@/components/layout/HomeFlow.jsx";
 import "./index.css";
 
 export default view(function Page_index({ lifecycle, route, router }) {
   lifecycle.onMount(() => {
     if (route.query.error) {
-      ElMessage.error(
+      showMessage.error(
         route.query.error === "user_not_found"
           ? "账户不存在"
           : decodeURIComponent(route.query.message || "验证链接无效"),

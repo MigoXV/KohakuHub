@@ -70,8 +70,7 @@ test("copy dataset uses the active revision and supports an explicit public copy
   await access.getByRole("button", { name: "复制到新仓库" }).click();
   const dialog = page.getByRole("dialog", { name: "复制数据集" });
   await expect(dialog.getByLabel("数据集名称")).toHaveValue("demo");
-  await expect(dialog.getByLabel("可见性")).toHaveValue("private");
-  await expect(dialog.locator("option[value='read-team']")).toHaveCount(0);
+  await expect(dialog.getByLabel("可见性")).toHaveText("私有");
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(download).toBeFocused();
@@ -80,16 +79,19 @@ test("copy dataset uses the active revision and supports an explicit public copy
   await trigger.click();
   await page.getByRole("menuitem", { name: "复制到新仓库" }).click();
   expect((await dialog.boundingBox())!.width).toBeLessThan(390);
-  await dialog.getByLabel("所有者").selectOption("team");
+  await dialog.getByLabel("所有者").click();
+  await expect(page.getByRole("option", {name:"read-team",exact:true})).toHaveCount(0);
+  await page.getByRole("option", {name: "team", exact: true}).click();
   await dialog.getByLabel("数据集名称").fill("demo-copy");
-  await dialog.getByLabel("可见性").selectOption("public");
+  await dialog.getByLabel("可见性").click();
+  await page.getByRole("option", {name: "公开", exact: true}).click();
   await expect(dialog.getByRole("status")).toContainText(
     "任何人都可以读取和下载",
   );
   const submit = dialog.getByRole("button", { name: "复制数据集" });
   await submit.click();
   await expect(dialog.getByRole("alert")).toHaveText("同名数据集已存在");
-  await expect(dialog.getByLabel("所有者")).toHaveValue("team");
+  await expect(dialog.getByLabel("所有者")).toHaveText("team");
   await expect(dialog.getByLabel("数据集名称")).toHaveValue("demo-copy");
   await submit.click();
   await expect(page).toHaveURL(/\/datasets\/team\/demo-copy$/);

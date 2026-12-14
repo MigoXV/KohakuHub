@@ -1,3 +1,4 @@
+import { Button, Input, SearchInput, Loading } from "@eacsu/mina-ui";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
@@ -42,13 +43,13 @@ export const Directory = observer(function Directory() {
       <div className="org-toolbar">
         <label>
           搜索组织
-          <input
+          <SearchInput
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="输入组织名称"
           />
         </label>
-        <span>{loading ? "正在加载…" : `${rows.length} 个组织`}</span>
+        {loading ? <Loading /> : <span>{rows.length} 个组织</span>}
       </div>
       {error && (
         <p role="alert" className="org-notice">
@@ -124,7 +125,7 @@ export const CreateOrganization = observer(function CreateOrganization() {
                 <label htmlFor="organization-name">
                   组织名称 <span aria-hidden="true">*</span>
                 </label>
-                <input
+                <Input
                   id="organization-name"
                   aria-describedby="organization-name-help"
                   required
@@ -155,9 +156,14 @@ export const CreateOrganization = observer(function CreateOrganization() {
                 </small>
               </div>
               <div className="form-actions">
-                <button type="submit" className="org-primary" disabled={busy}>
+                <Button
+                  variant="primary"
+                  type="submit"
+                  className="org-primary"
+                  disabled={busy}
+                >
                   {busy ? "正在创建…" : "创建组织"}
-                </button>
+                </Button>
                 <Link className="org-button" to="/organizations">
                   取消
                 </Link>

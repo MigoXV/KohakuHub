@@ -1,10 +1,12 @@
+import { Button, Input, Loading, ScrollArea } from "@eacsu/mina-ui";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
 import AdminLayout from "@admin/components/AdminLayout.jsx";
 import { useAdminStore } from "@admin/stores/admin";
 import * as api from "@admin/utils/api";
 import axios from "axios";
-import { ElButton, ElMessageBox } from "@shared/ui";
+import { dialogs } from "@shared/ui";
 import StatsCard, { bytes, count } from "@admin/components/StatsCard";
 import dayjs from "dayjs";
 import "./operations.css";
@@ -51,7 +53,7 @@ function CacheReport({ data }: { data: Row }) {
         </StatsCard>
       </dl>
       {names.length ? (
-        <div className="admin-table-scroll">
+        <ScrollArea label="缓存统计" className="admin-table-scroll">
           <table className="admin-table cache-metrics admin-compact-table">
             <thead>
               <tr>
@@ -74,7 +76,7 @@ function CacheReport({ data }: { data: Row }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       ) : (
         <p className="admin-note">暂无命名空间统计</p>
       )}
@@ -146,7 +148,7 @@ export default observer(function Operations() {
   }, [load]);
   const mutate = async (message: string, fn: () => Promise<unknown>) => {
     try {
-      await ElMessageBox.confirm(message, "确认操作", {
+      await dialogs.confirm(message, "确认操作", {
         confirmButtonText: "确认",
         cancelButtonText: "取消",
         type: "warning",
@@ -172,20 +174,21 @@ export default observer(function Operations() {
       <section className="page-container operations-page">
         <header className="admin-page-heading">
           <h1>运行与凭据</h1>
-          <ElButton text disabled={busy} onClick={() => load()}>
+          <Button variant="ghost" disabled={busy} onClick={() => load()}>
             刷新
-          </ElButton>
+          </Button>
         </header>
         <nav className="operations-tabs" aria-label="运维功能">
           {Object.entries(labels).map(([key, label]) => (
-            <button
+            <Button
+              variant="ghost"
               key={key}
               disabled={busy}
               aria-pressed={tab === key}
               onClick={() => setTab(key)}
             >
               {label}
-            </button>
+            </Button>
           ))}
         </nav>
         {error && (
@@ -197,7 +200,7 @@ export default observer(function Operations() {
           {["sessions", "tokens", "ssh"].includes(tab) && (
             <label className="operations-user">
               按用户名筛选
-              <input
+              <Input
                 value={user}
                 onChange={(e) => setUser(e.target.value)}
                 placeholder="全部用户"
@@ -205,14 +208,14 @@ export default observer(function Operations() {
             </label>
           )}
           {busy && (
-            <p className="admin-note" role="status">
-              正在读取…
+            <p className="admin-note">
+              <Loading label="正在读取…" />
             </p>
           )}
           {!!Object.keys(data).length && (
             <>
               {tab === "health" && (
-                <div className="admin-table-scroll">
+                <ScrollArea label="依赖健康" className="admin-table-scroll">
                   <table className="admin-table admin-compact-table">
                     <thead>
                       <tr>
@@ -247,13 +250,14 @@ export default observer(function Operations() {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ScrollArea>
               )}
               {tab === "cache" && (
                 <>
                   <div className="admin-section-heading">
                     <h2>L2 缓存状态</h2>
-                    <button
+                    <Button
+                      variant="ghost"
                       className="admin-link"
                       disabled={
                         busy || !(data.metrics as Row)?.client_initialized
@@ -265,13 +269,13 @@ export default observer(function Operations() {
                       }
                     >
                       重置指标计数
-                    </button>
+                    </Button>
                   </div>
                   <CacheReport data={data} />
                 </>
               )}
               {["sessions", "tokens", "ssh"].includes(tab) && (
-                <div className="admin-table-scroll">
+                <ScrollArea label="用户凭据" className="admin-table-scroll">
                   <table className="admin-table admin-compact-table">
                     <thead>
                       <tr>
@@ -296,7 +300,8 @@ export default observer(function Operations() {
                               : "—"}
                           </td>
                           <td>
-                            <button
+                            <Button
+                              variant="ghost"
                               className="admin-link"
                               disabled={busy}
                               onClick={() =>
@@ -321,20 +326,21 @@ export default observer(function Operations() {
                               }
                             >
                               撤销
-                            </button>
+                            </Button>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                   {!rows.length && <p>没有匹配的记录。</p>}
-                </div>
+                </ScrollArea>
               )}
               {tab === "recovery" && (
                 <>
                   <div className="admin-section-heading">
                     <h2>提交与物理清理账本</h2>
-                    <button
+                    <Button
+                      variant="ghost"
                       className="admin-link"
                       disabled={busy}
                       onClick={() =>
@@ -346,12 +352,15 @@ export default observer(function Operations() {
                       }
                     >
                       重试未完成任务
-                    </button>
+                    </Button>
                   </div>
                   {["writes", "cleanup"].map((kind) => (
                     <div key={kind}>
                       <h3>{kind === "writes" ? "提交发布" : "仓库清理"}</h3>
-                      <div className="admin-table-scroll">
+                      <ScrollArea
+                        label="清理账本"
+                        className="admin-table-scroll"
+                      >
                         <table className="admin-table admin-compact-table">
                           <thead>
                             <tr>
@@ -379,7 +388,7 @@ export default observer(function Operations() {
                         {!(data[kind] as Row[])?.length && (
                           <p className="admin-note">暂无任务</p>
                         )}
-                      </div>
+                      </ScrollArea>
                     </div>
                   ))}
                 </>

@@ -1,5 +1,15 @@
 # Figma 界面同步验证记录
 
+## 2026-12-14 · Mina UI 0.2.0-alpha.1
+
+公开页和管理后台使用同一版本的 `@eacsu/mina-ui`。接入边界和保留控件见[前端维护说明](../../src/web/README.md#优先使用-mina-ui)。[主稿共用组件区](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=603-3803) 提供浅色与深色实例，沿用主稿的语义变量。
+
+- 核对过[模型发现页](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=6-3530)、[深色发现页](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=6-3751)、[登录](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=6-5267)和[用户管理](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=12-25628)截图，并抽查卡片边框、头像、输入框和抽屉内控件的主组件引用。复杂业务画板保留原文本和图标，底层复用控件实例。原画板链接保持有效。
+- 在 `src/web` 中执行 `pnpm run lint`、`pnpm test`、`pnpm run test:server`、`pnpm run build:release`。组件与状态测试通过 7 项。服务端测试通过 3 项，未指定 Nginx 可执行文件，跳过 1 项。ESLint 保留已有的 `tar-thumbnail.js` 未使用禁用注释警告。
+- 用独立端口启动发布目录中的 Fastify，将 `KOHAKU_WEB_TEST_URL` 指向该服务并运行 `pnpm exec playwright test --workers=5 --timeout 55000`。通过 98 项，跳过 12 项需要隔离服务、账户或存储的联调用例。测试覆盖菜单与连续弹窗的焦点、筛选、图表、主题、复制、输入校验和取消请求。
+- 49888 只读复核覆盖模型、数据集、合集、后台登录、活动切换、搜索、创建用户弹窗和移动菜单。1440px 下资源目录为三列，390px 下数据集为单列。11 个数据集的名称区均为 48px，悬停只改变边框。顶栏没有贯穿页面的下边线。
+- 对象存储使用内网证书。未信任该证书的 Chromium 在发布前后打开 `metrics.json` 都返回 `ERR_CERT_AUTHORITY_INVALID`。测试浏览器单独忽略证书错误时可读取该文件。线上证书校验保持开启。
+
 ## 2026-12-14 · 管理后台和全站顶栏
 
 [设计主稿](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=1-15) 中，14 至 19A 页包含登录、十个后台入口和关键弹窗。审阅总览中的六张后台画板同步保留。[路由映射](../../src/web/e2e/figma-routes.json) 覆盖 74 张桌面画板和 46 张手机画板，保留原有的 52 个后台节点编号。主稿使用示例数据。

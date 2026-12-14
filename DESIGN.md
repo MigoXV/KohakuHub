@@ -83,7 +83,7 @@ typography:
     fontFamily: '"Noto Sans", "Noto Sans SC", system-ui, sans-serif'
     fontSize: 20px
     fontWeight: 500
-    lineHeight: 24px
+    lineHeight: 28px
   title-discovery-repository-mobile:
     fontFamily: '"Noto Sans", "Noto Sans SC", system-ui, sans-serif'
     fontSize: 16px
@@ -94,9 +94,9 @@ typography:
     fontWeight: 500
     lineHeight: 28px
   title-discovery-card:
-    fontSize: 15px
+    fontSize: 16px
     fontWeight: 500
-    lineHeight: 20px
+    lineHeight: 24px
   label-compact-control:
     fontSize: 13px
     fontWeight: 400
@@ -116,7 +116,7 @@ typography:
   mono:
     fontFamily: '"Roboto Mono", monospace'
 rounded:
-  control: 3px
+  control: 6px
   av-radius-sm: 6px
   av-radius-md: 8px
   av-radius-lg: 12px
@@ -127,25 +127,25 @@ components:
     backgroundColor: var(--button-primary-bg)
     textColor: var(--button-primary-text)
     rounded: "{rounded.control}"
-    padding: 0 16px
+    padding: 0 14px
     height: 40px
   button-secondary:
-    backgroundColor: var(--surface)
+    backgroundColor: transparent
     textColor: var(--text-primary)
     rounded: "{rounded.control}"
-    padding: 0 16px
+    padding: 0 14px
     height: 40px
   button-text:
     backgroundColor: transparent
     textColor: var(--text-primary)
     rounded: "{rounded.control}"
-    padding: 0 16px
+    padding: 0 14px
     height: 40px
   input:
-    backgroundColor: var(--surface)
+    backgroundColor: transparent
     textColor: var(--text-primary)
     rounded: "{rounded.control}"
-    padding: 0 15px
+    padding: 0 14px
     height: 40px
   navigation-header:
     backgroundColor: var(--bg-primary)
@@ -156,36 +156,36 @@ components:
     textColor: var(--text-secondary)
     height: 48px
   dropdown:
-    backgroundColor: var(--surface-raised)
+    backgroundColor: var(--bg-primary)
     textColor: var(--text-primary)
     rounded: "{rounded.control}"
   repository-tag:
     backgroundColor: var(--selected)
     textColor: var(--text-primary)
-    rounded: "{rounded.control}"
+    rounded: 3px
     padding: 2px 8px
   card:
+    backgroundColor: transparent
+    textColor: var(--text-primary)
+    rounded: 3px
+    padding: 14px
+  dialog:
     backgroundColor: var(--bg-primary)
     textColor: var(--text-primary)
-    rounded: "{rounded.av-radius-sm}"
-    padding: 20px 0
-  dialog:
-    backgroundColor: var(--surface)
-    textColor: var(--text-primary)
     typography: "{typography.title-dialog}"
-    rounded: "{rounded.control}"
+    rounded: "{rounded.av-radius-lg}"
     padding: 24px
   dialog-create-user:
-    backgroundColor: var(--surface)
+    backgroundColor: var(--bg-primary)
     textColor: var(--text-primary)
-    rounded: 0px
-    padding: 32px
-    width: 736px
+    rounded: "{rounded.av-radius-lg}"
+    padding: 24px
+    width: 720px
   dialog-search:
     backgroundColor: var(--bg-primary)
     textColor: var(--text-primary)
-    rounded: 0px
-    padding: 32px
+    rounded: "{rounded.av-radius-lg}"
+    padding: 24px
     width: 864px
 ---
 
@@ -225,7 +225,7 @@ components:
 
 成功、警告、危险和信息色仅承担功能状态。保留锁定的 `av-*` 品牌色名称；页面优先引用语义变量，不新增页面私有的近似色。
 
-主题偏好保存为 `localStorage.theme=light|dark`。公开端与管理端在 HTML 首帧读取偏好，根元素同步使用 `data-theme=vallum|abyssus` 与原有 `dark` 类名。渲染后的控件和编辑器共用同一主题。 [主题状态](src/web/src/shared/theme.ts)
+主题偏好由 Mina UI 保存在 `kohaku:theme`。首次加载兼容旧的 `localStorage.theme=light|dark`。公开端与管理端在 HTML 首帧读取偏好，根元素同步使用 `data-theme=vallum|abyssus` 与原有 `dark` 类名。渲染后的控件和编辑器共用同一主题。 [主题状态](src/web/src/shared/theme.ts)
 
 ## Typography
 
@@ -233,15 +233,15 @@ components:
 
 [theme.css](src/web/src/shared/styles/theme.css) 的 `--font-sans` 与 `--font-mono` 别名供已有页面样式引用，与上述字体族保持一致。
 
-文首的 `display` 来自首页标题，`headline` 来自公开页常规标题，`title` 来自表单侧栏和区块标题，`body` 来自全局正文，`label` 来自紧凑元信息。管理页标题沿用 28px 字号、36px 行高，共享弹窗标题为 20px 字号、24px 行高。 [管理页公共样式](src/web/src/admin/styles/admin-common.css) · [共享样式](src/web/src/shared/styles/theme.css)
+文首的 `display` 来自首页标题，`headline` 来自公开页常规标题，`title` 来自表单侧栏和区块标题，`body` 来自全局正文，`label` 来自紧凑元信息。管理页标题沿用 28px 字号、36px 行高，共享弹窗标题为 20px 字号、28px 行高。 [管理页公共样式](src/web/src/admin/styles/admin-common.css) · [共享样式](src/web/src/shared/styles/theme.css)
 
-模型和数据集发现页与个人主页共用扁平的仓库网格。宽度小于 768px 时排单列，间距 12px。768px 起排双列，发现页在 1600px 起排三列，多列时行距和列距均为 16px。个人主页最多两列，每类概览最多展示 6 个仓库。
+资源目录按容器可用宽度排版。低于 624px 为单列，达到 624px 为两列，达到 944px 为三列。每列最小目标宽度为 304px，单列间距 12px，多列间距 16px。个人主页最多两列，每类概览最多展示 6 个仓库。
 
-每个仓库链接使用透明底、1px 细边框和 3px 圆角。鼠标悬停时只加强边框，键盘聚焦时还有焦点描边。桌面页标题 28px，仓库名 16px，所有者 14px，辅助信息 13px。名称区预留两行共 48px，短名称从首行开始，长名称最多显示两行。下载量、喜欢数和更新时间靠左成组，同一行的统计信息底部对齐。简介、任务、格式和数量按接口实际返回显示，单列下条目高度随内容变化。
+每个仓库链接使用透明底、1px 细边框和 3px 圆角。鼠标悬停时只加强边框，键盘聚焦时还有焦点描边。桌面页标题 28px，仓库名 16px，所有者使用次要文字色，辅助信息 13px。名称区预留两行共 48px，短名称从首行开始，长名称最多显示两行。下载量与喜欢数靠左，更新时间靠右，同一行的统计信息底部对齐。简介、任务、格式和数量按接口实际返回显示，单列下条目高度随内容变化。
 
 模型和数据集发现页在仓库名称左侧显示 24px 所有者头像，名称及下方信息沿同一左边线排列。
 
-合集目录沿用透明底、细描边和两行标题区，资源数量与可见性靠左成组。768px 以下单列，768px 起双列，1100px 起三列。手机端间距 12px，多列间距 16px。
+合集与存储桶沿用相同网格、透明底、细描边和两行标题区。
 
 ## Layout
 
@@ -271,17 +271,17 @@ Astra 公开页在宽度小于 768px 时将顶栏、正文和页脚边距一起�
 
 ## Shapes
 
-按钮、输入、标签及方形复选框使用 3px 控件圆角。桌面下拉菜单使用 6px，模态弹窗使用 12px，手机全屏菜单使用方角。连续页面分区以透明底承载内容，头像使用圆形。
+Mina UI 按钮、输入框和菜单使用 6px 圆角，扁平资源卡片使用 3px 圆角，模态弹窗使用 12px 圆角，头像使用圆形。
 
 一般边界为细线（1px），选中标签通过下划线（2px）表达。键盘焦点保留描边（2px）与偏移（2px），不要依赖颜色变化作为唯一焦点提示。
 
 ## Components
 
-React 控件位于 [ui.tsx](src/web/src/shared/ui.tsx)，[theme.css](src/web/src/shared/styles/theme.css) 将锁定品牌变量适配到既有 DOM 类名。现有类名不代表引入 Element Plus 组件运行时，也不授权增加新的组件库。
+公开页和后台优先引用 [Mina UI 0.2.0-alpha.1](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=603-3803) 已有的组件。业务适配与保留控件记录在 [前端维护说明](src/web/README.md#优先使用-mina-ui)。
 
 ### Buttons
 
-默认按钮高度（40px），左右内边距（16px）；紧凑按钮高度（32px），左右内边距（12px），字号（13px）。主按钮使用主题专用的前景与背景变量；次按钮使用 `surface` 和细边框；文字按钮保持透明底。悬停与键盘焦点使用对应主题状态，禁用态降低可见度并保留禁止交互状态。
+常规按钮最小高度 40px，左右内边距 14px，紧凑按钮高度 32px。主按钮使用主题专用前景与背景色。次按钮使用细边框，文字按钮保持透明底。
 
 ### Chips
 
@@ -289,11 +289,11 @@ React 控件位于 [ui.tsx](src/web/src/shared/ui.tsx)，[theme.css](src/web/src
 
 ### Cards / Containers
 
-连续页面分区优先保持透明、无外框、无投影。共享卡片默认使用页面底色、细边框及小圆角，标题内边距为（16px 0），正文为（20px 0）；这些仅是未被覆盖的默认值。公开页 `.card` 以及管理页的共享卡片覆盖为透明底、零圆角、无外框，管理页卡片正文内边距也覆盖为（0）。来源见 [公开页样式](src/web/src/hub/style.css) 和 [管理页公共样式](src/web/src/admin/styles/admin-common.css)。不要将所有列表项包成独立卡片。
+资源目录使用 `CardGrid` 和 `ResourceCard`。卡片四周内边距 14px，头像与标题间隔 8px。管理统计和连续内容分区保持透明、无外框、无投影。
 
 ### Inputs / Fields
 
-输入与选择控件默认高度 40px，使用 `surface` 与细描边。聚焦使用 `focus`，占位与辅助文字使用 `text-secondary`。校验时输入框显示危险色边界，消息位于字段下方并随内容增高。
+输入与选择控件默认高度 40px，使用组件库的表面色与细描边。聚焦使用 `focus`，占位与辅助文字使用 `text-secondary`。校验时输入框显示危险色边界，消息位于字段下方并随内容增高。
 
 ### Navigation
 
@@ -301,24 +301,15 @@ React 控件位于 [ui.tsx](src/web/src/shared/ui.tsx)，[theme.css](src/web/src
 
 ### Dropdowns
 
-桌面下拉菜单锚定触发按钮，使用 75% 的 `bg-primary` 填充、24px 背景虚化、1px 加强边框和 6px 圆角。虚化限于菜单范围，文字与控件保持清晰。菜单内边距 8px，菜单项最小高度 40px，悬停和键盘焦点使用 `hover`。方向键在可用项间移动，Escape 关闭菜单并恢复触发按钮的焦点。 [共享样式](src/web/src/shared/styles/controls.css) · [共享控件](src/web/src/shared/ui.tsx)
+桌面下拉菜单锚定触发按钮，使用 75% 的 `bg-primary` 填充、24px 背景虚化、1px 加强边框和 6px 圆角。虚化限于菜单范围，文字与控件保持清晰。菜单内边距 6px，菜单项最小高度 36px，窄屏或触摸设备上为 44px，悬停和键盘焦点使用 `hover`。方向键在可用项间移动，Escape 关闭菜单并恢复触发按钮的焦点。
 
-手机导航菜单覆盖整个视口，使用 75% 的 `bg-primary` 填充、24px 背景虚化和 1px 加强边框。关闭按钮和登录态的退出按钮固定在菜单顶部及底部，中间内容独立滚动。 [顶栏样式](src/web/src/shared/styles/top-bar.css)
+手机导航和发现页筛选使用 Mina UI 的 `Drawer`。关闭按钮与底部操作固定，中间内容独立滚动。 [顶栏样式](src/web/src/shared/styles/top-bar.css)
 
 ### Dialogs
 
 共享模态弹窗使用实色 `bg-primary`、1px 加强边框和 12px 圆角，默认内边距 24px，最大宽度为视口减去 32px。标题与操作区通过留白分隔。Escape 关闭最上层弹窗，关闭后恢复焦点。
 
-仓库的克隆下载和复制弹窗采用主题背景色、细描边和 78% 不透明度的同色遮罩，背景不虚化。数据集类别分布条使用 `accent-strong`，轨道使用 `border`。
-
-| 页面变体 | 桌面外观与位置 | 来源 |
-| --- | --- | --- |
-| 创建用户 | 宽 736px，顶部 112px，内边距 32px。移动端内边距与顶部均为 24px | [页面](src/web/src/admin/pages/users.jsx)、[样式](src/web/src/admin/pages/users.css) |
-| 回退源 | 宽 736px，内边距 32px，移动端内边距 24px | [页面](src/web/src/admin/pages/fallback-sources.jsx) |
-| 创建注册邀请 | 宽 736px，内边距 32px，沿用现有表单布局 | [页面](src/web/src/admin/pages/invitations.jsx)、[样式](src/web/src/admin/pages/invitations.css) |
-| 全局搜索 | 宽 864px，顶部 112px，内边距 32px。移动端内边距与顶部均为 24px | [组件](src/web/src/admin/components/GlobalSearch.jsx)、[样式](src/web/src/admin/components/GlobalSearch.css) |
-
-组织成员邀请弹窗宽 640px，后台仓库详情宽 960px。两者的桌面内边距为 32px，手机内边距为 20px。 [组织工作区](src/web/src/hub/features/organizations/Workspace.tsx) · [仓库详情](src/web/src/admin/pages/repositories.jsx)
+常规弹窗宽 560px，紧凑弹窗宽 420px。创建用户、回退源、注册邀请、组织成员邀请和仓库克隆均使用 720px 的大尺寸。后台全局搜索和仓库详情分别扩展到 864px 和 960px，保留统一的视口边距。确认操作用 `ConfirmDialog`，需要校验输入时用 `Dialog` 和 `TextField`。
 
 图标经 [DesignIcon.tsx](src/web/src/shared/DesignIcon.tsx) 配对浅色与深色 SVG。已保留实际引用的原始矢量（28个）；来源与维护要求见 [资源说明](src/web/public/images/figma/README.md)，不要在运行时依赖 Figma 临时资源地址。
 
@@ -335,7 +326,7 @@ React 控件位于 [ui.tsx](src/web/src/shared/ui.tsx)，[theme.css](src/web/src
 ### Don't:
 
 - **Don't** 将归档或备份画板覆盖到已接受的总览规则上。
-- **Don't** 新增近似色、替代字体或新的 UI 组件库。
+- **Don't** 新增近似色、替代字体或重复实现 Mina UI 已有的控件。
 - **Don't** 把首页、移动发现页或设置页的专用布局推广为全站默认。
 - **Don't** 将真实列表和文档替换为硬编码设计样例。
 - **Don't** 以通用卡片和装饰阴影拆散连续内容表面。

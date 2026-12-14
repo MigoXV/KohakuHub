@@ -132,41 +132,15 @@
   background: var(--surface);
 }
 
-.bucket-card-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.bucket-card-name {
-  min-width: 0;
-  color: var(--text-primary);
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.bucket-card-name:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.bucket-card p,
 .bucket-directory-count,
 .bucket-page-count,
-.bucket-pagination nav,
-.bucket-card-meta {
+.bucket-pagination nav {
   color: var(--text-secondary);
 }
-
-.bucket-card p,
 .bucket-directory-count {
   margin: 0;
 }
 
-.bucket-card-meta,
 .bucket-directory-count {
   font-size: 12px;
 }

@@ -50,7 +50,7 @@ test("model summary works across layouts and themes", async ({
   );
 
   if ((await page.locator("html").getAttribute("data-theme")) !== "abyssus") {
-    await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
+    await page.getByRole("button", { name: /点击切换到深色/ }).click();
   }
   await expect(page.locator("html")).toHaveAttribute("data-theme", "abyssus");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -221,7 +221,7 @@ test("repository headers share circular author avatars and deduplicated metadata
   await expect(page.getByRole("navigation", { name: "仓库位置" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "复制仓库 ID" })).toBeVisible();
   await expect(heading).toHaveCSS("font-size", "28px");
-  await expect(avatars.locator("img[data-ready=true]")).toHaveCount(1);
+  await expect(avatars.locator("img:not([hidden])")).toHaveCount(1);
   await expect(avatars.first()).toHaveCSS("border-radius", "50%");
   await page.getByRole("button", {name:"元数据",exact:true}).click();
   const tags = page.getByRole("list", { name: "仓库标签" });

@@ -1,3 +1,4 @@
+import { Button } from "@eacsu/mina-ui";
 import {
   view,
   bindings,
@@ -128,7 +129,8 @@ export default view(function Page_ReferencedDatasetsCard({
           </>
         </div>
         {_ctx.hasMore ? (
-          <button
+          <Button
+            variant="ghost"
             data-rc49fb6f9={""}
             onClick={(_$event) => {
               _ctx.expanded = !_ctx.expanded;
@@ -147,7 +149,7 @@ export default view(function Page_ReferencedDatasetsCard({
               <span data-rc49fb6f9={""}>{"Show less"}</span>
             )}
             <div data-rc49fb6f9={""} className={classes("text-xs")}></div>
-          </button>
+          </Button>
         ) : null}
       </div>
     </>

@@ -21,7 +21,11 @@
     <link rel="stylesheet" href="/src/shared/styles/tokens.css" />
     <script>
       try {
-        if (localStorage.getItem("theme") === "dark") {
+        const mina = localStorage.getItem("kohaku:theme");
+        const dark = mina?.startsWith("system")
+          ? matchMedia("(prefers-color-scheme: dark)").matches
+          : mina ? mina === "abyssus" : localStorage.getItem("theme") === "dark";
+        if (dark) {
           document.documentElement.dataset.theme = "abyssus";
           document.documentElement.classList.add("dark");
         }

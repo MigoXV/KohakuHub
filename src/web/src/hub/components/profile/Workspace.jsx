@@ -1,5 +1,6 @@
+import { Button } from "@eacsu/mina-ui";
 import { RouterLink } from "@shared/router";
-import { ElButton } from "@shared/ui";
+
 import AccountAvatar from "./AccountAvatar";
 import { useBucketsEnabled } from "@/features/buckets/useBucketsEnabled";
 
@@ -25,8 +26,21 @@ export function ProfileTabs({ base, current = "", counts }) {
           {counts && <span> · {counts[type] || 0}</span>}
         </RouterLink>
       ))}
-      <RouterLink to={"/collections?owner="+encodeURIComponent(base.split("/").filter(Boolean).at(-1))}>合集</RouterLink>
-      {bucketsEnabled && <RouterLink to={`/buckets?namespace=${encodeURIComponent(base.split("/").filter(Boolean).at(-1))}`}>存储桶</RouterLink>}
+      <RouterLink
+        to={
+          "/collections?owner=" +
+          encodeURIComponent(base.split("/").filter(Boolean).at(-1))
+        }
+      >
+        合集
+      </RouterLink>
+      {bucketsEnabled && (
+        <RouterLink
+          to={`/buckets?namespace=${encodeURIComponent(base.split("/").filter(Boolean).at(-1))}`}
+        >
+          存储桶
+        </RouterLink>
+      )}
     </nav>
   );
 }
@@ -97,7 +111,7 @@ export function StorageSummary({ quota, formatBytes, onDetails }) {
           <dd>{formatBytes(publicUsed + privateUsed)}</dd>
         </div>
       </dl>
-      {onDetails && <ElButton onClick={onDetails}>存储明细</ElButton>}
+      {onDetails && <Button onClick={onDetails}>存储明细</Button>}
     </section>
   );
 }

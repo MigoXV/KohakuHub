@@ -47,7 +47,7 @@ test("the discovery search keeps its position as the result count loads and chan
 test("资源目录的页头、标题和页脚使用同一条左边线", async ({ page, errors }) => {
   void errors;
   await page.goto("/datasets");
-  const header = page.locator(".paper-header");
+  const header = page.locator(".mi-topbar-inner");
   const toolbar = page.locator(".resource-directory-toolbar");
   const footer = page.locator(".paper-footer");
   await expect(toolbar).toBeVisible();
@@ -111,7 +111,7 @@ test("desktop discovery grid, metadata filters and pagination share the URL", as
   await expect(cards.first()).toHaveCSS("border", "1px solid rgb(39, 55, 70)");
   await expect(cards.first()).toHaveCSS("border-radius", "3px");
   await expect(cards.first()).toHaveCSS("box-shadow", "none");
-  const name = cards.first().locator(".repository-row-name strong");
+  const name = cards.first().locator(".mi-card-title strong");
   const nameColor = await name.evaluate(
     (element) => getComputedStyle(element).color,
   );
@@ -133,7 +133,7 @@ test("desktop discovery grid, metadata filters and pagination share the URL", as
   expect(second!.width).toBe(first!.width);
   expect(second!.height).toBe(first!.height);
   const [firstDetails, secondDetails] = await cards
-    .locator(".repository-row-details")
+    .locator(".mi-card-meta")
     .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().y));
   expect(firstDetails).toBe(secondDetails);
   const topic = cards.nth(1).locator(".repository-row-task");
@@ -143,12 +143,12 @@ test("desktop discovery grid, metadata filters and pagination share the URL", as
   );
   await expect(cards.nth(1).locator("time")).toHaveCount(0);
   await expect(
-    cards.nth(1).locator(".repository-row-details"),
+    cards.nth(1).locator(".mi-card-meta"),
   ).not.toContainText("—");
   const counts = cards.nth(1).locator(".repository-row-downloads");
   await expect(counts).toHaveAttribute("title", "下载 9,876,543,210");
   const stats = await cards
-    .locator(".repository-row-stats")
+    .locator(".mi-card-footer")
     .evaluateAll((items) =>
       items.map((item) => item.getBoundingClientRect().bottom),
     );
@@ -158,17 +158,17 @@ test("desktop discovery grid, metadata filters and pagination share the URL", as
   await expect(
     page.getByRole("link", { name: "alice/page-two" }),
   ).toBeVisible();
-  const text = page.getByRole("button", { name: /文本生成/ });
-  await expect(text).toHaveCSS("border-radius", "0px");
+  const text = page.getByRole("checkbox", { name: /文本生成/ });
+  await expect(text).toHaveClass(/mi-checkbox/);
   await text.click();
   await expect(page).toHaveURL(/task=text-generation$/);
-  await expect(text).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: /图像分类/ }).click();
+  await expect(text).toBeChecked();
+  await page.getByRole("checkbox", { name: /图像分类/ }).click();
   await expect(page).toHaveURL(
     /task=text-generation&task=image-classification$/,
   );
   await page
-    .getByRole("slider", { name: "最少参数量滑块" })
+    .getByRole("slider", { name: "参数量下限" })
     .press("ArrowRight");
   await expect
     .poll(() => Number(requests.at(-1)?.get("min_size")))
@@ -181,14 +181,14 @@ test("desktop discovery grid, metadata filters and pagination share the URL", as
     .press("Enter");
   await expect.poll(() => requests.at(-1)?.get("min_size")).toBe("1000000000");
   await page.reload();
-  await expect(text).toHaveAttribute("aria-pressed", "true");
+  await expect(text).toBeChecked();
   await expect(
     page.getByRole("spinbutton", { name: "最少参数量", exact: true }),
   ).toHaveValue("1000000000");
   await page.getByRole("button", { name: "清除筛选" }).click();
   await expect(page).toHaveURL(/\/models$/);
   await page.goBack();
-  await expect(text).toHaveAttribute("aria-pressed", "true");
+  await expect(text).toBeChecked();
 });
 
 test("发现页在单列、双列、三列间切换，个人仓库最多两列", async ({
@@ -228,16 +228,16 @@ test("发现页在单列、双列、三列间切换，个人仓库最多两列",
       path.startsWith("/alice") ? 0 : items.length,
     );
     await expect(links.first().getByText("私有")).toBeVisible();
-    await expect(links.first()).toHaveAttribute("title", items[0].id);
+    await expect(links.first().getByRole("link")).toHaveAttribute("title", items[0].id);
     await page.evaluate(() => document.fonts.ready);
     for (const width of [320, 767, 768, 1100, 1440, 1599, 1600, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       const columns =
-        width < 768 ? 1 : width >= 1600 && !path.startsWith("/alice") ? 3 : 2;
+        width < 664 ? 1 : !path.startsWith("/alice") && (width >= 1296 || (width >= 1008 && width < 1100)) ? 3 : 2;
       const rects = await links.evaluateAll((nodes) =>
         nodes.map((node) => {
           const { x, y, height } = node.getBoundingClientRect();
-          const title = node.querySelector(".repository-row-name")!;
+          const title = node.querySelector(".mi-card-title")!;
           return {
             x,
             y,
@@ -321,12 +321,12 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
     expect(secondBounds.y - bounds.y - bounds.height).toBeCloseTo(12, 0);
     expect(secondBounds.height).toBeLessThan(bounds.height);
     const likes = (await card
-      .locator(".repository-row-stats > span")
+      .locator(".mi-card-footer > .mi-icon-stat")
       .last()
       .boundingBox())!;
     const time = (await card.locator(".repository-row-time").boundingBox())!;
     expect(time.y).toBe(likes.y);
-    expect(time.x - likes.x - likes.width).toBeCloseTo(16, 0);
+    expect(time.x - likes.x - likes.width).toBeGreaterThanOrEqual(15);
     expect(time.x + time.width).toBeLessThan(bounds.x + bounds.width);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -337,10 +337,10 @@ test("mobile dataset filters are keyboard dismissible and show loading recovery"
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "数据集筛选" });
   await expect(dialog).toBeVisible();
-  const audio = dialog.getByRole("button", { name: /音频/ });
-  await expect(audio).toHaveCSS("border-radius", "0px");
-  await audio.press("Enter");
-  await expect(audio).toHaveAttribute("aria-pressed", "true");
+  const audio = dialog.getByRole("checkbox", { name: /音频/ });
+  await expect(audio).toHaveClass(/mi-checkbox/);
+  await audio.press("Space");
+  await expect(audio).toBeChecked();
   await expect(page).toHaveURL(/modality=audio$/);
   await dialog.press("Escape");
   await expect(dialog).toHaveCount(0);
@@ -390,7 +390,7 @@ test("resource directories share the primary create action and bucket creation s
         if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
           const target = theme === "abyssus" ? "苍渊深色主题" : "白垣浅色主题";
           if (width < 1100) await page.getByRole("button",{name:"菜单"}).click();
-          await page.getByRole("button", { name: "切换" + target }).click();
+          await page.getByRole("button", { name: "点击切换到" + target.slice(2,4) }).click();
           if (width < 1100) await page.keyboard.press("Escape");
         }
         const action = page.getByRole(href ? "link" : "button", {

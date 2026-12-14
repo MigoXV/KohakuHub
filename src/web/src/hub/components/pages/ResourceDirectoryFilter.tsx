@@ -1,3 +1,4 @@
+import { SearchInput } from "@eacsu/mina-ui";
 export default function ResourceDirectoryFilter({
   value,
   onChange,
@@ -10,15 +11,12 @@ export default function ResourceDirectoryFilter({
   scope?: string;
 }) {
   return (
-    <label className="resource-directory-filter">
-      <span className="i-carbon-search" aria-hidden="true" />
-      <input
-        type="search"
+    <SearchInput className="resource-directory-filter"
         aria-label={scope || label}
         placeholder={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
-    </label>
+
   );
 }

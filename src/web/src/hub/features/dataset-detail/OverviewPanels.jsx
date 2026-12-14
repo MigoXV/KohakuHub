@@ -1,3 +1,5 @@
+import { Group, Loading, ScrollArea } from "@eacsu/mina-ui";
+
 import { useEffect, useState } from "react";
 import DetailedMetadataPanel from "@/components/repo/metadata/DetailedMetadataPanel.jsx";
 import api from "@/utils/api";
@@ -110,7 +112,7 @@ export function DatasetMetadata({
           {!readmeError && <a href={readme}>查看 README.md ↗</a>}
         </div>
         {readmeLoading ? (
-          <p role="status">正在读取 README.md…</p>
+          <Loading label="正在读取 README.md…" />
         ) : (
           <>
             {readmeError && (
@@ -119,7 +121,7 @@ export function DatasetMetadata({
               </p>
             )}
             {columns.length ? (
-              <div className="dataset-sheet-scroll">
+              <ScrollArea label="字段定义" className="dataset-sheet-scroll">
                 <table className="dataset-sheet-table">
                   <thead>
                     <tr>
@@ -159,14 +161,13 @@ export function DatasetMetadata({
                     })}
                   </tbody>
                 </table>
-              </div>
+              </ScrollArea>
             ) : (
               <p className="dataset-note">暂无可用的字段定义。</p>
             )}
             {file && (
-              <>
-                <h3>子集与划分</h3>
-                <div className="dataset-sheet-scroll">
+              <Group title="子集与划分">
+                <ScrollArea label="子集与划分" className="dataset-sheet-scroll">
                   <table className="dataset-sheet-table">
                     <thead>
                       <tr>
@@ -191,8 +192,8 @@ export function DatasetMetadata({
                       </tr>
                     </tbody>
                   </table>
-                </div>
-              </>
+                </ScrollArea>
+              </Group>
             )}
             {categories.map(([name, field]) => (
               <section className="dataset-categories" key={name}>

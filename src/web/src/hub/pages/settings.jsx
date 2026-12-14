@@ -1,3 +1,6 @@
+import { Button, ListRow, Loading, Tabs } from "@eacsu/mina-ui";
+
+import { showMessage, dialogs, FormField, ModelInput } from "@shared/ui";
 import {
   view,
   bindings,
@@ -9,7 +12,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import * as UI from "@shared/ui";
-const { ElTabs, ElTabPane, ElForm, ElFormItem, ElInput, ElButton, ElSwitch } = UI;
+const { ElForm, ElSwitch } = UI;
 import { useAuthStore } from "@/stores/auth";
 import { authAPI, settingsAPI } from "@/utils/api";
 import { copyToClipboard } from "@/utils/clipboard";
@@ -18,7 +21,7 @@ import {
   addExternalToken,
   removeExternalToken,
 } from "@/utils/externalTokens";
-import { ElMessage, ElMessageBox } from "@shared/ui";
+
 import dayjs from "dayjs";
 import AvatarUpload from "@/components/profile/AvatarUpload.jsx";
 
@@ -45,11 +48,16 @@ function PlaybackPreferences({ user }) {
   }
 
   return (
-    <section className="account-playback-preferences" aria-label="数据集音频预览">
+    <section
+      className="account-playback-preferences"
+      aria-label="数据集音频预览"
+    >
       <div className="account-playback-option">
         <div>
           <strong id="dataset-opus-label">优先使用 Opus</strong>
-          <p id="dataset-opus-help">压缩支持的预览音频以节省流量，从下一次播放生效。</p>
+          <p id="dataset-opus-help">
+            压缩支持的预览音频以节省流量，从下一次播放生效。
+          </p>
         </div>
         <ElSwitch
           aria-labelledby="dataset-opus-label"
@@ -77,13 +85,22 @@ function OrganizationSettingsFocus({ activeTab, tabName, enabled }) {
 
   useEffect(() => {
     if (!pending.current || tabName !== "profile") return;
-    const frame = requestAnimationFrame(() => {
-      const heading = document.getElementById("my-organizations");
-      if (!heading) return;
-      pending.current = false;
-      heading.scrollIntoView({ block: "start" });
-      heading.focus({ preventScroll: true });
-    });
+    // Wait until the closing mobile drawer has restored its own trigger.
+    let frame;
+    function focusSection() {
+      if (document.querySelector('.mi-drawer[data-state="closed"]')) {
+        frame = requestAnimationFrame(focusSection);
+        return;
+      }
+      frame = requestAnimationFrame(() => {
+        const heading = document.getElementById("my-organizations");
+        if (!heading) return;
+        pending.current = false;
+        heading.scrollIntoView({ block: "start" });
+        heading.focus({ preventScroll: true });
+      });
+    }
+    frame = requestAnimationFrame(focusSection);
     return () => cancelAnimationFrame(frame);
   }, [enabled, key, requested, tabName]);
 
@@ -174,14 +191,16 @@ export default view(function Page_settings({
         website: profileForm.value.website || null,
         social_media: profileForm.value.social_media,
       });
-      ElMessage.success("资料已保存");
+      showMessage.success("资料已保存");
       // Refresh user data
       await authStore.fetchUserInfo();
       // Update form with latest data
       loadUserProfile();
     } catch (err) {
       console.error("Failed to update profile:", err);
-      ElMessage.error(err.response?.data?.detail || "Failed to update profile");
+      showMessage.error(
+        err.response?.data?.detail || "Failed to update profile",
+      );
     }
   }
   async function loadUserProfile() {
@@ -210,7 +229,7 @@ export default view(function Page_settings({
     if (creatingToken.value || newToken.value) return;
     const name = newTokenName.value.trim();
     if (!name) {
-      ElMessage.warning("请输入令牌名称");
+      showMessage.warning("请输入令牌名称");
       return;
     }
     creatingToken.value = true;
@@ -222,7 +241,7 @@ export default view(function Page_settings({
       newTokenName.value = "";
       await loadTokens();
     } catch {
-      ElMessage.error("令牌创建失败，请重试");
+      showMessage.error("令牌创建失败，请重试");
     } finally {
       creatingToken.value = false;
     }
@@ -231,7 +250,7 @@ export default view(function Page_settings({
     if (revokingToken.value !== null) return;
     revokingToken.value = id;
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         "撤销后，使用此令牌的客户端将无法继续访问。",
         "撤销 API 令牌",
         {
@@ -243,10 +262,10 @@ export default view(function Page_settings({
       tokens.value = tokens.value.filter((token) => token.id !== id);
       if (newToken.value?.id === id) newToken.value = null;
       await loadTokens();
-      ElMessage.success("令牌已撤销");
+      showMessage.success("令牌已撤销");
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error("令牌撤销失败，请重试");
+        showMessage.error("令牌撤销失败，请重试");
       }
     } finally {
       revokingToken.value = null;
@@ -256,9 +275,9 @@ export default view(function Page_settings({
     if (!newToken.value) return;
     const success = await copyToClipboard(newToken.value.value);
     if (success) {
-      ElMessage.success("令牌已复制");
+      showMessage.success("令牌已复制");
     } else {
-      ElMessage.error("复制失败，请选中令牌手动复制");
+      showMessage.error("复制失败，请选中令牌手动复制");
     }
   }
   function focusTokenHeading(node) {
@@ -295,7 +314,7 @@ export default view(function Page_settings({
     return `${token.substring(0, 4)}***`;
   }
   async function startAddToken(source) {
-    const { value: token } = await ElMessageBox.prompt(
+    const { value: token } = await dialogs.prompt(
       `Enter your token for ${source.name}`,
       `Add Token for ${source.name}`,
       {
@@ -319,16 +338,16 @@ export default view(function Page_settings({
           );
         }
         loadExternalTokens();
-        ElMessage.success(`Token added for ${source.name}`);
+        showMessage.success(`Token added for ${source.name}`);
       } catch (err) {
         console.error("Failed to add external token:", err);
-        ElMessage.error("Failed to add token");
+        showMessage.error("Failed to add token");
       }
     }
   }
   async function startEditToken(source) {
     const existing = externalTokens.value.find((t) => t.url === source.url);
-    const { value: token } = await ElMessageBox.prompt(
+    const { value: token } = await dialogs.prompt(
       `Update your token for ${getSourceName(source.url)}`,
       `Edit Token`,
       {
@@ -353,16 +372,16 @@ export default view(function Page_settings({
           );
         }
         loadExternalTokens();
-        ElMessage.success("Token updated");
+        showMessage.success("Token updated");
       } catch (err) {
         console.error("Failed to update external token:", err);
-        ElMessage.error("Failed to update token");
+        showMessage.error("Failed to update token");
       }
     }
   }
   async function handleDeleteExternalToken(url) {
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         `Remove token for ${getSourceName(url)}?`,
         "Confirm Delete",
         {
@@ -385,10 +404,10 @@ export default view(function Page_settings({
         }
       }
       loadExternalTokens();
-      ElMessage.success("Token removed");
+      showMessage.success("Token removed");
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error("Failed to delete token");
+        showMessage.error("Failed to delete token");
       }
     }
   }
@@ -526,11 +545,11 @@ export default view(function Page_settings({
       get removeExternalToken() {
         return removeExternalToken;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
-      get ElMessageBox() {
-        return ElMessageBox;
+      get dialogs() {
+        return dialogs;
       },
       get dayjs() {
         return dayjs;
@@ -560,305 +579,355 @@ export default view(function Page_settings({
           tabName={_ctx.activeTab}
           enabled={Boolean(_ctx.user)}
         />
-        <ElTabs
-          data-r337ef787={""}
-          modelValue={_ctx.activeTab ?? undefined}
-          onUpdateModelValue={($event) => {
+        <Tabs
+          label="账户设置"
+          value={_ctx.activeTab}
+          onValueChange={($event) => {
             _ctx.activeTab = $event;
           }}
-        >
-          <ElTabPane data-r337ef787={""} label={"个人资料"} name={"profile"}>
-            <div className="account-profile-grid">
-              <ElForm labelPosition="top" className="account-profile-form">
-                <div className="account-identity-fields">
-                  <ElFormItem label="用户名">
-                    <ElInput modelValue={_ctx.user?.username || ""} readonly />
-                  </ElFormItem>
-                  <ElFormItem
-                    label={
-                      "邮箱 · " +
-                      (_ctx.user?.email_verified ? "已验证" : "未验证")
-                    }
-                  >
-                    <ElInput
-                      modelValue={_ctx.profileForm.email}
-                      onUpdateModelValue={(v) => {
-                        _ctx.profileForm.email = v;
-                      }}
-                    />
-                  </ElFormItem>
-                </div>
-                <ElFormItem label="姓名">
-                  <ElInput
-                    modelValue={_ctx.profileForm.full_name}
-                    onUpdateModelValue={(v) => {
-                      _ctx.profileForm.full_name = v;
-                    }}
-                  />
-                </ElFormItem>
-                <ElFormItem label="简介">
-                  <ElInput
-                    type="textarea"
-                    rows={3}
-                    maxlength="500"
-                    modelValue={_ctx.profileForm.bio}
-                    onUpdateModelValue={(v) => {
-                      _ctx.profileForm.bio = v;
-                    }}
-                  />
-                  <p className="field-help">
-                    {_ctx.profileForm.bio?.length || 0} / 500
-                  </p>
-                </ElFormItem>
-                <ElFormItem label="网站">
-                  <ElInput
-                    modelValue={_ctx.profileForm.website}
-                    onUpdateModelValue={(v) => {
-                      _ctx.profileForm.website = v;
-                    }}
-                    placeholder="https://example.com"
-                  />
-                </ElFormItem>
-                <div className="account-social-fields">
-                  {[
-                    ["twitter_x", "Twitter / X"],
-                    ["threads", "Threads"],
-                    ["huggingface", "Hugging Face"],
-                  ].map(([key, label]) => (
-                    <ElFormItem key={key} label={label}>
-                      <ElInput
-                        modelValue={_ctx.profileForm.social_media[key]}
-                        onUpdateModelValue={(v) => {
-                          _ctx.profileForm.social_media[key] = v;
-                        }}
-                        placeholder={label + " 用户名"}
-                      />
-                    </ElFormItem>
-                  ))}
-                </div>
-                <ElButton
-                  type="primary"
-                  onClick={_ctx.updateProfile}
-                  disabled={!_ctx.hasProfileChanges}
-                >
-                  保存资料
-                </ElButton>
-              </ElForm>
-              <aside className="account-profile-aside">
-                <section>
-                  <h2>头像</h2>
-                  <AvatarUpload
-                    entityType="user"
-                    entityName={_ctx.user?.username}
-                    uploadFunction={_ctx.settingsAPI.uploadUserAvatar}
-                    deleteFunction={_ctx.settingsAPI.deleteUserAvatar}
-                    onUploaded={() => _ctx.authStore.refreshAvatar()}
-                    onDeleted={() => _ctx.authStore.refreshAvatar()}
-                  />
-                </section>
-                <section>
-                  <h2 id="my-organizations" tabIndex={-1}>
-                    我的组织
-                  </h2>
-                  {_ctx.userOrgs.length ? (
-                    _ctx.userOrgs.map((org) => (
-                      <div className="account-organization" key={org.name}>
-                        <a href={"/organizations/" + org.name}>{org.name}</a>
-                        <span>
-                          {{
-                            "super-admin": "超级管理员",
-                            admin: "管理员",
-                            member: "成员",
-                          }[org.role || org.roleInOrg] ||
-                            org.role ||
-                            org.roleInOrg}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="field-help">暂无组织</p>
-                  )}
-                </section>
-                <section className="account-github">
-                  <ElForm labelPosition="top">
-                    <ElFormItem label="GitHub">
-                      <ElInput
-                        modelValue={_ctx.profileForm.social_media.github}
-                        onUpdateModelValue={(v) => {
-                          _ctx.profileForm.social_media.github = v;
-                        }}
-                        placeholder="GitHub 用户名"
-                      />
-                    </ElFormItem>
-                  </ElForm>
-                </section>
-              </aside>
-            </div>
-          </ElTabPane>
-          <ElTabPane label="外部令牌" name="external-tokens">
-            <section className="account-external-tokens">
-              <h2>外部回退源令牌</h2>
-              <p className="account-token-help">
-                使用你自己的令牌访问外部来源的私有仓库。
-              </p>
-              {!_ctx.availableSources.length && (
-                <p className="account-token-help">暂无可用的回退源。</p>
-              )}
-              {_ctx.availableSources.map((source) => (
-                <div key={source.url} className="account-token-row">
-                  <div>
-                    <strong>{source.name}</strong>
-                    <small>{source.url}</small>
-                  </div>
-                  <ElButton
-                    onClick={() =>
-                      _ctx.hasTokenForSource(source.url)
-                        ? _ctx.startEditToken(source)
-                        : _ctx.startAddToken(source)
-                    }
-                  >
-                    {_ctx.hasTokenForSource(source.url)
-                      ? "编辑令牌"
-                      : "添加令牌"}
-                  </ElButton>
-                </div>
-              ))}
-              {!!_ctx.externalTokens.length && (
-                <section className="account-active-tokens">
-                  <h2>已配置的令牌</h2>
-                  {_ctx.externalTokens.map((token, index) => (
-                    <div key={index} className="account-token-row">
-                      <div>
-                        <strong>{_ctx.getSourceName(token.url)}</strong>
-                        <small>{token.url}</small>
-                        <code>
-                          {token.token ? _ctx.maskToken(token.token) : "***"}
-                        </code>
-                      </div>
-                      <div className="account-token-actions">
-                        <ElButton
-                          text
-                          onClick={() =>
-                            _ctx.startEditToken({ url: token.url })
-                          }
-                        >
-                          编辑
-                        </ElButton>
-                        <ElButton
-                          text
-                          onClick={() =>
-                            _ctx.handleDeleteExternalToken(token.url)
-                          }
-                        >
-                          删除
-                        </ElButton>
-                      </div>
-                    </div>
-                  ))}
-                </section>
-              )}
-            </section>
-          </ElTabPane>
-          <ElTabPane label="API 令牌" name="tokens">
-            <section className="account-api-tokens">
-              {_ctx.newToken ? (
-                <div className="account-created-token">
-                  <div className="account-created-token-heading">
-                    <h2 tabIndex={-1} ref={focusTokenHeading}>
-                      新令牌已创建
-                    </h2>
-                    <ElButton size="small" text onClick={finishTokenCreation}>
-                      完成
-                    </ElButton>
-                  </div>
-                  <p>请立即复制并保存令牌，此后将无法再次查看。</p>
-                  <div className="account-token-credential">
-                    <ElInput
-                      aria-label="新 API 令牌"
-                      value={_ctx.newToken.value}
-                      readonly
-                      onFocus={(event) => event.target.select()}
-                    />
-                    <ElButton type="primary" onClick={_ctx.copyToken}>
-                      复制令牌
-                    </ElButton>
-                  </div>
-                </div>
-              ) : (
+          items={[
+            {
+              label: "个人资料",
+              value: "profile",
+              content: (
                 <>
-                  <h2>新建令牌</h2>
-                  <form
-                    className="account-token-create"
-                    onSubmit={_ctx.handleCreateToken}
-                  >
-                    <div className="account-token-name">
-                      <label htmlFor="api-token-name">令牌名称</label>
-                      <ElInput
-                        id="api-token-name"
-                        modelValue={_ctx.newTokenName}
-                        onUpdateModelValue={(value) => {
-                          _ctx.newTokenName = value;
-                        }}
-                        placeholder="例如：my-laptop"
-                      />
-                    </div>
-                    <ElButton
-                      type="primary"
-                      nativeType="submit"
-                      loading={_ctx.creatingToken}
+                  <div className="account-profile-grid">
+                    <ElForm
+                      labelPosition="top"
+                      className="account-profile-form"
                     >
-                      创建令牌
-                    </ElButton>
-                  </form>
-                </>
-              )}
-              <section
-                className="account-active-tokens"
-                aria-busy={_ctx.loadingTokens}
-              >
-                <h2>有效令牌</h2>
-                {_ctx.tokenLoadError && (
-                  <p className="account-token-help" role="alert">
-                    无法加载令牌列表。
-                    <ElButton text size="small" onClick={_ctx.loadTokens}>
-                      重试
-                    </ElButton>
-                  </p>
-                )}
-                {_ctx.tokens.map((token) => (
-                  <div key={token.id} className="account-token-row">
-                    <div>
-                      <strong>{token.name}</strong>
-                      <small>创建于 {_ctx.formatDate(token.created_at)}</small>
-                    </div>
-                    <ElButton
-                      type="danger"
-                      size="small"
-                      disabled={_ctx.revokingToken !== null}
-                      aria-label={`撤销 ${token.name}`}
-                      onClick={() => _ctx.handleRevokeToken(token.id)}
-                    >
-                      撤销
-                    </ElButton>
+                      <div className="account-identity-fields">
+                        <FormField label="用户名">
+                          <ModelInput
+                            value={_ctx.user?.username || ""}
+                            readonly
+                          />
+                        </FormField>
+                        <FormField
+                          label={
+                            "邮箱 · " +
+                            (_ctx.user?.email_verified ? "已验证" : "未验证")
+                          }
+                        >
+                          <ModelInput
+                            value={_ctx.profileForm.email}
+                            onValueChange={(v) => {
+                              _ctx.profileForm.email = v;
+                            }}
+                          />
+                        </FormField>
+                      </div>
+                      <FormField label="姓名">
+                        <ModelInput
+                          value={_ctx.profileForm.full_name}
+                          onValueChange={(v) => {
+                            _ctx.profileForm.full_name = v;
+                          }}
+                        />
+                      </FormField>
+                      <FormField label="简介">
+                        <ModelInput
+                          type="textarea"
+                          rows={3}
+                          maxlength="500"
+                          value={_ctx.profileForm.bio}
+                          onValueChange={(v) => {
+                            _ctx.profileForm.bio = v;
+                          }}
+                        />
+                        <p className="field-help">
+                          {_ctx.profileForm.bio?.length || 0} / 500
+                        </p>
+                      </FormField>
+                      <FormField label="网站">
+                        <ModelInput
+                          value={_ctx.profileForm.website}
+                          onValueChange={(v) => {
+                            _ctx.profileForm.website = v;
+                          }}
+                          placeholder="https://example.com"
+                        />
+                      </FormField>
+                      <div className="account-social-fields">
+                        {[
+                          ["twitter_x", "Twitter / X"],
+                          ["threads", "Threads"],
+                          ["huggingface", "Hugging Face"],
+                        ].map(([key, label]) => (
+                          <FormField key={key} label={label}>
+                            <ModelInput
+                              value={_ctx.profileForm.social_media[key]}
+                              onValueChange={(v) => {
+                                _ctx.profileForm.social_media[key] = v;
+                              }}
+                              placeholder={label + " 用户名"}
+                            />
+                          </FormField>
+                        ))}
+                      </div>
+                      <Button
+                        variant="primary"
+                        disabled={!_ctx.hasProfileChanges}
+                        onClick={_ctx.updateProfile}
+                      >
+                        保存资料
+                      </Button>
+                    </ElForm>
+                    <aside className="account-profile-aside">
+                      <section>
+                        <h2>头像</h2>
+                        <AvatarUpload
+                          entityType="user"
+                          entityName={_ctx.user?.username}
+                          uploadFunction={_ctx.settingsAPI.uploadUserAvatar}
+                          deleteFunction={_ctx.settingsAPI.deleteUserAvatar}
+                          onUploaded={() => _ctx.authStore.refreshAvatar()}
+                          onDeleted={() => _ctx.authStore.refreshAvatar()}
+                        />
+                      </section>
+                      <section>
+                        <h2 id="my-organizations" tabIndex={-1}>
+                          我的组织
+                        </h2>
+                        {_ctx.userOrgs.length ? (
+                          _ctx.userOrgs.map((org) => (
+                            <ListRow
+                              className="account-organization"
+                              key={org.name}
+                            >
+                              <a href={"/organizations/" + org.name}>
+                                {org.name}
+                              </a>
+                              <span>
+                                {{
+                                  "super-admin": "超级管理员",
+                                  admin: "管理员",
+                                  member: "成员",
+                                }[org.role || org.roleInOrg] ||
+                                  org.role ||
+                                  org.roleInOrg}
+                              </span>
+                            </ListRow>
+                          ))
+                        ) : (
+                          <p className="field-help">暂无组织</p>
+                        )}
+                      </section>
+                      <section className="account-github">
+                        <ElForm labelPosition="top">
+                          <FormField label="GitHub">
+                            <ModelInput
+                              value={_ctx.profileForm.social_media.github}
+                              onValueChange={(v) => {
+                                _ctx.profileForm.social_media.github = v;
+                              }}
+                              placeholder="GitHub 用户名"
+                            />
+                          </FormField>
+                        </ElForm>
+                      </section>
+                    </aside>
                   </div>
-                ))}
-                {_ctx.loadingTokens && !_ctx.tokens.length && (
-                  <p className="account-token-help" role="status">
-                    正在加载令牌…
-                  </p>
-                )}
-                {!_ctx.loadingTokens &&
-                  !_ctx.tokenLoadError &&
-                  !_ctx.tokens.length && (
-                    <p className="account-token-help">暂无有效令牌</p>
-                  )}
-              </section>
-            </section>
-          </ElTabPane>
-          <ElTabPane label="播放偏好" name="playback">
-            <PlaybackPreferences user={_ctx.user} />
-          </ElTabPane>
-        </ElTabs>
+                </>
+              ),
+            },
+            {
+              label: "外部令牌",
+              value: "external-tokens",
+              content: (
+                <>
+                  <section className="account-external-tokens">
+                    <h2>外部回退源令牌</h2>
+                    <p className="account-token-help">
+                      使用你自己的令牌访问外部来源的私有仓库。
+                    </p>
+                    {!_ctx.availableSources.length && (
+                      <p className="account-token-help">暂无可用的回退源。</p>
+                    )}
+                    {_ctx.availableSources.map((source) => (
+                      <ListRow key={source.url} className="account-token-row">
+                        <div>
+                          <strong>{source.name}</strong>
+                          <small>{source.url}</small>
+                        </div>
+                        <Button
+                          onClick={() =>
+                            _ctx.hasTokenForSource(source.url)
+                              ? _ctx.startEditToken(source)
+                              : _ctx.startAddToken(source)
+                          }
+                        >
+                          {_ctx.hasTokenForSource(source.url)
+                            ? "编辑令牌"
+                            : "添加令牌"}
+                        </Button>
+                      </ListRow>
+                    ))}
+                    {!!_ctx.externalTokens.length && (
+                      <section className="account-active-tokens">
+                        <h2>已配置的令牌</h2>
+                        {_ctx.externalTokens.map((token, index) => (
+                          <ListRow key={index} className="account-token-row">
+                            <div>
+                              <strong>{_ctx.getSourceName(token.url)}</strong>
+                              <small>{token.url}</small>
+                              <code>
+                                {token.token
+                                  ? _ctx.maskToken(token.token)
+                                  : "***"}
+                              </code>
+                            </div>
+                            <div className="account-token-actions">
+                              <Button
+                                variant="ghost"
+                                onClick={() =>
+                                  _ctx.startEditToken({ url: token.url })
+                                }
+                              >
+                                编辑
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                onClick={() =>
+                                  _ctx.handleDeleteExternalToken(token.url)
+                                }
+                              >
+                                删除
+                              </Button>
+                            </div>
+                          </ListRow>
+                        ))}
+                      </section>
+                    )}
+                  </section>
+                </>
+              ),
+            },
+            {
+              label: "API 令牌",
+              value: "tokens",
+              content: (
+                <>
+                  <section className="account-api-tokens">
+                    {_ctx.newToken ? (
+                      <div className="account-created-token">
+                        <div className="account-created-token-heading">
+                          <h2 tabIndex={-1} ref={focusTokenHeading}>
+                            新令牌已创建
+                          </h2>
+                          <Button
+                            variant="ghost"
+                            data-size={"small"}
+                            onClick={finishTokenCreation}
+                          >
+                            完成
+                          </Button>
+                        </div>
+                        <p>请立即复制并保存令牌，此后将无法再次查看。</p>
+                        <div className="account-token-credential">
+                          <ModelInput
+                            aria-label="新 API 令牌"
+                            value={_ctx.newToken.value}
+                            readonly
+                            onFocus={(event) => event.target.select()}
+                          />
+                          <Button variant="primary" onClick={_ctx.copyToken}>
+                            复制令牌
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <h2>新建令牌</h2>
+                        <form
+                          className="account-token-create"
+                          onSubmit={_ctx.handleCreateToken}
+                        >
+                          <div className="account-token-name">
+                            <label htmlFor="api-token-name">令牌名称</label>
+                            <ModelInput
+                              id="api-token-name"
+                              value={_ctx.newTokenName}
+                              onValueChange={(value) => {
+                                _ctx.newTokenName = value;
+                              }}
+                              placeholder="例如：my-laptop"
+                            />
+                          </div>
+                          <Button
+                            variant="primary"
+                            type={"submit"}
+                            aria-busy={!!_ctx.creatingToken}
+                            disabled={_ctx.creatingToken}
+                          >
+                            {_ctx.creatingToken && <Loading label="" />}
+                            创建令牌
+                          </Button>
+                        </form>
+                      </>
+                    )}
+                    <section
+                      className="account-active-tokens"
+                      aria-busy={_ctx.loadingTokens}
+                    >
+                      <h2>有效令牌</h2>
+                      {_ctx.tokenLoadError && (
+                        <p className="account-token-help" role="alert">
+                          无法加载令牌列表。
+                          <Button
+                            variant="ghost"
+                            data-size={"small"}
+                            onClick={_ctx.loadTokens}
+                          >
+                            重试
+                          </Button>
+                        </p>
+                      )}
+                      {_ctx.tokens.map((token) => (
+                        <ListRow key={token.id} className="account-token-row">
+                          <div>
+                            <strong>{token.name}</strong>
+                            <small>
+                              创建于 {_ctx.formatDate(token.created_at)}
+                            </small>
+                          </div>
+                          <Button
+                            data-tone="danger"
+                            data-size={"small"}
+                            disabled={_ctx.revokingToken !== null}
+                            aria-label={`撤销 ${token.name}`}
+                            onClick={() => _ctx.handleRevokeToken(token.id)}
+                          >
+                            撤销
+                          </Button>
+                        </ListRow>
+                      ))}
+                      {_ctx.loadingTokens && !_ctx.tokens.length && (
+                        <p className={"account-token-help"}>
+                          <Loading label="正在加载令牌…" />
+                        </p>
+                      )}
+                      {!_ctx.loadingTokens &&
+                        !_ctx.tokenLoadError &&
+                        !_ctx.tokens.length && (
+                          <p className="account-token-help">暂无有效令牌</p>
+                        )}
+                    </section>
+                  </section>
+                </>
+              ),
+            },
+            {
+              label: "播放偏好",
+              value: "playback",
+              content: (
+                <>
+                  <PlaybackPreferences user={_ctx.user} />
+                </>
+              ),
+            },
+          ]}
+        />
       </div>
     </>
   );

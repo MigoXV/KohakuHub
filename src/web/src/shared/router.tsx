@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@eacsu/mina-ui";
 import {
   createContext,
   useContext,
@@ -12,7 +13,7 @@ import {
   useNavigate,
   useParams,
 } from "react-router-dom";
-import { ElDialog, ElButton } from "./ui";
+
 import { observable } from "mobx";
 import type { ReactNode } from "react";
 
@@ -108,6 +109,7 @@ export function NavigationProvider({
       },
     };
   });
+  const proceeding = useRef(false);
   const blocker = useBlocker(
     ({ nextLocation }) => !navigation.allowed({ path: nextLocation.pathname }),
   );
@@ -131,26 +133,22 @@ export function NavigationProvider({
     <NavigationContext.Provider value={navigation}>
       {children}
       {blocker.state === "blocked" && (
-        <ElDialog
-          modelValue
-          width="420px"
+        <ConfirmDialog
+          open
           title="放弃未保存的修改？"
-          closeOnClickModal={false}
-          initialFocus=".el-dialog__footer button"
-          onClose={blocker.reset}
-          slots={{
-            footer: () => (
-              <>
-                <ElButton onClick={blocker.reset}>继续编辑</ElButton>
-                <ElButton type="danger" onClick={() => blocker.proceed()}>
-                  放弃修改
-                </ElButton>
-              </>
-            ),
+          description="离开此页后，未提交的内容将丢失。"
+          tone="danger"
+          confirmLabel="放弃修改"
+          cancelLabel="继续编辑"
+          onConfirm={() => {
+            proceeding.current = true;
+            blocker.proceed();
           }}
-        >
-          离开此页后，未提交的内容将丢失。
-        </ElDialog>
+          onOpenChange={(open) => {
+            if (!open && !proceeding.current) blocker.reset();
+            proceeding.current = false;
+          }}
+        />
       )}
     </NavigationContext.Provider>
   );

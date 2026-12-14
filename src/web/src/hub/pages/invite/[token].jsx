@@ -1,9 +1,10 @@
+import { Button, Loading } from "@eacsu/mina-ui";
 import { view, bindings, cell, classes, display } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElSkeleton, ElButton, ElTag } = UI;
+const { ElSkeleton, ElTag } = UI;
 import { useAuthStore } from "@/stores/auth";
 import { invitationAPI } from "@/utils/api";
-import { ElMessage } from "@shared/ui";
+import { showMessage } from "@shared/ui";
 import dayjs from "dayjs";
 export default view(function Page__token_({
   props: __props,
@@ -87,7 +88,7 @@ export default view(function Page__token_({
     accepting.value = true;
     try {
       const { data } = await invitationAPI.accept(route.params.token);
-      ElMessage.success(data.message);
+      showMessage.success(data.message);
 
       // Redirect to organization page
       setTimeout(() => {
@@ -97,11 +98,11 @@ export default view(function Page__token_({
       console.error("Failed to accept invitation:", err);
       const detail = err.response?.data?.detail;
       if (typeof detail === "string") {
-        ElMessage.error(detail);
+        showMessage.error(detail);
       } else if (detail?.error) {
-        ElMessage.error(detail.error);
+        showMessage.error(detail.error);
       } else {
-        ElMessage.error("Failed to accept invitation");
+        showMessage.error("Failed to accept invitation");
       }
 
       // Reload invitation to get updated status
@@ -163,8 +164,8 @@ export default view(function Page__token_({
       get invitationAPI() {
         return invitationAPI;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
       get dayjs() {
         return dayjs;
@@ -215,15 +216,15 @@ export default view(function Page__token_({
               >
                 {display(_ctx.error)}
               </p>
-              <ElButton
+              <Button
+                variant="primary"
                 data-raf15f716={""}
-                type={"primary"}
                 onClick={(_$event) => {
                   _ctx.$router.push("/");
                 }}
               >
                 {" Go to Home "}
-              </ElButton>
+              </Button>
             </div>
           ) : _ctx.invitation ? (
             <div data-raf15f716={""} className={classes("card")}>
@@ -453,55 +454,57 @@ export default view(function Page__token_({
               >
                 {!_ctx.authStore.isAuthenticated ? (
                   <>
-                    <ElButton
+                    <Button
+                      variant="primary"
+                      data-size={"large"}
                       data-raf15f716={""}
-                      type={"primary"}
-                      size={"large"}
                       onClick={_ctx.goToLogin}
                     >
                       {" Log In to Accept "}
-                    </ElButton>
-                    <ElButton
+                    </Button>
+                    <Button
+                      data-size={"large"}
                       data-raf15f716={""}
-                      size={"large"}
                       onClick={_ctx.goToRegister}
                     >
                       {" 创建账户 "}
-                    </ElButton>
+                    </Button>
                   </>
                 ) : _ctx.invitation.is_available ? (
                   <>
-                    <ElButton
+                    <Button
+                      variant="primary"
+                      data-size={"large"}
+                      aria-busy={!!_ctx.accepting}
+                      disabled={_ctx.accepting}
                       data-raf15f716={""}
-                      type={"primary"}
-                      size={"large"}
                       onClick={_ctx.acceptInvitation}
-                      loading={_ctx.accepting}
                     >
+                      {_ctx.accepting && <Loading label="" />}
                       {" 接受邀请 "}
-                    </ElButton>
-                    <ElButton
+                    </Button>
+                    <Button
+                      data-size={"large"}
                       data-raf15f716={""}
-                      size={"large"}
                       onClick={(_$event) => {
                         _ctx.$router.push("/");
                       }}
                     >
                       {" 拒绝 "}
-                    </ElButton>
+                    </Button>
                   </>
                 ) : (
                   <>
-                    <ElButton
+                    <Button
+                      variant="primary"
+                      data-size={"large"}
                       data-raf15f716={""}
-                      type={"primary"}
-                      size={"large"}
                       onClick={(_$event) => {
                         _ctx.$router.push("/");
                       }}
                     >
                       {" Go to Home "}
-                    </ElButton>
+                    </Button>
                   </>
                 )}
               </div>

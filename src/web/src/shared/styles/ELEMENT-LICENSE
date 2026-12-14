@@ -19,4 +19,4 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Source: https://github.com/element-plus/element-plus/blob/dev/LICENSE
-element.css and element-dark.css retain the pre-migration Element Plus 2.11.4 theme.
+element.css and element-dark.css retain the Element Plus 2.11.4 theme subset for controls without a Mina UI equivalent.

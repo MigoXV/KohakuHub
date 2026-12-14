@@ -1,19 +1,20 @@
+import { Button, Dialog as MinaDialog, Loading, Tabs } from "@eacsu/mina-ui";
+
+import {
+  ChoiceField,
+  showMessage,
+  dialogs,
+  FormField,
+  ModelInput,
+} from "@shared/ui";
 import { view, bindings, cell, derived, classes } from "@shared/state";
 import * as UI from "@shared/ui";
 const {
-  ElButton,
-  ElInput,
-  ElFormItem,
-  ElSelect,
-  ElOption,
   ElEmpty,
   ElTable,
   ElTableColumn,
   ElTag,
   ElPagination,
-  ElDialog,
-  ElTabs,
-  ElTabPane,
   ElDescriptions,
   ElDescriptionsItem,
   ElForm,
@@ -32,7 +33,7 @@ import {
   squashRepositoryAdmin,
 } from "@admin/utils/api";
 import { formatBytes } from "@admin/utils/api";
-import { ElMessage, ElMessageBox } from "@shared/ui";
+
 import dayjs from "dayjs";
 import "./repositories.css";
 
@@ -170,7 +171,7 @@ export default view(function Page_repositories({
     } catch (error) {
       if (request !== listRequest) return;
       if (error.response?.status === 401 || error.response?.status === 403) {
-        ElMessage.error("管理员令牌无效，请重新登录。");
+        showMessage.error("管理员令牌无效，请重新登录。");
         adminStore.logout();
         router.push("/login");
       } else {
@@ -210,7 +211,7 @@ export default view(function Page_repositories({
       // Load storage breakdown in background
       loadStorageBreakdown();
     } catch (error) {
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail?.error || "无法加载仓库详情，请重试",
       );
     } finally {
@@ -282,7 +283,7 @@ export default view(function Page_repositories({
   async function handleRecalculateAll() {
     if (!checkAuth()) return;
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         `将重新计算所有仓库的存储用量。这可能需要一些时间，是否继续？`,
         "重新计算全部仓库用量",
         {
@@ -292,12 +293,12 @@ export default view(function Page_repositories({
         },
       );
       recalculating.value = true;
-      ElMessage.info("正在重新计算全部仓库用量…");
+      showMessage.info("正在重新计算全部仓库用量…");
       const result = await recalculateAllRepoStorage(adminStore.token, {
         repo_type: filterRepoType.value || undefined,
         namespace: filterNamespace.value || undefined,
       });
-      ElMessage.success(
+      showMessage.success(
         `用量已重新计算，${result.success_count}/${result.total} 成功${result.failure_count > 0 ? `, ${result.failure_count} 失败` : ""}`,
       );
 
@@ -306,7 +307,7 @@ export default view(function Page_repositories({
     } catch (err) {
       if (err !== "cancel") {
         console.error("Failed to recalculate storage:", err);
-        ElMessage.error(
+        showMessage.error(
           err.response?.data?.detail?.error || "重新计算仓库存储用量失败",
         );
       }
@@ -317,19 +318,15 @@ export default view(function Page_repositories({
   // Repository actions
   async function confirmMoveRepo() {
     if (!moveForm.value.toNamespace || !moveForm.value.toName) {
-      ElMessage.warning("请输入命名空间和仓库名称");
+      showMessage.warning("请输入命名空间和仓库名称");
       return;
     }
     const from = selectedRepo.value.full_id;
     const to = `${moveForm.value.toNamespace}/${moveForm.value.toName}`;
     try {
-      await ElMessageBox.confirm(
-        `将仓库从 ${from} 移动至 ${to}？`,
-        "确认移动",
-        {
-          type: "warning",
-        },
-      );
+      await dialogs.confirm(`将仓库从 ${from} 移动至 ${to}？`, "确认移动", {
+        type: "warning",
+      });
       actionLoading.value = true;
       await moveRepositoryAdmin(
         adminStore.token,
@@ -339,12 +336,12 @@ export default view(function Page_repositories({
         moveForm.value.toNamespace,
         moveForm.value.toName,
       );
-      ElMessage.success("仓库已移动");
+      showMessage.success("仓库已移动");
       repoDialogVisible.value = false;
       loadRepositories();
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error(err.response?.data?.detail || "移动仓库失败");
+        showMessage.error(err.response?.data?.detail || "移动仓库失败");
       }
     } finally {
       actionLoading.value = false;
@@ -352,7 +349,7 @@ export default view(function Page_repositories({
   }
   async function confirmSquashRepo() {
     try {
-      await ElMessageBox.prompt(
+      await dialogs.prompt(
         `输入仓库名称「${selectedRepo.value.name}」确认压缩提交历史。`,
         "确认压缩历史",
         {
@@ -367,11 +364,11 @@ export default view(function Page_repositories({
         selectedRepo.value.namespace,
         selectedRepo.value.name,
       );
-      ElMessage.success("仓库历史已压缩");
+      showMessage.success("仓库历史已压缩");
       await handleViewRepo(selectedRepo.value);
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error(err.response?.data?.detail || "合并提交失败");
+        showMessage.error(err.response?.data?.detail || "合并提交失败");
       }
     } finally {
       actionLoading.value = false;
@@ -379,7 +376,7 @@ export default view(function Page_repositories({
   }
   async function confirmDeleteRepo() {
     try {
-      await ElMessageBox.prompt(
+      await dialogs.prompt(
         "输入 DELETE 确认永久删除仓库。此操作无法撤销。",
         "确认删除",
         {
@@ -394,12 +391,12 @@ export default view(function Page_repositories({
         selectedRepo.value.namespace,
         selectedRepo.value.name,
       );
-      ElMessage.success("仓库已删除");
+      showMessage.success("仓库已删除");
       repoDialogVisible.value = false;
       loadRepositories();
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error(err.response?.data?.detail || "删除失败");
+        showMessage.error(err.response?.data?.detail || "删除失败");
       }
     } finally {
       actionLoading.value = false;
@@ -564,11 +561,11 @@ export default view(function Page_repositories({
       get formatBytes() {
         return formatBytes;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
-      get ElMessageBox() {
-        return ElMessageBox;
+      get dialogs() {
+        return dialogs;
       },
       get dayjs() {
         return dayjs;
@@ -592,13 +589,15 @@ export default view(function Page_repositories({
                 管理仓库存储、所有权与生命周期。
               </p>
             </div>
-            <ElButton
+            <Button
+              aria-busy={!!_ctx.recalculating}
+              disabled={_ctx.recalculating}
               data-r39dba704={""}
               onClick={_ctx.handleRecalculateAll}
-              loading={_ctx.recalculating}
             >
+              {_ctx.recalculating && <Loading label="" />}
               {" 重新计算全部存储 "}
-            </ElButton>
+            </Button>
           </div>
           <form
             className="admin-repo-toolbar"
@@ -608,10 +607,10 @@ export default view(function Page_repositories({
               _ctx.applyFilters();
             }}
           >
-            <ElInput
+            <ModelInput
               aria-label="搜索仓库"
-              modelValue={_ctx.searchQuery}
-              onUpdateModelValue={(value) => {
+              value={_ctx.searchQuery}
+              onValueChange={(value) => {
                 _ctx.searchQuery = value;
               }}
               onInput={_ctx.handleSearchInput}
@@ -619,24 +618,25 @@ export default view(function Page_repositories({
               clearable
               className="admin-repo-search"
             />
-            <ElSelect
-              aria-label="仓库类型"
-              modelValue={_ctx.filterRepoType}
-              onUpdateModelValue={(value) => {
-                _ctx.filterRepoType = value;
-              }}
+            <ChoiceField
               placeholder="全部类型"
               clearable
-            >
-              <ElOption value="" label="全部类型" />
-              <ElOption value="model" label="模型" />
-              <ElOption value="dataset" label="数据集" />
-              <ElOption value="space" label="应用空间" />
-            </ElSelect>
-            <ElInput
+              label={"仓库类型"}
+              value={_ctx.filterRepoType}
+              onValueChange={(value) => {
+                _ctx.filterRepoType = value;
+              }}
+              options={[
+                { value: "", label: "全部类型" },
+                { value: "model", label: "模型" },
+                { value: "dataset", label: "数据集" },
+                { value: "space", label: "应用空间" },
+              ]}
+            />
+            <ModelInput
               aria-label="命名空间"
-              modelValue={_ctx.filterNamespace}
-              onUpdateModelValue={(value) => {
+              value={_ctx.filterNamespace}
+              onValueChange={(value) => {
                 _ctx.filterNamespace = value;
               }}
               placeholder="命名空间"
@@ -644,12 +644,12 @@ export default view(function Page_repositories({
               className="admin-repo-namespace"
             />
             <div className="admin-repo-filter-actions">
-              <ElButton type="primary" nativeType="submit">
+              <Button variant="primary" type={"submit"}>
                 应用
-              </ElButton>
-              <ElButton text onClick={_ctx.resetFilters}>
+              </Button>
+              <Button variant="ghost" onClick={_ctx.resetFilters}>
                 重置
-              </ElButton>
+              </Button>
             </div>
           </form>
           <div
@@ -782,14 +782,14 @@ export default view(function Page_repositories({
                   width={112}
                   slots={{
                     default: ({ row }) => (
-                      <ElButton
-                        size="small"
-                        text
+                      <Button
+                        variant="ghost"
+                        data-size={"small"}
                         disabled={loadingDetails.value}
                         onClick={() => _ctx.handleViewRepo(row)}
                       >
                         查看详情
-                      </ElButton>
+                      </Button>
                     ),
                   }}
                 />
@@ -819,303 +819,356 @@ export default view(function Page_repositories({
               </div>
             )}
           </div>
-          <ElDialog
-            data-r39dba704={""}
-            modelValue={_ctx.repoDialogVisible ?? undefined}
-            onUpdateModelValue={($event) => {
+          <MinaDialog
+            title={_ctx.selectedRepo ? _ctx.selectedRepo.full_id : "仓库详情"}
+            size="lg"
+            open={!!_ctx.repoDialogVisible}
+            onOpenChange={($event) => {
               _ctx.repoDialogVisible = $event;
             }}
-            className="repo-detail-dialog"
-            width="960px"
-            top="min(112px, 12.5vh)"
-            showClose={false}
-            title={_ctx.selectedRepo ? _ctx.selectedRepo.full_id : "仓库详情"}
-            slots={{
-              footer: (__slot) => (
-                <>
-                  <ElButton
-                    data-r39dba704={""}
-                    onClick={(_$event) => {
-                      _ctx.repoDialogVisible = false;
-                    }}
-                  >
-                    {"关闭"}
-                  </ElButton>
-                </>
-              ),
-            }}
-          >
-            {_ctx.selectedRepo ? (
-              <div data-r39dba704={""} className={classes("repo-details")}>
-                <ElTabs
+            footer={
+              <>
+                <Button
                   data-r39dba704={""}
-                  modelValue={_ctx.activeTab ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.activeTab = $event;
-                    if ($event === "commits" && !commitsLoaded.value)
-                      _ctx.loadRepoCommits();
+                  onClick={(_$event) => {
+                    _ctx.repoDialogVisible = false;
                   }}
                 >
-                  <ElTabPane label="概览" name="overview">
-                    <div className="repo-detail-meta">
-                      <ElTag size="small">
-                        {repoTypeLabels[_ctx.selectedRepo.repo_type] ||
-                          _ctx.selectedRepo.repo_type}
-                      </ElTag>
-                      <ElTag size="small">
-                        {_ctx.selectedRepo.private ? "私有" : "公开"}
-                      </ElTag>
-                    </div>
-                    <div className="repo-overview-grid">
-                      <ElDescriptions column={1}>
-                        <ElDescriptionsItem label="ID">
-                          {_ctx.selectedRepo.full_id || _ctx.selectedRepo.id}
-                        </ElDescriptionsItem>
-                        <ElDescriptionsItem label="所有者">
-                          {ownerName(_ctx.selectedRepo) || "暂不可用"}
-                        </ElDescriptionsItem>
-                        <ElDescriptionsItem label="命名空间">
-                          {_ctx.selectedRepo.namespace}
-                        </ElDescriptionsItem>
-                        <ElDescriptionsItem label="名称">
-                          {_ctx.selectedRepo.name}
-                        </ElDescriptionsItem>
-                        <ElDescriptionsItem label="创建时间">
-                          {_ctx.selectedRepo.created_at
-                            ? _ctx.formatDate(_ctx.selectedRepo.created_at)
-                            : "—"}
-                        </ElDescriptionsItem>
-                      </ElDescriptions>
-                      <ElDescriptions column={1}>
-                        <ElDescriptionsItem label="文件">
-                          {_ctx.selectedRepo.file_count ?? "—"}
-                        </ElDescriptionsItem>
-                        <ElDescriptionsItem label="提交">
-                          {_ctx.selectedRepo.commit_count ?? "—"}
-                        </ElDescriptionsItem>
-                        <ElDescriptionsItem label="总大小">
-                          {bytesLabel(_ctx.selectedRepo.total_size)}
-                        </ElDescriptionsItem>
-                        <ElDescriptionsItem label="已用存储">
-                          {bytesLabel(_ctx.selectedRepo.used_bytes)}
-                        </ElDescriptionsItem>
-                        <ElDescriptionsItem label="配额">
-                          {_ctx.selectedRepo.quota_bytes == null
-                            ? "继承命名空间配额"
-                            : bytesLabel(_ctx.selectedRepo.quota_bytes)}
-                        </ElDescriptionsItem>
-                      </ElDescriptions>
-                    </div>
-                    <a
-                      className="repo-detail-link"
-                      href={repoWebPath(_ctx.selectedRepo)}
-                    >
-                      打开仓库
-                    </a>
-                  </ElTabPane>
-                  <ElTabPane data-r39dba704={""} label={"文件"} name={"files"}>
-                    <FileTree
-                      data-r39dba704={""}
-                      repoType={_ctx.selectedRepo.repo_type}
-                      namespace={_ctx.selectedRepo.namespace}
-                      name={_ctx.selectedRepo.name}
-                      token={_ctx.adminStore.token}
-                    ></FileTree>
-                  </ElTabPane>
-                  <ElTabPane label="提交" name="commits">
-                    {_ctx.loadingCommits ? (
-                      <p className="repo-detail-status" role="status">
-                        正在加载提交…
-                      </p>
-                    ) : commitsError.value ? (
-                      <div className="repo-detail-status" role="alert">
-                        无法加载提交记录。
-                        <ElButton
-                          size="small"
-                          text
-                          onClick={_ctx.loadRepoCommits}
-                        >
-                          重试
-                        </ElButton>
-                      </div>
-                    ) : _ctx.repoCommits.length ? (
-                      <>
-                        <ElButton
-                          size="small"
-                          text
-                          className="mb-4"
-                          onClick={_ctx.loadRepoCommits}
-                        >
-                          刷新
-                        </ElButton>
-                        <ElTable
-                          className="repo-detail-table"
-                          data={_ctx.repoCommits}
-                        >
-                          <ElTableColumn
-                            label="SHA"
-                            width={96}
-                            slots={{
-                              default: ({ row }) => (
-                                <code>{row.commit_id?.slice(0, 8) || "—"}</code>
-                              ),
-                            }}
-                          />
-                          <ElTableColumn
-                            prop="username"
-                            label="作者"
-                            width={120}
-                          />
-                          <ElTableColumn prop="message" label="提交信息" />
-                          <ElTableColumn
-                            prop="branch"
-                            label="分支"
-                            width={96}
-                          />
-                          <ElTableColumn
-                            label="日期"
-                            width={160}
-                            slots={{
-                              default: ({ row }) =>
-                                row.created_at
-                                  ? _ctx.formatDate(row.created_at)
-                                  : "—",
-                            }}
-                          />
-                        </ElTable>
-                      </>
-                    ) : (
-                      <p className="repo-detail-status" role="status">
-                        暂无提交记录。
-                      </p>
-                    )}
-                  </ElTabPane>
-                  <ElTabPane label="存储" name="storage">
-                    <ElDescriptions column={1}>
-                      <ElDescriptionsItem label="已用存储">
-                        {bytesLabel(_ctx.selectedRepo.used_bytes)}
-                      </ElDescriptionsItem>
-                      <ElDescriptionsItem label="配额">
-                        {_ctx.selectedRepo.quota_bytes == null
-                          ? "继承命名空间配额"
-                          : bytesLabel(_ctx.selectedRepo.quota_bytes)}
-                      </ElDescriptionsItem>
-                      <ElDescriptionsItem label="用量">
-                        {_ctx.selectedRepo.percentage_used == null
-                          ? "—"
-                          : _ctx.selectedRepo.percentage_used.toFixed(1) + "%"}
-                      </ElDescriptionsItem>
-                    </ElDescriptions>
-                    {_ctx.loadingStorage ? (
-                      <p role="status" className="repo-detail-status">
-                        正在加载存储明细…
-                      </p>
-                    ) : storageError.value ? (
-                      <div role="alert" className="repo-detail-status">
-                        存储明细暂不可用。
-                        <ElButton
-                          size="small"
-                          text
-                          onClick={_ctx.loadStorageBreakdown}
-                        >
-                          重试
-                        </ElButton>
-                      </div>
-                    ) : (
-                      _ctx.storageBreakdown && (
-                        <section className="repo-storage-breakdown">
-                          <h3>存储明细</h3>
-                          <ElDescriptions column={2}>
-                            <ElDescriptionsItem label="普通文件">
-                              {bytesLabel(
-                                _ctx.storageBreakdown.regular_files_size,
-                              )}
-                            </ElDescriptionsItem>
-                            <ElDescriptionsItem label="LFS 文件">
-                              {bytesLabel(_ctx.storageBreakdown.lfs_files_size)}
-                            </ElDescriptionsItem>
-                            <ElDescriptionsItem label="文件总大小">
-                              {bytesLabel(_ctx.storageBreakdown.total_size)}
-                            </ElDescriptionsItem>
-                            <ElDescriptionsItem label="LFS 文件记录">
-                              {_ctx.storageBreakdown.lfs_object_count ?? "—"}
-                            </ElDescriptionsItem>
-                            <ElDescriptionsItem label="LFS 对象">
-                              {_ctx.storageBreakdown.unique_lfs_objects ?? "—"}
-                            </ElDescriptionsItem>
-                            <ElDescriptionsItem label="去重节省">
-                              {bytesLabel(
-                                _ctx.storageBreakdown.deduplication_savings,
-                              )}
-                            </ElDescriptionsItem>
-                          </ElDescriptions>
-                        </section>
-                      )
-                    )}
-                  </ElTabPane>
-                  <ElTabPane label="操作" name="actions">
-                    <section className="repo-action-section">
-                      <h3>移动或重命名仓库</h3>
-                      <ElForm
-                        labelPosition="top"
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          _ctx.confirmMoveRepo();
-                        }}
-                      >
-                        <div className="repo-move-fields">
-                          <ElFormItem label="目标命名空间">
-                            <ElInput
-                              modelValue={_ctx.moveForm.toNamespace}
-                              onUpdateModelValue={(value) => {
-                                _ctx.moveForm.toNamespace = value;
-                              }}
-                            />
-                          </ElFormItem>
-                          <ElFormItem label="目标名称">
-                            <ElInput
-                              modelValue={_ctx.moveForm.toName}
-                              onUpdateModelValue={(value) => {
-                                _ctx.moveForm.toName = value;
-                              }}
-                            />
-                          </ElFormItem>
-                        </div>
-                        <ElButton
-                          nativeType="submit"
-                          loading={_ctx.actionLoading}
-                        >
-                          移动仓库
-                        </ElButton>
-                      </ElForm>
-                    </section>
-                    <section className="repo-action-section">
-                      <h3>清除仓库历史</h3>
-                      <p>清除全部历史提交和文件版本，仅保留当前状态。</p>
-                      <ElButton
-                        type="danger"
-                        onClick={_ctx.confirmSquashRepo}
-                        loading={_ctx.actionLoading}
-                      >
-                        清除历史
-                      </ElButton>
-                    </section>
-                    <section className="repo-action-section">
-                      <h3>删除仓库</h3>
-                      <p>永久删除仓库及其文件、历史和元数据。</p>
-                      <ElButton
-                        type="danger"
-                        onClick={_ctx.confirmDeleteRepo}
-                        loading={_ctx.actionLoading}
-                      >
-                        删除仓库
-                      </ElButton>
-                    </section>
-                  </ElTabPane>
-                </ElTabs>
-              </div>
-            ) : null}
-          </ElDialog>
+                  {"关闭"}
+                </Button>
+              </>
+            }
+          >
+            <div className={"repo-detail-dialog"}>
+              {_ctx.selectedRepo ? (
+                <div data-r39dba704={""} className={classes("repo-details")}>
+                  <Tabs
+                    label="仓库详情"
+                    value={_ctx.activeTab}
+                    onValueChange={($event) => {
+                      _ctx.activeTab = $event;
+                      if ($event === "commits" && !commitsLoaded.value)
+                        _ctx.loadRepoCommits();
+                    }}
+                    items={[
+                      {
+                        label: "概览",
+                        value: "overview",
+                        content: (
+                          <>
+                            <div className="repo-detail-meta">
+                              <ElTag size="small">
+                                {repoTypeLabels[_ctx.selectedRepo.repo_type] ||
+                                  _ctx.selectedRepo.repo_type}
+                              </ElTag>
+                              <ElTag size="small">
+                                {_ctx.selectedRepo.private ? "私有" : "公开"}
+                              </ElTag>
+                            </div>
+                            <div className="repo-overview-grid">
+                              <ElDescriptions column={1}>
+                                <ElDescriptionsItem label="ID">
+                                  {_ctx.selectedRepo.full_id ||
+                                    _ctx.selectedRepo.id}
+                                </ElDescriptionsItem>
+                                <ElDescriptionsItem label="所有者">
+                                  {ownerName(_ctx.selectedRepo) || "暂不可用"}
+                                </ElDescriptionsItem>
+                                <ElDescriptionsItem label="命名空间">
+                                  {_ctx.selectedRepo.namespace}
+                                </ElDescriptionsItem>
+                                <ElDescriptionsItem label="名称">
+                                  {_ctx.selectedRepo.name}
+                                </ElDescriptionsItem>
+                                <ElDescriptionsItem label="创建时间">
+                                  {_ctx.selectedRepo.created_at
+                                    ? _ctx.formatDate(
+                                        _ctx.selectedRepo.created_at,
+                                      )
+                                    : "—"}
+                                </ElDescriptionsItem>
+                              </ElDescriptions>
+                              <ElDescriptions column={1}>
+                                <ElDescriptionsItem label="文件">
+                                  {_ctx.selectedRepo.file_count ?? "—"}
+                                </ElDescriptionsItem>
+                                <ElDescriptionsItem label="提交">
+                                  {_ctx.selectedRepo.commit_count ?? "—"}
+                                </ElDescriptionsItem>
+                                <ElDescriptionsItem label="总大小">
+                                  {bytesLabel(_ctx.selectedRepo.total_size)}
+                                </ElDescriptionsItem>
+                                <ElDescriptionsItem label="已用存储">
+                                  {bytesLabel(_ctx.selectedRepo.used_bytes)}
+                                </ElDescriptionsItem>
+                                <ElDescriptionsItem label="配额">
+                                  {_ctx.selectedRepo.quota_bytes == null
+                                    ? "继承命名空间配额"
+                                    : bytesLabel(_ctx.selectedRepo.quota_bytes)}
+                                </ElDescriptionsItem>
+                              </ElDescriptions>
+                            </div>
+                            <a
+                              className="repo-detail-link"
+                              href={repoWebPath(_ctx.selectedRepo)}
+                            >
+                              打开仓库
+                            </a>
+                          </>
+                        ),
+                      },
+                      {
+                        label: "文件",
+                        value: "files",
+                        content: (
+                          <>
+                            <FileTree
+                              data-r39dba704={""}
+                              repoType={_ctx.selectedRepo.repo_type}
+                              namespace={_ctx.selectedRepo.namespace}
+                              name={_ctx.selectedRepo.name}
+                              token={_ctx.adminStore.token}
+                            ></FileTree>
+                          </>
+                        ),
+                      },
+                      {
+                        label: "提交",
+                        value: "commits",
+                        content: (
+                          <>
+                            {_ctx.loadingCommits ? (
+                              <p className={"repo-detail-status"}>
+                                <Loading label="正在加载提交…" />
+                              </p>
+                            ) : commitsError.value ? (
+                              <div className="repo-detail-status" role="alert">
+                                无法加载提交记录。
+                                <Button
+                                  variant="ghost"
+                                  data-size={"small"}
+                                  onClick={_ctx.loadRepoCommits}
+                                >
+                                  重试
+                                </Button>
+                              </div>
+                            ) : _ctx.repoCommits.length ? (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  data-size={"small"}
+                                  className="mb-4"
+                                  onClick={_ctx.loadRepoCommits}
+                                >
+                                  刷新
+                                </Button>
+                                <ElTable
+                                  className="repo-detail-table"
+                                  data={_ctx.repoCommits}
+                                >
+                                  <ElTableColumn
+                                    label="SHA"
+                                    width={96}
+                                    slots={{
+                                      default: ({ row }) => (
+                                        <code>
+                                          {row.commit_id?.slice(0, 8) || "—"}
+                                        </code>
+                                      ),
+                                    }}
+                                  />
+                                  <ElTableColumn
+                                    prop="username"
+                                    label="作者"
+                                    width={120}
+                                  />
+                                  <ElTableColumn
+                                    prop="message"
+                                    label="提交信息"
+                                  />
+                                  <ElTableColumn
+                                    prop="branch"
+                                    label="分支"
+                                    width={96}
+                                  />
+                                  <ElTableColumn
+                                    label="日期"
+                                    width={160}
+                                    slots={{
+                                      default: ({ row }) =>
+                                        row.created_at
+                                          ? _ctx.formatDate(row.created_at)
+                                          : "—",
+                                    }}
+                                  />
+                                </ElTable>
+                              </>
+                            ) : (
+                              <p className="repo-detail-status" role="status">
+                                暂无提交记录。
+                              </p>
+                            )}
+                          </>
+                        ),
+                      },
+                      {
+                        label: "存储",
+                        value: "storage",
+                        content: (
+                          <>
+                            <ElDescriptions column={1}>
+                              <ElDescriptionsItem label="已用存储">
+                                {bytesLabel(_ctx.selectedRepo.used_bytes)}
+                              </ElDescriptionsItem>
+                              <ElDescriptionsItem label="配额">
+                                {_ctx.selectedRepo.quota_bytes == null
+                                  ? "继承命名空间配额"
+                                  : bytesLabel(_ctx.selectedRepo.quota_bytes)}
+                              </ElDescriptionsItem>
+                              <ElDescriptionsItem label="用量">
+                                {_ctx.selectedRepo.percentage_used == null
+                                  ? "—"
+                                  : _ctx.selectedRepo.percentage_used.toFixed(
+                                      1,
+                                    ) + "%"}
+                              </ElDescriptionsItem>
+                            </ElDescriptions>
+                            {_ctx.loadingStorage ? (
+                              <p className={"repo-detail-status"}>
+                                <Loading label="正在加载存储明细…" />
+                              </p>
+                            ) : storageError.value ? (
+                              <div role="alert" className="repo-detail-status">
+                                存储明细暂不可用。
+                                <Button
+                                  variant="ghost"
+                                  data-size={"small"}
+                                  onClick={_ctx.loadStorageBreakdown}
+                                >
+                                  重试
+                                </Button>
+                              </div>
+                            ) : (
+                              _ctx.storageBreakdown && (
+                                <section className="repo-storage-breakdown">
+                                  <h3>存储明细</h3>
+                                  <ElDescriptions column={2}>
+                                    <ElDescriptionsItem label="普通文件">
+                                      {bytesLabel(
+                                        _ctx.storageBreakdown
+                                          .regular_files_size,
+                                      )}
+                                    </ElDescriptionsItem>
+                                    <ElDescriptionsItem label="LFS 文件">
+                                      {bytesLabel(
+                                        _ctx.storageBreakdown.lfs_files_size,
+                                      )}
+                                    </ElDescriptionsItem>
+                                    <ElDescriptionsItem label="文件总大小">
+                                      {bytesLabel(
+                                        _ctx.storageBreakdown.total_size,
+                                      )}
+                                    </ElDescriptionsItem>
+                                    <ElDescriptionsItem label="LFS 文件记录">
+                                      {_ctx.storageBreakdown.lfs_object_count ??
+                                        "—"}
+                                    </ElDescriptionsItem>
+                                    <ElDescriptionsItem label="LFS 对象">
+                                      {_ctx.storageBreakdown
+                                        .unique_lfs_objects ?? "—"}
+                                    </ElDescriptionsItem>
+                                    <ElDescriptionsItem label="去重节省">
+                                      {bytesLabel(
+                                        _ctx.storageBreakdown
+                                          .deduplication_savings,
+                                      )}
+                                    </ElDescriptionsItem>
+                                  </ElDescriptions>
+                                </section>
+                              )
+                            )}
+                          </>
+                        ),
+                      },
+                      {
+                        label: "操作",
+                        value: "actions",
+                        content: (
+                          <>
+                            <section className="repo-action-section">
+                              <h3>移动或重命名仓库</h3>
+                              <ElForm
+                                labelPosition="top"
+                                onSubmit={(event) => {
+                                  event.preventDefault();
+                                  _ctx.confirmMoveRepo();
+                                }}
+                              >
+                                <div className="repo-move-fields">
+                                  <FormField label="目标命名空间">
+                                    <ModelInput
+                                      value={_ctx.moveForm.toNamespace}
+                                      onValueChange={(value) => {
+                                        _ctx.moveForm.toNamespace = value;
+                                      }}
+                                    />
+                                  </FormField>
+                                  <FormField label="目标名称">
+                                    <ModelInput
+                                      value={_ctx.moveForm.toName}
+                                      onValueChange={(value) => {
+                                        _ctx.moveForm.toName = value;
+                                      }}
+                                    />
+                                  </FormField>
+                                </div>
+                                <Button
+                                  type={"submit"}
+                                  aria-busy={!!_ctx.actionLoading}
+                                  disabled={_ctx.actionLoading}
+                                >
+                                  {_ctx.actionLoading && <Loading label="" />}
+                                  移动仓库
+                                </Button>
+                              </ElForm>
+                            </section>
+                            <section className="repo-action-section">
+                              <h3>清除仓库历史</h3>
+                              <p>
+                                清除全部历史提交和文件版本，仅保留当前状态。
+                              </p>
+                              <Button
+                                data-tone="danger"
+                                aria-busy={!!_ctx.actionLoading}
+                                disabled={_ctx.actionLoading}
+                                onClick={_ctx.confirmSquashRepo}
+                              >
+                                {_ctx.actionLoading && <Loading label="" />}
+                                清除历史
+                              </Button>
+                            </section>
+                            <section className="repo-action-section">
+                              <h3>删除仓库</h3>
+                              <p>永久删除仓库及其文件、历史和元数据。</p>
+                              <Button
+                                data-tone="danger"
+                                aria-busy={!!_ctx.actionLoading}
+                                disabled={_ctx.actionLoading}
+                                onClick={_ctx.confirmDeleteRepo}
+                              >
+                                {_ctx.actionLoading && <Loading label="" />}
+                                删除仓库
+                              </Button>
+                            </section>
+                          </>
+                        ),
+                      },
+                    ]}
+                  />
+                </div>
+              ) : null}
+            </div>
+          </MinaDialog>
         </div>
       </AdminLayout>
     </>

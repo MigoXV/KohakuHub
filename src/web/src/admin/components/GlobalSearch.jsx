@@ -1,3 +1,6 @@
+import { Button, Dialog as MinaDialog } from "@eacsu/mina-ui";
+
+import { showMessage, ModelInput } from "@shared/ui";
 import {
   view,
   bindings,
@@ -8,10 +11,10 @@ import {
   each,
 } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElDialog, ElInput, ElTag, ElButton } = UI;
+const { ElTag } = UI;
 import { useAdminStore } from "@admin/stores/admin";
 import { globalSearch } from "@admin/utils/api";
-import { ElMessage } from "@shared/ui";
+
 import "./GlobalSearch.css";
 export default view(function Page_GlobalSearch({
   props: __props,
@@ -104,7 +107,7 @@ export default view(function Page_GlobalSearch({
       selectedIndex.value = 0; // Reset selection
     } catch (error) {
       console.error("Search failed:", error);
-      ElMessage.error("搜索失败，请重试。");
+      showMessage.error("搜索失败，请重试。");
     } finally {
       loading.value = false;
     }
@@ -275,8 +278,8 @@ export default view(function Page_GlobalSearch({
       get globalSearch() {
         return globalSearch;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
     },
     __props,
@@ -288,382 +291,386 @@ export default view(function Page_GlobalSearch({
   );
   return () => (
     <>
-      <ElDialog
-        data-r0dcaf1dd={""}
-        modelValue={_ctx.dialogVisible ?? undefined}
-        onUpdateModelValue={($event) => {
+      <MinaDialog
+        title={"全局搜索"}
+        size="lg"
+        open={!!_ctx.dialogVisible}
+        onOpenChange={($event) => {
           _ctx.dialogVisible = $event;
+          if (!$event) _ctx.closeDialog();
         }}
-        width={"864px"}
-        top="112px"
-        title="全局搜索"
-        initialFocus="input"
-        onClose={_ctx.closeDialog}
-        slots={{
-          footer: () => (
-            <ElButton
-              onClick={() => {
-                _ctx.dialogVisible = false;
-              }}
-            >
-              关闭
-            </ElButton>
-          ),
-        }}
-        showClose={false}
-        className={classes("global-search-dialog")}
+        footer={
+          <Button
+            onClick={() => {
+              _ctx.dialogVisible = false;
+            }}
+          >
+            关闭
+          </Button>
+        }
       >
-        <div data-r0dcaf1dd={""} className={classes("search-container")}>
-          <ElInput
-            data-r0dcaf1dd={""}
-            modelValue={_ctx.searchQuery ?? undefined}
-            onUpdateModelValue={($event) => {
-              _ctx.searchQuery = $event;
-            }}
-            placeholder={"搜索用户、仓库与提交…"}
-            size={"large"}
-            clearable={true}
-            onInput={_ctx.handleSearchInput}
-            onKeyDown={_ctx.handleKeyDown}
-            className={classes("global-search-input")}
-            slots={{
-              prefix: (__slot) => (
-                <>
-                  <div
-                    data-r0dcaf1dd={""}
-                    className={classes("i-carbon-search text-xl text-muted")}
-                  ></div>
-                </>
-              ),
-              suffix: (__slot) => (
-                <>
-                  <div
-                    data-r0dcaf1dd={""}
-                    className={classes("flex items-center gap-2")}
-                  >
-                    {_ctx.loading ? (
-                      <span
-                        data-r0dcaf1dd={""}
-                        className={classes(
-                          "i-carbon-circle-dash animate-spin text-muted",
-                        )}
-                      ></span>
-                    ) : null}
-                    <ElTag data-r0dcaf1dd={""} size={"small"} effect={"plain"}>
-                      {"Ctrl+K"}
-                    </ElTag>
-                  </div>
-                </>
-              ),
-            }}
-          ></ElInput>
-          {_ctx.searchQuery && _ctx.searchQuery.length >= 2 ? (
-            <div data-r0dcaf1dd={""} className={classes("results-container")}>
-              {_ctx.loading ? (
-                <div
-                  data-r0dcaf1dd={""}
-                  className={classes("text-center py-8 text-muted")}
-                >
-                  <div
-                    data-r0dcaf1dd={""}
-                    className={classes(
-                      "i-carbon-circle-dash animate-spin text-2xl mb-2",
-                    )}
-                  ></div>
-                  <p data-r0dcaf1dd={""}>{"搜索中…"}</p>
-                </div>
-              ) : !_ctx.hasResults ? (
-                <div
-                  data-r0dcaf1dd={""}
-                  className={classes("text-center py-8 text-muted")}
-                >
-                  <div
-                    data-r0dcaf1dd={""}
-                    className={classes("i-carbon-search-locate text-3xl mb-2")}
-                  ></div>
-                  <p data-r0dcaf1dd={""}>
-                    {"没有找到匹配结果：“"}
-                    {display(_ctx.searchQuery)}
-                    {'"'}
-                  </p>
-                </div>
-              ) : (
-                <div data-r0dcaf1dd={""} className={classes("results-list")}>
-                  {_ctx.searchResults?.results?.users &&
-                  _ctx.searchResults.results.users.length > 0 ? (
+        <div className={classes("global-search-dialog")}>
+          <div data-r0dcaf1dd={""} className={classes("search-container")}>
+            <ModelInput
+              data-r0dcaf1dd={""}
+              value={_ctx.searchQuery ?? undefined}
+              onValueChange={($event) => {
+                _ctx.searchQuery = $event;
+              }}
+              placeholder={"搜索用户、仓库与提交…"}
+              clearable={true}
+              onInput={_ctx.handleSearchInput}
+              onKeyDown={_ctx.handleKeyDown}
+              className={classes("global-search-input")}
+              slots={{
+                prefix: (__slot) => (
+                  <>
                     <div
                       data-r0dcaf1dd={""}
-                      className={classes("result-section")}
-                    >
-                      <div
-                        data-r0dcaf1dd={""}
-                        className={classes("section-header")}
-                      >
-                        <div
-                          data-r0dcaf1dd={""}
-                          className={classes("i-carbon-user text-accent")}
-                        ></div>
-                        <span data-r0dcaf1dd={""}>
-                          {"用户（"}
-                          {display(_ctx.searchResults.results.users.length)}
-                          {")"}
-                        </span>
-                      </div>
-                      <>
-                        {each(
-                          _ctx.searchResults.results.users,
-                          (user, _idx) => (
-                            <div
-                              data-r0dcaf1dd={""}
-                              key={`user-${user.id}`}
-                              className={classes([
-                                "result-item",
-                                {
-                                  selected:
-                                    _ctx.flatResults[_ctx.selectedIndex]
-                                      ?.type === "user" &&
-                                    _ctx.flatResults[_ctx.selectedIndex]?.data
-                                      .id === user.id,
-                                },
-                              ])}
-                              onClick={(_$event) => {
-                                _ctx.handleSelectResult({
-                                  type: "user",
-                                  data: user,
-                                  label: user.username,
-                                  sublabel: user.email,
-                                });
-                              }}
-                            >
-                              <div
-                                data-r0dcaf1dd={""}
-                                className={classes("i-carbon-user text-accent")}
-                              ></div>
-                              <div
-                                data-r0dcaf1dd={""}
-                                className={classes("result-content")}
-                              >
-                                <div
-                                  data-r0dcaf1dd={""}
-                                  className={classes("result-label")}
-                                >
-                                  {display(user.username)}
-                                </div>
-                                <div
-                                  data-r0dcaf1dd={""}
-                                  className={classes("result-sublabel")}
-                                >
-                                  {display(user.email)}
-                                </div>
-                              </div>
-                              {user.email_verified ? (
-                                <ElTag
-                                  data-r0dcaf1dd={""}
-                                  type={"success"}
-                                  size={"small"}
-                                  effect={"plain"}
-                                >
-                                  {" 已验证 "}
-                                </ElTag>
-                              ) : null}
-                            </div>
-                          ),
-                          undefined,
-                        )}
-                      </>
-                    </div>
-                  ) : null}
-                  {_ctx.searchResults?.results?.repositories &&
-                  _ctx.searchResults.results.repositories.length > 0 ? (
+                      className={classes("i-carbon-search text-xl text-muted")}
+                    ></div>
+                  </>
+                ),
+                suffix: (__slot) => (
+                  <>
                     <div
                       data-r0dcaf1dd={""}
-                      className={classes("result-section")}
+                      className={classes("flex items-center gap-2")}
                     >
-                      <div
-                        data-r0dcaf1dd={""}
-                        className={classes("section-header")}
-                      >
-                        <div
+                      {_ctx.loading ? (
+                        <span
                           data-r0dcaf1dd={""}
-                          className={classes("i-carbon-data-base text-accent")}
-                        ></div>
-                        <span data-r0dcaf1dd={""}>
-                          {"仓库（"}
-                          {display(
-                            _ctx.searchResults.results.repositories.length,
+                          className={classes(
+                            "i-carbon-circle-dash animate-spin text-muted",
                           )}
-                          {")"}
-                        </span>
-                      </div>
-                      <>
-                        {each(
-                          _ctx.searchResults.results.repositories,
-                          (repo, ___index) => (
-                            <div
-                              data-r0dcaf1dd={""}
-                              key={`repo-${repo.id}`}
-                              className={classes([
-                                "result-item",
-                                {
-                                  selected:
-                                    _ctx.flatResults[_ctx.selectedIndex]
-                                      ?.type === "repo" &&
-                                    _ctx.flatResults[_ctx.selectedIndex]?.data
-                                      .id === repo.id,
-                                },
-                              ])}
-                              onClick={(_$event) => {
-                                _ctx.handleSelectResult({
-                                  type: "repo",
-                                  data: repo,
-                                  label: repo.full_id,
-                                  sublabel: `${repo.repo_type} • ${repo.owner_username}`,
-                                });
-                              }}
-                            >
-                              <div
-                                data-r0dcaf1dd={""}
-                                className={classes(
-                                  "i-carbon-data-base text-accent",
-                                )}
-                              ></div>
-                              <div
-                                data-r0dcaf1dd={""}
-                                className={classes("result-content")}
-                              >
-                                <div
-                                  data-r0dcaf1dd={""}
-                                  className={classes("result-label")}
-                                >
-                                  {display(repo.full_id)}
-                                </div>
-                                <div
-                                  data-r0dcaf1dd={""}
-                                  className={classes("result-sublabel")}
-                                >
-                                  {display(repo.repo_type)}
-                                  {" • "}
-                                  {display(repo.owner_username)}
-                                </div>
-                              </div>
-                              {repo.private ? (
-                                <ElTag
-                                  data-r0dcaf1dd={""}
-                                  type={"warning"}
-                                  size={"small"}
-                                  effect={"plain"}
-                                >
-                                  {" 私有 "}
-                                </ElTag>
-                              ) : null}
-                            </div>
-                          ),
-                          undefined,
-                        )}
-                      </>
+                        ></span>
+                      ) : null}
+                      <ElTag
+                        data-r0dcaf1dd={""}
+                        size={"small"}
+                        effect={"plain"}
+                      >
+                        {"Ctrl+K"}
+                      </ElTag>
                     </div>
-                  ) : null}
-                  {_ctx.searchResults?.results?.commits &&
-                  _ctx.searchResults.results.commits.length > 0 ? (
+                  </>
+                ),
+              }}
+            />
+            {_ctx.searchQuery && _ctx.searchQuery.length >= 2 ? (
+              <div data-r0dcaf1dd={""} className={classes("results-container")}>
+                {_ctx.loading ? (
+                  <div
+                    data-r0dcaf1dd={""}
+                    className={classes("text-center py-8 text-muted")}
+                  >
                     <div
                       data-r0dcaf1dd={""}
-                      className={classes("result-section")}
-                    >
+                      className={classes(
+                        "i-carbon-circle-dash animate-spin text-2xl mb-2",
+                      )}
+                    ></div>
+                    <p data-r0dcaf1dd={""}>{"搜索中…"}</p>
+                  </div>
+                ) : !_ctx.hasResults ? (
+                  <div
+                    data-r0dcaf1dd={""}
+                    className={classes("text-center py-8 text-muted")}
+                  >
+                    <div
+                      data-r0dcaf1dd={""}
+                      className={classes(
+                        "i-carbon-search-locate text-3xl mb-2",
+                      )}
+                    ></div>
+                    <p data-r0dcaf1dd={""}>
+                      {"没有找到匹配结果：“"}
+                      {display(_ctx.searchQuery)}
+                      {'"'}
+                    </p>
+                  </div>
+                ) : (
+                  <div data-r0dcaf1dd={""} className={classes("results-list")}>
+                    {_ctx.searchResults?.results?.users &&
+                    _ctx.searchResults.results.users.length > 0 ? (
                       <div
                         data-r0dcaf1dd={""}
-                        className={classes("section-header")}
+                        className={classes("result-section")}
                       >
                         <div
                           data-r0dcaf1dd={""}
-                          className={classes("i-carbon-version text-accent")}
-                        ></div>
-                        <span data-r0dcaf1dd={""}>
-                          {"提交（"}
-                          {display(_ctx.searchResults.results.commits.length)}
-                          {")"}
-                        </span>
-                      </div>
-                      <>
-                        {each(
-                          _ctx.searchResults.results.commits,
-                          (commit, ___index) => (
-                            <div
-                              data-r0dcaf1dd={""}
-                              key={`commit-${commit.id}`}
-                              className={classes([
-                                "result-item",
-                                {
-                                  selected:
-                                    _ctx.flatResults[_ctx.selectedIndex]
-                                      ?.type === "commit" &&
-                                    _ctx.flatResults[_ctx.selectedIndex]?.data
-                                      .id === commit.id,
-                                },
-                              ])}
-                              onClick={(_$event) => {
-                                _ctx.handleSelectResult({
-                                  type: "commit",
-                                  data: commit,
-                                  label: commit.message,
-                                  sublabel: `${commit.username} • ${commit.commit_id.substring(0, 8)}`,
-                                });
-                              }}
-                            >
+                          className={classes("section-header")}
+                        >
+                          <div
+                            data-r0dcaf1dd={""}
+                            className={classes("i-carbon-user text-accent")}
+                          ></div>
+                          <span data-r0dcaf1dd={""}>
+                            {"用户（"}
+                            {display(_ctx.searchResults.results.users.length)}
+                            {")"}
+                          </span>
+                        </div>
+                        <>
+                          {each(
+                            _ctx.searchResults.results.users,
+                            (user, _idx) => (
                               <div
                                 data-r0dcaf1dd={""}
-                                className={classes(
-                                  "i-carbon-version text-accent",
-                                )}
-                              ></div>
-                              <div
-                                data-r0dcaf1dd={""}
-                                className={classes("result-content")}
+                                key={`user-${user.id}`}
+                                className={classes([
+                                  "result-item",
+                                  {
+                                    selected:
+                                      _ctx.flatResults[_ctx.selectedIndex]
+                                        ?.type === "user" &&
+                                      _ctx.flatResults[_ctx.selectedIndex]?.data
+                                        .id === user.id,
+                                  },
+                                ])}
+                                onClick={(_$event) => {
+                                  _ctx.handleSelectResult({
+                                    type: "user",
+                                    data: user,
+                                    label: user.username,
+                                    sublabel: user.email,
+                                  });
+                                }}
                               >
                                 <div
                                   data-r0dcaf1dd={""}
-                                  className={classes("result-label")}
-                                >
-                                  {display(commit.message)}
-                                </div>
+                                  className={classes(
+                                    "i-carbon-user text-accent",
+                                  )}
+                                ></div>
                                 <div
                                   data-r0dcaf1dd={""}
-                                  className={classes("result-sublabel")}
+                                  className={classes("result-content")}
                                 >
-                                  {display(commit.username)}
-                                  {" • "}
-                                  {display(commit.commit_id.substring(0, 8))}
-                                  {" • "}
-                                  {display(commit.repo_full_id)}
+                                  <div
+                                    data-r0dcaf1dd={""}
+                                    className={classes("result-label")}
+                                  >
+                                    {display(user.username)}
+                                  </div>
+                                  <div
+                                    data-r0dcaf1dd={""}
+                                    className={classes("result-sublabel")}
+                                  >
+                                    {display(user.email)}
+                                  </div>
+                                </div>
+                                {user.email_verified ? (
+                                  <ElTag
+                                    data-r0dcaf1dd={""}
+                                    type={"success"}
+                                    size={"small"}
+                                    effect={"plain"}
+                                  >
+                                    {" 已验证 "}
+                                  </ElTag>
+                                ) : null}
+                              </div>
+                            ),
+                            undefined,
+                          )}
+                        </>
+                      </div>
+                    ) : null}
+                    {_ctx.searchResults?.results?.repositories &&
+                    _ctx.searchResults.results.repositories.length > 0 ? (
+                      <div
+                        data-r0dcaf1dd={""}
+                        className={classes("result-section")}
+                      >
+                        <div
+                          data-r0dcaf1dd={""}
+                          className={classes("section-header")}
+                        >
+                          <div
+                            data-r0dcaf1dd={""}
+                            className={classes(
+                              "i-carbon-data-base text-accent",
+                            )}
+                          ></div>
+                          <span data-r0dcaf1dd={""}>
+                            {"仓库（"}
+                            {display(
+                              _ctx.searchResults.results.repositories.length,
+                            )}
+                            {")"}
+                          </span>
+                        </div>
+                        <>
+                          {each(
+                            _ctx.searchResults.results.repositories,
+                            (repo, ___index) => (
+                              <div
+                                data-r0dcaf1dd={""}
+                                key={`repo-${repo.id}`}
+                                className={classes([
+                                  "result-item",
+                                  {
+                                    selected:
+                                      _ctx.flatResults[_ctx.selectedIndex]
+                                        ?.type === "repo" &&
+                                      _ctx.flatResults[_ctx.selectedIndex]?.data
+                                        .id === repo.id,
+                                  },
+                                ])}
+                                onClick={(_$event) => {
+                                  _ctx.handleSelectResult({
+                                    type: "repo",
+                                    data: repo,
+                                    label: repo.full_id,
+                                    sublabel: `${repo.repo_type} • ${repo.owner_username}`,
+                                  });
+                                }}
+                              >
+                                <div
+                                  data-r0dcaf1dd={""}
+                                  className={classes(
+                                    "i-carbon-data-base text-accent",
+                                  )}
+                                ></div>
+                                <div
+                                  data-r0dcaf1dd={""}
+                                  className={classes("result-content")}
+                                >
+                                  <div
+                                    data-r0dcaf1dd={""}
+                                    className={classes("result-label")}
+                                  >
+                                    {display(repo.full_id)}
+                                  </div>
+                                  <div
+                                    data-r0dcaf1dd={""}
+                                    className={classes("result-sublabel")}
+                                  >
+                                    {display(repo.repo_type)}
+                                    {" • "}
+                                    {display(repo.owner_username)}
+                                  </div>
+                                </div>
+                                {repo.private ? (
+                                  <ElTag
+                                    data-r0dcaf1dd={""}
+                                    type={"warning"}
+                                    size={"small"}
+                                    effect={"plain"}
+                                  >
+                                    {" 私有 "}
+                                  </ElTag>
+                                ) : null}
+                              </div>
+                            ),
+                            undefined,
+                          )}
+                        </>
+                      </div>
+                    ) : null}
+                    {_ctx.searchResults?.results?.commits &&
+                    _ctx.searchResults.results.commits.length > 0 ? (
+                      <div
+                        data-r0dcaf1dd={""}
+                        className={classes("result-section")}
+                      >
+                        <div
+                          data-r0dcaf1dd={""}
+                          className={classes("section-header")}
+                        >
+                          <div
+                            data-r0dcaf1dd={""}
+                            className={classes("i-carbon-version text-accent")}
+                          ></div>
+                          <span data-r0dcaf1dd={""}>
+                            {"提交（"}
+                            {display(_ctx.searchResults.results.commits.length)}
+                            {")"}
+                          </span>
+                        </div>
+                        <>
+                          {each(
+                            _ctx.searchResults.results.commits,
+                            (commit, ___index) => (
+                              <div
+                                data-r0dcaf1dd={""}
+                                key={`commit-${commit.id}`}
+                                className={classes([
+                                  "result-item",
+                                  {
+                                    selected:
+                                      _ctx.flatResults[_ctx.selectedIndex]
+                                        ?.type === "commit" &&
+                                      _ctx.flatResults[_ctx.selectedIndex]?.data
+                                        .id === commit.id,
+                                  },
+                                ])}
+                                onClick={(_$event) => {
+                                  _ctx.handleSelectResult({
+                                    type: "commit",
+                                    data: commit,
+                                    label: commit.message,
+                                    sublabel: `${commit.username} • ${commit.commit_id.substring(0, 8)}`,
+                                  });
+                                }}
+                              >
+                                <div
+                                  data-r0dcaf1dd={""}
+                                  className={classes(
+                                    "i-carbon-version text-accent",
+                                  )}
+                                ></div>
+                                <div
+                                  data-r0dcaf1dd={""}
+                                  className={classes("result-content")}
+                                >
+                                  <div
+                                    data-r0dcaf1dd={""}
+                                    className={classes("result-label")}
+                                  >
+                                    {display(commit.message)}
+                                  </div>
+                                  <div
+                                    data-r0dcaf1dd={""}
+                                    className={classes("result-sublabel")}
+                                  >
+                                    {display(commit.username)}
+                                    {" • "}
+                                    {display(commit.commit_id.substring(0, 8))}
+                                    {" • "}
+                                    {display(commit.repo_full_id)}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          ),
-                          undefined,
-                        )}
-                      </>
-                    </div>
-                  ) : null}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div data-r0dcaf1dd={""} className={classes("hint-text")}>
-              <h3>搜索 KohakuHub</h3>
-              <p data-r0dcaf1dd={""}>{"输入至少 2 个字符开始搜索。"}</p>
-              <p data-r0dcaf1dd={""} className={classes("text-xs mt-2")}>
-                <kbd data-r0dcaf1dd={""}>{"↑"}</kbd>
+                            ),
+                            undefined,
+                          )}
+                        </>
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div data-r0dcaf1dd={""} className={classes("hint-text")}>
+                <h3>搜索 KohakuHub</h3>
+                <p data-r0dcaf1dd={""}>{"输入至少 2 个字符开始搜索。"}</p>
+                <p data-r0dcaf1dd={""} className={classes("text-xs mt-2")}>
+                  <kbd data-r0dcaf1dd={""}>{"↑"}</kbd>
 
-                <kbd data-r0dcaf1dd={""}>{"↓"}</kbd>
-                {" 切换　"}
-                <kbd data-r0dcaf1dd={""}>{"Enter"}</kbd>
-                {" 打开　"}
-                <kbd data-r0dcaf1dd={""}>{"Esc"}</kbd>
-                {" 关闭 "}
-              </p>
-            </div>
-          )}
+                  <kbd data-r0dcaf1dd={""}>{"↓"}</kbd>
+                  {" 切换　"}
+                  <kbd data-r0dcaf1dd={""}>{"Enter"}</kbd>
+                  {" 打开　"}
+                  <kbd data-r0dcaf1dd={""}>{"Esc"}</kbd>
+                  {" 关闭 "}
+                </p>
+              </div>
+            )}
+          </div>
         </div>
-      </ElDialog>
+      </MinaDialog>
     </>
   );
 });

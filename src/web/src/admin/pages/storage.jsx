@@ -1,6 +1,6 @@
+import { Button, Loading } from "@eacsu/mina-ui";
 import { view, bindings, cell, derived } from "@shared/state";
-import * as UI from "@shared/ui";
-const { ElButton, LoadingMask } = UI;
+
 import AdminLayout from "@admin/components/AdminLayout.jsx";
 import { useAdminStore } from "@admin/stores/admin";
 import {
@@ -11,7 +11,7 @@ import {
   deleteS3Prefix,
 } from "@admin/utils/api";
 import { formatBytes } from "@admin/utils/api";
-import { ElMessage, ElMessageBox } from "@shared/ui";
+import { showMessage, dialogs } from "@shared/ui";
 import dayjs from "dayjs";
 import "./storage.css";
 export default view(function Page_storage({
@@ -99,7 +99,7 @@ export default view(function Page_storage({
       objects.value = response.objects;
     } catch (error) {
       console.error("Failed to load objects:", error);
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail?.error || "加载存储对象失败",
       );
     } finally {
@@ -159,15 +159,15 @@ export default view(function Page_storage({
   }
   async function confirmDeleteObject(key) {
     try {
-      await ElMessageBox.confirm(`确认删除对象 ${key}？`, "确认删除", {
+      await dialogs.confirm(`确认删除对象 ${key}？`, "确认删除", {
         type: "warning",
       });
       await deleteS3Object(adminStore.token, key);
-      ElMessage.success("对象已删除");
+      showMessage.success("对象已删除");
       loadObjects(currentPath.value); // Refresh
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error("删除对象失败，请重试");
+        showMessage.error("删除对象失败，请重试");
       }
     }
   }
@@ -179,13 +179,13 @@ export default view(function Page_storage({
     try {
       prepareResult = await prepareDeleteS3Prefix(adminStore.token, prefix);
     } catch {
-      ElMessage.error("无法准备删除，请重试");
+      showMessage.error("无法准备删除，请重试");
       return;
     }
 
     // Step 2: Confirm with count
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         `确认删除 ${prefix} 下的 ${prepareResult.estimated_objects} 个对象？此操作无法撤销。`,
         "确认删除文件夹",
         {
@@ -200,11 +200,13 @@ export default view(function Page_storage({
         prefix,
         prepareResult.confirm_token,
       );
-      ElMessage.success(`已删除 ${result.deleted_count} 个对象`);
+      showMessage.success(`已删除 ${result.deleted_count} 个对象`);
       loadObjects(currentPath.value); // Refresh
     } catch (err) {
       if (err !== "cancel") {
-        ElMessage.error(err.response?.data?.detail || "删除文件夹失败，请重试");
+        showMessage.error(
+          err.response?.data?.detail || "删除文件夹失败，请重试",
+        );
       }
     }
   }
@@ -288,11 +290,11 @@ export default view(function Page_storage({
       get formatBytes() {
         return formatBytes;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
-      get ElMessageBox() {
-        return ElMessageBox;
+      get dialogs() {
+        return dialogs;
       },
       get dayjs() {
         return dayjs;
@@ -313,37 +315,43 @@ export default view(function Page_storage({
             <h1>S3 存储</h1>
             <p className="admin-page-description">浏览已存储的对象与文件夹。</p>
           </div>
-          <ElButton
+          <Button
+            aria-busy={!!_ctx.loading}
+            disabled={_ctx.loading}
             onClick={() => _ctx.loadObjects(_ctx.currentPath)}
-            loading={_ctx.loading}
           >
+            {_ctx.loading && <Loading label="" />}
             刷新
-          </ElButton>
+          </Button>
         </div>
         <div className="storage-toolbar">
-          <ElButton onClick={_ctx.navigateUp} disabled={!_ctx.pathParts.length}>
+          <Button disabled={!_ctx.pathParts.length} onClick={_ctx.navigateUp}>
             上一级
-          </ElButton>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
             className="storage-root"
             onClick={() => _ctx.navigateToBreadcrumb(-1)}
           >
             根目录
-          </button>
+          </Button>
           <nav aria-label="存储路径" className="storage-path">
             <span>/</span>
             {_ctx.pathParts.map((part, index) => (
               <span key={index}>
-                <button onClick={() => _ctx.navigateToBreadcrumb(index)}>
+                <Button
+                  variant="ghost"
+                  onClick={() => _ctx.navigateToBreadcrumb(index)}
+                >
                   {part}
-                </button>
+                </Button>
                 <span>/</span>
               </span>
             ))}
           </nav>
-          <ElButton
-            className="storage-delete"
+          <Button
             disabled={!_ctx.selectedItem || _ctx.loading}
+            className="storage-delete"
             onClick={() =>
               _ctx.selectedItem.kind === "folder"
                 ? _ctx.confirmDeleteFolder(_ctx.selectedItem.name)
@@ -351,10 +359,10 @@ export default view(function Page_storage({
             }
           >
             删除
-          </ElButton>
+          </Button>
         </div>
         <div className="storage-table-wrap" aria-busy={_ctx.loading}>
-          {_ctx.loading && <LoadingMask />}
+          {_ctx.loading && <Loading label="加载中" />}
           <table className="storage-table admin-table admin-compact-table">
             <thead>
               <tr>
@@ -383,12 +391,13 @@ export default view(function Page_storage({
                           _ctx.selectedItem = { kind: "folder", name: folder };
                         }}
                       />
-                      <button
+                      <Button
+                        variant="ghost"
                         className="storage-folder"
                         onClick={() => _ctx.navigateToFolder(folder)}
                       >
                         {folder}/
-                      </button>
+                      </Button>
                     </div>
                   </td>
                   <td>文件夹</td>

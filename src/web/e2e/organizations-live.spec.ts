@@ -46,9 +46,10 @@ test("组织管理员可添加、改角色、移除并创建邀请", async ({ pa
     .click();
   await expect(addDialog).toHaveCount(0);
   const role = page.getByRole("combobox", { name: "verify-outsider 的角色" });
-  await role.selectOption("write");
+  await role.click();
+  await page.getByRole("option", {name: "写入", exact: true}).click();
   await expect(page.getByText("角色已更新", { exact: true })).toBeVisible();
-  await expect(role).toHaveValue("write");
+  await expect(role).toHaveText("写入");
   await page
     .getByRole("button", { name: "移除 verify-outsider", exact: true })
     .click();
@@ -119,14 +120,14 @@ for (const theme of ["light", "dark"])
           ),
         ).toBeTruthy();
       }
-      await expect(page.getByLabel("verify-member 的角色")).toHaveValue(
-        "contributor",
-      );
-      await page.getByLabel("verify-member 的角色").selectOption("read");
+      await expect(page.getByLabel("verify-member 的角色")).toHaveText("贡献者");
+      await page.getByLabel("verify-member 的角色").click();
+  await page.getByRole("option", {name: "只读", exact: true}).click();
       await expect(
         page.getByRole("status").filter({ hasText: "角色已更新" }),
       ).toBeVisible();
-      await page.getByLabel("verify-member 的角色").selectOption("contributor");
+      await page.getByLabel("verify-member 的角色").click();
+  await page.getByRole("option", {name: "贡献者", exact: true}).click();
       await expect(
         page.getByRole("status").filter({ hasText: "角色已更新" }),
       ).toBeVisible();

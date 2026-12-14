@@ -1,5 +1,8 @@
+import { Button, Dialog as MinaDialog, Loading } from "@eacsu/mina-ui";
+
+import { ChoiceField } from "@shared/ui";
 import { useEffect, useRef, useState } from "react";
-import { ElButton, ElDialog } from "@shared/ui";
+
 import hubApi from "@/utils/api";
 import DatasetRevisionPicker from "@/features/dataset-detail/RevisionPicker.jsx";
 import {
@@ -144,7 +147,9 @@ function AudioPreview({
       column: location?.columns[column] ?? column,
       member: task.member,
       delivery: "progressive",
-      accept_opus: Boolean(document.createElement("audio").canPlayType('audio/ogg; codecs="opus"')),
+      accept_opus: Boolean(
+        document.createElement("audio").canPlayType('audio/ogg; codecs="opus"'),
+      ),
       include_timing: true,
     };
     const deadline = Date.now() + 120_000;
@@ -183,9 +188,10 @@ function AudioPreview({
   }
 
   function seek(position, resume) {
-    const startMs = Math.max(0, Math.min(
-      Math.round(position * 1000), media.duration_ms - 1,
-    ));
+    const startMs = Math.max(
+      0,
+      Math.min(Math.round(position * 1000), media.duration_ms - 1),
+    );
     if (media.seek_mode === "original") {
       useOriginal(startMs / 1000, resume);
       return;
@@ -204,8 +210,8 @@ function AudioPreview({
         <p role="alert" title={inline ? error : undefined}>
           {error}
         </p>
-        <ElButton
-          size="small"
+        <Button
+          data-size={"small"}
           onClick={() => {
             setMedia(null);
             setPlayback(null);
@@ -214,12 +220,13 @@ function AudioPreview({
           }}
         >
           重试音频
-        </ElButton>
+        </Button>
       </div>
     );
   const source = playback?.src || media?.src;
   const resume = playback?.resume ?? true;
-  const canRequestSeek = media?.seek_mode === "server" || media?.seek_mode === "original";
+  const canRequestSeek =
+    media?.seek_mode === "server" || media?.seek_mode === "original";
   if (!inline && !source) return <p role="status">正在准备音频…</p>;
   return (
     <AudioControls
@@ -231,7 +238,9 @@ function AudioPreview({
       inline={inline}
       autoPlay={resume}
       startWhenReady={resume}
-      progressive={Boolean(media?.fallback_src) && media?.seek_mode !== "native"}
+      progressive={
+        Boolean(media?.fallback_src) && media?.seek_mode !== "native"
+      }
       durationMs={media?.duration_ms}
       startOffset={playback?.offset}
       initialSeek={playback?.initialSeek}
@@ -241,7 +250,9 @@ function AudioPreview({
         if (media?.fallback_src) {
           useOriginal(position, wasPlaying);
         } else {
-          setError("无法播放音频，请检查文件是否可访问或格式是否受浏览器支持。");
+          setError(
+            "无法播放音频，请检查文件是否可访问或格式是否受浏览器支持。",
+          );
         }
       }}
     />
@@ -261,64 +272,64 @@ function RowDialog({
 }) {
   const [previewColumn, setPreviewColumn] = useState(null);
   return (
-    <ElDialog
-      modelValue
-      width="680px"
-      title={`第 ${number} 行`}
-      onClose={onClose}
-      className="data-row-dialog"
-    >
-      <dl>
-        {columns.map((column, index) => {
-          const value = row[index];
-          const audio = audioLink(value, !task.query);
-          const media = audio ? "audio" : mediaType(value);
-          return (
-            <div key={column}>
-              <dt>{column}</dt>
-              <dd>
-                {cellText(value)}
-                {media && previewColumn !== index && (
-                  <ElButton
-                    size="small"
-                    onClick={() => {
-                      if (audio) onPlayAudio();
-                      setPreviewColumn(index);
-                    }}
-                  >
-                    {media === "audio" && "播放音频"}
-                    {media === "image" && "查看图片"}
-                    {media === "video" && "查看视频"}
-                  </ElButton>
-                )}
-                {previewColumn === index && audio && (
-                  <AudioPreview
-                    directUrl={audio.directUrl}
-                    location={location}
-                    api={api}
-                    task={task}
-                    rowIndex={rowIndex}
-                    column={index}
-                    label={column}
-                  />
-                )}
-                {previewColumn === index && media === "image" && (
-                  <img src={value} alt={column} referrerPolicy="no-referrer" />
-                )}
-                {previewColumn === index && media === "video" && (
-                  <video
-                    src={value}
-                    controls
-                    preload="none"
-                    aria-label={column}
-                  />
-                )}
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
-    </ElDialog>
+    <MinaDialog title={`第 ${number} 行`} size="lg" open onOpenChange={onClose}>
+      <div className={"data-row-dialog"}>
+        <dl>
+          {columns.map((column, index) => {
+            const value = row[index];
+            const audio = audioLink(value, !task.query);
+            const media = audio ? "audio" : mediaType(value);
+            return (
+              <div key={column}>
+                <dt>{column}</dt>
+                <dd>
+                  {cellText(value)}
+                  {media && previewColumn !== index && (
+                    <Button
+                      data-size={"small"}
+                      onClick={() => {
+                        if (audio) onPlayAudio();
+                        setPreviewColumn(index);
+                      }}
+                    >
+                      {media === "audio" && "播放音频"}
+                      {media === "image" && "查看图片"}
+                      {media === "video" && "查看视频"}
+                    </Button>
+                  )}
+                  {previewColumn === index && audio && (
+                    <AudioPreview
+                      directUrl={audio.directUrl}
+                      location={location}
+                      api={api}
+                      task={task}
+                      rowIndex={rowIndex}
+                      column={index}
+                      label={column}
+                    />
+                  )}
+                  {previewColumn === index && media === "image" && (
+                    <img
+                      src={value}
+                      alt={column}
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  {previewColumn === index && media === "video" && (
+                    <video
+                      src={value}
+                      controls
+                      preload="none"
+                      aria-label={column}
+                    />
+                  )}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </div>
+    </MinaDialog>
   );
 }
 
@@ -331,13 +342,11 @@ function DatasetSourcePicker({ subsets, selection, total, onSelect }) {
       {subsets.length > 1 && (
         <label className="dataset-source-picker">
           <span>子集（{subsets.length}）</span>
-          <select
-            aria-label="子集"
+          <ChoiceField
+            label={"子集"}
             value={subset.name}
-            onChange={(event) => {
-              const next = subsets.find(
-                ({ name }) => name === event.target.value,
-              );
+            onValueChange={(selected) => {
+              const next = subsets.find(({ name }) => name === selected);
               if (next)
                 onSelect(
                   next,
@@ -345,35 +354,32 @@ function DatasetSourcePicker({ subsets, selection, total, onSelect }) {
                     next.splits[0],
                 );
             }}
-          >
-            {subsets.map(({ name }) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+            options={[
+              ...subsets.map(({ name }) => ({ value: name, label: name })),
+            ]}
+          />
         </label>
       )}
       {showSplit && (
         <div className="dataset-source-picker dataset-source-split">
           <span>划分</span>
           {subset.splits.length > 1 ? (
-            <select
-              aria-label="数据划分"
+            <ChoiceField
+              label={"数据划分"}
               value={split.name ?? ""}
-              onChange={(event) => {
+              onValueChange={(selected) => {
                 const next = subset.splits.find(
-                  ({ name }) => (name ?? "") === event.target.value,
+                  ({ name }) => (name ?? "") === selected,
                 );
                 if (next) onSelect(subset, next);
               }}
-            >
-              {subset.splits.map(({ name }) => (
-                <option key={name ?? ""} value={name ?? ""}>
-                  {subset.name} / {name || "全部数据"}
-                </option>
-              ))}
-            </select>
+              options={[
+                ...subset.splits.map(({ name }) => ({
+                  value: name ?? "",
+                  label: subset.name + " / " + (name || "全部数据"),
+                })),
+              ]}
+            />
           ) : (
             <strong>
               {subset.name} / {split.name}
@@ -439,7 +445,8 @@ function SampleSql({ api, file, snapshot, draft, onDraft, enabled }) {
   return (
     <aside className="dataset-sql-panel" aria-label="样本 SQL">
       <h2>
-        <span>SQL 查询</span><small>只读</small>
+        <span>SQL 查询</span>
+        <small>只读</small>
       </h2>
       {enabled ? (
         <div className="dataset-sql-content">
@@ -452,13 +459,13 @@ function SampleSql({ api, file, snapshot, draft, onDraft, enabled }) {
             />
             <div>
               <span>只读 · 当前文件前 2,000 行</span>
-              <ElButton
-                type="primary"
-                nativeType="submit"
+              <Button
+                variant="primary"
+                type={"submit"}
                 disabled={pending || !draft.trim()}
               >
                 运行查询
-              </ElButton>
+              </Button>
             </div>
           </form>
           <h3>查询结果</h3>
@@ -948,7 +955,8 @@ export default function RepositoryViewer({
         <header className="dataset-sample-heading dataset-standard-toolbar">
           <div className="dataset-sample-label">
             <h2>
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 aria-expanded={!collapsed}
                 aria-controls="dataset-preview-content"
@@ -969,7 +977,7 @@ export default function RepositoryViewer({
                     collapsed ? "i-carbon-chevron-down" : "i-carbon-chevron-up"
                   }
                 />
-              </button>
+              </Button>
             </h2>
             {totalRows != null && (
               <span className="dataset-sample-count" role="status">
@@ -977,14 +985,44 @@ export default function RepositoryViewer({
               </span>
             )}
           </div>
-          {!collapsed && selection && <DatasetSourcePicker subsets={catalog.subsets} selection={selection} onSelect={selectSubset} />}
-          <button type="button" className="dataset-open" onClick={onOpen}>进入数据工作台 <span className="i-carbon-arrow-right" /></button>
+          {!collapsed && selection && (
+            <DatasetSourcePicker
+              subsets={catalog.subsets}
+              selection={selection}
+              onSelect={selectSubset}
+            />
+          )}
+          <Button
+            variant="ghost"
+            type="button"
+            className="dataset-open"
+            onClick={onOpen}
+          >
+            进入数据工作台 <span className="i-carbon-arrow-right" />
+          </Button>
         </header>
       )}
       {!compact && (
         <nav className="dataset-pane-switch" aria-label="工作台视图">
-          <button type="button" aria-pressed={mobilePane === "data"} onClick={() => setMobilePane("data")}>浏览数据</button>
-          <button type="button" aria-pressed={mobilePane === "sql"} onClick={() => { setActiveAudio(null); setMobilePane("sql"); }}>SQL 查询</button>
+          <Button
+            variant="ghost"
+            type="button"
+            aria-pressed={mobilePane === "data"}
+            onClick={() => setMobilePane("data")}
+          >
+            浏览数据
+          </Button>
+          <Button
+            variant="ghost"
+            type="button"
+            aria-pressed={mobilePane === "sql"}
+            onClick={() => {
+              setActiveAudio(null);
+              setMobilePane("sql");
+            }}
+          >
+            SQL 查询
+          </Button>
         </nav>
       )}
       {!collapsed && (
@@ -997,13 +1035,32 @@ export default function RepositoryViewer({
             {!compact && (
               <div className="dataset-standard-toolbar">
                 <h2>数据浏览</h2>
-                {totalRows != null && <span className="dataset-sample-count">共 {totalRows.toLocaleString("zh-CN")} 行</span>}
-                {selection && <DatasetSourcePicker subsets={catalog.subsets} selection={selection} onSelect={selectSubset} />}
-                <DatasetRevisionPicker namespace={namespace} name={name} revision={branch} onChange={onRevisionChange} onRefresh={refreshVersion} />
+                {totalRows != null && (
+                  <span className="dataset-sample-count">
+                    共 {totalRows.toLocaleString("zh-CN")} 行
+                  </span>
+                )}
+                {selection && (
+                  <DatasetSourcePicker
+                    subsets={catalog.subsets}
+                    selection={selection}
+                    onSelect={selectSubset}
+                  />
+                )}
+                <DatasetRevisionPicker
+                  namespace={namespace}
+                  name={name}
+                  revision={branch}
+                  onChange={onRevisionChange}
+                  onRefresh={refreshVersion}
+                />
               </div>
             )}
             {file || (compact && waitingForFiles) ? (
-              <div className="dataset-standard-card" data-profiles={showProfiles}>
+              <div
+                className="dataset-standard-card"
+                data-profiles={showProfiles}
+              >
                 {showProfiles && stats?.data && (
                   <p className="dataset-stats-status">
                     {stats.data.partial ? "抽样统计" : "全量统计"} ·{" "}
@@ -1029,17 +1086,17 @@ export default function RepositoryViewer({
                   {waitingForFiles ? (
                     <p role="status">正在查找数据文件…</p>
                   ) : (
-                    busy && !result && <p role="status">正在读取数据…</p>
+                    busy && !result && <Loading label="正在读取数据…" />
                   )}
                   {rowError && !pendingPage && (
                     <div className="dataset-message" role="alert">
                       <p>{rowError}</p>
-                      <ElButton
-                        size="small"
+                      <Button
+                        data-size={"small"}
                         onClick={() => showPage({ ...task })}
                       >
                         重试
-                      </ElButton>
+                      </Button>
                     </div>
                   )}
                   {result && result.columns.length > 0 && (
@@ -1173,7 +1230,8 @@ export default function RepositoryViewer({
                             }
                           >
                             <th scope="row">
-                              <button
+                              <Button
+                                variant="ghost"
                                 type="button"
                                 title="查看行详情"
                                 aria-label={`查看第 ${pageOffset + index + 1} 行详情`}
@@ -1185,7 +1243,7 @@ export default function RepositoryViewer({
                                 }
                               >
                                 {pageOffset + index + 1}
-                              </button>
+                              </Button>
                             </th>
                             {row.map((value, col) => {
                               const audio = audioLink(value, true);
@@ -1195,7 +1253,18 @@ export default function RepositoryViewer({
                                 activeAudio.row === index &&
                                 activeAudio.column === col;
                               return (
-                                <td key={col} data-media={audio ? "audio" : embeddedImage(value) ? "image" : undefined} data-field={result.columns[col]} title={cellText(value)}>
+                                <td
+                                  key={col}
+                                  data-media={
+                                    audio
+                                      ? "audio"
+                                      : embeddedImage(value)
+                                        ? "image"
+                                        : undefined
+                                  }
+                                  data-field={result.columns[col]}
+                                  title={cellText(value)}
+                                >
                                   {audio ? (
                                     <div className="dataset-cell-audio">
                                       <AudioPreview
@@ -1273,17 +1342,23 @@ export default function RepositoryViewer({
                       </span>
                     )}
                     <div>
-                      <button className="dataset-name-button" type="button" aria-pressed={showProfiles} onClick={() => setShowProfiles(!showProfiles)}>
+                      <Button
+                        variant="ghost"
+                        className="dataset-name-button"
+                        type="button"
+                        aria-pressed={showProfiles}
+                        onClick={() => setShowProfiles(!showProfiles)}
+                      >
                         {showProfiles ? "收起列统计" : "列统计"}
-                      </button>
+                      </Button>
                       {pendingPage && rowError && (
                         <>
                           <span role="alert" title={rowError}>
                             翻页失败
                           </span>
-                          <ElButton
-                            text
-                            size="small"
+                          <Button
+                            variant="ghost"
+                            data-size={"small"}
                             onClick={() =>
                               requestPage(
                                 { ...pendingPage.task },
@@ -1292,27 +1367,27 @@ export default function RepositoryViewer({
                             }
                           >
                             重试
-                          </ElButton>
+                          </Button>
                         </>
                       )}
                       {(hasPreviousPage || hasNextPage) && (
                         <>
-                          <ElButton
-                            text
-                            size="small"
+                          <Button
+                            variant="ghost"
+                            data-size={"small"}
                             disabled={isPaging || !hasPreviousPage}
                             onClick={previousPage}
                           >
                             上一页
-                          </ElButton>
-                          <ElButton
-                            text
-                            size="small"
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            data-size={"small"}
                             disabled={isPaging || !hasNextPage}
                             onClick={nextPage}
                           >
                             下一页
-                          </ElButton>
+                          </Button>
                         </>
                       )}
                     </div>
@@ -1339,9 +1414,9 @@ export default function RepositoryViewer({
                 {fileError ? (
                   <div role="alert">
                     <p>{fileError}</p>
-                    <ElButton text onClick={refreshVersion}>
+                    <Button variant="ghost" onClick={refreshVersion}>
                       重试
-                    </ElButton>
+                    </Button>
                   </div>
                 ) : !catalog ? (
                   <p role="status">正在查找数据文件…</p>
@@ -1364,7 +1439,19 @@ export default function RepositoryViewer({
           )}
         </div>
       )}
-      {compact && !collapsed && <><button type="button" className="dataset-open dataset-open-mobile" onClick={onOpen}>进入数据工作台 <span className="i-carbon-arrow-right" /></button><DatasetLicense /></>}
+      {compact && !collapsed && (
+        <>
+          <Button
+            variant="ghost"
+            type="button"
+            className="dataset-open dataset-open-mobile"
+            onClick={onOpen}
+          >
+            进入数据工作台 <span className="i-carbon-arrow-right" />
+          </Button>
+          <DatasetLicense />
+        </>
+      )}
     </section>
   );
 }

@@ -1,5 +1,7 @@
+import { Button, Loading, SearchInput } from "@eacsu/mina-ui";
+
 import { useLayoutEffect, useRef, useState } from "react";
-import { ElButton, ElMessage } from "@shared/ui";
+import { showMessage } from "@shared/ui";
 import { copyToClipboard } from "@/utils/clipboard";
 import { PaperBreadcrumb } from "@shared/PaperBreadcrumb";
 import RepositoryFileTable from "@/components/repo/RepositoryFileTable";
@@ -122,17 +124,17 @@ export default function RepositoryVersions({
         </div>
         <div className="dataset-versions-actions">
           {history ? (
-            <button
+            <Button
+              variant="ghost"
               type="button"
               className="dataset-quiet-button"
               onClick={onReturn}
             >
               返回文件
-            </button>
+            </Button>
           ) : (
             <>
-              <input
-                type="search"
+              <SearchInput
                 aria-label="搜索文件"
                 placeholder="搜索文件"
                 value={search}
@@ -142,29 +144,31 @@ export default function RepositoryVersions({
                 }}
               />
               {!external && (
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   className="dataset-quiet-button"
                   onClick={onHistory}
                 >
                   提交历史
-                </button>
+                </Button>
               )}
               {!external && isOwner && path && (
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   className="dataset-quiet-button"
                   disabled={deleting}
                   onClick={onDelete}
                 >
                   删除文件夹
-                </button>
+                </Button>
               )}
               {!external && isOwner && (
-                <ElButton type="primary" onClick={onUpload}>
+                <Button variant="primary" onClick={onUpload}>
                   <span className="i-carbon-upload" aria-hidden="true" />
                   上传文件
-                </ElButton>
+                </Button>
               )}
             </>
           )}
@@ -200,7 +204,8 @@ export default function RepositoryVersions({
                     <ol>
                       {commits.map((commit) => (
                         <li key={commit.id}>
-                          <button
+                          <Button
+                            variant="ghost"
                             type="button"
                             className="dataset-name-button"
                             onClick={() => onCommit(commit.id)}
@@ -212,17 +217,18 @@ export default function RepositoryVersions({
                             {commit.title ||
                               commit.message ||
                               commit.id.slice(0, 8)}
-                          </button>
+                          </Button>
                           <span>{commit.author}</span>
-                          <button
+                          <Button
+                            variant="ghost"
                             type="button"
                             className="dataset-name-button"
                             title={commit.id}
                             aria-label={`复制提交编号 ${commit.id.slice(0, 8)}`}
                             onClick={async () => {
                               if (await copyToClipboard(commit.id))
-                                ElMessage.success("提交编号已复制");
-                              else ElMessage.error("复制失败");
+                                showMessage.success("提交编号已复制");
+                              else showMessage.error("复制失败");
                             }}
                           >
                             <code>{commit.id.slice(0, 8)}</code>
@@ -230,26 +236,27 @@ export default function RepositoryVersions({
                               className="i-carbon-copy"
                               aria-hidden="true"
                             />
-                          </button>
+                          </Button>
                           <time>{dateLabel(commit.date)}</time>
                         </li>
                       ))}
                     </ol>
                   </div>
                 )}
-                {commitsLoading && <p role="status">正在读取提交…</p>}
+                {commitsLoading && <Loading label="正在读取提交…" />}
                 {!commitsLoading && !commitsError && commits.length === 0 && (
                   <p className="dataset-note">暂无提交</p>
                 )}
                 {hasMore && (
-                  <button
+                  <Button
+                    variant="ghost"
                     type="button"
                     className="dataset-quiet-button"
                     disabled={commitsLoading}
                     onClick={onMore}
                   >
                     加载更多
-                  </button>
+                  </Button>
                 )}
               </>
             )}
@@ -261,13 +268,14 @@ export default function RepositoryVersions({
             <div className="dataset-latest-commit">
               <span className="i-carbon-commit" aria-hidden="true" />
               <span>{latest.author || "最近提交"}</span>
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 className="dataset-name-button"
                 onClick={() => onCommit(latest.id)}
               >
                 {latest.title}
-              </button>
+              </Button>
               <code>{latest.id.slice(0, 8)}</code>
               <time>{dateLabel(latest.date)}</time>
             </div>
@@ -283,7 +291,7 @@ export default function RepositoryVersions({
           >
             {filesError && <p role="alert">{filesError}</p>}
             {filesLoading && files.length === 0 ? (
-              <p role="status">正在读取文件…</p>
+              <Loading label="正在读取文件…" />
             ) : files.length > 0 || !filesError ? (
               <RepositoryFileTable
                 files={visibleFiles}
@@ -295,14 +303,15 @@ export default function RepositoryVersions({
               />
             ) : null}
             {hasMoreFiles && (
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 className="dataset-quiet-button dataset-more-files"
                 disabled={filesLoading}
                 onClick={onMoreFiles}
               >
                 {filesLoading ? "正在读取文件…" : "加载更多文件"}
-              </button>
+              </Button>
             )}
           </div>
         </div>

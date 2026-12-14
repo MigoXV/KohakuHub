@@ -1,7 +1,8 @@
+import { Button } from "@eacsu/mina-ui";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import { ElMessage, ElButton } from "@shared/ui";
+import { showMessage } from "@shared/ui";
 import { useAuthStore } from "@/stores/auth";
 import { likesAPI, repoAPI } from "@/utils/api";
 import { copyToClipboard } from "@/utils/clipboard";
@@ -35,16 +36,16 @@ function LikeButton({ type, namespace, name, initial, authenticated }) {
   }, [type, namespace, name, authenticated]);
 
   async function toggle() {
-    if (!authenticated) return ElMessage.warning("请先登录");
+    if (!authenticated) return showMessage.warning("请先登录");
     setPending(true);
     try {
       const action = liked ? likesAPI.unlike : likesAPI.like;
       const { data } = await action(type, namespace, name);
       setLiked(!liked);
       setCount(data.likes_count);
-      ElMessage.success(liked ? "已取消喜欢" : "已喜欢仓库");
+      showMessage.success(liked ? "已取消喜欢" : "已喜欢仓库");
     } catch (error) {
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail?.error || "更新喜欢状态失败",
       );
     } finally {
@@ -52,7 +53,8 @@ function LikeButton({ type, namespace, name, initial, authenticated }) {
     }
   }
   return (
-    <button
+    <Button
+      variant="ghost"
       type="button"
       disabled={pending || (type !== "dataset" && !authenticated)}
       onClick={toggle}
@@ -64,7 +66,7 @@ function LikeButton({ type, namespace, name, initial, authenticated }) {
         className={liked ? "i-carbon-favorite-filled" : "i-carbon-favorite"}
       />
       {count}
-    </button>
+    </Button>
   );
 }
 
@@ -81,8 +83,8 @@ export const RepositoryHeader = observer(function RepositoryHeader({
   const id = namespace + "/" + name;
   const external = info?._source && info._source !== "local";
   async function copyId() {
-    if (await copyToClipboard(id)) ElMessage.success("仓库 ID 已复制");
-    else ElMessage.error("复制失败");
+    if (await copyToClipboard(id)) showMessage.success("仓库 ID 已复制");
+    else showMessage.error("复制失败");
   }
   function openExternal() {
     const hf =
@@ -104,14 +106,15 @@ export const RepositoryHeader = observer(function RepositoryHeader({
           namespaceLink={namespaceLink}
           repositoryLink={repositoryLink}
         />
-        <button
+        <Button
+          variant="ghost"
           type="button"
           onClick={copyId}
           aria-label="复制仓库 ID"
           className="repo-copy-id"
         >
           <span className="i-carbon-copy" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
       {info && (
         <>
@@ -129,9 +132,7 @@ export const RepositoryHeader = observer(function RepositoryHeader({
           />
           {!external && <AddToCollection type={type} id={id} />}
           {external ? (
-            info._source_url && (
-              <ElButton onClick={openExternal}>查看来源</ElButton>
-            )
+            info._source_url && <Button onClick={openExternal}>查看来源</Button>
           ) : (
             <RepositoryAccess
               type={type}
@@ -179,7 +180,9 @@ export const RepositorySubpageHeader = observer(
     }, [base, type, namespace, name, tab]);
     function select(id) {
       if (id === "commits")
-        return navigate(base + "/commits/" + encodeURIComponent(historyRevision));
+        return navigate(
+          base + "/commits/" + encodeURIComponent(historyRevision),
+        );
       if (id === "files")
         return navigate(base + "/tree/" + encodeURIComponent(revision));
       const params = new URLSearchParams();

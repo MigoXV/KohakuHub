@@ -1,3 +1,5 @@
+import { Button, Checkbox, Input, RangeSlider } from "@eacsu/mina-ui";
+
 import { useId, useState } from "react";
 import { formatCount, labelFor } from "@/utils/repository-labels";
 
@@ -32,28 +34,28 @@ function Options({ title, dimension, options, selected, onToggle }) {
       <legend>{title}</legend>
       <div className="discovery-filter-options">
         {visible.map(({ value, count }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={selected.includes(value)}
-            onClick={() => onToggle(dimension, value)}
-          >
+          <label key={value}>
+            <Checkbox
+              checked={selected.includes(value)}
+              onChange={() => onToggle(dimension, value)}
+            />
             <span>{labelFor(dimension, value)}</span>
             <small aria-label={count + " 个结果"}>
               {count.toLocaleString("zh-CN")}
             </small>
-          </button>
+          </label>
         ))}
       </div>
       {options.length > visible.length || expanded ? (
-        <button
+        <Button
+          variant="ghost"
           type="button"
           className="discovery-more"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
           {expanded ? "收起" : "更多" + title}
-        </button>
+        </Button>
       ) : null}
     </fieldset>
   );
@@ -106,42 +108,23 @@ function ValueRange({ title, range, minimum, maximum, onRange }) {
       <legend>{title}</legend>
       {range && min < max ? (
         <>
-          <div
-            className="discovery-range"
-            style={{
-              "--range-low": (stepFor(lower) / steps) * 100 + "%",
-              "--range-high": (stepFor(upper) / steps) * 100 + "%",
-            }}
-          >
-            <input
-              type="range"
-              min="0"
-              max={steps}
-              value={stepFor(lower)}
-              aria-label={"最少" + title + "滑块"}
-              aria-valuetext={lower.toLocaleString("zh-CN")}
-              onChange={(event) => {
-                const next = Math.min(upper, at(Number(event.target.value)));
+          <RangeSlider
+            label={title}
+            min={0}
+            max={steps}
+            value={[stepFor(lower), stepFor(upper)]}
+            formatValue={(n) => formatCount(at(n))}
+            onValueChange={([low, high]) => {
+              // Only round-trip the thumb that moved. The other may have been typed exactly.
+              if (low !== stepFor(lower)) {
+                const next = Math.min(upper, at(low));
                 onRange(next <= min ? null : next, maximum, true);
-              }}
-            />
-            <input
-              type="range"
-              min="0"
-              max={steps}
-              value={stepFor(upper)}
-              aria-label={"最多" + title + "滑块"}
-              aria-valuetext={upper.toLocaleString("zh-CN")}
-              onChange={(event) => {
-                const next = Math.max(lower, at(Number(event.target.value)));
+              } else {
+                const next = Math.max(lower, at(high));
                 onRange(minimum, next >= max ? null : next, true);
-              }}
-            />
-          </div>
-          <div className="discovery-range-domain">
-            <span>{formatCount(min)}</span>
-            <span>{formatCount(max)}</span>
-          </div>
+              }
+            }}
+          />
         </>
       ) : null}
       {range || minimum !== null || maximum !== null ? (
@@ -152,10 +135,11 @@ function ValueRange({ title, range, minimum, maximum, onRange }) {
           ].map(([edge, text, selected, placeholder]) => (
             <label key={edge} htmlFor={id + edge}>
               <span>{text}</span>
-              <input
+              <Input
                 key={selected}
                 id={id + edge}
                 type="number"
+                numberStyle="plain"
                 min="0"
                 step="1"
                 inputMode="numeric"
@@ -222,14 +206,15 @@ export function DiscoveryFilters({
       {result && !fieldsReady && (
         <p className="discovery-filter-note">暂无可用的元数据筛选</p>
       )}
-      <button
+      <Button
+        variant="ghost"
         type="button"
         className="discovery-more"
         disabled={!selected}
         onClick={onReset}
       >
         清除筛选
-      </button>
+      </Button>
     </div>
   );
 }

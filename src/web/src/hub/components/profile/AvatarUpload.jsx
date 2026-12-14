@@ -1,3 +1,5 @@
+import { Button, Dialog as MinaDialog, Loading } from "@eacsu/mina-ui";
+
 import {
   view,
   bindings,
@@ -8,10 +10,9 @@ import {
   styleObject,
 } from "@shared/state";
 import { useEffect, useState } from "react";
-import * as UI from "@shared/ui";
-const { ElButton, ElDialog } = UI;
+
 import "cropperjs";
-import { ElMessage, ElMessageBox } from "@shared/ui";
+import { showMessage, dialogs } from "@shared/ui";
 import "./AvatarUpload.css";
 
 function DeleteCustomAvatar({ avatarUrl, onDelete }) {
@@ -21,7 +22,10 @@ function DeleteCustomAvatar({ avatarUrl, onDelete }) {
     const controller = new AbortController();
     fetch(avatarUrl, { method: "HEAD", signal: controller.signal })
       .then((response) => {
-        if (response.ok && response.headers.get("X-Avatar-Source") === "custom") {
+        if (
+          response.ok &&
+          response.headers.get("X-Avatar-Source") === "custom"
+        ) {
           setCustomUrl(avatarUrl);
         }
       })
@@ -31,10 +35,10 @@ function DeleteCustomAvatar({ avatarUrl, onDelete }) {
 
   if (!avatarUrl || customUrl !== avatarUrl) return null;
   return (
-    <ElButton size="small" type="danger" onClick={onDelete}>
+    <Button data-tone="danger" data-size={"small"} onClick={onDelete}>
       <div aria-hidden="true" className="i-carbon-trash-can mr-1" />
       删除
-    </ElButton>
+    </Button>
   );
 }
 
@@ -94,13 +98,13 @@ export default view(function Page_AvatarUpload({
         file.type,
       )
     ) {
-      ElMessage.error("Only JPEG, PNG, and WebP images are supported");
+      showMessage.error("Only JPEG, PNG, and WebP images are supported");
       return;
     }
 
     // Validate file size (max 10MB)
     if (file.size > 10 * 1000 * 1000) {
-      ElMessage.error("Image is too large. Maximum size is 10MB");
+      showMessage.error("Image is too large. Maximum size is 10MB");
       return;
     }
 
@@ -117,7 +121,7 @@ export default view(function Page_AvatarUpload({
   }
   async function handleCrop() {
     if (!cropperSelection.value) {
-      ElMessage.error("Cropper not initialized");
+      showMessage.error("Cropper not initialized");
       return;
     }
     uploading.value = true;
@@ -153,14 +157,14 @@ export default view(function Page_AvatarUpload({
 
       // Upload
       await props.uploadFunction(props.entityName, file);
-      ElMessage.success("Avatar uploaded successfully");
+      showMessage.success("Avatar uploaded successfully");
       showCropDialog.value = false;
       avatarError.value = false;
       avatarTimestamp.value = Date.now();
       emit("uploaded");
     } catch (error) {
       console.error("Failed to upload avatar:", error);
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail || "Failed to upload avatar",
       );
     } finally {
@@ -169,7 +173,7 @@ export default view(function Page_AvatarUpload({
   }
   async function handleDelete() {
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         "Delete avatar? This action cannot be undone.",
         "Confirm Delete",
         {
@@ -179,14 +183,14 @@ export default view(function Page_AvatarUpload({
         },
       );
       await props.deleteFunction(props.entityName);
-      ElMessage.success("Avatar deleted successfully");
+      showMessage.success("Avatar deleted successfully");
       avatarError.value = false;
       avatarTimestamp.value = Date.now();
       emit("deleted");
     } catch (error) {
       if (error !== "cancel" && error !== "close") {
         console.error("Failed to delete avatar:", error);
-        ElMessage.error("Failed to delete avatar");
+        showMessage.error("Failed to delete avatar");
       }
     }
   }
@@ -243,11 +247,11 @@ export default view(function Page_AvatarUpload({
       get resetCropper() {
         return resetCropper;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
-      get ElMessageBox() {
-        return ElMessageBox;
+      get dialogs() {
+        return dialogs;
       },
     },
     __props,
@@ -307,9 +311,9 @@ export default view(function Page_AvatarUpload({
               data-rc2cc67e0={""}
               className={classes("flex flex-col sm:flex-row gap-2 mb-2")}
             >
-              <ElButton
+              <Button
+                data-size={"small"}
                 data-rc2cc67e0={""}
-                size={"small"}
                 onClick={_ctx.triggerFileInput}
               >
                 <div
@@ -317,7 +321,7 @@ export default view(function Page_AvatarUpload({
                   className={classes("i-carbon-upload mr-1")}
                 ></div>
                 {" 上传头像 "}
-              </ElButton>
+              </Button>
               <DeleteCustomAvatar
                 avatarUrl={_ctx.currentAvatarUrl}
                 onDelete={_ctx.handleDelete}
@@ -339,37 +343,37 @@ export default view(function Page_AvatarUpload({
           style={styleObject("display: none")}
           onChange={_ctx.handleFileSelect}
         />
-        <ElDialog
-          data-rc2cc67e0={""}
-          modelValue={_ctx.showCropDialog ?? undefined}
-          onUpdateModelValue={($event) => {
-            _ctx.showCropDialog = $event;
-          }}
+        <MinaDialog
           title={"裁剪头像"}
-          width={"700px"}
-          onClose={_ctx.resetCropper}
-          slots={{
-            footer: (__slot) => (
-              <>
-                <ElButton
-                  data-rc2cc67e0={""}
-                  onClick={(_$event) => {
-                    _ctx.showCropDialog = false;
-                  }}
-                >
-                  {"取消"}
-                </ElButton>
-                <ElButton
-                  data-rc2cc67e0={""}
-                  type={"primary"}
-                  onClick={_ctx.handleCrop}
-                  loading={_ctx.uploading}
-                >
-                  {" 上传头像 "}
-                </ElButton>
-              </>
-            ),
+          size="lg"
+          open={!!_ctx.showCropDialog}
+          onOpenChange={($event) => {
+            _ctx.showCropDialog = $event;
+            if (!$event) _ctx.resetCropper();
           }}
+          busy={!!_ctx.uploading}
+          footer={
+            <>
+              <Button
+                data-rc2cc67e0={""}
+                onClick={(_$event) => {
+                  _ctx.showCropDialog = false;
+                }}
+              >
+                {"取消"}
+              </Button>
+              <Button
+                variant="primary"
+                aria-busy={!!_ctx.uploading}
+                disabled={_ctx.uploading}
+                data-rc2cc67e0={""}
+                onClick={_ctx.handleCrop}
+              >
+                {_ctx.uploading && <Loading label="" />}
+                {" 上传头像 "}
+              </Button>
+            </>
+          }
         >
           <div data-rc2cc67e0={""} className={classes("crop-container")}>
             <cropper-canvas
@@ -461,7 +465,7 @@ export default view(function Page_AvatarUpload({
               </cropper-selection>
             </cropper-canvas>
           </div>
-        </ElDialog>
+        </MinaDialog>
       </div>
     </>
   );

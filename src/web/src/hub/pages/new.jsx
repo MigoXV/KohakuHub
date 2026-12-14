@@ -1,9 +1,18 @@
-import { view, bindings, cell, state, derived, storeFields, withEvent } from "@shared/state";
+import { Button, Loading } from "@eacsu/mina-ui";
+import { ChoiceField, showMessage, FormField, ModelInput } from "@shared/ui";
+import {
+  view,
+  bindings,
+  cell,
+  state,
+  derived,
+  storeFields,
+  withEvent,
+} from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElForm, ElFormItem, ElRadioGroup, ElRadioButton, ElSelect, ElOption, ElInput, ElRadio, ElButton } = UI;
+const { ElForm, ElRadioGroup, ElRadioButton, ElRadio } = UI;
 import { repoAPI } from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
-import { ElMessage } from "@shared/ui";
 
 const repositoryTypeLabels = {
   model: "模型",
@@ -99,14 +108,14 @@ export default view(function Page_new({
           private: form.private,
         };
         const { data } = await repoAPI.create(payload);
-        ElMessage.success(`${typeLabel.value} created successfully`);
+        showMessage.success(`${typeLabel.value} created successfully`);
 
         // Navigate to the new repository
         // Backend returns: { url: string, repo_id: string }
         const repoId = data.repo_id || `${form.owner}/${form.name}`;
         router.push(`/${form.type}s/${repoId}`);
       } catch (err) {
-        ElMessage.error(
+        showMessage.error(
           err.response?.data?.detail || `Failed to create ${form.type}`,
         );
         console.error("Create repository error:", err);
@@ -169,8 +178,8 @@ export default view(function Page_new({
       get useAuthStore() {
         return useAuthStore;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
     },
     __props,
@@ -196,7 +205,7 @@ export default view(function Page_new({
           labelPosition="top"
           onSubmit={withEvent(_ctx.handleSubmit, ["prevent"])}
         >
-          <ElFormItem label="仓库类型" prop="type">
+          <FormField label="仓库类型" prop="type">
             <ElRadioGroup
               className="creation-kind-tabs"
               aria-label="仓库类型"
@@ -212,7 +221,7 @@ export default view(function Page_new({
                 </ElRadioButton>
               ))}
             </ElRadioGroup>
-          </ElFormItem>
+          </FormField>
           <p className="creation-description">
             {_ctx.form.type === "model"
               ? "存储机器学习模型，并与社区分享。"
@@ -220,25 +229,27 @@ export default view(function Page_new({
                 ? "存储与分享用于训练和评估的数据集。"
                 : "创建交互式机器学习演示与应用。"}
           </p>
-          <ElFormItem label="所有者" prop="owner">
-            <ElSelect
+          <FormField label="所有者" prop="owner">
+            <ChoiceField
               className="w-full"
-              aria-label="所有者"
-              modelValue={_ctx.form.owner}
-              onUpdateModelValue={(v) => {
+              label={"所有者"}
+              value={_ctx.form.owner}
+              onValueChange={(v) => {
                 _ctx.form.owner = v;
               }}
-            >
-              <ElOption label={_ctx.currentUser} value={_ctx.currentUser} />
-              {_ctx.userOrgs.map((org) => (
-                <ElOption key={org.name} label={org.name} value={org.name} />
-              ))}
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label={_ctx.typeLabel + "名称"} prop="name">
-            <ElInput
-              modelValue={_ctx.form.name}
-              onUpdateModelValue={(v) => {
+              options={[
+                { value: _ctx.currentUser, label: _ctx.currentUser },
+                ..._ctx.userOrgs.map((org) => ({
+                  value: org.name,
+                  label: org.name,
+                })),
+              ]}
+            />
+          </FormField>
+          <FormField label={_ctx.typeLabel + "名称"} prop="name">
+            <ModelInput
+              value={_ctx.form.name}
+              onValueChange={(v) => {
                 _ctx.form.name = v;
               }}
               placeholder={"my-awesome-" + _ctx.form.type}
@@ -247,8 +258,8 @@ export default view(function Page_new({
               仓库路径：{_ctx.form.owner}/ ·
               支持字母、数字、连字符、下划线和点。
             </p>
-          </ElFormItem>
-          <ElFormItem label="可见性">
+          </FormField>
+          <FormField label="可见性">
             <ElRadioGroup
               className="creation-visibility"
               modelValue={_ctx.form.private}
@@ -267,16 +278,18 @@ export default view(function Page_new({
                 </span>
               </ElRadio>
             </ElRadioGroup>
-          </ElFormItem>
+          </FormField>
           <div className="form-actions">
-            <ElButton onClick={() => _ctx.$router.back()}>取消</ElButton>
-            <ElButton
-              type="primary"
-              nativeType="submit"
-              loading={_ctx.creating}
+            <Button onClick={() => _ctx.$router.back()}>取消</Button>
+            <Button
+              variant="primary"
+              type={"submit"}
+              aria-busy={!!_ctx.creating}
+              disabled={_ctx.creating}
             >
+              {_ctx.creating && <Loading label="" />}
               创建{_ctx.typeLabel}
-            </ElButton>
+            </Button>
           </div>
         </ElForm>
         <aside className="creation-aside">

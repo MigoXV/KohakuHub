@@ -110,3 +110,30 @@ body {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* Preserve document colors before React mounts. Inside Mina, consume its semantic roles. */
+.mina-ui[data-theme] {
+  --av-success: var(--mi-av-success);
+  --av-warning: var(--mi-av-warning);
+  --av-danger: var(--mi-av-danger);
+  --av-info: var(--mi-av-info);
+  --bg-primary: var(--mi-bg-primary);
+  --bg-secondary: var(--mi-bg-secondary);
+  --surface: var(--mi-surface);
+  --surface-subtle: var(--mi-surface-subtle);
+  --surface-raised: var(--mi-surface-raised, var(--mi-surface));
+  --selected: var(--mi-selected);
+  --hover: var(--mi-hover);
+  --border: var(--mi-border);
+  --border-strong: var(--mi-border-strong);
+  --text-primary: var(--mi-text-primary);
+  --text-secondary: var(--mi-text-secondary);
+  --text-tertiary: var(--mi-text-tertiary);
+  --accent: var(--mi-accent);
+  --accent-strong: var(--mi-accent-strong);
+  --accent-muted: var(--mi-accent-muted);
+  --on-accent: var(--mi-on-accent);
+  --focus: var(--mi-focus);
+  --button-primary-bg: var(--mi-primary-fill);
+  --button-primary-text: var(--mi-primary-ink);
+}

@@ -32,16 +32,21 @@ function copyToClipboardFallback(text) {
   textarea.style.position = "fixed";
   textarea.style.left = "-9999px";
   textarea.style.top = "-9999px";
-  document.body.appendChild(textarea);
+  // A modal traps focus, so its temporary selection must stay inside it.
+  const origin = document.activeElement;
+  const root =
+    origin?.closest('[role="dialog"],[role="alertdialog"]') ?? document.body;
+  root.appendChild(textarea);
   try {
     textarea.select();
     textarea.setSelectionRange(0, text.length);
-    const successful = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return successful;
+    return document.execCommand("copy");
   } catch (err) {
     console.error("Fallback copy failed:", err);
-    document.body.removeChild(textarea);
     return false;
+  } finally {
+    textarea.remove();
+    if (origin instanceof HTMLElement && origin.isConnected)
+      origin.focus({ preventScroll: true });
   }
 }

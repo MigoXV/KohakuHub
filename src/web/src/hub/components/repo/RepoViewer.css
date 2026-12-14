@@ -39,7 +39,7 @@
 .repo-identity [class*="i-carbon"] {
   font-size: 17px;
 }
-.repo-identity button:not(.el-button):enabled:hover {
+.repo-identity button:not(.mi-button):enabled:hover {
   background: var(--hover);
   color: var(--text-primary);
 }
@@ -50,9 +50,6 @@
   height: var(--action-height);
   padding: 0 14px;
   gap: 8px;
-}
-.repo-more .react-dropdown-menu {
-  min-width: 148px;
 }
 .repo-tags {
   display: flex;
@@ -169,7 +166,7 @@
   .repo-visibility-label {
     margin: 0;
   }
-  .repo-identity > .el-button {
+  .repo-identity > .mi-button {
     margin-left: auto;
   }
   .repo-tabs > div {
@@ -258,20 +255,6 @@
   line-height: 20px;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-}
-.repo-code-toolbar button {
-  background: transparent;
-  border: 0;
-  color: var(--text-secondary);
-  cursor: pointer;
-  padding: 4px 8px;
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.repo-code-toolbar button:hover {
-  color: var(--accent-strong);
 }
 .repo-details {
   padding-top: 0;

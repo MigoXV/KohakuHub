@@ -28,7 +28,7 @@ test("个人主页从每个分类展示六个仓库并链接到对应目录", as
     await expect(section.locator(".profile-count")).toHaveText("7");
     const links = section.locator(".repository-row");
     await expect(links).toHaveCount(6);
-    await expect(links.first()).toHaveAttribute(
+    await expect(links.first().getByRole("link")).toHaveAttribute(
       "href",
       `/${kind}/alice/${kind}-0`,
     );

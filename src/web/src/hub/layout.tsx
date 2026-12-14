@@ -1,3 +1,4 @@
+import { Loading } from "@eacsu/mina-ui";
 import { useLocation } from "react-router-dom";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
@@ -17,8 +18,9 @@ export function HubLayout({
   const workspace =
     /^\/organizations\/[^/]+/.test(pathname) &&
     !/^\/organizations\/new\/?$/.test(pathname);
-  const isBucketOrCollectionDirectory =
-    /^\/(?:buckets|collections)\/?$/.test(pathname);
+  const isBucketOrCollectionDirectory = /^\/(?:buckets|collections)\/?$/.test(
+    pathname,
+  );
   const isResourceDirectory =
     isBucketOrCollectionDirectory ||
     /^\/(?:models|datasets|spaces)\/?$/.test(pathname);
@@ -35,8 +37,8 @@ export function HubLayout({
         <Suspense
           fallback={
             isBucketOrCollectionDirectory ? null : (
-              <div role="status" className="container-main py-8">
-                加载中…
+              <div className="container-main py-8">
+                <Loading label="加载中…" />
               </div>
             )
           }

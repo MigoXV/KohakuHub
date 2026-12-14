@@ -114,7 +114,7 @@
   padding: 8px 6px 24px;
   scrollbar-gutter: stable;
 }
-.org-workspace :where(button:not(.el-button, .el-tabs__item)),
+.org-workspace :where(button:not(.mi-button, [role="tab"])),
 .org-button {
   border: 1px solid var(--border-strong);
   background: var(--surface);
@@ -145,7 +145,7 @@
   background: transparent;
   border-color: transparent;
 }
-.org-workspace :where(button:not(.el-button)):disabled {
+.org-workspace :where(button:not(.mi-button)):disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -175,7 +175,7 @@
   outline-offset: 3px;
 }
 .org-workspace
-  :where(button:not(.el-button, .el-tabs__item)):hover:not(:disabled),
+  :where(button:not(.mi-button, [role="tab"])):hover:not(:disabled),
 .org-directory-row:hover {
   background: var(--hover);
   color: var(--text-primary);
@@ -344,12 +344,6 @@
 .org-dialog-form label :is(input, select) {
   min-height: 40px;
   padding: 8px 12px;
-}
-.org-invite-mode .el-tabs__header {
-  margin-bottom: 20px;
-}
-.org-invite-mode .el-tabs__item {
-  white-space: nowrap;
 }
 .org-dialog-actions {
   display: flex;

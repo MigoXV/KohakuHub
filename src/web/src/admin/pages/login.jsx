@@ -1,3 +1,5 @@
+import { Button, Loading } from "@eacsu/mina-ui";
+import { showMessage, FormField, ModelInput } from "@shared/ui";
 import {
   view,
   bindings,
@@ -7,9 +9,9 @@ import {
   withEvent,
 } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElForm, ElFormItem, ElInput, ElButton, ElAlert } = UI;
+const { ElForm, ElAlert } = UI;
 import { useAdminStore } from "@admin/stores/admin";
-import { ElMessage } from "@shared/ui";
+
 import { DesignIcon } from "@shared/DesignIcon";
 import "./login.css";
 export default view(function Page_login({
@@ -28,7 +30,7 @@ export default view(function Page_login({
   const loading = cell(false);
   async function handleLogin() {
     if (!tokenInput.value) {
-      ElMessage.error("请输入管理员令牌");
+      showMessage.error("请输入管理员令牌");
       return;
     }
     loading.value = true;
@@ -37,12 +39,12 @@ export default view(function Page_login({
       if (success) {
         router.push("/");
       } else {
-        ElMessage.error("管理员令牌无效");
+        showMessage.error("管理员令牌无效");
         tokenInput.value = "";
       }
     } catch (error) {
       console.error("Login error:", error);
-      ElMessage.error(error.response?.data?.detail?.error || "登录失败");
+      showMessage.error(error.response?.data?.detail?.error || "登录失败");
       tokenInput.value = "";
     } finally {
       loading.value = false;
@@ -68,8 +70,8 @@ export default view(function Page_login({
       get useAdminStore() {
         return useAdminStore;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
     },
     __props,
@@ -105,31 +107,32 @@ export default view(function Page_login({
             onSubmit={withEvent(_ctx.handleLogin, ["prevent"])}
             className={classes("login-form")}
           >
-            <ElFormItem data-r15ab608f={""}>
-              <ElInput
+            <FormField data-r15ab608f={""}>
+              <ModelInput
                 data-r15ab608f={""}
-                modelValue={_ctx.tokenInput ?? undefined}
-                onUpdateModelValue={($event) => {
+                value={_ctx.tokenInput ?? undefined}
+                onValueChange={($event) => {
                   _ctx.tokenInput = $event;
                 }}
                 type={"password"}
                 placeholder={"管理员令牌"}
-                size={"large"}
                 prefixIcon={"Lock"}
                 showPassword={true}
                 autocomplete={"off"}
-              ></ElInput>
-            </ElFormItem>
-            <ElButton
+              />
+            </FormField>
+            <Button
+              variant="primary"
+              type={"submit"}
+              data-size={"large"}
+              aria-busy={!!_ctx.loading}
+              disabled={_ctx.loading}
               data-r15ab608f={""}
-              type={"primary"}
-              size={"large"}
-              loading={_ctx.loading}
-              nativeType={"submit"}
               className={classes("w-full")}
             >
+              {_ctx.loading && <Loading label="" />}
               {display(_ctx.loading ? "验证中…" : "登录")}
-            </ElButton>
+            </Button>
           </ElForm>
           <div data-r15ab608f={""} className={classes("login-footer")}>
             <ElAlert

@@ -1,3 +1,5 @@
+import { Button, Loading } from "@eacsu/mina-ui";
+
 import { useEffect, useMemo, useState } from "react";
 import { repoAPI } from "@/utils/api";
 import { formatFileSize } from "@/utils/lfs";
@@ -78,7 +80,8 @@ export default function SafetensorsFilePreview({
     return (
       <div className="safetensors-file-state" role="alert">
         <p>{error}</p>
-        <button
+        <Button
+          variant="ghost"
           className="btn"
           type="button"
           onClick={() => {
@@ -87,13 +90,13 @@ export default function SafetensorsFilePreview({
           }}
         >
           重试
-        </button>
+        </Button>
       </div>
     );
   if (!preview)
     return (
-      <p className="safetensors-file-state" role="status">
-        正在读取 Safetensors 文件头…
+      <p className={"safetensors-file-state"}>
+        <Loading label="正在读取 Safetensors 文件头…" />
       </p>
     );
 
@@ -153,7 +156,8 @@ export default function SafetensorsFilePreview({
                   {node.isLeaf ? (
                     <span title={node.path}>{node.segment}</span>
                   ) : (
-                    <button
+                    <Button
+                      variant="ghost"
                       type="button"
                       aria-expanded={expanded.has(node.path)}
                       onClick={() => toggle(node.path)}
@@ -169,7 +173,7 @@ export default function SafetensorsFilePreview({
                       />
                       {node.segment}{" "}
                       <small>({number.format(node.leafCount)})</small>
-                    </button>
+                    </Button>
                   )}
                 </th>
                 <td>{node.isLeaf ? shapeText(node.shape) : "—"}</td>

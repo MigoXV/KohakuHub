@@ -1,7 +1,8 @@
+import { Button, Loading } from "@eacsu/mina-ui";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAdminStore } from "@admin/stores/admin";
-import { ElMessage } from "@shared/ui";
+import { showMessage } from "@shared/ui";
 
 // Each report owns its request. A late response cannot replace a newer period.
 export function useReport(fetchData, token, revision, period) {
@@ -27,7 +28,7 @@ export function useReport(fetchData, token, revision, period) {
         if ([401, 403].includes(error.response?.status)) {
           if (admin.token) {
             admin.logout();
-            ElMessage.error("管理员令牌无效，请重新登录。");
+            showMessage.error("管理员令牌无效，请重新登录。");
             navigate("/login", { replace: true });
           }
         } else {
@@ -47,21 +48,18 @@ export function Report({ report, label, children, silent = false }) {
     return (
       <div role="alert" className="admin-notice">
         {label}加载失败
-        <button
+        <Button
+          variant="ghost"
           type="button"
           className="admin-link"
           aria-label={"重试" + label}
           onClick={report.retry}
         >
           重试
-        </button>
+        </Button>
       </div>
     );
   if (!report.data)
-    return silent ? null : (
-      <p role="status" className="admin-note">
-        正在读取{label}…
-      </p>
-    );
+    return silent ? null : <Loading label={`正在读取${label}…`} />;
   return children(report.data);
 }

@@ -1,6 +1,5 @@
 .activity-heading,
 .activity-summary,
-.activity-tabs,
 .activity-period {
   display: flex;
   align-items: center;
@@ -31,11 +30,6 @@
 .activity-period {
   gap: 4px;
 }
-.activity-tabs {
-  gap: 28px;
-  margin-top: 12px;
-}
-.activity-tabs button,
 .activity-period button {
   font: inherit;
   font-size: 14px;
@@ -51,17 +45,8 @@
   padding-inline: 12px;
   border-radius: var(--control-radius);
 }
-.activity-tabs button {
-  border-bottom: 2px solid transparent;
-}
-.activity-tabs button:hover,
 .activity-period button:hover {
   color: var(--text-primary);
-}
-.activity-tabs button[aria-selected="true"] {
-  color: var(--text-primary);
-  font-weight: 500;
-  border-color: currentColor;
 }
 .activity-period button[aria-pressed="true"] {
   background: var(--selected);
@@ -74,12 +59,6 @@
 @media (max-width: 767px) {
   .activity-period button {
     padding-inline: 7px;
-    height: 40px;
-  }
-  .activity-tabs {
-    gap: 20px;
-  }
-  .activity-tabs button {
     height: 40px;
   }
   .activity-summary {

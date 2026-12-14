@@ -37,7 +37,7 @@ test("三种趋势切换复用当前周期，切换日期时忽略过期响应",
     });
   });
   await openDashboard(page);
-  await expect(page.locator(".paper-header")).toHaveCSS(
+  await expect(page.locator(".mi-topbar")).toHaveCSS(
     "border-bottom-width",
     "0px",
   );

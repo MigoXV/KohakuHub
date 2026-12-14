@@ -1,3 +1,6 @@
+import { Button, Loading } from "@eacsu/mina-ui";
+
+import { ChoiceField, ModelInput } from "@shared/ui";
 import {
   ProfileTabs,
   ProfileIdentity,
@@ -5,8 +8,6 @@ import {
 import RepositoryRows from "@/components/pages/RepositoryRows.jsx";
 import { view, bindings, cell, derived } from "@shared/state";
 
-import * as UI from "@shared/ui";
-const { ElButton, ElSelect, ElOption, ElInput } = UI;
 import { repoAPI, orgAPI } from "@/utils/api";
 import axios from "axios";
 import dayjs from "dayjs";
@@ -288,69 +289,76 @@ export default view(function Page__type_({
   return () => (
     <div className="container-main profile-directory">
       {_ctx.loading ? (
-        <p role="status" className="directory-empty">
-          正在加载资源…
+        <p className={"directory-empty"}>
+          <Loading label="正在加载资源…" />
         </p>
       ) : _ctx.userNotFound ? (
         <div className="directory-empty">
           <h1>用户不存在</h1>
-          <ElButton onClick={() => _ctx.router.push("/")}>返回首页</ElButton>
+          <Button onClick={() => _ctx.router.push("/")}>返回首页</Button>
         </div>
       ) : (
         <>
           <aside className="profile-owner">
-          <ProfileIdentity
-            name={_ctx.username}
-            fullName={_ctx.userInfo?.full_name}
-            description={_ctx.userInfo?.bio}
-            joined={
-              _ctx.userInfo?.created_at &&
-              _ctx.formatDate(_ctx.userInfo.created_at)
-            }
-          />
+            <ProfileIdentity
+              name={_ctx.username}
+              fullName={_ctx.userInfo?.full_name}
+              description={_ctx.userInfo?.bio}
+              joined={
+                _ctx.userInfo?.created_at &&
+                _ctx.formatDate(_ctx.userInfo.created_at)
+              }
+            />
           </aside>
           <div className="profile-repositories">
-          <ProfileTabs base={"/" + _ctx.username} current={_ctx.currentType} />
-          <div className="profile-directory-toolbar">
-            <h2>
-              全部
-              {
-                { model: "模型", dataset: "数据集", space: "应用空间" }[
-                  _ctx.repoType
-                ]
-              }{" "}
-              <small>{_ctx.filteredRepos.length} 个仓库</small>
-            </h2>
-            <div>
-              <ElSelect
-                aria-label="排序方式"
-                modelValue={_ctx.sortBy}
-                onUpdateModelValue={(v) => {
-                  _ctx.sortBy = v;
-                }}
-              >
-                <ElOption label="最近更新" value="recent" />
-                <ElOption label="最多下载" value="downloads" />
-                <ElOption label="最多喜欢" value="likes" />
-              </ElSelect>
-              <ElInput
-                aria-label="搜索资源"
-                modelValue={_ctx.searchQuery}
-                onUpdateModelValue={(v) => {
-                  _ctx.searchQuery = v;
-                }}
-                placeholder={
-                  "搜索" +
+            <ProfileTabs
+              base={"/" + _ctx.username}
+              current={_ctx.currentType}
+            />
+            <div className="profile-directory-toolbar">
+              <h2>
+                全部
+                {
                   { model: "模型", dataset: "数据集", space: "应用空间" }[
                     _ctx.repoType
-                  ] +
-                  "…"
-                }
-                clearable
-              />
+                  ]
+                }{" "}
+                <small>{_ctx.filteredRepos.length} 个仓库</small>
+              </h2>
+              <div>
+                <ChoiceField
+                  label={"排序方式"}
+                  value={_ctx.sortBy}
+                  onValueChange={(v) => {
+                    _ctx.sortBy = v;
+                  }}
+                  options={[
+                    { value: "recent", label: "最近更新" },
+                    { value: "downloads", label: "最多下载" },
+                    { value: "likes", label: "最多喜欢" },
+                  ]}
+                />
+                <ModelInput
+                  aria-label="搜索资源"
+                  value={_ctx.searchQuery}
+                  onValueChange={(v) => {
+                    _ctx.searchQuery = v;
+                  }}
+                  placeholder={
+                    "搜索" +
+                    { model: "模型", dataset: "数据集", space: "应用空间" }[
+                      _ctx.repoType
+                    ] +
+                    "…"
+                  }
+                  clearable
+                />
+              </div>
             </div>
-          </div>
-          <RepositoryRows repos={_ctx.filteredRepos} kind={_ctx.repoType + "s"} />
+            <RepositoryRows
+              repos={_ctx.filteredRepos}
+              kind={_ctx.repoType + "s"}
+            />
           </div>
         </>
       )}

@@ -1,4 +1,13 @@
 import {
+  Button,
+  Checkbox,
+  Dialog as MinaDialog,
+  Dropdown,
+  Loading,
+} from "@eacsu/mina-ui";
+
+import { showMessage, dialogs, FormField, ModelInput } from "@shared/ui";
+import {
   view,
   bindings,
   cell,
@@ -9,21 +18,12 @@ import {
 } from "@shared/state";
 import * as UI from "@shared/ui";
 const {
-  ElDropdown,
-  ElDropdownMenu,
-  ElDropdownItem,
-  ElCheckbox,
-  ElButton,
-  ElCard,
-  ElInput,
   ElSwitch,
   ElEmpty,
   ElTable,
   ElTableColumn,
   ElTag,
-  ElDialog,
   ElForm,
-  ElFormItem,
   ElDescriptions,
   ElDescriptionsItem,
   ElDivider,
@@ -39,7 +39,7 @@ import {
   updateUserQuota,
 } from "@admin/utils/api";
 import { formatBytes } from "@admin/utils/api";
-import { ElMessage, ElMessageBox } from "@shared/ui";
+
 import dayjs from "dayjs";
 import "./users.css";
 export default view(function Page_users({
@@ -182,11 +182,11 @@ export default view(function Page_users({
     } catch (error) {
       console.error("加载用户列表失败:", error);
       if (error.response?.status === 401 || error.response?.status === 403) {
-        ElMessage.error("管理员令牌无效，请重新登录。");
+        showMessage.error("管理员令牌无效，请重新登录。");
         adminStore.logout();
         router.push("/login");
       } else {
-        ElMessage.error(
+        showMessage.error(
           error.response?.data?.detail?.error || "加载用户列表失败",
         );
       }
@@ -216,7 +216,7 @@ export default view(function Page_users({
       selectedUser.value = await getUserInfo(adminStore.token, row.username);
       userDialogVisible.value = true;
     } catch (error) {
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail?.error || "加载用户信息失败",
       );
     }
@@ -225,19 +225,19 @@ export default view(function Page_users({
     if (!checkAuth()) return;
     try {
       await createUser(adminStore.token, createForm.value);
-      ElMessage.success("已创建用户");
+      showMessage.success("已创建用户");
       dialogVisible.value = false;
       resetForm();
       loadUsers();
     } catch (error) {
       console.error("创建用户失败:", error);
-      ElMessage.error(error.response?.data?.detail?.error || "创建用户失败");
+      showMessage.error(error.response?.data?.detail?.error || "创建用户失败");
     }
   }
   async function handleDeleteUser(row) {
     if (!checkAuth()) return;
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         `确认删除用户「${row.username}」？此操作将移除其会话、令牌及组织成员关系。若该用户拥有仓库，还需再次确认。`,
         "确认删除",
         {
@@ -245,11 +245,10 @@ export default view(function Page_users({
           cancelButtonText: "取消",
           type: "warning",
           distinguishCancelAndClose: true,
-          confirmButtonClass: "el-button--danger",
         },
       );
       await deleteUser(adminStore.token, row.username, false);
-      ElMessage.success("已删除用户");
+      showMessage.success("已删除用户");
       loadUsers();
     } catch (error) {
       if (error === "cancel" || error === "close") return;
@@ -258,26 +257,27 @@ export default view(function Page_users({
       if (error.response?.data?.detail?.owned_repositories) {
         const repos = error.response.data.detail.owned_repositories;
         try {
-          await ElMessageBox.confirm(
+          await dialogs.confirm(
             `该用户拥有以下 ${repos.length} 个仓库。\n${repos.join("\n")}\n确定同时删除用户和所有仓库？此操作无法撤销。`,
             "强制删除用户及仓库",
             {
               confirmButtonText: "删除用户及全部仓库",
               cancelButtonText: "取消",
               type: "error",
-              confirmButtonClass: "el-button--danger",
             },
           );
           await deleteUser(adminStore.token, row.username, true);
-          ElMessage.success("已删除用户及仓库");
+          showMessage.success("已删除用户及仓库");
           loadUsers();
         } catch (forceError) {
           if (forceError !== "cancel" && forceError !== "close") {
-            ElMessage.error("删除用户失败");
+            showMessage.error("删除用户失败");
           }
         }
       } else {
-        ElMessage.error(error.response?.data?.detail?.error || "删除用户失败");
+        showMessage.error(
+          error.response?.data?.detail?.error || "删除用户失败",
+        );
       }
     }
   }
@@ -319,12 +319,12 @@ export default view(function Page_users({
         quotaForm.value.private_quota_bytes,
         quotaForm.value.public_quota_bytes,
       );
-      ElMessage.success("已更新存储配额");
+      showMessage.success("已更新存储配额");
       quotaDialogVisible.value = false;
       userDialogVisible.value = false;
       await loadUsers();
     } catch (error) {
-      ElMessage.error(error.response?.data?.detail?.error || "更新配额失败");
+      showMessage.error(error.response?.data?.detail?.error || "更新配额失败");
     } finally {
       loading.value = false;
     }
@@ -334,10 +334,10 @@ export default view(function Page_users({
     const newStatus = !row.email_verified;
     try {
       await setEmailVerification(adminStore.token, row.username, newStatus);
-      ElMessage.success(`${newStatus ? "邮箱已验证" : "已取消邮箱验证"}`);
+      showMessage.success(`${newStatus ? "邮箱已验证" : "已取消邮箱验证"}`);
       loadUsers();
     } catch (error) {
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail?.error || "更新邮箱验证状态失败",
       );
     }
@@ -511,11 +511,11 @@ export default view(function Page_users({
       get formatBytes() {
         return formatBytes;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
-      get ElMessageBox() {
-        return ElMessageBox;
+      get dialogs() {
+        return dialogs;
       },
       get dayjs() {
         return dayjs;
@@ -539,26 +539,25 @@ export default view(function Page_users({
                 管理账户、验证状态与存储配额。
               </p>
             </div>
-            <ElButton
+            <Button
+              variant="primary"
               data-r28cf7d42={""}
-              type={"primary"}
               onClick={(_$event) => {
                 _ctx.dialogVisible = true;
               }}
-              icon={"Plus"}
             >
               {" 创建用户 "}
-            </ElButton>
+            </Button>
           </div>
-          <ElCard data-r28cf7d42={""} className="admin-filter-panel">
+          <section data-r28cf7d42={""} className="admin-filter-panel">
             <div
               data-r28cf7d42={""}
               className={classes("flex gap-4 items-center flex-wrap")}
             >
-              <ElInput
+              <ModelInput
                 data-r28cf7d42={""}
-                modelValue={_ctx.searchQuery ?? undefined}
-                onUpdateModelValue={($event) => {
+                value={_ctx.searchQuery ?? undefined}
+                onValueChange={($event) => {
                   _ctx.searchQuery = $event;
                 }}
                 placeholder={"搜索用户名或邮箱…"}
@@ -576,8 +575,8 @@ export default view(function Page_users({
                     </>
                   ),
                 }}
-              ></ElInput>
-              <ElButton onClick={_ctx.loadUsers}>刷新</ElButton>
+              />
+              <Button onClick={_ctx.loadUsers}>刷新</Button>
               <ElSwitch
                 data-r28cf7d42={""}
                 modelValue={_ctx.showOrgs ?? undefined}
@@ -599,8 +598,8 @@ export default view(function Page_users({
                 </span>
               ) : null}
             </div>
-          </ElCard>
-          <ElCard data-r28cf7d42={""}>
+          </section>
+          <section data-r28cf7d42={""}>
             {!_ctx.loading && _ctx.users.length === 0 ? (
               <ElEmpty data-r28cf7d42={""} description={"暂无用户"}></ElEmpty>
             ) : (
@@ -697,46 +696,46 @@ export default view(function Page_users({
                   slots={{
                     default: ({ row }) => (
                       <div className="admin-row-actions">
-                        <ElButton
-                          size="small"
-                          text
+                        <Button
+                          variant="ghost"
+                          data-size={"small"}
                           onClick={() => _ctx.handleViewUser(row)}
                         >
                           查看
-                        </ElButton>
-                        <ElDropdown
-                          trigger="click"
-                          triggerClassName="admin-more"
-                          slots={{
-                            dropdown: () => (
-                              <ElDropdownMenu>
-                                <ElDropdownItem
-                                  onClick={() =>
-                                    _ctx.handleToggleEmailVerification(row)
-                                  }
-                                >
-                                  {row.email_verified
-                                    ? "取消邮箱验证"
-                                    : "验证邮箱"}
-                                </ElDropdownItem>
-                                <ElDropdownItem
-                                  divided
-                                  onClick={() => _ctx.handleDeleteUser(row)}
-                                >
-                                  <span className="text-danger">删除用户</span>
-                                </ElDropdownItem>
-                              </ElDropdownMenu>
-                            ),
-                          }}
-                        >
-                          <span aria-label={row.username + "的更多操作"}>
-                            更多{" "}
-                            <span
-                              className="i-carbon-chevron-down"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </ElDropdown>
+                        </Button>
+                        <Dropdown
+                          label={row.username + "的更多操作"}
+                          trigger={
+                            <Button
+                              className="admin-more"
+                              variant="ghost"
+                              aria-label={row.username + "的更多操作"}
+                            >
+                              更多{" "}
+                              <span
+                                className="i-carbon-chevron-down"
+                                aria-hidden="true"
+                              />
+                            </Button>
+                          }
+                          items={[
+                            {
+                              id: "verify",
+                              label: row.email_verified
+                                ? "取消邮箱验证"
+                                : "验证邮箱",
+                              onSelect: () =>
+                                _ctx.handleToggleEmailVerification(row),
+                            },
+                            {
+                              id: "delete",
+                              label: "删除用户",
+                              separatorBefore: true,
+                              tone: "danger",
+                              onSelect: () => _ctx.handleDeleteUser(row),
+                            },
+                          ]}
+                        />
                       </div>
                     ),
                   }}
@@ -748,145 +747,141 @@ export default view(function Page_users({
                 本页 {_ctx.users.length} 个账户
               </p>
             )}
-          </ElCard>
-          <ElDialog
-            data-r28cf7d42={""}
-            modelValue={_ctx.dialogVisible ?? undefined}
-            onUpdateModelValue={($event) => {
+          </section>
+          <MinaDialog
+            title={"创建用户"}
+            size="lg"
+            open={!!_ctx.dialogVisible}
+            onOpenChange={($event) => {
               _ctx.dialogVisible = $event;
+              if (!$event) _ctx.resetForm();
             }}
-            title="创建用户"
-            width="736px"
-            top="112px"
-            showClose={false}
-            className="create-user-dialog"
-            onClose={_ctx.resetForm}
-            slots={{
-              footer: (__slot) => (
-                <>
-                  <ElButton
-                    data-r28cf7d42={""}
-                    onClick={(_$event) => {
-                      _ctx.dialogVisible = false;
-                    }}
-                  >
-                    {"取消"}
-                  </ElButton>
-                  <ElButton
-                    data-r28cf7d42={""}
-                    type={"primary"}
-                    onClick={_ctx.handleCreateUser}
-                  >
-                    {"创建用户"}
-                  </ElButton>
-                </>
-              ),
-            }}
-          >
-            <ElForm
-              model={_ctx.createForm}
-              labelPosition="top"
-              className="create-user-form"
-            >
-              <div className="create-user-identity">
-                <ElFormItem label="用户名">
-                  <ElInput
-                    modelValue={_ctx.createForm.username}
-                    onUpdateModelValue={(v) => {
-                      _ctx.createForm.username = v;
-                    }}
-                    placeholder="用户名"
-                  />
-                </ElFormItem>
-                <ElFormItem label="邮箱">
-                  <ElInput
-                    type="email"
-                    modelValue={_ctx.createForm.email}
-                    onUpdateModelValue={(v) => {
-                      _ctx.createForm.email = v;
-                    }}
-                    placeholder="user@example.com"
-                  />
-                </ElFormItem>
-              </div>
-              <ElFormItem label="密码">
-                <ElInput
-                  type="password"
-                  showPassword
-                  modelValue={_ctx.createForm.password}
-                  onUpdateModelValue={(v) => {
-                    _ctx.createForm.password = v;
-                  }}
-                  placeholder="请输入密码"
-                />
-              </ElFormItem>
-              <div className="create-user-verified">
-                <ElCheckbox
-                  modelValue={_ctx.createForm.email_verified}
-                  onUpdateModelValue={(v) => {
-                    _ctx.createForm.email_verified = v;
+            footer={
+              <>
+                <Button
+                  data-r28cf7d42={""}
+                  onClick={(_$event) => {
+                    _ctx.dialogVisible = false;
                   }}
                 >
-                  <span>
-                    邮箱已验证<small>将此邮箱标记为已验证。</small>
-                  </span>
-                </ElCheckbox>
-              </div>
-              <div className="create-user-quotas">
-                <ElFormItem label="私有配额（字节）">
-                  <ElInput
-                    type="number"
-                    modelValue={_ctx.createForm.private_quota_bytes}
-                    onUpdateModelValue={(v) => {
-                      _ctx.createForm.private_quota_bytes = v;
+                  {"取消"}
+                </Button>
+                <Button
+                  variant="primary"
+                  data-r28cf7d42={""}
+                  onClick={_ctx.handleCreateUser}
+                >
+                  {"创建用户"}
+                </Button>
+              </>
+            }
+          >
+            <div className={"create-user-dialog"}>
+              <ElForm
+                model={_ctx.createForm}
+                labelPosition="top"
+                className="create-user-form"
+              >
+                <div className="create-user-identity">
+                  <FormField label="用户名">
+                    <ModelInput
+                      value={_ctx.createForm.username}
+                      onValueChange={(v) => {
+                        _ctx.createForm.username = v;
+                      }}
+                      placeholder="用户名"
+                    />
+                  </FormField>
+                  <FormField label="邮箱">
+                    <ModelInput
+                      type="email"
+                      value={_ctx.createForm.email}
+                      onValueChange={(v) => {
+                        _ctx.createForm.email = v;
+                      }}
+                      placeholder="user@example.com"
+                    />
+                  </FormField>
+                </div>
+                <FormField label="密码">
+                  <ModelInput
+                    type="password"
+                    showPassword
+                    value={_ctx.createForm.password}
+                    onValueChange={(v) => {
+                      _ctx.createForm.password = v;
                     }}
-                    placeholder="选填"
+                    placeholder="请输入密码"
                   />
-                  <p className="field-help">留空表示不限。</p>
-                </ElFormItem>
-                <ElFormItem label="公开配额（字节）">
-                  <ElInput
-                    type="number"
-                    modelValue={_ctx.createForm.public_quota_bytes}
-                    onUpdateModelValue={(v) => {
-                      _ctx.createForm.public_quota_bytes = v;
-                    }}
-                    placeholder="选填"
-                  />
-                  <p className="field-help">留空表示不限。</p>
-                </ElFormItem>
-              </div>
-            </ElForm>
-          </ElDialog>
-          <ElDialog
-            data-r28cf7d42={""}
-            modelValue={_ctx.userDialogVisible ?? undefined}
-            onUpdateModelValue={($event) => {
+                </FormField>
+                <div className="create-user-verified">
+                  <label className="hub-check">
+                    <Checkbox
+                      checked={!!_ctx.createForm.email_verified}
+                      onChange={(e) =>
+                        ((v) => {
+                          _ctx.createForm.email_verified = v;
+                        })(e.target.checked)
+                      }
+                    />
+                    <span>
+                      邮箱已验证<small>将此邮箱标记为已验证。</small>
+                    </span>
+                  </label>
+                </div>
+                <div className="create-user-quotas">
+                  <FormField label="私有配额（字节）">
+                    <ModelInput
+                      type="number"
+                      value={_ctx.createForm.private_quota_bytes}
+                      onValueChange={(v) => {
+                        _ctx.createForm.private_quota_bytes = v;
+                      }}
+                      placeholder="选填"
+                    />
+                    <p className="field-help">留空表示不限。</p>
+                  </FormField>
+                  <FormField label="公开配额（字节）">
+                    <ModelInput
+                      type="number"
+                      value={_ctx.createForm.public_quota_bytes}
+                      onValueChange={(v) => {
+                        _ctx.createForm.public_quota_bytes = v;
+                      }}
+                      placeholder="选填"
+                    />
+                    <p className="field-help">留空表示不限。</p>
+                  </FormField>
+                </div>
+              </ElForm>
+            </div>
+          </MinaDialog>
+          <MinaDialog
+            title={"用户详情"}
+            size="lg"
+            open={!!_ctx.userDialogVisible}
+            onOpenChange={($event) => {
               _ctx.userDialogVisible = $event;
             }}
-            title={"用户详情"}
-            width={"700px"}
-            slots={{
-              footer: (__slot) => (
-                <>
-                  <ElButton
-                    data-r28cf7d42={""}
-                    onClick={(_$event) => {
-                      _ctx.userDialogVisible = false;
-                    }}
-                  >
-                    {"关闭"}
-                  </ElButton>
-                  <ElButton
-                    data-r28cf7d42={""}
-                    type={"primary"}
-                    onClick={_ctx.openQuotaDialog}
-                  >
-                    {" 编辑配额 "}
-                  </ElButton>
-                </>
-              ),
-            }}
+            footer={
+              <>
+                <Button
+                  data-r28cf7d42={""}
+                  onClick={(_$event) => {
+                    _ctx.userDialogVisible = false;
+                  }}
+                >
+                  {"关闭"}
+                </Button>
+                <Button
+                  variant="primary"
+                  data-r28cf7d42={""}
+                  onClick={_ctx.openQuotaDialog}
+                >
+                  {" 编辑配额 "}
+                </Button>
+              </>
+            }
           >
             {_ctx.selectedUser ? (
               <div data-r28cf7d42={""} className={classes("user-details")}>
@@ -959,56 +954,56 @@ export default view(function Page_users({
                 </ElDescriptions>
               </div>
             ) : null}
-          </ElDialog>
-          <ElDialog
-            data-r28cf7d42={""}
-            modelValue={_ctx.quotaDialogVisible ?? undefined}
-            onUpdateModelValue={($event) => {
+          </MinaDialog>
+          <MinaDialog
+            title={"编辑存储配额"}
+            size="lg"
+            open={!!_ctx.quotaDialogVisible}
+            onOpenChange={($event) => {
               _ctx.quotaDialogVisible = $event;
             }}
-            title={"编辑存储配额"}
-            width={"600px"}
-            slots={{
-              footer: (__slot) => (
-                <>
-                  <ElButton
-                    data-r28cf7d42={""}
-                    onClick={(_$event) => {
-                      _ctx.quotaDialogVisible = false;
-                    }}
-                  >
-                    {"取消"}
-                  </ElButton>
-                  <ElButton
-                    data-r28cf7d42={""}
-                    type={"primary"}
-                    onClick={_ctx.saveQuota}
-                    loading={_ctx.loading}
-                  >
-                    {" 保存 "}
-                  </ElButton>
-                </>
-              ),
-            }}
+            busy={!!_ctx.loading}
+            footer={
+              <>
+                <Button
+                  data-r28cf7d42={""}
+                  onClick={(_$event) => {
+                    _ctx.quotaDialogVisible = false;
+                  }}
+                >
+                  {"取消"}
+                </Button>
+                <Button
+                  variant="primary"
+                  aria-busy={!!_ctx.loading}
+                  disabled={_ctx.loading}
+                  data-r28cf7d42={""}
+                  onClick={_ctx.saveQuota}
+                >
+                  {_ctx.loading && <Loading label="" />}
+                  {" 保存 "}
+                </Button>
+              </>
+            }
           >
             <ElForm
               data-r28cf7d42={""}
               model={_ctx.quotaForm}
               labelWidth={"150px"}
             >
-              <ElFormItem data-r28cf7d42={""} label={"用户名"}>
+              <FormField data-r28cf7d42={""} label={"用户名"}>
                 <span data-r28cf7d42={""}>
                   {display(_ctx.quotaForm.username)}
                 </span>
-              </ElFormItem>
+              </FormField>
               <ElDivider data-r28cf7d42={""} contentPosition={"left"}>
                 {"公开配额"}
               </ElDivider>
-              <ElFormItem data-r28cf7d42={""} label={"公开配额"}>
-                <ElInput
+              <FormField data-r28cf7d42={""} label={"公开配额"}>
+                <ModelInput
                   data-r28cf7d42={""}
-                  modelValue={_ctx.quotaInputPublic ?? undefined}
-                  onUpdateModelValue={($event) => {
+                  value={_ctx.quotaInputPublic ?? undefined}
+                  onValueChange={($event) => {
                     _ctx.quotaInputPublic = $event;
                   }}
                   onBlur={(_$event) => {
@@ -1032,7 +1027,7 @@ export default view(function Page_users({
                       </>
                     ),
                   }}
-                ></ElInput>
+                />
                 <div
                   data-r28cf7d42={""}
                   className={classes("text-xs text-muted mt-1")}
@@ -1041,15 +1036,15 @@ export default view(function Page_users({
                     " 支持 100G、5TB、500MB 或 unlimited。1 GB 按十亿字节计算。 "
                   }
                 </div>
-              </ElFormItem>
-              <ElFormItem data-r28cf7d42={""} label={"快捷预设"}>
+              </FormField>
+              <FormField data-r28cf7d42={""} label={"快捷预设"}>
                 <div
                   data-r28cf7d42={""}
                   className={classes("flex gap-2 flex-wrap")}
                 >
-                  <ElButton
+                  <Button
+                    data-size={"small"}
                     data-r28cf7d42={""}
-                    size={"small"}
                     onClick={(_$event) => {
                       (_$event) => {
                         _ctx.quotaInputPublic = "5G";
@@ -1058,10 +1053,10 @@ export default view(function Page_users({
                     }}
                   >
                     {"5GB"}
-                  </ElButton>
-                  <ElButton
+                  </Button>
+                  <Button
+                    data-size={"small"}
                     data-r28cf7d42={""}
-                    size={"small"}
                     onClick={(_$event) => {
                       (_$event) => {
                         _ctx.quotaInputPublic = "10G";
@@ -1070,10 +1065,10 @@ export default view(function Page_users({
                     }}
                   >
                     {"10GB"}
-                  </ElButton>
-                  <ElButton
+                  </Button>
+                  <Button
+                    data-size={"small"}
                     data-r28cf7d42={""}
-                    size={"small"}
                     onClick={(_$event) => {
                       (_$event) => {
                         _ctx.quotaInputPublic = "50G";
@@ -1082,10 +1077,10 @@ export default view(function Page_users({
                     }}
                   >
                     {"50GB"}
-                  </ElButton>
-                  <ElButton
+                  </Button>
+                  <Button
+                    data-size={"small"}
                     data-r28cf7d42={""}
-                    size={"small"}
                     onClick={(_$event) => {
                       (_$event) => {
                         _ctx.quotaInputPublic = "100G";
@@ -1094,10 +1089,10 @@ export default view(function Page_users({
                     }}
                   >
                     {"100GB"}
-                  </ElButton>
-                  <ElButton
+                  </Button>
+                  <Button
+                    data-size={"small"}
                     data-r28cf7d42={""}
-                    size={"small"}
                     onClick={(_$event) => {
                       (_$event) => {
                         _ctx.quotaInputPublic = "unlimited";
@@ -1106,17 +1101,17 @@ export default view(function Page_users({
                     }}
                   >
                     {"不限"}
-                  </ElButton>
+                  </Button>
                 </div>
-              </ElFormItem>
+              </FormField>
               <ElDivider data-r28cf7d42={""} contentPosition={"left"}>
                 {"私有配额"}
               </ElDivider>
-              <ElFormItem data-r28cf7d42={""} label={"私有配额"}>
-                <ElInput
+              <FormField data-r28cf7d42={""} label={"私有配额"}>
+                <ModelInput
                   data-r28cf7d42={""}
-                  modelValue={_ctx.quotaInputPrivate ?? undefined}
-                  onUpdateModelValue={($event) => {
+                  value={_ctx.quotaInputPrivate ?? undefined}
+                  onValueChange={($event) => {
                     _ctx.quotaInputPrivate = $event;
                   }}
                   onBlur={(_$event) => {
@@ -1140,22 +1135,22 @@ export default view(function Page_users({
                       </>
                     ),
                   }}
-                ></ElInput>
+                />
                 <div
                   data-r28cf7d42={""}
                   className={classes("text-xs text-muted mt-1")}
                 >
                   {" 支持 100G、5TB、500MB 或 unlimited。 "}
                 </div>
-              </ElFormItem>
-              <ElFormItem data-r28cf7d42={""} label={"快捷预设"}>
+              </FormField>
+              <FormField data-r28cf7d42={""} label={"快捷预设"}>
                 <div
                   data-r28cf7d42={""}
                   className={classes("flex gap-2 flex-wrap")}
                 >
-                  <ElButton
+                  <Button
+                    data-size={"small"}
                     data-r28cf7d42={""}
-                    size={"small"}
                     onClick={(_$event) => {
                       (_$event) => {
                         _ctx.quotaInputPrivate = "5G";
@@ -1164,10 +1159,10 @@ export default view(function Page_users({
                     }}
                   >
                     {"5GB"}
-                  </ElButton>
-                  <ElButton
+                  </Button>
+                  <Button
+                    data-size={"small"}
                     data-r28cf7d42={""}
-                    size={"small"}
                     onClick={(_$event) => {
                       (_$event) => {
                         _ctx.quotaInputPrivate = "10G";
@@ -1176,10 +1171,10 @@ export default view(function Page_users({
                     }}
                   >
                     {"10GB"}
-                  </ElButton>
-                  <ElButton
+                  </Button>
+                  <Button
+                    data-size={"small"}
                     data-r28cf7d42={""}
-                    size={"small"}
                     onClick={(_$event) => {
                       (_$event) => {
                         _ctx.quotaInputPrivate = "50G";
@@ -1188,10 +1183,10 @@ export default view(function Page_users({
                     }}
                   >
                     {"50GB"}
-                  </ElButton>
-                  <ElButton
+                  </Button>
+                  <Button
+                    data-size={"small"}
                     data-r28cf7d42={""}
-                    size={"small"}
                     onClick={(_$event) => {
                       (_$event) => {
                         _ctx.quotaInputPrivate = "100G";
@@ -1200,10 +1195,10 @@ export default view(function Page_users({
                     }}
                   >
                     {"100GB"}
-                  </ElButton>
-                  <ElButton
+                  </Button>
+                  <Button
+                    data-size={"small"}
                     data-r28cf7d42={""}
-                    size={"small"}
                     onClick={(_$event) => {
                       (_$event) => {
                         _ctx.quotaInputPrivate = "unlimited";
@@ -1212,11 +1207,11 @@ export default view(function Page_users({
                     }}
                   >
                     {"不限"}
-                  </ElButton>
+                  </Button>
                 </div>
-              </ElFormItem>
+              </FormField>
             </ElForm>
-          </ElDialog>
+          </MinaDialog>
         </div>
       </AdminLayout>
     </>

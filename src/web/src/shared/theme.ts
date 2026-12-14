@@ -13,9 +13,5 @@ export function applyTheme(isDark: boolean) {
 
 export const useThemeStore = createStore("theme", () => {
   const isDark = cell(document.documentElement.dataset.theme === "abyssus");
-  function setTheme(dark: boolean) {
-    isDark.value = dark;
-    applyTheme(dark);
-  }
-  return { isDark, setTheme, toggle: () => setTheme(!isDark.value) };
+  return { isDark };
 });

@@ -1,3 +1,6 @@
+import { Button, Card, CardHeader, Loading } from "@eacsu/mina-ui";
+
+import { showMessage, FormField, ModelInput } from "@shared/ui";
 import {
   view,
   bindings,
@@ -8,8 +11,6 @@ import {
 } from "@shared/state";
 import * as UI from "@shared/ui";
 const {
-  ElCard,
-  ElButton,
   ElDescriptions,
   ElDescriptionsItem,
   ElProgress,
@@ -17,8 +18,6 @@ const {
   ElStatistic,
   ElAlert,
   ElForm,
-  ElFormItem,
-  ElInput,
   ElSkeleton,
 } = UI;
 import {
@@ -28,7 +27,7 @@ import {
   formatBytes,
   parseSize,
 } from "@admin/utils/api";
-import { ElMessage } from "@shared/ui";
+
 import "./QuotaManager.css";
 export default view(function Page_QuotaManager({
   props: __props,
@@ -85,7 +84,7 @@ export default view(function Page_QuotaManager({
           : "unlimited";
     } catch (error) {
       console.error("Failed to load quota:", error);
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail?.error ||
           "Failed to load quota information",
       );
@@ -119,12 +118,12 @@ export default view(function Page_QuotaManager({
         },
         props.isOrg,
       );
-      ElMessage.success("Quota updated successfully");
+      showMessage.success("Quota updated successfully");
       editing.value = false;
       loadQuota();
     } catch (error) {
       console.error("Failed to update quota:", error);
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail?.error || "Failed to update quota",
       );
     }
@@ -133,11 +132,11 @@ export default view(function Page_QuotaManager({
     recalculating.value = true;
     try {
       await recalculateQuota(props.token, props.namespace, props.isOrg);
-      ElMessage.success("Storage recalculated successfully");
+      showMessage.success("Storage recalculated successfully");
       loadQuota();
     } catch (error) {
       console.error("Failed to recalculate:", error);
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail?.error || "Failed to recalculate storage",
       );
     } finally {
@@ -234,8 +233,8 @@ export default view(function Page_QuotaManager({
       get parseSize() {
         return parseSize;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
     },
     __props,
@@ -248,11 +247,9 @@ export default view(function Page_QuotaManager({
   return () => (
     <>
       <div data-r1a7d36e3={""}>
-        <ElCard
-          data-r1a7d36e3={""}
-          loading={_ctx.loading}
-          slots={{
-            header: (__slot) => (
+        <Loading active={_ctx.loading}>
+          <Card className="quota-info">
+            <CardHeader>
               <>
                 <div
                   data-r1a7d36e3={""}
@@ -270,293 +267,294 @@ export default view(function Page_QuotaManager({
                   </span>
                   <div data-r1a7d36e3={""} className={classes("flex gap-2")}>
                     {!_ctx.editing ? (
-                      <ElButton
+                      <Button
+                        variant="primary"
+                        data-size={"small"}
                         data-r1a7d36e3={""}
-                        type={"primary"}
                         onClick={(_$event) => {
                           _ctx.editing = true;
                         }}
-                        icon={"Edit"}
-                        size={"small"}
                       >
                         {" 编辑配额 "}
-                      </ElButton>
+                      </Button>
                     ) : null}
-                    <ElButton
+                    <Button
+                      data-size={"small"}
+                      aria-busy={!!_ctx.recalculating}
+                      disabled={_ctx.recalculating}
                       data-r1a7d36e3={""}
                       onClick={_ctx.handleRecalculate}
-                      loading={_ctx.recalculating}
-                      icon={"Renew"}
-                      size={"small"}
                     >
+                      {_ctx.recalculating && <Loading label="" />}
                       {" Recalculate "}
-                    </ElButton>
+                    </Button>
                   </div>
                 </div>
               </>
-            ),
-          }}
-        >
-          {_ctx.quotaInfo && !_ctx.editing ? (
-            <div data-r1a7d36e3={""}>
-              <div data-r1a7d36e3={""} className={classes("quota-section")}>
-                <h3
-                  data-r1a7d36e3={""}
-                  className={classes(
-                    "text-lg font-semibold mb-3 flex items-center text-ink dark:text-ink",
-                  )}
-                >
-                  <div
+            </CardHeader>
+            {_ctx.quotaInfo && !_ctx.editing ? (
+              <div data-r1a7d36e3={""}>
+                <div data-r1a7d36e3={""} className={classes("quota-section")}>
+                  <h3
                     data-r1a7d36e3={""}
                     className={classes(
-                      "i-carbon-locked mr-2 text-accent dark:text-accent",
+                      "text-lg font-semibold mb-3 flex items-center text-ink dark:text-ink",
                     )}
-                  ></div>
-                  {" Private Repositories "}
-                </h3>
-                <ElDescriptions
+                  >
+                    <div
+                      data-r1a7d36e3={""}
+                      className={classes(
+                        "i-carbon-locked mr-2 text-accent dark:text-accent",
+                      )}
+                    ></div>
+                    {" Private Repositories "}
+                  </h3>
+                  <ElDescriptions
+                    data-r1a7d36e3={""}
+                    column={2}
+                    border={true}
+                    className={classes("mb-6")}
+                  >
+                    <ElDescriptionsItem data-r1a7d36e3={""} label={"配额"}>
+                      {display(
+                        _ctx.formatBytes(_ctx.quotaInfo.private_quota_bytes),
+                      )}
+                    </ElDescriptionsItem>
+                    <ElDescriptionsItem data-r1a7d36e3={""} label={"已用"}>
+                      {display(
+                        _ctx.formatBytes(_ctx.quotaInfo.private_used_bytes),
+                      )}
+                    </ElDescriptionsItem>
+                    <ElDescriptionsItem data-r1a7d36e3={""} label={"Available"}>
+                      {display(
+                        _ctx.formatBytes(
+                          _ctx.quotaInfo.private_available_bytes,
+                        ),
+                      )}
+                    </ElDescriptionsItem>
+                    <ElDescriptionsItem data-r1a7d36e3={""} label={"用量"}>
+                      {display(
+                        _ctx.formatPercentage(
+                          _ctx.quotaInfo.private_percentage_used,
+                        ),
+                      )}
+                    </ElDescriptionsItem>
+                  </ElDescriptions>
+                  {_ctx.quotaInfo.private_quota_bytes !== null ? (
+                    <ElProgress
+                      data-r1a7d36e3={""}
+                      percentage={Math.min(
+                        _ctx.quotaInfo.private_percentage_used || 0,
+                        100,
+                      )}
+                      status={
+                        _ctx.quotaInfo.private_percentage_used > 90
+                          ? "exception"
+                          : _ctx.quotaInfo.private_percentage_used > 75
+                            ? "warning"
+                            : "success"
+                      }
+                    ></ElProgress>
+                  ) : null}
+                </div>
+                <ElDivider data-r1a7d36e3={""}></ElDivider>
+                <div data-r1a7d36e3={""} className={classes("quota-section")}>
+                  <h3
+                    data-r1a7d36e3={""}
+                    className={classes(
+                      "text-lg font-semibold mb-3 flex items-center text-ink dark:text-ink",
+                    )}
+                  >
+                    <div
+                      data-r1a7d36e3={""}
+                      className={classes(
+                        "i-carbon-unlocked mr-2 text-accent dark:text-accent",
+                      )}
+                    ></div>
+                    {" Public Repositories "}
+                  </h3>
+                  <ElDescriptions
+                    data-r1a7d36e3={""}
+                    column={2}
+                    border={true}
+                    className={classes("mb-6")}
+                  >
+                    <ElDescriptionsItem data-r1a7d36e3={""} label={"配额"}>
+                      {display(
+                        _ctx.formatBytes(_ctx.quotaInfo.public_quota_bytes),
+                      )}
+                    </ElDescriptionsItem>
+                    <ElDescriptionsItem data-r1a7d36e3={""} label={"已用"}>
+                      {display(
+                        _ctx.formatBytes(_ctx.quotaInfo.public_used_bytes),
+                      )}
+                    </ElDescriptionsItem>
+                    <ElDescriptionsItem data-r1a7d36e3={""} label={"Available"}>
+                      {display(
+                        _ctx.formatBytes(_ctx.quotaInfo.public_available_bytes),
+                      )}
+                    </ElDescriptionsItem>
+                    <ElDescriptionsItem data-r1a7d36e3={""} label={"用量"}>
+                      {display(
+                        _ctx.formatPercentage(
+                          _ctx.quotaInfo.public_percentage_used,
+                        ),
+                      )}
+                    </ElDescriptionsItem>
+                  </ElDescriptions>
+                  {_ctx.quotaInfo.public_quota_bytes !== null ? (
+                    <ElProgress
+                      data-r1a7d36e3={""}
+                      percentage={Math.min(
+                        _ctx.quotaInfo.public_percentage_used || 0,
+                        100,
+                      )}
+                      status={
+                        _ctx.quotaInfo.public_percentage_used > 90
+                          ? "exception"
+                          : _ctx.quotaInfo.public_percentage_used > 75
+                            ? "warning"
+                            : "success"
+                      }
+                    ></ElProgress>
+                  ) : null}
+                </div>
+                <ElDivider data-r1a7d36e3={""}></ElDivider>
+                <div data-r1a7d36e3={""} className={classes("quota-section")}>
+                  <h3
+                    data-r1a7d36e3={""}
+                    className={classes(
+                      "text-lg font-semibold mb-3 flex items-center text-ink dark:text-ink",
+                    )}
+                  >
+                    <div
+                      data-r1a7d36e3={""}
+                      className={classes(
+                        "i-carbon-data-volume mr-2 text-accent dark:text-accent",
+                      )}
+                    ></div>
+                    {" 存储总用量 "}
+                  </h3>
+                  <ElStatistic
+                    data-r1a7d36e3={""}
+                    title={"存储总用量"}
+                    value={_ctx.quotaInfo.total_used_bytes}
+                    formatter={_ctx.formatBytes}
+                  ></ElStatistic>
+                </div>
+              </div>
+            ) : _ctx.editing ? (
+              <div data-r1a7d36e3={""}>
+                <ElAlert
                   data-r1a7d36e3={""}
-                  column={2}
-                  border={true}
+                  type={"info"}
+                  closable={false}
                   className={classes("mb-6")}
                 >
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"配额"}>
-                    {display(
-                      _ctx.formatBytes(_ctx.quotaInfo.private_quota_bytes),
-                    )}
-                  </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"已用"}>
-                    {display(
-                      _ctx.formatBytes(_ctx.quotaInfo.private_used_bytes),
-                    )}
-                  </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"Available"}>
-                    {display(
-                      _ctx.formatBytes(_ctx.quotaInfo.private_available_bytes),
-                    )}
-                  </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"用量"}>
-                    {display(
-                      _ctx.formatPercentage(
-                        _ctx.quotaInfo.private_percentage_used,
-                      ),
-                    )}
-                  </ElDescriptionsItem>
-                </ElDescriptions>
-                {_ctx.quotaInfo.private_quota_bytes !== null ? (
-                  <ElProgress
-                    data-r1a7d36e3={""}
-                    percentage={Math.min(
-                      _ctx.quotaInfo.private_percentage_used || 0,
-                      100,
-                    )}
-                    status={
-                      _ctx.quotaInfo.private_percentage_used > 90
-                        ? "exception"
-                        : _ctx.quotaInfo.private_percentage_used > 75
-                          ? "warning"
-                          : "success"
+                  <p data-r1a7d36e3={""} className={classes("text-sm")}>
+                    {
+                      ' Enter quota values as human-readable sizes (e.g., "10GB", "500MB") or "unlimited" for no limit. '
                     }
-                  ></ElProgress>
-                ) : null}
-              </div>
-              <ElDivider data-r1a7d36e3={""}></ElDivider>
-              <div data-r1a7d36e3={""} className={classes("quota-section")}>
-                <h3
+                  </p>
+                  <p data-r1a7d36e3={""} className={classes("text-sm mt-2")}>
+                    {" Common sizes: 1GB, 10GB, 50GB, 100GB, 500GB, 1TB "}
+                  </p>
+                </ElAlert>
+                <ElForm
                   data-r1a7d36e3={""}
-                  className={classes(
-                    "text-lg font-semibold mb-3 flex items-center text-ink dark:text-ink",
-                  )}
+                  model={_ctx.editForm}
+                  labelWidth={"150px"}
                 >
-                  <div
-                    data-r1a7d36e3={""}
-                    className={classes(
-                      "i-carbon-unlocked mr-2 text-accent dark:text-accent",
-                    )}
-                  ></div>
-                  {" Public Repositories "}
-                </h3>
-                <ElDescriptions
-                  data-r1a7d36e3={""}
-                  column={2}
-                  border={true}
-                  className={classes("mb-6")}
-                >
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"配额"}>
-                    {display(
-                      _ctx.formatBytes(_ctx.quotaInfo.public_quota_bytes),
-                    )}
-                  </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"已用"}>
-                    {display(
-                      _ctx.formatBytes(_ctx.quotaInfo.public_used_bytes),
-                    )}
-                  </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"Available"}>
-                    {display(
-                      _ctx.formatBytes(_ctx.quotaInfo.public_available_bytes),
-                    )}
-                  </ElDescriptionsItem>
-                  <ElDescriptionsItem data-r1a7d36e3={""} label={"用量"}>
-                    {display(
-                      _ctx.formatPercentage(
-                        _ctx.quotaInfo.public_percentage_used,
-                      ),
-                    )}
-                  </ElDescriptionsItem>
-                </ElDescriptions>
-                {_ctx.quotaInfo.public_quota_bytes !== null ? (
-                  <ElProgress
-                    data-r1a7d36e3={""}
-                    percentage={Math.min(
-                      _ctx.quotaInfo.public_percentage_used || 0,
-                      100,
-                    )}
-                    status={
-                      _ctx.quotaInfo.public_percentage_used > 90
-                        ? "exception"
-                        : _ctx.quotaInfo.public_percentage_used > 75
-                          ? "warning"
-                          : "success"
-                    }
-                  ></ElProgress>
-                ) : null}
+                  <FormField data-r1a7d36e3={""} label={"私有配额"}>
+                    <ModelInput
+                      data-r1a7d36e3={""}
+                      value={_ctx.editForm.privateQuota ?? undefined}
+                      onValueChange={($event) => {
+                        _ctx.editForm.privateQuota = $event;
+                      }}
+                      placeholder={"e.g., 10GB or unlimited"}
+                      slots={{
+                        prepend: (__slot) => (
+                          <>
+                            <div
+                              data-r1a7d36e3={""}
+                              className={classes("i-carbon-locked")}
+                            ></div>
+                          </>
+                        ),
+                      }}
+                    />
+                    <div
+                      data-r1a7d36e3={""}
+                      className={classes(
+                        "text-xs text-muted dark:text-muted mt-1",
+                      )}
+                    >
+                      {" Current: "}
+                      {display(
+                        _ctx.formatBytes(_ctx.quotaInfo?.private_quota_bytes),
+                      )}
+                    </div>
+                  </FormField>
+                  <FormField data-r1a7d36e3={""} label={"公开配额"}>
+                    <ModelInput
+                      data-r1a7d36e3={""}
+                      value={_ctx.editForm.publicQuota ?? undefined}
+                      onValueChange={($event) => {
+                        _ctx.editForm.publicQuota = $event;
+                      }}
+                      placeholder={"e.g., 50GB or unlimited"}
+                      slots={{
+                        prepend: (__slot) => (
+                          <>
+                            <div
+                              data-r1a7d36e3={""}
+                              className={classes("i-carbon-unlocked")}
+                            ></div>
+                          </>
+                        ),
+                      }}
+                    />
+                    <div
+                      data-r1a7d36e3={""}
+                      className={classes(
+                        "text-xs text-muted dark:text-muted mt-1",
+                      )}
+                    >
+                      {" Current: "}
+                      {display(
+                        _ctx.formatBytes(_ctx.quotaInfo?.public_quota_bytes),
+                      )}
+                    </div>
+                  </FormField>
+                  <FormField data-r1a7d36e3={""}>
+                    <Button
+                      variant="primary"
+                      data-r1a7d36e3={""}
+                      onClick={_ctx.handleSaveQuota}
+                    >
+                      {"保存更改"}
+                    </Button>
+                    <Button
+                      data-r1a7d36e3={""}
+                      onClick={(_$event) => {
+                        _ctx.editing = false;
+                      }}
+                    >
+                      {"取消"}
+                    </Button>
+                  </FormField>
+                </ElForm>
               </div>
-              <ElDivider data-r1a7d36e3={""}></ElDivider>
-              <div data-r1a7d36e3={""} className={classes("quota-section")}>
-                <h3
-                  data-r1a7d36e3={""}
-                  className={classes(
-                    "text-lg font-semibold mb-3 flex items-center text-ink dark:text-ink",
-                  )}
-                >
-                  <div
-                    data-r1a7d36e3={""}
-                    className={classes(
-                      "i-carbon-data-volume mr-2 text-accent dark:text-accent",
-                    )}
-                  ></div>
-                  {" 存储总用量 "}
-                </h3>
-                <ElStatistic
-                  data-r1a7d36e3={""}
-                  title={"存储总用量"}
-                  value={_ctx.quotaInfo.total_used_bytes}
-                  formatter={_ctx.formatBytes}
-                ></ElStatistic>
-              </div>
-            </div>
-          ) : _ctx.editing ? (
-            <div data-r1a7d36e3={""}>
-              <ElAlert
+            ) : (
+              <ElSkeleton
                 data-r1a7d36e3={""}
-                type={"info"}
-                closable={false}
-                className={classes("mb-6")}
-              >
-                <p data-r1a7d36e3={""} className={classes("text-sm")}>
-                  {
-                    ' Enter quota values as human-readable sizes (e.g., "10GB", "500MB") or "unlimited" for no limit. '
-                  }
-                </p>
-                <p data-r1a7d36e3={""} className={classes("text-sm mt-2")}>
-                  {" Common sizes: 1GB, 10GB, 50GB, 100GB, 500GB, 1TB "}
-                </p>
-              </ElAlert>
-              <ElForm
-                data-r1a7d36e3={""}
-                model={_ctx.editForm}
-                labelWidth={"150px"}
-              >
-                <ElFormItem data-r1a7d36e3={""} label={"私有配额"}>
-                  <ElInput
-                    data-r1a7d36e3={""}
-                    modelValue={_ctx.editForm.privateQuota ?? undefined}
-                    onUpdateModelValue={($event) => {
-                      _ctx.editForm.privateQuota = $event;
-                    }}
-                    placeholder={"e.g., 10GB or unlimited"}
-                    slots={{
-                      prepend: (__slot) => (
-                        <>
-                          <div
-                            data-r1a7d36e3={""}
-                            className={classes("i-carbon-locked")}
-                          ></div>
-                        </>
-                      ),
-                    }}
-                  ></ElInput>
-                  <div
-                    data-r1a7d36e3={""}
-                    className={classes(
-                      "text-xs text-muted dark:text-muted mt-1",
-                    )}
-                  >
-                    {" Current: "}
-                    {display(
-                      _ctx.formatBytes(_ctx.quotaInfo?.private_quota_bytes),
-                    )}
-                  </div>
-                </ElFormItem>
-                <ElFormItem data-r1a7d36e3={""} label={"公开配额"}>
-                  <ElInput
-                    data-r1a7d36e3={""}
-                    modelValue={_ctx.editForm.publicQuota ?? undefined}
-                    onUpdateModelValue={($event) => {
-                      _ctx.editForm.publicQuota = $event;
-                    }}
-                    placeholder={"e.g., 50GB or unlimited"}
-                    slots={{
-                      prepend: (__slot) => (
-                        <>
-                          <div
-                            data-r1a7d36e3={""}
-                            className={classes("i-carbon-unlocked")}
-                          ></div>
-                        </>
-                      ),
-                    }}
-                  ></ElInput>
-                  <div
-                    data-r1a7d36e3={""}
-                    className={classes(
-                      "text-xs text-muted dark:text-muted mt-1",
-                    )}
-                  >
-                    {" Current: "}
-                    {display(
-                      _ctx.formatBytes(_ctx.quotaInfo?.public_quota_bytes),
-                    )}
-                  </div>
-                </ElFormItem>
-                <ElFormItem data-r1a7d36e3={""}>
-                  <ElButton
-                    data-r1a7d36e3={""}
-                    type={"primary"}
-                    onClick={_ctx.handleSaveQuota}
-                  >
-                    {"保存更改"}
-                  </ElButton>
-                  <ElButton
-                    data-r1a7d36e3={""}
-                    onClick={(_$event) => {
-                      _ctx.editing = false;
-                    }}
-                  >
-                    {"取消"}
-                  </ElButton>
-                </ElFormItem>
-              </ElForm>
-            </div>
-          ) : (
-            <ElSkeleton
-              data-r1a7d36e3={""}
-              rows={6}
-              animated={true}
-            ></ElSkeleton>
-          )}
-        </ElCard>
+                rows={6}
+                animated={true}
+              ></ElSkeleton>
+            )}
+          </Card>
+        </Loading>
       </div>
     </>
   );

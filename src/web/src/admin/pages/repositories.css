@@ -14,7 +14,7 @@
   width: 400px;
 }
 
-.admin-repo-toolbar .el-select {
+.admin-repo-toolbar .mi-select {
   width: 160px;
 }
 
@@ -22,7 +22,7 @@
   width: 256px;
 }
 
-.admin-repo-filter-actions .el-button {
+.admin-repo-filter-actions .mi-button {
   min-width: 80px;
 }
 
@@ -51,18 +51,6 @@
 
 .admin-repositories-table .admin-cell-key .el-tag {
   margin-inline-start: 8px;
-}
-
-
-
-
-.repo-detail-dialog .el-tabs__item {
-  min-width: 56px;
-  justify-content: flex-start;
-}
-
-.repo-detail-dialog .el-tabs__item:first-child {
-  min-width: 64px;
 }
 
 .repo-detail-dialog .el-table__body-wrapper {
@@ -118,7 +106,7 @@
   margin-bottom: 12px;
 }
 
-.repo-move-fields .el-form-item {
+.repo-move-fields .hub-field {
   margin-bottom: 16px;
 }
 
@@ -133,7 +121,7 @@
   color: var(--text-primary);
 }
 
-.repo-detail-dialog .el-tab-pane > .repo-detail-status {
+.repo-detail-dialog .mi-tab-panel > .repo-detail-status {
   margin-block: 16px 0;
 }
 

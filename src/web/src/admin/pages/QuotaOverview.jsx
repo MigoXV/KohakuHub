@@ -1,7 +1,9 @@
+import { Button, Loading, ScrollArea } from "@eacsu/mina-ui";
+
 import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { Link } from "react-router-dom";
-import { ElButton } from "@shared/ui";
+
 import AdminLayout from "@admin/components/AdminLayout";
 import { Report, useReport } from "@admin/components/Report";
 import StatsCard, {
@@ -36,7 +38,7 @@ function QuotaAlerts({ users, repos }) {
       {!!users.length && (
         <>
           <h3>超出配额的用户 · {users.length}</h3>
-          <div className="admin-table-scroll">
+          <ScrollArea label="超出配额的用户" className="admin-table-scroll">
             <table className="admin-table admin-compact-table">
               <thead>
                 <tr>
@@ -71,13 +73,13 @@ function QuotaAlerts({ users, repos }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         </>
       )}
       {!!repos.length && (
         <>
           <h3>超出配额的仓库 · {repos.length}</h3>
-          <div className="admin-table-scroll">
+          <ScrollArea label="超出配额的仓库" className="admin-table-scroll">
             <table className="admin-table admin-compact-table">
               <thead>
                 <tr>
@@ -106,7 +108,7 @@ function QuotaAlerts({ users, repos }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         </>
       )}
     </section>
@@ -121,13 +123,15 @@ export default observer(function QuotaOverview() {
       <div className="page-container quota-overview-page">
         <div className="admin-page-heading">
           <h1>存储配额</h1>
-          <ElButton
-            text
+          <Button
+            variant="ghost"
+            aria-busy={!!report.pending}
+            disabled={report.pending}
             onClick={() => refresh((n) => n + 1)}
-            loading={report.pending}
           >
+            {report.pending && <Loading label="" />}
             刷新
-          </ElButton>
+          </Button>
         </div>
         <Report report={report} label="存储配额">
           {({
@@ -150,7 +154,10 @@ export default observer(function QuotaOverview() {
               <section className="admin-data-section">
                 <h2>存储用量排行</h2>
                 {rows.length ? (
-                  <div className="admin-table-scroll">
+                  <ScrollArea
+                    label="存储用量排行"
+                    className="admin-table-scroll"
+                  >
                     <table className="admin-table admin-compact-table quota-ranking">
                       <thead>
                         <tr>
@@ -176,7 +183,7 @@ export default observer(function QuotaOverview() {
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  </ScrollArea>
                 ) : (
                   <p className="admin-note">暂无存储记录</p>
                 )}

@@ -251,17 +251,17 @@ test("storage navigation and confirmed deletion preserve object keys", async ({
     .getByRole("radio", { name: "选择文件 config.json", exact: true })
     .check();
   await page.getByRole("button", { name: "删除", exact: true }).click();
-  await expect(page.getByRole("dialog")).toContainText(
+  await expect(page.getByRole("alertdialog")).toContainText(
     "models/demo/config.json",
   );
   await page
-    .getByRole("dialog")
+    .getByRole("alertdialog")
     .getByRole("button", { name: "取消", exact: true })
     .click();
   expect(deleted).toEqual([]);
   await page.getByRole("button", { name: "删除", exact: true }).click();
   await page
-    .getByRole("dialog")
+    .getByRole("alertdialog")
     .getByRole("button", { name: "确认", exact: true })
     .click();
   await expect.poll(() => deleted.length).toBe(1);
@@ -294,7 +294,7 @@ test("create user submits fields and verification state", async ({
   const create = page.getByRole("button", { name: "创建用户", exact: true });
   await create.click();
   const dialog = page.getByRole("dialog");
-  const overlay = page.locator(".react-modal-overlay");
+  const overlay = page.locator(".mi-modal-mask");
   await expect(dialog).toHaveCSS("background-color", "rgb(248, 247, 242)");
   await expect(dialog).toHaveCSS("border-radius", "12px");
   await expect(dialog).toHaveCSS("border-top-width", "1px");
@@ -305,7 +305,7 @@ test("create user submits fields and verification state", async ({
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(create).toBeFocused();
-  await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
+  await page.getByRole("button", { name: /点击切换到深色/ }).click();
   await create.click();
   await expect(dialog).toHaveCSS("background-color", "rgb(8, 10, 13)");
   await expect(dialog).toHaveCSS("border-top-color", "rgb(58, 82, 104)");

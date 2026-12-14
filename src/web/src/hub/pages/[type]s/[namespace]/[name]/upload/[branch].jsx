@@ -1,7 +1,7 @@
+import { Button } from "@eacsu/mina-ui";
 import { view, bindings, derived } from "@shared/state";
-import * as UI from "@shared/ui";
-const { ElButton } = UI;
-import { ElMessage } from "@shared/ui";
+
+import { showMessage } from "@shared/ui";
 import { useAuthStore } from "@/stores/auth";
 import FileUploader from "@/components/repo/FileUploader.jsx";
 export default view(function Page__branch_({
@@ -53,12 +53,12 @@ export default view(function Page__branch_({
   __life.onMount(() => {
     // Check if user has permission to upload
     if (!authStore.isAuthenticated) {
-      ElMessage.error("请先登录再上传文件");
+      showMessage.error("请先登录再上传文件");
       router.push(`/${repoType.value}s/${namespace.value}/${name.value}`);
       return;
     }
     if (!authStore.canWriteToNamespace(namespace.value)) {
-      ElMessage.error("当前账户没有此仓库的上传权限");
+      showMessage.error("当前账户没有此仓库的上传权限");
       router.push(`/${repoType.value}s/${namespace.value}/${name.value}`);
       return;
     }
@@ -96,8 +96,8 @@ export default view(function Page__branch_({
       get goBack() {
         return goBack;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
       get useAuthStore() {
         return useAuthStore;
@@ -125,7 +125,7 @@ export default view(function Page__branch_({
             上传文件至 {_ctx.namespace}/{_ctx.name} 的 {_ctx.branch} 分支。
           </p>
         </div>
-        <ElButton onClick={_ctx.goBack}>返回仓库</ElButton>
+        <Button onClick={_ctx.goBack}>返回仓库</Button>
       </div>
       <div className="upload-workspace">
         <FileUploader

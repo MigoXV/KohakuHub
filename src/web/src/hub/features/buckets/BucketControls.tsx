@@ -1,4 +1,5 @@
-import { ActionPanel } from "@shared/overlays";
+import { Button, Input, Loading, Popover } from "@eacsu/mina-ui";
+
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -92,7 +93,7 @@ export function BucketPath({
         <label className="sr-only" htmlFor="bucket-prefix">
           对象路径
         </label>
-        <input
+        <Input
           id="bucket-prefix"
           autoFocus
           value={draft}
@@ -101,16 +102,21 @@ export function BucketPath({
             setValidation("");
           }}
         />
-        <button type="submit" className="bucket-button bucket-primary">
+        <Button
+          variant="primary"
+          type="submit"
+          className="bucket-button bucket-primary"
+        >
           跳转
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
           type="button"
           className="bucket-button"
           onClick={() => setEditing(false)}
         >
           取消
-        </button>
+        </Button>
         {validation && (
           <p className="bucket-message" role="alert">
             {validation}
@@ -137,7 +143,8 @@ export function BucketPath({
               key={`${index}:${label}`}
               data-open={menu === depth}
             >
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 title={label}
                 disabled={disabled}
@@ -148,30 +155,35 @@ export function BucketPath({
                 aria-current={index === levels.length ? "location" : undefined}
               >
                 {label}
-              </button>
-              <button
-                type="button"
-                className="bucket-crumb-arrow"
-                aria-label={index === 0 ? "切换存储桶" : `${label} 的同级目录`}
-                aria-expanded={menu === depth}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowDown") {
-                    e.preventDefault();
-                    setMenu(depth);
-                  }
-                }}
-                disabled={disabled}
-                onClick={() => setMenu(menu === depth ? null : depth)}
+              </Button>
+              <Popover
+                label={index === 0 ? "切换存储桶" : `${label} 的同级目录`}
+                open={menu === depth}
+                onOpenChange={(next) => setMenu(next ? depth : null)}
+                trigger={
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    className="bucket-crumb-arrow"
+                    aria-label={
+                      index === 0 ? "切换存储桶" : `${label} 的同级目录`
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        setMenu(depth);
+                      }
+                    }}
+                    disabled={disabled}
+                  >
+                    <span
+                      className="i-carbon-chevron-down"
+                      aria-hidden="true"
+                    />
+                  </Button>
+                }
               >
-                <span className="i-carbon-chevron-down" aria-hidden="true" />
-              </button>
-              {menu === depth && (
-                <ActionPanel
-                  className="bucket-menu bucket-path-menu"
-                  align="start"
-                  open
-                  onDismiss={() => setMenu(null)}
-                >
+                <div className="bucket-menu bucket-path-menu">
                   {depth === -1 ? (
                     <Link
                       to={`/buckets?namespace=${encodeURIComponent(namespace)}`}
@@ -180,7 +192,8 @@ export function BucketPath({
                       查看存储桶列表
                     </Link>
                   ) : (
-                    <button
+                    <Button
+                      variant="ghost"
                       type="button"
                       onClick={() => {
                         onNavigate(levels.slice(0, depth).join("/"));
@@ -188,10 +201,10 @@ export function BucketPath({
                       }}
                     >
                       上一级目录
-                    </button>
+                    </Button>
                   )}
                   {menuError && <p role="alert">{menuError}</p>}
-                  {!choices && !menuError && <p role="status">加载中…</p>}
+                  {!choices && !menuError && <Loading />}
                   {choices?.map((choice) =>
                     depth === -1 ? (
                       <Link
@@ -202,7 +215,8 @@ export function BucketPath({
                         {choice.label}
                       </Link>
                     ) : (
-                      <button
+                      <Button
+                        variant="ghost"
                         type="button"
                         key={choice.path}
                         aria-current={
@@ -214,16 +228,17 @@ export function BucketPath({
                         }}
                       >
                         {choice.label}
-                      </button>
+                      </Button>
                     ),
                   )}
-                </ActionPanel>
-              )}
+                </div>
+              </Popover>
             </div>
           );
         })}
       </div>
-      <button
+      <Button
+        variant="ghost"
         type="button"
         className="bucket-quiet bucket-edit-path"
         disabled={disabled}
@@ -235,7 +250,7 @@ export function BucketPath({
         }}
       >
         编辑路径
-      </button>
+      </Button>
     </nav>
   );
 }

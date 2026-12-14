@@ -1,3 +1,4 @@
+import { Button } from "@eacsu/mina-ui";
 import { view, bindings, cell, derived, withDefaults } from "@shared/state";
 import { getLicenseName, getLanguageName } from "@/utils/metadata-helpers";
 import { RouterLink } from "@shared/router";
@@ -129,7 +130,10 @@ export default view(function Page_SidebarRelationshipsCard({
     <section className="repo-details">
       <h3>仓库详情</h3>
       <RouterLink to={_ctx.namespaceLink} className="repo-author">
-        <AccountAvatar namespace={_ctx.namespace} namespaceLink={_ctx.namespaceLink} />
+        <AccountAvatar
+          namespace={_ctx.namespace}
+          namespaceLink={_ctx.namespaceLink}
+        />
         <span>
           <strong>{_ctx.namespace}</strong>
           <small>作者</small>
@@ -146,16 +150,18 @@ export default view(function Page_SidebarRelationshipsCard({
             </dd>
           </div>
         )}
-        {!_ctx.metadataInHeader && _ctx.repoType !== "dataset" && _ctx.metadata.library_name && (
-          <div>
-            <dt>框架</dt>
-            <dd>
-              {_ctx.metadata.library_name === "transformers"
-                ? "Transformers"
-                : _ctx.metadata.library_name}
-            </dd>
-          </div>
-        )}
+        {!_ctx.metadataInHeader &&
+          _ctx.repoType !== "dataset" &&
+          _ctx.metadata.library_name && (
+            <div>
+              <dt>框架</dt>
+              <dd>
+                {_ctx.metadata.library_name === "transformers"
+                  ? "Transformers"
+                  : _ctx.metadata.library_name}
+              </dd>
+            </div>
+          )}
         {_ctx.repoType !== "dataset" && _ctx.metadata.language?.length > 0 && (
           <div>
             <dt>语言</dt>
@@ -186,13 +192,14 @@ export default view(function Page_SidebarRelationshipsCard({
             </RouterLink>
           ))}
           {_ctx.hasMoreBaseModels && (
-            <button
+            <Button
+              variant="ghost"
               onClick={() => {
                 _ctx.baseModelsExpanded = !_ctx.baseModelsExpanded;
               }}
             >
               {_ctx.baseModelsExpanded ? "收起" : "显示更多"}
-            </button>
+            </Button>
           )}
         </section>
       )}
@@ -205,13 +212,14 @@ export default view(function Page_SidebarRelationshipsCard({
             </RouterLink>
           ))}
           {_ctx.hasMoreDatasets && (
-            <button
+            <Button
+              variant="ghost"
               onClick={() => {
                 _ctx.datasetsExpanded = !_ctx.datasetsExpanded;
               }}
             >
               {_ctx.datasetsExpanded ? "收起" : "显示更多"}
-            </button>
+            </Button>
           )}
         </section>
       )}

@@ -1,8 +1,18 @@
-import { view, bindings, cell, derived, classes, display, each } from "@shared/state";
+import { Button } from "@eacsu/mina-ui";
+import { showMessage, ModelInput } from "@shared/ui";
+import {
+  view,
+  bindings,
+  cell,
+  derived,
+  classes,
+  display,
+  each,
+} from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElIcon, ElInput, ElTag, ElProgress } = UI;
+const { ElBreadcrumb, ElBreadcrumbItem, ElIcon, ElTag, ElProgress } = UI;
 import { quotaAPI } from "@/utils/api";
-import { ElMessage } from "@shared/ui";
+
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 export default view(function Page_storage({
@@ -155,8 +165,8 @@ export default view(function Page_storage({
       get quotaAPI() {
         return quotaAPI;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
       get dayjs() {
         return dayjs;
@@ -205,7 +215,7 @@ export default view(function Page_storage({
           <h1 data-r8f15edda={""} className={classes("text-3xl font-bold")}>
             {"存储明细"}
           </h1>
-          <ElButton
+          <Button
             data-r8f15edda={""}
             onClick={(_$event) => {
               _ctx.$router.push(`/${_ctx.username}`);
@@ -216,7 +226,7 @@ export default view(function Page_storage({
               className={classes("i-carbon-arrow-left inline-block mr-1")}
             ></div>
             {" 返回个人主页 "}
-          </ElButton>
+          </Button>
         </div>
         {_ctx.loading ? (
           <div data-r8f15edda={""} className={classes("text-center py-20")}>
@@ -252,7 +262,7 @@ export default view(function Page_storage({
             <p data-r8f15edda={""} className={classes("text-muted mb-4")}>
               {display(_ctx.error)}
             </p>
-            <ElButton
+            <Button
               data-r8f15edda={""}
               onClick={(_$event) => {
                 _ctx.$router.push(`/${_ctx.username}`);
@@ -263,7 +273,7 @@ export default view(function Page_storage({
                 className={classes("i-carbon-arrow-left inline-block mr-1")}
               ></div>
               {" 返回个人主页 "}
-            </ElButton>
+            </Button>
           </div>
         ) : (
           <div data-r8f15edda={""}>
@@ -333,10 +343,10 @@ export default view(function Page_storage({
                 >
                   {"仓库存储用量"}
                 </h2>
-                <ElInput
+                <ModelInput
                   data-r8f15edda={""}
-                  modelValue={_ctx.searchQuery ?? undefined}
-                  onUpdateModelValue={($event) => {
+                  value={_ctx.searchQuery ?? undefined}
+                  onValueChange={($event) => {
                     _ctx.searchQuery = $event;
                   }}
                   placeholder={"搜索仓库…"}
@@ -352,7 +362,7 @@ export default view(function Page_storage({
                       </>
                     ),
                   }}
-                ></ElInput>
+                />
               </div>
               <div data-r8f15edda={""} className={classes("overflow-x-auto")}>
                 <table

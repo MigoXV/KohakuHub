@@ -1,3 +1,4 @@
+import { Button } from "@eacsu/mina-ui";
 const kindLabel = {
   classes: "类别",
   lengths: "字符长度",
@@ -86,7 +87,8 @@ export default function ColumnProfile({
           {column}
         </span>
         {profile && (
-          <button
+          <Button
+            variant="ghost"
             type="button"
             className={"dataset-sort " + (order || "")}
             aria-label={column + " · " + next}
@@ -98,7 +100,7 @@ export default function ColumnProfile({
               <path className="sort-up" d="m3 7 5-5 5 5z" />
               <path className="sort-down" d="m3 10 5 5 5-5z" />
             </svg>
-          </button>
+          </Button>
         )}
       </div>
       {(profile || fallback) && (

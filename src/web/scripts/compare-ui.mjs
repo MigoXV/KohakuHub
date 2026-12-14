@@ -52,11 +52,11 @@ const report = [];
 async function capture(page, theme, state) {
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
-  await page.locator(".el-loading-mask").first().waitFor({ state: "detached" });
-  await page.locator(".el-message").first().waitFor({ state: "detached" });
+  await page.locator(".mi-loading-mask").first().waitFor({ state: "detached" });
+  await page.locator(".mi-toast").first().waitFor({ state: "detached" });
   await page.mouse.move(0, page.viewportSize().height - 1);
   const metrics = await page.evaluate(() => {
-    const topBar = document.querySelector(".paper-header");
+    const topBar = document.querySelector(".mi-topbar");
     return {
       route: location.pathname + location.search,
       heading: document.querySelector("h1")?.textContent?.trim(),
@@ -430,7 +430,7 @@ async function captureAstra(page, theme) {
               document.documentElement.scrollWidth <= innerWidth + 1 &&
               Array.from(
                 document.querySelectorAll(
-                  ".hub-main,.repo-workspace,.el-dialog",
+                  ".hub-main,.repo-workspace,.mi-dialog",
                 ),
               ).every(
                 (element) => element.scrollWidth <= element.clientWidth + 1,

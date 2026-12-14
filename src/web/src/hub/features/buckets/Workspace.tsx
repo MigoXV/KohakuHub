@@ -1,15 +1,17 @@
-import { ActionPanel } from "@shared/overlays";
-import ResourceDirectoryFilter from "@/components/pages/ResourceDirectoryFilter";
-import { AddToCollection } from "@/features/collections/Collections.jsx";
-import { useEffect, useRef, useState } from "react";
 import {
-  Link,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+  Button,
+  Checkbox,
+  Dropdown,
+  Loading,
+  ScrollArea,
+} from "@eacsu/mina-ui";
+
+import ResourceDirectoryFilter from "@/components/pages/ResourceDirectoryFilter";
+import { CollectionPicker } from "@/features/collections/Collections.jsx";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import { ElMessageBox } from "@shared/ui";
+import { dialogs } from "@shared/ui";
 import api from "@/utils/api";
 import { AudioControls } from "@/components/common/AudioControls.jsx";
 import { useAuthStore } from "@/stores/auth";
@@ -77,16 +79,22 @@ function ObjectDetails({
         <h2 ref={heading} id="bucket-object-detail" tabIndex={-1}>
           对象详情
         </h2>
-        <button className="bucket-quiet" type="button" onClick={onClose}>
+        <Button
+          variant="ghost"
+          className="bucket-quiet"
+          type="button"
+          onClick={onClose}
+        >
           关闭
-        </button>
+        </Button>
       </div>
       <p className="bucket-object-title" title={entry.path}>
         {name}
       </p>
       <div className="bucket-side-actions">
         {isAudio(entry.path) && (
-          <button
+          <Button
+            variant="ghost"
             type="button"
             className="bucket-button"
             onClick={() => {
@@ -95,20 +103,21 @@ function ObjectDetails({
             }}
           >
             {listening ? "停止试听" : "试听"}
-          </button>
+          </Button>
         )}
         <a className="bucket-button" href={url} download>
           下载
         </a>
         {canWrite && (
-          <button
+          <Button
+            variant="ghost"
             className="bucket-quiet"
             type="button"
             disabled={disabled}
             onClick={onRemove}
           >
             删除
-          </button>
+          </Button>
         )}
       </div>
       {listening && (
@@ -157,7 +166,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
   const [serial, refresh] = useState(0);
   const upload = useRef<AbortController | null>(null);
   const pageRequest = useRef<AbortController | null>(null);
-  const [actionsOpen, setActionsOpen] = useState(false);
+  const [picking, setPicking] = useState(false);
   const selectAll = useRef<HTMLInputElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 
@@ -190,7 +199,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
     setFilter("");
     setInspected(null);
     setListening(false);
-    setActionsOpen(false);
+    setPicking(false);
   }, [base, prefix, auth.isAuthenticated]);
   useEffect(() => () => upload.current?.abort(), []);
 
@@ -207,7 +216,6 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
       setListening(false);
     } else next.delete("view");
     setParams(next, { replace: true });
-    setActionsOpen(false);
   }
 
   function inspect(
@@ -294,11 +302,11 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
         ? `删除 ${paths[0]}？`
         : `删除所选的 ${paths.length} 个文件？`;
     try {
-      await ElMessageBox.confirm(message, "确认删除");
+      await dialogs.confirm(message, "确认删除");
     } catch {
       return;
     }
-    setActionsOpen(false);
+
     await act("正在删除…", async () => {
       if (!paths) {
         await api.delete(base);
@@ -411,52 +419,62 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
           />
           <div className="bucket-object-actions">
             <div className="bucket-actions-menu">
-              <button
-                type="button"
-                aria-label="更多操作"
-                aria-expanded={actionsOpen}
-                onClick={() => setActionsOpen(!actionsOpen)}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowDown") {
-                    e.preventDefault();
-                    setActionsOpen(true);
-                  }
-                }}
-              >
-                <span className="bucket-more-label">更多操作</span>
-                <span
-                  className="i-carbon-overflow-menu-horizontal"
-                  aria-hidden="true"
+              <Dropdown
+                label="更多操作"
+                trigger={
+                  <Button variant="ghost" aria-label="更多操作">
+                    <span className="bucket-more-label">更多操作</span>
+                    <span
+                      className="i-carbon-overflow-menu-horizontal"
+                      aria-hidden="true"
+                    />
+                  </Button>
+                }
+                items={[
+                  ...(auth.isAuthenticated && bucket
+                    ? [
+                        {
+                          id: "collect",
+                          label: "添加到合集",
+                          onSelect: () => setPicking(true),
+                        },
+                      ]
+                    : []),
+                  {
+                    id: "settings",
+                    label: "查看配置",
+                    disabled: !bucket || !!task,
+                    onSelect: () => showSettings(true),
+                  },
+                  {
+                    id: "list",
+                    label: "返回存储桶",
+                    onSelect: () =>
+                      navigate(
+                        `/buckets?namespace=${encodeURIComponent(namespace)}`,
+                      ),
+                  },
+                  ...(bucket?.canWrite && selected.size > 0
+                    ? [
+                        {
+                          id: "delete",
+                          label: "删除所选文件",
+                          tone: "danger" as const,
+                          separatorBefore: true,
+                          disabled: !!task,
+                          onSelect: () => void remove([...selected]),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+              {picking && (
+                <CollectionPicker
+                  id={id}
+                  type="bucket"
+                  close={() => setPicking(false)}
                 />
-              </button>
-              <ActionPanel
-                className="bucket-menu"
-                open={actionsOpen}
-                onDismiss={() => setActionsOpen(false)}
-              >
-                {bucket && <AddToCollection type="bucket" id={id} />}
-                <button
-                  type="button"
-                  disabled={!bucket || !!task}
-                  onClick={() => showSettings(true)}
-                >
-                  查看配置
-                </button>
-                <Link
-                  to={`/buckets?namespace=${encodeURIComponent(namespace)}`}
-                >
-                  返回存储桶
-                </Link>
-                {bucket?.canWrite && selected.size > 0 && (
-                  <button
-                    type="button"
-                    disabled={!!task}
-                    onClick={() => void remove([...selected])}
-                  >
-                    删除所选文件
-                  </button>
-                )}
-              </ActionPanel>
+              )}
             </div>
             {bucket?.canWrite && (
               <label className="bucket-button bucket-primary bucket-upload">
@@ -485,13 +503,14 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
         <div className="bucket-task">
           <p role="status">{task}</p>
           {upload.current && (
-            <button
+            <Button
+              variant="ghost"
               className="bucket-quiet"
               type="button"
               onClick={() => upload.current?.abort()}
             >
               取消上传
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -502,10 +521,10 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
               {bucket?.private ? "私有" : "公开"} · {summary}
             </p>
           )}
-          <div className="bucket-table-scroll">
+          <ScrollArea label="存储桶对象" className="bucket-table-scroll">
             {entries === undefined && !error && (
-              <p className="bucket-empty" role="status">
-                正在加载文件…
+              <p className={"bucket-empty"}>
+                <Loading label="正在加载文件…" />
               </p>
             )}
             {entries?.length === 0 && (
@@ -525,8 +544,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                 <thead>
                   <tr>
                     <th scope="col">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         ref={selectAll}
                         aria-label="选择当前页可见文件"
                         checked={allVisible}
@@ -584,8 +602,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                       >
                         <td className="bucket-check-cell">
                           {!folder && (
-                            <input
-                              type="checkbox"
+                            <Checkbox
                               aria-label={`选择 ${label}`}
                               checked={checked}
                               disabled={!!task}
@@ -596,7 +613,8 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                           )}
                         </td>
                         <td className="bucket-name-cell">
-                          <button
+                          <Button
+                            variant="ghost"
                             className="bucket-object-name"
                             type="button"
                             onClick={open}
@@ -628,7 +646,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                               className="i-carbon-chevron-right bucket-mobile-chevron"
                               aria-hidden="true"
                             />
-                          </button>
+                          </Button>
                         </td>
                         <td className="bucket-time-cell">
                           {formatDate(entry.mtime)}
@@ -642,21 +660,23 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                           {!folder && (
                             <div>
                               {isAudio(entry.path) && (
-                                <button
+                                <Button
+                                  variant="ghost"
                                   type="button"
                                   className="bucket-quiet"
                                   onClick={() => inspect(entry, true)}
                                 >
                                   试听
-                                </button>
+                                </Button>
                               )}
-                              <button
+                              <Button
+                                variant="ghost"
                                 type="button"
                                 className="bucket-quiet"
                                 onClick={open}
                               >
                                 详情
-                              </button>
+                              </Button>
                             </div>
                           )}
                         </td>
@@ -666,34 +686,37 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                 </tbody>
               </table>
             )}
-          </div>
+          </ScrollArea>
           {current && (
             <div className="bucket-pagination">
               <div className="bucket-page-count">
                 <span>{summary}</span>
                 {selected.size > 0 && <span>已选 {selected.size} 项</span>}
                 {selected.size > 0 && bucket?.canWrite && (
-                  <button
+                  <Button
+                    variant="ghost"
                     className="bucket-quiet"
                     type="button"
                     disabled={!!task}
                     onClick={() => void remove([...selected])}
                   >
                     删除所选文件
-                  </button>
+                  </Button>
                 )}
               </div>
               <nav aria-label="对象分页">
-                <button
+                <Button
+                  variant="ghost"
                   className="bucket-button"
                   type="button"
                   disabled={index === 0 || !!task}
                   onClick={() => selectPage(index - 1)}
                 >
                   上一页
-                </button>
+                </Button>
                 {(index > 0 || current.next) && <span>第 {index + 1} 页</span>}
-                <button
+                <Button
+                  variant="ghost"
                   className="bucket-button"
                   type="button"
                   disabled={
@@ -702,7 +725,7 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                   onClick={() => void forward()}
                 >
                   下一页
-                </button>
+                </Button>
               </nav>
             </div>
           )}
@@ -711,13 +734,14 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
           <aside className="bucket-side" aria-labelledby="bucket-settings">
             <div className="bucket-side-title">
               <h2 id="bucket-settings">存储桶配置</h2>
-              <button
+              <Button
+                variant="ghost"
                 className="bucket-quiet"
                 type="button"
                 onClick={() => showSettings(false)}
               >
                 关闭
-              </button>
+              </Button>
             </div>
             <p className="bucket-object-title">{id}</p>
             {bucket && (
@@ -732,7 +756,8 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                 </dl>
                 {bucket.canManage && (
                   <div className="bucket-side-actions">
-                    <button
+                    <Button
+                      variant="ghost"
                       className="bucket-button"
                       type="button"
                       disabled={!!task}
@@ -745,15 +770,16 @@ export const BucketWorkspace = observer(function BucketWorkspace() {
                       }
                     >
                       {bucket.private ? "改为公开" : "改为私有"}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="ghost"
                       className="bucket-quiet"
                       type="button"
                       disabled={!!task}
                       onClick={() => void remove()}
                     >
                       删除存储桶
-                    </button>
+                    </Button>
                   </div>
                 )}
               </>

@@ -9,11 +9,11 @@
   margin-bottom: 20px;
 }
 
-.repo-file-filter .el-input {
+.repo-file-filter .hub-control {
   min-width: 0;
 }
 
-.repo-file-filter .el-button {
+.repo-file-filter .mi-button {
   flex-shrink: 0;
 }
 

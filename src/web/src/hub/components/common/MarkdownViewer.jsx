@@ -1,10 +1,92 @@
-import { view, bindings, cell, derived, afterPaint, withDefaults, classes } from "@shared/state";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { observer } from "mobx-react-lite";
+import { Button, IconButton, Toolbar, Tooltip } from "@eacsu/mina-ui";
+import {
+  view,
+  bindings,
+  cell,
+  shallowCell,
+  derived,
+  afterPaint,
+  withDefaults,
+  classes,
+} from "@shared/state";
 import { copyToClipboard } from "@/utils/clipboard";
 import { renderMarkdown } from "@/utils/markdown";
 import { useThemeStore } from "@shared/theme";
 import mermaid from "mermaid";
 import Panzoom from "panzoom";
 import "./MarkdownViewer.css";
+function CopyCode({ block }) {
+  const [label, setLabel] = useState("复制");
+  return (
+    <Button
+      variant="ghost"
+      data-size="small"
+      aria-label="复制代码"
+      onClick={async () =>
+        setLabel(
+          (await copyToClipboard(block.textContent)) ? "已复制" : "复制失败",
+        )
+      }
+    >
+      {label}
+    </Button>
+  );
+}
+function DiagramTools({ pan, wrapper }) {
+  useEffect(() => () => pan?.dispose(), [pan]);
+  const zoom = (factor) =>
+    pan?.zoomTo(wrapper.clientWidth / 2, wrapper.clientHeight / 2, factor);
+  const actions = [
+    ["放大", "i-carbon-zoom-in", () => zoom(1.25)],
+    ["缩小", "i-carbon-zoom-out", () => zoom(0.8)],
+    [
+      "重置缩放",
+      "i-carbon-zoom-reset",
+      () => {
+        pan?.moveTo(0, 0);
+        pan?.zoomAbs(0, 0, 1);
+      },
+    ],
+    [
+      "切换全屏",
+      "i-carbon-maximize",
+      () => {
+        if (!document.fullscreenElement)
+          wrapper.requestFullscreen?.() || wrapper.webkitRequestFullscreen?.();
+        else document.exitFullscreen?.() || document.webkitExitFullscreen?.();
+      },
+    ],
+  ];
+  return (
+    <Toolbar label="图表工具">
+      {actions.map(([label, icon, run]) => (
+        <Tooltip
+          key={icon}
+          content={label}
+          trigger={
+            <IconButton
+              variant="ghost"
+              label={label}
+              onClick={(event) => {
+                event.stopPropagation();
+                run();
+              }}
+            >
+              <span className={icon} aria-hidden="true" />
+            </IconButton>
+          }
+        />
+      ))}
+    </Toolbar>
+  );
+}
+// Keep the rendered document stable when individual control portals change.
+const MarkdownControls = observer(({ controls }) =>
+  controls.value.map((item) => item.portal),
+);
 export default view(function Page_MarkdownViewer({
   props: __props,
   lifecycle: __life,
@@ -53,6 +135,15 @@ export default view(function Page_MarkdownViewer({
     },
   });
   const markdownContainer = cell(null);
+  const portals = shallowCell([]);
+  let nextKey = 0;
+  function mountControls(host, content) {
+    if (!host.isConnected) return;
+    portals.value = [
+      ...portals.value.filter((item) => item.host.isConnected),
+      { host, portal: createPortal(content, host, String(++nextKey)) },
+    ];
+  }
   const renderedHTML = derived(() => {
     return renderMarkdown(props.content, {
       stripFrontmatter: props.stripFrontmatter,
@@ -103,6 +194,7 @@ export default view(function Page_MarkdownViewer({
     await afterPaint();
     if (!markdownContainer.value) return;
 
+    portals.value = portals.value.filter((item) => item.host.isConnected);
     addCodeControls();
 
     // Re-initialize with current theme before rendering
@@ -152,21 +244,23 @@ export default view(function Page_MarkdownViewer({
     }
   }
 
-  // Helper function to render a single diagram
+  // Theme and content updates can start before the previous render resolves.
+  const renders = new WeakMap();
   async function renderSingleDiagram(wrapper, code, index) {
     // Create container for mermaid diagram
     const id = `mermaid-${Date.now()}-${index}`;
     const container = document.createElement("div");
+    renders.set(wrapper, container);
     container.className = "mermaid-diagram";
-    container.id = id;
 
     // Render mermaid with current theme
     let svg;
     try {
       const result = await mermaid.render(id, code);
+      if (renders.get(wrapper) !== container || !wrapper.isConnected) return;
       svg = result.svg;
     } catch (err) {
-      // Don't show Mermaid's error diagram, show our own error message
+      if (renders.get(wrapper) !== container || !wrapper.isConnected) return;
       console.error("Mermaid render error:", err);
       container.classList.add("mermaid-error");
       container.textContent = "Mermaid 图表的语法有误，无法渲染。";
@@ -185,21 +279,6 @@ export default view(function Page_MarkdownViewer({
     // Create zoom controls
     const controls = document.createElement("div");
     controls.className = "mermaid-controls";
-    controls.innerHTML = `
-    <button class="mermaid-zoom-btn mermaid-zoom-in" title="Zoom In">
-      <div class="i-carbon-zoom-in"></div>
-    </button>
-    <button class="mermaid-zoom-btn mermaid-zoom-out" title="Zoom Out">
-      <div class="i-carbon-zoom-out"></div>
-    </button>
-    <button class="mermaid-zoom-btn mermaid-zoom-reset" title="Reset Zoom">
-      <div class="i-carbon-zoom-reset"></div>
-    </button>
-    <button class="mermaid-zoom-btn mermaid-fullscreen" title="Fullscreen">
-      <div class="i-carbon-maximize"></div>
-    </button>
-  `;
-
     // Initialize panzoom on SVG element
     let panzoomInstance = null;
     if (svgElement) {
@@ -209,49 +288,14 @@ export default view(function Page_MarkdownViewer({
         bounds: false,
         boundsPadding: 0.1,
       });
-
-      // Enable mouse wheel zoom on container
-      container.addEventListener("wheel", (e) =>
-        panzoomInstance.zoomWithWheel(e),
-      );
     }
 
-    // Zoom button handlers
-    controls
-      .querySelector(".mermaid-zoom-in")
-      .addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (panzoomInstance) panzoomInstance.zoomIn();
-      });
-    controls
-      .querySelector(".mermaid-zoom-out")
-      .addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (panzoomInstance) panzoomInstance.zoomOut();
-      });
-    controls
-      .querySelector(".mermaid-zoom-reset")
-      .addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (panzoomInstance) {
-          panzoomInstance.moveTo(0, 0);
-          panzoomInstance.zoomAbs(0, 0, 1);
-        }
-      });
-    controls
-      .querySelector(".mermaid-fullscreen")
-      .addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (!document.fullscreenElement) {
-          wrapper.requestFullscreen?.() || wrapper.webkitRequestFullscreen?.();
-        } else {
-          document.exitFullscreen?.() || document.webkitExitFullscreen?.();
-        }
-      });
-
-    // Assemble and insert
     wrapper.appendChild(controls);
     wrapper.appendChild(container);
+    mountControls(
+      controls,
+      <DiagramTools pan={panzoomInstance} wrapper={wrapper} />,
+    );
   }
 
   function addCodeControls() {
@@ -267,17 +311,10 @@ export default view(function Page_MarkdownViewer({
       language.textContent = (
         block.className.match(/language-([\w-]+)/)?.[1] || "code"
       ).toUpperCase();
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "复制";
-      button.setAttribute("aria-label", "复制代码");
-      button.addEventListener("click", async () => {
-        button.textContent = (await copyToClipboard(block.textContent))
-          ? "已复制"
-          : "复制失败";
-      });
-      toolbar.append(language, button);
+      const host = document.createElement("span");
+      toolbar.append(language, host);
       pre.prepend(toolbar);
+      mountControls(host, <CopyCode block={block} />);
     }
   }
 
@@ -361,6 +398,7 @@ export default view(function Page_MarkdownViewer({
           __html: _ctx.renderedHTML,
         }}
       ></div>
+      <MarkdownControls controls={portals} />
     </>
   );
 });

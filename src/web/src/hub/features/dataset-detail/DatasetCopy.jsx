@@ -1,7 +1,10 @@
+import { Button, Dialog as MinaDialog, Input } from "@eacsu/mina-ui";
+
+import { ChoiceField } from "@shared/ui";
 import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useNavigate } from "react-router-dom";
-import { ElButton, ElDialog } from "@shared/ui";
+
 import { useAuthStore } from "@/stores/auth";
 import { repoAPI } from "@/utils/api";
 
@@ -12,6 +15,7 @@ function DatasetCopyDialog({
   revision,
   username,
   organizations,
+  returnFocusTo,
   onClose,
 }) {
   const navigate = useNavigate();
@@ -50,85 +54,91 @@ function DatasetCopyDialog({
   }
 
   return (
-    <ElDialog
-      modelValue
-      title="复制数据集"
-      width="min(720px, calc(100% - 32px))"
-      className="dataset-copy-dialog"
-      closeOnClickModal={false}
-      closeOnPressEscape={!submitting}
-      showClose={!submitting}
-      onUpdateModelValue={onClose}
+    <MinaDialog
+      title={"复制数据集"}
+      size="lg"
+      open
+      returnFocusTo={returnFocusTo}
+      onOpenChange={onClose}
+      busy={submitting}
     >
-      <form onSubmit={submit} aria-busy={submitting}>
-        <p className="repo-access-source">{source.namespace} / {source.name} <span className="i-carbon-branch" /> <code>{revision}</code></p>
-        <div className="dataset-copy-fields">
-          <label>
-            所有者
-            <select
-              disabled={submitting}
-              value={owner}
-              onChange={(event) => setOwner(event.target.value)}
+      <div className={"dataset-copy-dialog"}>
+        <form onSubmit={submit} aria-busy={submitting}>
+          <p className="repo-access-source">
+            {source.namespace} / {source.name}{" "}
+            <span className="i-carbon-branch" /> <code>{revision}</code>
+          </p>
+          <div className="dataset-copy-fields">
+            <label>
+              所有者
+              <ChoiceField
+                disabled={submitting}
+                label={"所有者"}
+                value={owner}
+                onValueChange={(selected) => setOwner(selected)}
+                options={[
+                  { value: username, label: username },
+                  ...organizations.map(({ name }) => ({
+                    value: name,
+                    label: name,
+                  })),
+                ]}
+              />
+            </label>
+            <label>
+              数据集名称
+              <Input
+                required
+                disabled={submitting}
+                maxLength={96}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </label>
+            <label>
+              可见性
+              <ChoiceField
+                disabled={submitting}
+                label={"可见性"}
+                value={visibility}
+                onValueChange={(selected) => setVisibility(selected)}
+                options={[
+                  { value: "private", label: "私有" },
+                  { value: "public", label: "公开" },
+                ]}
+              />
+            </label>
+          </div>
+          {source.hasXet && (
+            <p className="dataset-copy-notice">
+              此版本中的 Xet 文件会复用已有的存储分块。
+            </p>
+          )}
+          {source.private && visibility === "public" && (
+            <p className="dataset-copy-notice" role="status">
+              副本公开后，任何人都可以读取和下载所选版本的文件。
+            </p>
+          )}
+          {error && (
+            <p className="dataset-copy-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="dataset-copy-controls">
+            <Button
+              variant="primary"
+              type={"submit"}
+              disabled={submitting || !name.trim()}
             >
-              <option value={username}>{username}</option>
-              {organizations.map(({ name }) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            数据集名称
-            <input
-              required
-              disabled={submitting}
-              maxLength={96}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-          <label>
-            可见性
-            <select
-              disabled={submitting}
-              value={visibility}
-              onChange={(event) => setVisibility(event.target.value)}
-            >
-              <option value="private">私有</option>
-              <option value="public">公开</option>
-            </select>
-          </label>
-        </div>
-        {source.hasXet && (
-          <p className="dataset-copy-notice">
-            此版本中的 Xet 文件会复用已有的存储分块。
-          </p>
-        )}
-        {source.private && visibility === "public" && (
-          <p className="dataset-copy-notice" role="status">
-            副本公开后，任何人都可以读取和下载所选版本的文件。
-          </p>
-        )}
-        {error && (
-          <p className="dataset-copy-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="dataset-copy-controls">
-          <ElButton
-            type="primary"
-            nativeType="submit"
-            disabled={submitting || !name.trim()}
-          >
-            {submitting ? "正在复制…" : "复制数据集"}
-          </ElButton>
-          <ElButton disabled={submitting} onClick={onClose}>
-            取消
-          </ElButton>
-        </div>
-      </form>
-    </ElDialog>
+              {submitting ? "正在复制…" : "复制数据集"}
+            </Button>
+            <Button disabled={submitting} onClick={onClose}>
+              取消
+            </Button>
+          </div>
+        </form>
+      </div>
+    </MinaDialog>
   );
 }
 
@@ -138,16 +148,20 @@ export default observer(function DatasetCopy({
   isPrivate,
   hasXet,
   revision,
+  returnFocusTo,
   onClose,
 }) {
   const auth = useAuthStore();
   if (!auth.username) return null;
   return (
     <DatasetCopyDialog
+      returnFocusTo={returnFocusTo}
       source={{ namespace, name, private: isPrivate, hasXet }}
       revision={revision}
       username={auth.username}
-      organizations={auth.organizations.filter(({ role }) => writableRoles.has(role))}
+      organizations={auth.organizations.filter(({ role }) =>
+        writableRoles.has(role),
+      )}
       onClose={onClose}
     />
   );

@@ -1,11 +1,8 @@
+import { Button, Dropdown } from "@eacsu/mina-ui";
+
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import {
-  ElDropdown,
-  ElDropdownMenu,
-  ElDropdownItem,
-  ElMessage,
-} from "@shared/ui";
+import { showMessage } from "@shared/ui";
 import { PaperTopBar } from "@shared/PaperTopBar";
 import { DesignIcon } from "@shared/DesignIcon";
 import { useAuthStore } from "@/stores/auth";
@@ -37,7 +34,8 @@ export default observer(function TheHeader() {
     pathname === "/login" ? ["/register", "注册"] : ["/login", "登录"];
   const profile = `/${auth.username}`;
   const accountAvatar = () =>
-    showAccount && auth.username && (
+    showAccount &&
+    auth.username && (
       <AccountAvatar
         namespace={auth.username}
         namespaceLink={profile}
@@ -55,10 +53,10 @@ export default observer(function TheHeader() {
   async function logout() {
     try {
       await auth.logout();
-      ElMessage.success("已退出登录");
+      showMessage.success("已退出登录");
       navigate("/");
     } catch {
-      ElMessage.error("退出登录失败，请重试");
+      showMessage.error("退出登录失败，请重试");
     }
   }
 
@@ -72,8 +70,8 @@ export default observer(function TheHeader() {
       }
       label="主导航"
       mobileLabel="移动导航"
-      items={
-        [...(bucketsEnabled
+      items={[
+        ...(bucketsEnabled
           ? [
               ...navigation,
               {
@@ -82,8 +80,9 @@ export default observer(function TheHeader() {
                 icon: "i-carbon-object-storage",
               },
             ]
-          : navigation), {to:"/collections",label:"合集",icon:"i-carbon-folders"}]
-      }
+          : navigation),
+        { to: "/collections", label: "合集", icon: "i-carbon-folders" },
+      ]}
       search={{
         label: "搜索资源",
         run: () => openSearch(),
@@ -91,51 +90,52 @@ export default observer(function TheHeader() {
       }}
       desktopActions={
         showAccount ? (
-          <ElDropdown
-            trigger="click"
-            className="paper-account-dropdown"
-            triggerClassName="paper-action"
-            slots={{
-              dropdown: () => (
-                <ElDropdownMenu>
-                  <li className="paper-account-identity" role="presentation">
-                    {accountAvatar()}
-                    <div>
-                      {auth.username}
-                      <small>账户</small>
-                    </div>
-                  </li>
-                  <ElDropdownItem onClick={() => navigate(profile)}>
-                    个人主页
-                  </ElDropdownItem>
-                  <ElDropdownItem onClick={() => navigate(myOrganizations)}>
-                    我的组织
-                  </ElDropdownItem>
-                  <ElDropdownItem onClick={() => navigate("/settings")}>
-                    设置
-                  </ElDropdownItem>
-                  <ElDropdownItem onClick={() => navigate("/docs")}>
-                    文档
-                  </ElDropdownItem>
-                  <li className="paper-menu-label" role="presentation">
-                    新建
-                  </li>
-                  {createLinks.map(([to, label]) => (
-                    <ElDropdownItem key={to} onClick={() => navigate(to)}>
-                      {label}
-                    </ElDropdownItem>
-                  ))}
-                  <ElDropdownItem divided onClick={logout}>
-                    退出登录
-                  </ElDropdownItem>
-                </ElDropdownMenu>
-              ),
-            }}
-          >
-            {accountAvatar()}
-            <span className="sr-only">账户</span>
-            <span className="i-carbon-chevron-down" aria-hidden="true" />
-          </ElDropdown>
+          <Dropdown
+            label="账户"
+            trigger={
+              <Button
+                variant="ghost"
+                className="paper-action paper-account-dropdown"
+                aria-label="账户"
+              >
+                {accountAvatar()}
+                <span className="i-carbon-chevron-down" aria-hidden="true" />
+              </Button>
+            }
+            header={
+              <div className="paper-account-identity">
+                {accountAvatar()}
+                <div>
+                  {auth.username}
+                  <small>账户</small>
+                </div>
+              </div>
+            }
+            items={[
+              ...[
+                [profile, "个人主页"],
+                [myOrganizations, "我的组织"],
+                ["/settings", "设置"],
+                ["/docs", "文档"],
+              ].map(([to, label]) => ({
+                id: to,
+                label,
+                onSelect: () => navigate(to),
+              })),
+              ...createLinks.map(([to, label], i) => ({
+                id: to,
+                label,
+                groupLabel: i === 0 ? "新建" : undefined,
+                onSelect: () => navigate(to),
+              })),
+              {
+                id: "logout",
+                label: "退出登录",
+                separatorBefore: true,
+                onSelect: () => logout(),
+              },
+            ]}
+          />
         ) : (
           <>
             <Link className="paper-action" to="/docs">
@@ -183,17 +183,31 @@ export default observer(function TheHeader() {
                 <Link to="/login" onClick={closeMenu}>
                   登录
                 </Link>
-                <Link className="paper-mobile-register" to="/register" onClick={closeMenu}>
+                <Link
+                  className="paper-mobile-register"
+                  to="/register"
+                  onClick={closeMenu}
+                >
                   注册
                 </Link>
               </div>
             </>
           )}
           <div className="paper-mobile-external">
-            <a href={github} target="_blank" rel="noreferrer" onClick={closeMenu}>
+            <a
+              href={github}
+              target="_blank"
+              rel="noreferrer"
+              onClick={closeMenu}
+            >
               GitHub
             </a>
-            <a href="https://discord.gg/xWYrkyvJ2s" target="_blank" rel="noreferrer" onClick={closeMenu}>
+            <a
+              href="https://discord.gg/xWYrkyvJ2s"
+              target="_blank"
+              rel="noreferrer"
+              onClick={closeMenu}
+            >
               Discord
             </a>
           </div>
@@ -202,7 +216,8 @@ export default observer(function TheHeader() {
       mobileFooter={
         showAccount
           ? (closeMenu) => (
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() => {
                   closeMenu();
@@ -210,7 +225,7 @@ export default observer(function TheHeader() {
                 }}
               >
                 退出登录
-              </button>
+              </Button>
             )
           : undefined
       }

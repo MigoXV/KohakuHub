@@ -1,9 +1,11 @@
+import { Button, Loading } from "@eacsu/mina-ui";
+import { showMessage, FormField, ModelInput } from "@shared/ui";
 import { view, bindings, cell, state, classes, withEvent } from "@shared/state";
 import { RouterLink } from "@shared/router";
 import * as UI from "@shared/ui";
-const { ElForm, ElFormItem, ElInput, ElButton } = UI;
+const { ElForm } = UI;
 import { useAuthStore } from "@/stores/auth";
-import { ElMessage } from "@shared/ui";
+
 import axios from "axios";
 export default view(function Page_login({
   props: __props,
@@ -56,7 +58,7 @@ export default view(function Page_login({
       loading.value = true;
       try {
         await authStore.login(form);
-        ElMessage.success("登录成功");
+        showMessage.success("登录成功");
 
         // Check for return URL query parameter
         const returnUrl = route.query.return;
@@ -66,7 +68,7 @@ export default view(function Page_login({
           router.push("/");
         }
       } catch (err) {
-        ElMessage.error(err.response?.data?.detail || "登录失败");
+        showMessage.error(err.response?.data?.detail || "登录失败");
       } finally {
         loading.value = false;
       }
@@ -110,8 +112,8 @@ export default view(function Page_login({
       get useAuthStore() {
         return useAuthStore;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
       get axios() {
         return axios;
@@ -143,39 +145,41 @@ export default view(function Page_login({
             noValidate
             onSubmit={withEvent(_ctx.handleSubmit, ["prevent"])}
           >
-            <ElFormItem data-rae0c7793={""} label={"用户名"} prop={"username"}>
-              <ElInput
+            <FormField data-rae0c7793={""} label={"用户名"} prop={"username"}>
+              <ModelInput
                 data-rae0c7793={""}
-                modelValue={_ctx.form.username ?? undefined}
-                onUpdateModelValue={($event) => {
+                value={_ctx.form.username ?? undefined}
+                onValueChange={($event) => {
                   _ctx.form.username = $event;
                 }}
                 placeholder={"请输入用户名"}
                 autoComplete="username"
-              ></ElInput>
-            </ElFormItem>
-            <ElFormItem data-rae0c7793={""} label={"密码"} prop={"password"}>
-              <ElInput
+              />
+            </FormField>
+            <FormField data-rae0c7793={""} label={"密码"} prop={"password"}>
+              <ModelInput
                 data-rae0c7793={""}
-                modelValue={_ctx.form.password ?? undefined}
-                onUpdateModelValue={($event) => {
+                value={_ctx.form.password ?? undefined}
+                onValueChange={($event) => {
                   _ctx.form.password = $event;
                 }}
                 type={"password"}
                 placeholder={"请输入密码"}
                 autoComplete="current-password"
                 showPassword={true}
-              ></ElInput>
-            </ElFormItem>
-            <ElButton
+              />
+            </FormField>
+            <Button
+              variant="primary"
+              type={"submit"}
+              aria-busy={!!_ctx.loading}
+              disabled={_ctx.loading}
               data-rae0c7793={""}
-              type={"primary"}
               className={classes("w-full")}
-              loading={_ctx.loading}
-              nativeType="submit"
             >
+              {_ctx.loading && <Loading label="" />}
               {" 登录 "}
-            </ElButton>
+            </Button>
           </ElForm>
           {!_ctx.siteConfig?.invitation_only ? (
             <div

@@ -1,3 +1,4 @@
+import { Button } from "@eacsu/mina-ui";
 import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -73,7 +74,8 @@ export default function RepositoryFileTable({
           return (
             <tr key={file.path}>
               <th scope="row">
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   className="repository-file-name"
                   title={file.path}
@@ -86,7 +88,7 @@ export default function RepositoryFileTable({
                     }
                   />
                   <span className="repository-file-truncate">{name}</span>
-                </button>
+                </Button>
                 <div className="repository-file-compact-commit">
                   <CommitTitle
                     commit={file.lastCommit}

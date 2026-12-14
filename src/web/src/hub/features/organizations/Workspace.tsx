@@ -1,9 +1,18 @@
+import {
+  Button,
+  Dialog as MinaDialog,
+  Input,
+  Loading,
+  Tabs,
+} from "@eacsu/mina-ui";
+
+import { ChoiceField, showMessage } from "@shared/ui";
 import { OwnerCollections } from "@/features/collections/Collections.jsx";
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import { ElButton, ElDialog, ElMessage, ElTabs, ElTabPane } from "@shared/ui";
+
 import api, { quotaAPI } from "@/utils/api";
 import { copyToClipboard } from "@/utils/clipboard";
 import { useAuthStore } from "@/stores/auth";
@@ -41,18 +50,18 @@ function RoleSelect({
   label?: string;
 }) {
   return (
-    <select
-      aria-label={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value as Role)}
+    <ChoiceField
       disabled={disabled}
-    >
-      {organizationRoles.map((role) => (
-        <option key={role} value={role}>
-          {roleLabel[role]}
-        </option>
-      ))}
-    </select>
+      label={label}
+      value={value}
+      onValueChange={(selected) => onChange(selected as Role)}
+      options={[
+        ...organizationRoles.map((role) => ({
+          value: role,
+          label: roleLabel[role],
+        })),
+      ]}
+    />
   );
 }
 
@@ -155,7 +164,8 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
             {org?.role ? `我的角色：${roleLabel[org.role]}` : "公开空间"}
           </span>
           {org?.role && (
-            <button
+            <Button
+              variant="ghost"
               disabled={busy || (org.role === "admin" && adminCount === 1)}
               title={
                 org.role === "admin" && adminCount === 1
@@ -167,7 +177,7 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
               }
             >
               退出组织
-            </button>
+            </Button>
           )}
         </div>
       </header>
@@ -181,8 +191,14 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
             {label}
           </Link>
         ))}
-        <Link to={"/collections?owner="+encodeURIComponent(orgname)}>合集</Link>
-        {bucketsEnabled && <Link to={`/buckets?namespace=${encodeURIComponent(orgname)}`}>存储桶</Link>}
+        <Link to={"/collections?owner=" + encodeURIComponent(orgname)}>
+          合集
+        </Link>
+        {bucketsEnabled && (
+          <Link to={`/buckets?namespace=${encodeURIComponent(orgname)}`}>
+            存储桶
+          </Link>
+        )}
       </nav>
       {(loading || status || (error && memberDialog !== "add")) && (
         <div className="org-status" role={error ? "alert" : "status"}>
@@ -241,20 +257,22 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
                   </div>
                   {manage && (
                     <div className="org-member-actions">
-                      <button
+                      <Button
+                        variant="ghost"
                         type="button"
                         className="org-text"
                         onClick={() => openMemberDialog("add")}
                       >
                         添加已有用户
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
                         type="button"
                         className="org-primary"
                         onClick={() => openMemberDialog("invite")}
                       >
                         邀请成员
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -308,7 +326,8 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
                             </td>
                             <td>
                               {manage ? (
-                                <button
+                                <Button
+                                  variant="ghost"
                                   type="button"
                                   className="org-text"
                                   aria-label={`移除 ${member.username}`}
@@ -330,7 +349,7 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
                                   }
                                 >
                                   移除
-                                </button>
+                                </Button>
                               ) : (
                                 "—"
                               )}
@@ -345,39 +364,40 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
                   )}
                 </div>
                 {manage && (
-                  <ElDialog
+                  <MinaDialog
                     title={
                       memberDialog === "invite" ? "邀请成员" : "添加已有用户"
                     }
-                    className="org-member-dialog"
-                    width="640px"
-                    top="min(112px, 12.5vh)"
-                    modelValue={!!memberDialog}
-                    onUpdateModelValue={() => setMemberDialog(null)}
+                    size="lg"
+                    open={!!memberDialog}
+                    onOpenChange={() => setMemberDialog(null)}
                   >
-                    {memberDialog === "invite" && (
-                      <InviteForm
-                        name={orgname}
-                        onCancel={() => setMemberDialog(null)}
-                      />
-                    )}
-                    {memberDialog === "add" && (
-                      <MemberForm
-                        busy={busy}
-                        error={error}
-                        onCancel={() => setMemberDialog(null)}
-                        submit={async (username, role) => {
-                          if (
-                            await act(
-                              () => organizations.add(orgname, username, role),
-                              "成员已添加",
+                    <div className={"org-member-dialog"}>
+                      {memberDialog === "invite" && (
+                        <InviteForm
+                          name={orgname}
+                          onCancel={() => setMemberDialog(null)}
+                        />
+                      )}
+                      {memberDialog === "add" && (
+                        <MemberForm
+                          busy={busy}
+                          error={error}
+                          onCancel={() => setMemberDialog(null)}
+                          submit={async (username, role) => {
+                            if (
+                              await act(
+                                () =>
+                                  organizations.add(orgname, username, role),
+                                "成员已添加",
+                              )
                             )
-                          )
-                            setMemberDialog(null);
-                        }}
-                      />
-                    )}
-                  </ElDialog>
+                              setMemberDialog(null);
+                          }}
+                        />
+                      )}
+                    </div>
+                  </MinaDialog>
                 )}
               </>
             )}
@@ -445,7 +465,7 @@ function MemberForm({
     >
       <label>
         已有用户
-        <input
+        <Input
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -458,10 +478,16 @@ function MemberForm({
       </label>
       {error && <p role="alert">{error}</p>}
       <div className="org-dialog-actions">
-        <ElButton onClick={onCancel}>取消</ElButton>
-        <ElButton type="primary" nativeType="submit" loading={busy}>
+        <Button onClick={onCancel}>取消</Button>
+        <Button
+          variant="primary"
+          type={"submit"}
+          aria-busy={!!busy}
+          disabled={busy}
+        >
+          {busy && <Loading label="" />}
           添加成员
-        </ElButton>
+        </Button>
       </div>
     </form>
   );
@@ -552,53 +578,70 @@ function InviteForm({
         <p role="status">邀请已创建。</p>
         <label className="org-invite-link">
           邀请链接
-          <input
+          <Input
             readOnly
             value={link}
             onFocus={(event) => event.target.select()}
           />
         </label>
         <div className="org-dialog-actions">
-          <ElButton onClick={onCancel || (() => setLink(""))}>
+          <Button onClick={onCancel || (() => setLink(""))}>
             {onCancel ? "完成" : "创建另一条邀请"}
-          </ElButton>
-          <ElButton
-            type="primary"
+          </Button>
+          <Button
+            variant="primary"
             onClick={async () => {
               if (await copyToClipboard(link))
-                ElMessage.success("邀请链接已复制");
-              else ElMessage.error("复制失败，请手动复制邀请链接");
+                showMessage.success("邀请链接已复制");
+              else showMessage.error("复制失败，请手动复制邀请链接");
             }}
           >
             复制邀请链接
-          </ElButton>
+          </Button>
         </div>
       </div>
     );
   return (
     <form className="org-dialog-form" onSubmit={submit} aria-busy={busy}>
-      <ElTabs
-        className="org-invite-mode"
-        modelValue={mode}
-        onUpdateModelValue={setMode}
-      >
-        <ElTabPane label="单次邀请（邮箱）" name="single">
-          <label>
-            邮箱地址（选填）
-            <input
-              type="email"
-              autoComplete="email"
-              placeholder="member@example.com"
-              disabled={busy}
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
-        </ElTabPane>
-        <ElTabPane label="可重复使用的链接" name="reusable">
-          <p className="org-hint">持有链接的用户可在 7 天内加入组织。</p>
-        </ElTabPane>
-      </ElTabs>
+      <div className={"org-invite-mode"}>
+        <Tabs
+          label="邀请方式"
+          value={mode}
+          onValueChange={setMode}
+          items={[
+            {
+              label: "单次邀请（邮箱）",
+              value: "single",
+              content: (
+                <>
+                  <label>
+                    邮箱地址（选填）
+                    <Input
+                      type="email"
+                      autoComplete="email"
+                      placeholder="member@example.com"
+                      disabled={busy}
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                    />
+                  </label>
+                </>
+              ),
+            },
+            {
+              label: "可重复使用的链接",
+              value: "reusable",
+              content: (
+                <>
+                  <p className="org-hint">
+                    持有链接的用户可在 7 天内加入组织。
+                  </p>
+                </>
+              ),
+            },
+          ]}
+        />
+      </div>
       <label>
         角色
         <RoleSelect
@@ -610,10 +653,16 @@ function InviteForm({
       </label>
       {error && <p role="alert">{error}</p>}
       <div className="org-dialog-actions">
-        {onCancel && <ElButton onClick={onCancel}>取消</ElButton>}
-        <ElButton type="primary" nativeType="submit" loading={busy}>
+        {onCancel && <Button onClick={onCancel}>取消</Button>}
+        <Button
+          variant="primary"
+          type={"submit"}
+          aria-busy={!!busy}
+          disabled={busy}
+        >
+          {busy && <Loading label="" />}
           邀请成员
-        </ElButton>
+        </Button>
       </div>
     </form>
   );
@@ -674,12 +723,13 @@ function Invitations({ name }: { name: string }) {
                   · {new Date(r.expires_at).toLocaleDateString("zh-CN")}
                 </td>
                 <td>
-                  <button
+                  <Button
+                    variant="ghost"
                     disabled={busy}
                     onClick={() => mutate(() => organizations.revoke(r.token))}
                   >
                     撤销
-                  </button>
+                  </Button>
                 </td>
               </tr>
             ))}
@@ -726,7 +776,7 @@ function Settings({
         <h2>组织资料</h2>
         <label>
           简介
-          <input
+          <Input
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
@@ -741,7 +791,7 @@ function Settings({
         </label>
         <label>
           网站
-          <input
+          <Input
             type="url"
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
@@ -764,9 +814,14 @@ function Settings({
             }}
           />
         </label>
-        <button className="org-primary" disabled={busy}>
+        <Button
+          variant="primary"
+          type="submit"
+          className="org-primary"
+          disabled={busy}
+        >
           保存资料
-        </button>
+        </Button>
       </form>
       <form
         className="org-form org-danger"
@@ -785,13 +840,19 @@ function Settings({
         <p>先删除或迁出全部仓库。此操作会移除组织成员和邀请记录。</p>
         <label>
           输入组织名称确认
-          <input
+          <Input
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             autoComplete="off"
           />
         </label>
-        <button disabled={busy || confirm !== org.name}>删除 {org.name}</button>
+        <Button
+          variant="ghost"
+          type="submit"
+          disabled={busy || confirm !== org.name}
+        >
+          删除 {org.name}
+        </Button>
         {error && <p role="alert">{error}</p>}
       </form>
     </div>

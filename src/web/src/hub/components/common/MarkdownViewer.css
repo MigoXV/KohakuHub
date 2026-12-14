@@ -252,26 +252,8 @@
   box-shadow: none;
 }
 
-.markdown-body[data-r495adda8] .mermaid-zoom-btn {
-  width: 32px;
-  height: 32px;
-  border: none;
-  background-color: transparent;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--control-radius);
-  color: var(--accent-strong) !important;
-  transition: all 0.2s;
-}
-.markdown-body[data-r495adda8] .mermaid-zoom-btn:hover {
-  background-color: var(--hover) !important;
-  color: var(--accent-strong) !important;
-}
-.markdown-body[data-r495adda8] .mermaid-zoom-btn div {
-  width: 20px;
-  height: 20px;
+.mermaid-controls .mi-toolbar {
+  gap: 4px;
 }
 
 /* Mermaid diagram container */

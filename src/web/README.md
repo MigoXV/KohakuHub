@@ -31,7 +31,19 @@ pnpm run start
 
 页面使用 React JSX，公共工程、路由与控件使用 TypeScript。`src/shared/state.tsx` 使用 MobX 保持页面模型；`view` 将模型观察、挂载和清理绑定到 React 生命周期，现有绑定工具连接表单与模型。UnoCSS 继续提供工具类。
 
-`src/shared/ui.tsx` 提供 React 控件并沿用原有 DOM 类名；界面由 React DOM 渲染，不依赖 Vue、Pinia 或 Element Plus 组件运行时。本次同步未引入新的 UI 组件库。主题 CSS 来源与 MIT 许可证见 `src/shared/styles/ELEMENT-LICENSE`。维护控件时应验证键盘操作、标签、加载、错误状态与卸载清理。
+### 优先使用 Mina UI
+
+公开页和管理后台固定使用 `@eacsu/mina-ui@0.2.0-alpha.1`。[主稿中的 Mina UI 组件](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=603-3803)展示白垣、苍渊两种主题。新增界面先查组件库的导出与类型。库里有对应控件时，直接引用它，页面负责数据、权限、路由和布局。升级后先核对下表中的保留项。
+
+| 场景 | 组件与接入点 |
+| --- | --- |
+| 主题与导航 | 两个入口共用 `HubProviders`，顶栏由 `PaperTopBar` 组合 `TopBar`、`ThemeToggle` 和 `Drawer`。面板切换用 `Tabs`，跨路由导航保留链接。 |
+| 资源目录 | `CardGrid`、`ResourceCard` 和 `CardAction` 负责卡片结构与主操作。`AccountAvatar` 负责图片懒加载及用户、组织回退。 |
+| 表单 | 使用 `Field`、`TextField`、`Input`、`SearchInput`、`Select`、`Checkbox`、`Slider`、`RangeSlider`。`shared/ui.tsx` 处理原有字段校验、模型绑定和选项类型转换。 |
+| 浮层与反馈 | 用 `Dropdown` 展示操作菜单，`Popover` 承载路径选择。对话框用 `Dialog`、`ConfirmDialog`。异步回调通过 `shared/feedback.tsx` 使用队列和 `useToast`。 |
+| 暂时保留 | 表格、分页、单选、开关、多行输入、文件选择、面包屑、折叠区、标签、行内告警、空状态、结果、描述、统计、进度、骨架及专用编辑器和预览器。保留控件的样式许可见 `src/shared/styles/ELEMENT-LICENSE`。 |
+
+`pnpm test` 包含控件复用检查。`e2e/mina-controls.spec.ts` 覆盖 Markdown 复制、图表、提示和二次确认。切换主题、键盘操作、关闭后焦点、错误与卸载清理也要验证。
 
 用户页与管理页使用各自的 HTML 入口，共用一份构建产物和依赖；首页和管理登录页直接加载，其他路由延迟加载。管理页路由基址为 `/admin`。用户文档地址是 `/docs`，Swagger 地址是 `/api/docs`。
 
@@ -40,7 +52,7 @@ pnpm run start
 - `src/shared/styles/tokens.css` 提供 Figma「Semantic · 苍渊白垣」语义变量、品牌色和基础尺寸。
 - `src/shared/styles/theme.css` 将主题变量和 `--font-sans`、`--font-mono` 字体别名应用到共享控件。
 - `src/shared/PaperTopBar.tsx` 提供公共端与管理端的桌面顶栏和键盘可操作的移动菜单。
-- `src/shared/theme.ts` 复用 `localStorage.theme` 偏好。两个 HTML 入口在首帧选定 `data-theme="vallum|abyssus"`，渲染后由共享主题状态接管。
+- `src/shared/theme.ts` 同步兼容旧的 `localStorage.theme`。首选项由 Mina UI 保存在 `kohaku:theme`。两个 HTML 入口在首帧选定 `data-theme="vallum|abyssus"`，渲染后由共享主题状态接管。
 - `public/fonts`：本站提供的 Noto Sans、Noto Sans SC、Roboto Mono 及 OFL 许可。
 - `src/shared/DesignIcon.tsx` 与 `public/images/figma`：原始 Figma SVG 及双主题配对；来源见 [资源说明](public/images/figma/README.md)。
 

@@ -1,3 +1,4 @@
+import { Button } from "@eacsu/mina-ui";
 import {
   view,
   bindings,
@@ -9,10 +10,10 @@ import {
   each,
 } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElTag, ElButton } = UI;
+const { ElTag } = UI;
 import hljs from "highlight.js/lib/core";
 import { copyToClipboard } from "@/utils/clipboard";
-import { ElMessage } from "@shared/ui";
+import { showMessage } from "@shared/ui";
 // Import languages (same as markdown.js)
 import javascript from "highlight.js/lib/languages/javascript";
 import typescript from "highlight.js/lib/languages/typescript";
@@ -124,9 +125,9 @@ export default view(function Page_CodeViewer({
   async function copyCode() {
     const success = await copyToClipboard(props.code);
     if (success) {
-      ElMessage.success("Code copied to clipboard");
+      showMessage.success("Code copied to clipboard");
     } else {
-      ElMessage.error("Failed to copy");
+      showMessage.error("Failed to copy");
     }
   }
 
@@ -163,8 +164,8 @@ export default view(function Page_CodeViewer({
       get copyToClipboard() {
         return copyToClipboard;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
       get javascript() {
         return javascript;
@@ -260,9 +261,9 @@ export default view(function Page_CodeViewer({
               {" lines"}
             </span>
           </div>
-          <ElButton
+          <Button
+            data-size={"small"}
             data-r1c75080d={""}
-            size={"small"}
             onClick={_ctx.copyCode}
             className={classes("flex-shrink-0")}
           >
@@ -276,7 +277,7 @@ export default view(function Page_CodeViewer({
             <span data-r1c75080d={""} className={classes("sm:hidden")}>
               {"复制"}
             </span>
-          </ElButton>
+          </Button>
         </div>
         <div data-r1c75080d={""} className={classes("code-container")}>
           <table data-r1c75080d={""} className={classes("code-table")}>

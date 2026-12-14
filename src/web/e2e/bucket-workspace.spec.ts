@@ -132,7 +132,7 @@ test("存储桶卡片、逐级目录、游标分页和批量操作", async ({
   await expect(bucketSegment).toHaveCSS("--breadcrumb-tip", "8px");
   const more = page.getByRole("button", { name: "更多操作", exact: true });
   await more.press("ArrowDown");
-  const actions = page.locator(".bucket-actions-menu .hub-floating");
+  const actions = page.getByRole("menu",{name:"更多操作"});
   await expect(actions).toHaveCSS("backdrop-filter", "blur(24px)");
   await expect(actions).toHaveCSS("border-radius", "6px");
   await page.keyboard.press("ArrowDown");
@@ -141,12 +141,12 @@ test("存储桶卡片、逐级目录、游标分页和批量操作", async ({
   await expect(actions).toBeHidden();
   await switchBucket.click();
   await expect(
-    path.getByRole("link", { name: "batch-outputs" }),
+    page.getByRole("dialog",{name:"切换存储桶"}).getByRole("link", { name: "batch-outputs" }),
   ).toHaveAttribute("href", "/buckets/demo/batch-outputs");
   await switchBucket.press("Escape");
   await expect(switchBucket).toHaveAttribute("aria-expanded", "false");
   await switchBucket.click();
-  await path.getByRole("link", { name: "batch-outputs" }).click();
+  await page.getByRole("dialog",{name:"切换存储桶"}).getByRole("link", { name: "batch-outputs" }).click();
   await expect(page).toHaveURL("/buckets/demo/batch-outputs");
   await expect(
     path.getByRole("button", { name: "batch-outputs", exact: true }),
@@ -259,10 +259,8 @@ for (const [theme, width, height] of [
       .filter({ hasText: "demo/audio-samples" });
     const borderColor =
       theme === "dark" ? "rgb(39, 55, 70)" : "rgb(216, 220, 215)";
-    await expect(card).toHaveCSS(
-      "box-shadow",
-      `${borderColor} 0px 0px 0px 1px inset`,
-    );
+    await expect(card).toHaveCSS("border-top-width","1px");
+    await expect(card).toHaveCSS("border-top-color",borderColor);
     if (root)
       await page.screenshot({
         path: `${root}/code-list-${theme}-${width}.png`,
@@ -332,7 +330,8 @@ for (const [theme, width, height] of [
     );
     await expect(side.getByRole("slider", { name: "播放进度" })).toBeEnabled();
     await expect(side.getByRole("button", { name: "调节音量" })).toBeVisible();
-    await side.getByRole("combobox", { name: "播放速度" }).selectOption("1.5");
+    await side.getByRole("combobox", { name: "播放速度" }).click();
+  await page.getByRole("option", {name: "1.5×", exact: true}).click();
     expect(
       await side
         .locator("audio")

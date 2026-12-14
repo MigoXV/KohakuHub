@@ -3,7 +3,7 @@
   --admin-gutter: 32px;
   --admin-inset: max(var(--admin-gutter), (100% - 1536px) / 2);
 }
-.admin-layout .paper-header,
+.admin-layout .mi-topbar-inner,
 .admin-main .page-container {
   width: 100%;
   min-width: 0;
@@ -82,20 +82,10 @@
   align-items: center;
   flex-wrap: wrap;
 }
-.admin-main .el-card {
-  border: 0;
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
-}
-.admin-main .el-card__body {
-  padding: 0;
-}
-.admin-main .el-card.mb-4,
 .admin-filter-panel {
   margin-bottom: 24px;
 }
-.admin-main .el-form--inline .el-form-item {
+.admin-main .el-form--inline .hub-field {
   margin: 0 16px 0 0;
 }
 .admin-filter-panel .el-switch {
@@ -120,7 +110,7 @@
   width: 100%;
 }
 .admin-main :is(.react-table, .admin-table),
-.el-dialog .react-table {
+.mi-dialog .react-table {
   color: var(--text-primary);
   font-size: 14px;
   line-height: 20px;
@@ -128,7 +118,7 @@
   border: 0;
 }
 .admin-main :is(.react-table, .admin-table) :is(td, th),
-.el-dialog .react-table :is(td, th) {
+.mi-dialog .react-table :is(td, th) {
   height: 52px;
   text-align: left;
   padding: 10px 12px;
@@ -138,7 +128,7 @@
   overflow-wrap: anywhere;
 }
 .admin-main :is(.react-table, .admin-table) th,
-.el-dialog .react-table th {
+.mi-dialog .react-table th {
   height: 40px;
   font-size: 12px;
   font-weight: 400;
@@ -151,18 +141,18 @@
   padding-inline-end: 0;
 }
 .admin-main :is(.react-table, .admin-table) tbody tr:hover > td,
-.el-dialog .react-table tbody tr:hover > td {
+.mi-dialog .react-table tbody tr:hover > td {
   background: var(--hover);
 }
-.admin-main .el-table td .el-button {
+.admin-main .el-table td .mi-button {
   border: none;
   background: transparent;
   padding-inline: 8px;
 }
-.admin-main .el-table td .el-button:hover {
+.admin-main .el-table td .mi-button:hover {
   background: var(--hover);
 }
-.admin-main .el-table td .el-button--danger,
+.admin-main .el-table td .mi-button[data-tone="danger"],
 .admin-main .text-danger {
   color: var(--text-primary);
   text-decoration: underline;
@@ -175,7 +165,7 @@
   overflow-x: auto;
 }
 .admin-main .el-tag,
-.el-dialog .el-tag {
+.mi-dialog .el-tag {
   color: var(--text-secondary);
   background: transparent;
   border: 0;
@@ -205,7 +195,7 @@
   color: var(--text-primary);
 }
 .admin-main .el-descriptions,
-.el-dialog .el-descriptions {
+.mi-dialog .el-descriptions {
   overflow-x: auto;
 }
 .dashboard-section,
@@ -226,7 +216,7 @@
 }
 .admin-data-section h3,
 .admin-empty-panel h3,
-.el-dialog h3 {
+.mi-dialog h3 {
   font-size: 16px;
   line-height: 24px;
   font-weight: 500;
@@ -240,30 +230,30 @@
 .admin-empty-panel h3 {
   margin: 0;
 }
-.el-dialog .el-descriptions :is(td, th) {
+.mi-dialog .el-descriptions :is(td, th) {
   border: none;
   background: transparent;
 }
-.el-dialog .el-descriptions__label {
+.mi-dialog .el-descriptions__label {
   color: var(--text-secondary);
   font-weight: 400;
 }
-.el-dialog :is(.el-divider, .el-divider--horizontal) {
+.mi-dialog :is(.el-divider, .el-divider--horizontal) {
   border: none;
   margin: 24px 0;
 }
-.el-dialog :is(.el-descriptions__content, .el-form-item__content) {
+.mi-dialog :is(.el-descriptions__content, .field-content) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 @media (min-width: 1100px) and (max-width: 1250px) {
-  .admin-layout .paper-header {
+  .admin-layout .mi-topbar-inner {
     gap: 16px;
   }
-  .admin-layout .paper-header .paper-nav {
+  .admin-layout .mi-topbar-inner .paper-nav {
     gap: 10px;
   }
-  .admin-layout .paper-header .paper-header-actions {
+  .admin-layout .mi-topbar-inner .paper-header-actions {
     gap: 4px;
   }
 }
@@ -293,17 +283,13 @@
   .admin-filter-panel .el-switch {
     margin-left: 0;
   }
-  .admin-main .el-form--inline .el-form-item {
+  .admin-main .el-form--inline .hub-field {
     margin: 0;
   }
   .dashboard-section,
   .admin-data-section,
   .invitation-help {
     margin-top: 32px;
-  }
-  .admin-main .page-container > .el-card > .el-card__body > .flex {
-    align-items: stretch;
-    flex-wrap: wrap;
   }
 }
 
@@ -340,7 +326,7 @@
   opacity: 1;
   cursor: default;
 }
-.admin-main .admin-actions .el-button + .el-button {
+.admin-main .admin-actions .mi-button + .mi-button {
   margin: 0;
 }
 .admin-main
@@ -361,7 +347,7 @@
 @media (max-width: 767px) {
   .admin-main
     .admin-repo-toolbar
-    :is(.el-select, .admin-repo-search, .admin-repo-namespace) {
+    :is(.mi-select, .admin-repo-search, .admin-repo-namespace) {
     width: 100%;
   }
 }
@@ -474,7 +460,7 @@
   .admin-commits-table tbody td:first-child::before {
     content: "ID";
   }
-  .admin-main .admin-records .react-table td:last-child .el-button:first-child {
+  .admin-main .admin-records .react-table td:last-child .mi-button:first-child {
     padding-left: 0;
   }
 }

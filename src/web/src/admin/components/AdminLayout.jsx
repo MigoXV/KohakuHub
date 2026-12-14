@@ -1,8 +1,9 @@
+import { Button } from "@eacsu/mina-ui";
 import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { PaperTopBar } from "@shared/PaperTopBar";
 import { DesignIcon } from "@shared/DesignIcon";
-import { ElMessage } from "@shared/ui";
+import { showMessage } from "@shared/ui";
 import { useAdminStore } from "@admin/stores/admin";
 import GlobalSearch from "@admin/components/GlobalSearch.jsx";
 import "./AdminLayout.css";
@@ -27,7 +28,7 @@ export default function AdminLayout({ children }) {
 
   function logout() {
     admin.logout();
-    ElMessage.success("已退出管理后台");
+    showMessage.success("已退出管理后台");
     navigate("/login");
   }
 
@@ -48,12 +49,18 @@ export default function AdminLayout({ children }) {
           run: () => searchRef.current?.openDialog(),
         }}
         desktopActions={
-          <button type="button" className="paper-action" onClick={logout}>
+          <Button
+            variant="ghost"
+            type="button"
+            className="paper-action"
+            onClick={logout}
+          >
             退出
-          </button>
+          </Button>
         }
         mobileFooter={(closeMenu) => (
-          <button
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => {
               closeMenu();
@@ -61,7 +68,7 @@ export default function AdminLayout({ children }) {
             }}
           >
             退出登录
-          </button>
+          </Button>
         )}
       />
       <main className="admin-main">{children}</main>

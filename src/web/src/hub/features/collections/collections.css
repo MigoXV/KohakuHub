@@ -36,37 +36,11 @@
 .collection-actions {
   flex-wrap: wrap;
 }
-.collections
-  button:where(:not(.el-dropdown-menu__item, .resource-directory-create)),
-.collection-dialog .el-dialog__body button,
-.collection-trigger {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text-primary);
-  padding: 7px 13px;
-  cursor: pointer;
-}
-.collections button:disabled,
-.collection-dialog button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.collection-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.collections .collection-primary,
-.collection-dialog .collection-primary {
-  background: var(--button-primary-bg, var(--text-primary));
-  color: var(--button-primary-text, var(--bg-primary));
-}
-.collection-dialog :is(input, textarea, select) {
+.collection-dialog textarea {
   background: var(--surface);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 9px 12px;
   min-width: 0;
 }
@@ -103,120 +77,8 @@
 .collection-directory .collection-actions {
   margin-top: 20px;
 }
-.collection-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 304px), 1fr));
-  gap: 16px;
-}
-.collection-directory .collection-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.collection-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 8px;
-  padding: 16px;
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-.collection-card:hover,
-.collection-directory .collection-card:focus-visible {
-  border-color: var(--border-strong);
-}
-.collection-directory .collection-card {
-  min-width: 0;
-  gap: 6px;
-  padding: 14px;
-  border-radius: var(--control-radius);
-  background: transparent;
-}
-.collection-card strong {
-  font-size: 20px;
-}
-.collection-directory .collection-card strong {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
-  min-block-size: 2lh;
-  text-wrap: balance;
-}
-.collection-card p {
-  margin: 0;
-  color: var(--text-secondary);
-  white-space: pre-wrap;
-}
-.collection-card small {
-  display: flex;
-  justify-content: space-between;
-  padding-top: 10px;
-  margin-top: auto;
-  border-top: 1px solid var(--border);
-}
-.collection-directory .collection-card p {
-  font-size: 13px;
-  line-height: 20px;
-}
-.collection-directory .collection-card :is(strong, p) {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-.collection-owner,
-.collection-card small {
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-.collection-directory .collection-card small {
-  justify-content: flex-start;
-  gap: 8px;
-  padding-top: 0;
-  border-top: 0;
-  line-height: 20px;
-}
-.collection-directory .collection-card small span + span::before {
-  content: "·";
-  margin-inline-end: 8px;
-}
-.collection-owner .account-avatar {
-  width: 22px;
-  height: 22px;
-  font-size: 11px;
-}
-.collection-items > li {
-  position: relative;
-}
-.collection-items > li:has(.collection-item-trigger[aria-expanded="true"]) {
-  z-index: 2;
-}
-.collection-items .discovery-card {
+.collection-items .mi-resource-card {
   height: 100%;
-}
-.collection-items > li:has(.collection-item-menu) .discovery-card-title {
-  padding-inline-end: 34px;
-}
-.collection-items .collection-item-menu {
-  position: absolute;
-  inset-block-start: 3px;
-  inset-inline-end: 6px;
-}
-.collection-items .collection-item-menu > button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-}
-.collection-items .collection-item-menu > button:hover,
-.collection-items .collection-item-menu > button[aria-expanded="true"] {
-  color: var(--text-primary);
-  background: var(--hover);
 }
 .collection-dialog form,
 .collection-dialog label {
@@ -235,23 +97,6 @@
 }
 .collection-preview {
   margin: 24px 0;
-}
-@media (min-width: 1100px) {
-  .collection-directory .collection-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 767px) {
-  .collection-directory .collection-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .collection-directory .collection-card {
-    padding-block: 12px;
-  }
-  .collection-directory .collection-card strong {
-    font-size: 15px;
-  }
 }
 @media (max-width: 640px) {
   .collection-actions button {

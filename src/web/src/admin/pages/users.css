@@ -27,12 +27,12 @@
 }
 
 /* Search bar styling */
-[data-r28cf7d42] .el-input__wrapper {
+[data-r28cf7d42] .hub-control .mi-input {
   background-color: var(--surface);
   border-color: var(--border-default);
   transition: all 0.2s ease;
 }
-[data-r28cf7d42] .el-input__wrapper:hover {
+[data-r28cf7d42] .hub-control .mi-input:hover {
   border-color: var(--color-info);
 }
 [data-r28cf7d42] .el-table__body tr:hover > td {
@@ -43,10 +43,10 @@
   flex-direction: column;
   gap: 24px;
 }
-.create-user-form .el-form-item {
+.create-user-form .hub-field {
   margin: 0;
 }
-.create-user-form .el-form-item__label {
+.create-user-form .hub-field > label {
   color: var(--text-primary);
 }
 .create-user-identity {
@@ -62,7 +62,7 @@
 .create-user-verified {
   padding-block: 4px;
 }
-.create-user-verified .el-checkbox {
+.create-user-verified .mi-checkbox {
   height: auto;
   align-items: flex-start;
 }

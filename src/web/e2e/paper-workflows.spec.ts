@@ -32,11 +32,11 @@ test("窄屏登录校验在文档流中，主题可刷新恢复", async ({
   await page.getByRole("button", { name: "菜单", exact: true }).click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "切换苍渊深色主题" })
+    .getByRole("button", { name: /点击切换到深色/ })
     .click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "abyssus");
-  await expect(page.locator(".paper-header")).toHaveCSS(
+  await expect(page.locator(".mi-topbar")).toHaveCSS(
     "background-color",
     "rgb(8, 10, 13)",
   );
@@ -68,13 +68,13 @@ test("令牌创建和复制失败后保留恢复路径", async ({
   await page.getByRole("tab", { name: "API 令牌" }).click();
   await page.getByLabel("令牌名称").fill("回归令牌");
   await page.getByRole("button", { name: "创建令牌" }).click();
-  await expect(page.getByText("令牌创建失败，请重试")).toBeVisible();
+  await expect(page.getByText("令牌创建失败，请重试",{exact:true})).toBeVisible();
   await expect(page.getByLabel("令牌名称")).toHaveValue("回归令牌");
   await page.getByRole("button", { name: "创建令牌" }).click();
   await expect(page.getByLabel("新 API 令牌")).toHaveValue(token);
   await expect(page.getByRole("button", { name: "创建令牌" })).toHaveCount(0);
   await page.getByRole("button", { name: "复制令牌" }).click();
-  await expect(page.getByText("复制失败，请选中令牌手动复制")).toBeVisible();
+  await expect(page.getByText("复制失败，请选中令牌手动复制",{exact:true})).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
@@ -172,7 +172,9 @@ test("后台仓库筛选可重置，单行与列表级所有者缺失各自可�
   await page.getByLabel("命名空间", { exact: true }).fill("alice");
   await page.getByRole("combobox", { name: "仓库类型" }).focus();
   await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("option", {name:"全部类型"})).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("option", {name:"模型",exact:true})).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("combobox", { name: "仓库类型" })).toContainText(
     "模型",

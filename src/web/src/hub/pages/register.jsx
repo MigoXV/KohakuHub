@@ -1,9 +1,11 @@
+import { Button, Loading } from "@eacsu/mina-ui";
+import { showMessage, FormField, ModelInput } from "@shared/ui";
 import { view, bindings, cell, state, classes, withEvent } from "@shared/state";
 import { RouterLink } from "@shared/router";
 import * as UI from "@shared/ui";
-const { ElButton, ElForm, ElFormItem, ElInput } = UI;
+const { ElForm } = UI;
 import { useAuthStore } from "@/stores/auth";
-import { ElMessage } from "@shared/ui";
+
 import axios from "axios";
 export default view(function Page_register({
   props: __props,
@@ -72,7 +74,7 @@ export default view(function Page_register({
 
       // If invitation-only and no invitation, user shouldn't be here
       if (data.invitation_only && !invitationToken.value) {
-        ElMessage.warning("Registration requires an invitation");
+        showMessage.warning("Registration requires an invitation");
       }
     } catch (err) {
       console.error("Failed to load site config:", err);
@@ -92,7 +94,7 @@ export default view(function Page_register({
           registerData.invitation_token = invitationToken.value;
         }
         const result = await authStore.register(registerData);
-        ElMessage.success(result.message || "注册成功");
+        showMessage.success(result.message || "注册成功");
 
         // Auto login if email verified
         if (result.email_verified) {
@@ -115,7 +117,7 @@ export default view(function Page_register({
           router.push("/login");
         }
       } catch (err) {
-        ElMessage.error(err.response?.data?.detail || "Registration failed");
+        showMessage.error(err.response?.data?.detail || "Registration failed");
       } finally {
         loading.value = false;
       }
@@ -162,8 +164,8 @@ export default view(function Page_register({
       get useAuthStore() {
         return useAuthStore;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
       get axios() {
         return axios;
@@ -204,15 +206,15 @@ export default view(function Page_register({
                 " This site requires an invitation to create an account. Please contact the administrator for an invitation link. "
               }
             </p>
-            <ElButton
+            <Button
+              variant="primary"
               data-r82414703={""}
-              type={"primary"}
               onClick={(_$event) => {
                 _ctx.$router.push("/login");
               }}
             >
               {" 前往登录 "}
-            </ElButton>
+            </Button>
           </div>
         ) : (
           <div data-r82414703={""} className={classes("auth-panel")}>
@@ -265,55 +267,53 @@ export default view(function Page_register({
               noValidate
               onSubmit={withEvent(_ctx.handleSubmit, ["prevent"])}
             >
-              <ElFormItem
-                data-r82414703={""}
-                label={"用户名"}
-                prop={"username"}
-              >
-                <ElInput
+              <FormField data-r82414703={""} label={"用户名"} prop={"username"}>
+                <ModelInput
                   data-r82414703={""}
-                  modelValue={_ctx.form.username ?? undefined}
-                  onUpdateModelValue={($event) => {
+                  value={_ctx.form.username ?? undefined}
+                  onValueChange={($event) => {
                     _ctx.form.username = $event;
                   }}
                   placeholder={"设置用户名"}
                   autoComplete="username"
-                ></ElInput>
-              </ElFormItem>
-              <ElFormItem data-r82414703={""} label={"邮箱"} prop={"email"}>
-                <ElInput
+                />
+              </FormField>
+              <FormField data-r82414703={""} label={"邮箱"} prop={"email"}>
+                <ModelInput
                   data-r82414703={""}
-                  modelValue={_ctx.form.email ?? undefined}
-                  onUpdateModelValue={($event) => {
+                  value={_ctx.form.email ?? undefined}
+                  onValueChange={($event) => {
                     _ctx.form.email = $event;
                   }}
                   type={"email"}
                   placeholder={"your@email.com"}
                   autoComplete="email"
-                ></ElInput>
-              </ElFormItem>
-              <ElFormItem data-r82414703={""} label={"密码"} prop={"password"}>
-                <ElInput
+                />
+              </FormField>
+              <FormField data-r82414703={""} label={"密码"} prop={"password"}>
+                <ModelInput
                   data-r82414703={""}
-                  modelValue={_ctx.form.password ?? undefined}
-                  onUpdateModelValue={($event) => {
+                  value={_ctx.form.password ?? undefined}
+                  onValueChange={($event) => {
                     _ctx.form.password = $event;
                   }}
                   type={"password"}
                   placeholder={"设置密码"}
                   autoComplete="new-password"
                   showPassword={true}
-                ></ElInput>
-              </ElFormItem>
-              <ElButton
+                />
+              </FormField>
+              <Button
+                variant="primary"
+                type={"submit"}
+                aria-busy={!!_ctx.loading}
+                disabled={_ctx.loading}
                 data-r82414703={""}
-                type={"primary"}
                 className={classes("w-full")}
-                loading={_ctx.loading}
-                nativeType="submit"
               >
+                {_ctx.loading && <Loading label="" />}
                 {" 注册 "}
-              </ElButton>
+              </Button>
             </ElForm>
             <div
               data-r82414703={""}

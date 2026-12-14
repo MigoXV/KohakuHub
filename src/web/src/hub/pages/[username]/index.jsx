@@ -1,10 +1,16 @@
+import { Button, Loading } from "@eacsu/mina-ui";
+
+import { ChoiceField } from "@shared/ui";
 import { OwnerCollections } from "@/features/collections/Collections.jsx";
-import { ProfileTabs, ProfileIdentity, StorageSummary } from "@/components/profile/Workspace.jsx";
+import {
+  ProfileTabs,
+  ProfileIdentity,
+  StorageSummary,
+} from "@/components/profile/Workspace.jsx";
 import RepositoryRows from "@/components/pages/RepositoryRows.jsx";
 import { view, bindings, cell, derived } from "@shared/state";
 import { RouterLink } from "@shared/router";
-import * as UI from "@shared/ui";
-const { ElButton, ElSelect, ElOption } = UI;
+
 import { repoAPI, orgAPI, settingsAPI } from "@/utils/api";
 import MarkdownViewer from "@/components/common/MarkdownViewer.jsx";
 import SocialLinks from "@/components/profile/SocialLinks.jsx";
@@ -369,57 +375,60 @@ export default view(function Page_index({
   return () => (
     <div className="container-main profile-overview">
       {_ctx.loading ? (
-        <p role="status" className="directory-empty">
-          正在加载用户主页…
+        <p className={"directory-empty"}>
+          <Loading label="正在加载用户主页…" />
         </p>
       ) : _ctx.userNotFound ? (
         <div className="directory-empty">
           <h1>用户不存在</h1>
-          <ElButton onClick={() => _ctx.router.push("/")}>返回首页</ElButton>
+          <Button onClick={() => _ctx.router.push("/")}>返回首页</Button>
         </div>
       ) : (
         <>
           <aside className="profile-owner">
-          <ProfileIdentity
-            name={_ctx.username}
-            fullName={_ctx.profileInfo?.full_name}
-            joined={
-              _ctx.userInfo?.created_at &&
-              _ctx.formatDate(_ctx.userInfo.created_at)
-            }
-            avatar={_ctx.externalAvatarUrl}
-            description={_ctx.profileInfo?.bio}
-          >
-            {_ctx.profileInfo?.website && (
-              <a
-                href={_ctx.profileInfo.website}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {_ctx.profileInfo.website}
-              </a>
-            )}
-          </ProfileIdentity>
-          <StorageSummary
-            quota={_ctx.quotaInfo}
-            formatBytes={_ctx.formatBytes}
-            onDetails={() => _ctx.router.push("/" + _ctx.username + "/storage")}
-          />
+            <ProfileIdentity
+              name={_ctx.username}
+              fullName={_ctx.profileInfo?.full_name}
+              joined={
+                _ctx.userInfo?.created_at &&
+                _ctx.formatDate(_ctx.userInfo.created_at)
+              }
+              avatar={_ctx.externalAvatarUrl}
+              description={_ctx.profileInfo?.bio}
+            >
+              {_ctx.profileInfo?.website && (
+                <a
+                  href={_ctx.profileInfo.website}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {_ctx.profileInfo.website}
+                </a>
+              )}
+            </ProfileIdentity>
+            <StorageSummary
+              quota={_ctx.quotaInfo}
+              formatBytes={_ctx.formatBytes}
+              onDetails={() =>
+                _ctx.router.push("/" + _ctx.username + "/storage")
+              }
+            />
           </aside>
           <div className="profile-repositories">
             <ProfileTabs base={"/" + _ctx.username} />
-            <ElSelect
+            <ChoiceField
               className="profile-overview-sort"
-              aria-label="排序方式"
-              modelValue={_ctx.sortBy}
-              onUpdateModelValue={(v) => {
+              label={"排序方式"}
+              value={_ctx.sortBy}
+              onValueChange={(v) => {
                 _ctx.sortBy = v;
               }}
-            >
-              <ElOption value="recent" label="最近更新" />
-              <ElOption value="downloads" label="最多下载" />
-              <ElOption value="likes" label="最多喜欢" />
-            </ElSelect>
+              options={[
+                { value: "recent", label: "最近更新" },
+                { value: "downloads", label: "最多下载" },
+                { value: "likes", label: "最多喜欢" },
+              ]}
+            />
             <OwnerCollections owner={_ctx.username} />
             {_ctx.userCard && <MarkdownViewer content={_ctx.userCard} />}
             {[

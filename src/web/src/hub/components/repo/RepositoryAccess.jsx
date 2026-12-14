@@ -1,12 +1,12 @@
-import { useState } from "react";
 import {
-  ElButton,
-  ElDialog,
-  ElDropdown,
-  ElDropdownMenu,
-  ElDropdownItem,
-  ElMessage,
-} from "@shared/ui";
+  Button,
+  Dialog as MinaDialog,
+  Dropdown,
+  IconButton,
+} from "@eacsu/mina-ui";
+
+import { useRef, useState } from "react";
+import { showMessage } from "@shared/ui";
 import { copyToClipboard } from "@/utils/clipboard";
 import DatasetCopy from "@/features/dataset-detail/DatasetCopy";
 import "./RepositoryAccess.css";
@@ -19,9 +19,13 @@ export function shellArgument(value) {
 }
 
 function Command({ title, description, command }) {
+  const [status, setStatus] = useState("");
   async function copy() {
-    if (await copyToClipboard(command)) ElMessage.success("命令已复制");
-    else ElMessage.error("复制失败，请选中命令手动复制");
+    setStatus(
+      (await copyToClipboard(command))
+        ? "命令已复制"
+        : "复制失败，请选中命令手动复制",
+    );
   }
   return (
     <section>
@@ -31,10 +35,16 @@ function Command({ title, description, command }) {
         <pre>
           <code>{command}</code>
         </pre>
-        <button type="button" onClick={copy} aria-label={`复制${title}命令`}>
-          <span className="i-carbon-copy" />
-        </button>
+        <IconButton variant="ghost" onClick={copy} label={`复制${title}命令`}>
+          <span
+            aria-hidden="true"
+            className={
+              status === "命令已复制" ? "i-carbon-checkmark" : "i-carbon-copy"
+            }
+          />
+        </IconButton>
       </div>
+      {status && <p role="status">{status}</p>}
     </section>
   );
 }
@@ -47,89 +57,99 @@ export default function RepositoryAccess({
   info,
   canCopy,
 }) {
+  const downloadTrigger = useRef(null),
+    more = useRef(null);
   const [dialog, setDialog] = useState(null);
   const id = namespace + "/" + name;
   const endpoint = window.location.origin;
   const git = `git clone ${shellArgument(endpoint + "/" + [namespace, name].map(encodeURIComponent).join("/") + ".git")}`;
   const download = `export HF_ENDPOINT=${shellArgument(endpoint)}\nhf download ${shellArgument(id)} --repo-type ${type} --revision ${shellArgument(revision)}`;
   const close = () => setDialog(null);
-  const duplicate = () => setDialog("copy");
+  const duplicate = () =>
+    setDialog(dialog === "clone" ? "copy-from-clone" : "copy");
   return (
     <>
-      <ElDropdown
-        trigger="click"
-        className="repo-more"
-        triggerClassName="repo-icon-action"
-        slots={{
-          dropdown: () => (
-            <ElDropdownMenu>
-              <ElDropdownItem
-                onClick={async () => {
-                  if (await copyToClipboard(window.location.href))
-                    ElMessage.success("链接已复制");
-                  else ElMessage.error("请从地址栏复制链接");
-                }}
-              >
-                复制页面链接
-              </ElDropdownItem>
-              {canCopy && (
-                <ElDropdownItem onClick={duplicate}>
-                  复制到新仓库
-                </ElDropdownItem>
-              )}
-            </ElDropdownMenu>
-          ),
-        }}
-      >
-        <span
-          className="i-carbon-overflow-menu-horizontal"
-          aria-hidden="true"
-        />
-        <span className="sr-only">更多操作</span>
-      </ElDropdown>
-      <ElButton
+      <Dropdown
+        label="更多操作"
+        trigger={
+          <IconButton
+            label="更多操作"
+            ref={more}
+            variant="ghost"
+            className="repo-icon-action repo-more"
+          >
+            <span
+              className="i-carbon-overflow-menu-horizontal"
+              aria-hidden="true"
+            />
+          </IconButton>
+        }
+        items={[
+          {
+            id: "copy",
+            label: "复制页面链接",
+            onSelect: async () => {
+              if (await copyToClipboard(window.location.href))
+                showMessage.success("链接已复制");
+              else showMessage.error("请从地址栏复制链接");
+            },
+          },
+          ...(canCopy
+            ? [
+                {
+                  id: "duplicate",
+                  label: "复制到新仓库",
+                  onSelect: () => duplicate(),
+                },
+              ]
+            : []),
+        ]}
+      />
+      <Button
+        variant="primary"
+        ref={downloadTrigger}
         className="repo-download"
-        type="primary"
         onClick={() => setDialog("clone")}
       >
         <span className="i-carbon-download" aria-hidden="true" />
         克隆与下载
-      </ElButton>
+      </Button>
       {dialog === "clone" && (
-        <ElDialog
-          title="克隆与下载"
-          className="repo-access-dialog"
-          modelValue
-          width="min(712px, calc(100% - 32px))"
-          onUpdateModelValue={close}
-        >
-          <p className="repo-access-source">
-            {namespace} / {name} <span className="i-carbon-branch" />{" "}
-            <code>{revision}</code>
-          </p>
-          {info.private && <p>私有仓库需要使用有读取权限的账户登录。</p>}
-          <Command
-            title="使用 Git 克隆"
-            description="Git 默认克隆 main 分支。同名仓库优先匹配模型，指定类型或版本请使用下方下载命令。"
-            command={git}
-          />
-          <Command
-            title="使用 Hugging Face CLI 下载"
-            description="将所选版本的文件下载到本地缓存。"
-            command={download}
-          />
-          {canCopy && (
-            <div className="repo-access-copy">
-              需要在站内保留一份独立副本？
-              <button type="button" onClick={duplicate}>
-                复制到新仓库 <span className="i-carbon-arrow-right" />
-              </button>
-            </div>
-          )}
-        </ElDialog>
+        <MinaDialog title={"克隆与下载"} size="lg" open onOpenChange={close}>
+          <div className={"repo-access-dialog"}>
+            <p className="repo-access-source">
+              {namespace} / {name} <span className="i-carbon-branch" />{" "}
+              <code>{revision}</code>
+            </p>
+            {info.private && <p>私有仓库需要使用有读取权限的账户登录。</p>}
+            <Command
+              title="使用 Git 克隆"
+              description="Git 默认克隆 main 分支。同名仓库优先匹配模型，指定类型或版本请使用下方下载命令。"
+              command={git}
+            />
+            <Command
+              title="使用 Hugging Face CLI 下载"
+              description="将所选版本的文件下载到本地缓存。"
+              command={download}
+            />
+            {canCopy && (
+              <div className="repo-access-copy">
+                需要在站内保留一份独立副本？
+                <Button variant="ghost" type="button" onClick={duplicate}>
+                  复制到新仓库 <span className="i-carbon-arrow-right" />
+                </Button>
+              </div>
+            )}
+          </div>
+        </MinaDialog>
       )}
-      {canCopy && dialog === "copy" && (
+      {canCopy && dialog?.startsWith("copy") && (
         <DatasetCopy
+          returnFocusTo={
+            dialog === "copy-from-clone"
+              ? downloadTrigger.current
+              : more.current
+          }
           namespace={namespace}
           name={name}
           revision={revision}

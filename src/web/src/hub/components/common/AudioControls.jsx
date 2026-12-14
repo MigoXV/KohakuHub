@@ -1,3 +1,5 @@
+import { Button, Slider } from "@eacsu/mina-ui";
+import { ChoiceField } from "@shared/ui";
 import { useEffect, useRef, useState } from "react";
 import "./AudioControls.css";
 
@@ -274,7 +276,8 @@ export function AudioControls({
         className="dataset-audio-controls"
         data-volume-open={inline && showVolume ? "true" : undefined}
       >
-        <button
+        <Button
+          variant="ghost"
           type="button"
           className="dataset-audio-button"
           ref={playButton}
@@ -298,7 +301,7 @@ export function AudioControls({
             }
             aria-hidden="true"
           />
-        </button>
+        </Button>
         <span
           className="dataset-audio-time"
           aria-hidden="true"
@@ -306,19 +309,15 @@ export function AudioControls({
         >
           {objectPreview ? `${elapsed} / ${total}` : elapsed}
         </span>
-        <input
+        <Slider
           className="dataset-audio-range"
           aria-label="播放进度"
           aria-valuetext={canSeek ? `${elapsed}，共 ${total}` : undefined}
-          type="range"
           min={canSeek ? seekStart : 0}
           max={canSeek ? seekEnd : 1}
           step="any"
           value={canSeek ? seekPosition : 0}
           disabled={!canSeek}
-          style={{
-            "--audio-progress": `${canSeek ? ((seekPosition - seekStart) / (seekEnd - seekStart)) * 100 : 0}%`,
-          }}
           onPointerDown={() => {
             scrubbing.current = seekPosition;
           }}
@@ -344,7 +343,8 @@ export function AudioControls({
             {total}
           </span>
         )}
-        <button
+        <Button
+          variant="ghost"
           type="button"
           className="dataset-audio-button"
           ref={volumeButton}
@@ -359,30 +359,31 @@ export function AudioControls({
             }
             aria-hidden="true"
           />
-        </button>
+        </Button>
         {objectPreview && (
-          <select
+          <ChoiceField
             className="audio-playback-rate"
-            aria-label="播放速度"
-            value={playbackRate}
             disabled={!source}
-            onChange={(event) => {
-              const next = Number(event.currentTarget.value);
+            label={"播放速度"}
+            value={playbackRate}
+            onValueChange={(selected) => {
+              const next = Number(selected);
               player.current.playbackRate = next;
               setPlaybackRate(next);
             }}
-          >
-            {[0.5, 0.75, 1, 1.25, 1.5, 2].map((rate) => (
-              <option key={rate} value={rate}>
-                {rate}×
-              </option>
-            ))}
-          </select>
+            options={[
+              ...[0.5, 0.75, 1, 1.25, 1.5, 2].map((rate) => ({
+                value: rate,
+                label: rate + "×",
+              })),
+            ]}
+          />
         )}
       </div>
       {showVolume && (
         <div className="dataset-audio-volume">
-          <button
+          <Button
+            variant="ghost"
             type="button"
             className="dataset-audio-button"
             aria-label={silent ? "取消静音" : "静音"}
@@ -392,17 +393,15 @@ export function AudioControls({
               className={silent ? "i-carbon-volume-mute" : "i-carbon-volume-up"}
               aria-hidden="true"
             />
-          </button>
-          <input
+          </Button>
+          <Slider
             className="dataset-audio-range"
-            type="range"
             aria-label="音量"
             aria-valuetext={`${Math.round(volume * 100)}%`}
             min="0"
             max="1"
             step="0.01"
             value={volume}
-            style={{ "--audio-progress": `${volume * 100}%` }}
             onChange={(event) => {
               const audio = player.current;
               audio.volume = Number(event.target.value);

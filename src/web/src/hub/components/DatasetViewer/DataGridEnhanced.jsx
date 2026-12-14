@@ -1,3 +1,4 @@
+import { Dialog as MinaDialog } from "@eacsu/mina-ui";
 import {
   view,
   bindings,
@@ -10,8 +11,7 @@ import {
   each,
   withEvent,
 } from "@shared/state";
-import * as UI from "@shared/ui";
-const { ElDialog } = UI;
+
 import "./DataGridEnhanced.css";
 export default view(function Page_DataGridEnhanced({
   props: __props,
@@ -530,35 +530,13 @@ export default view(function Page_DataGridEnhanced({
             {" No rows to display "}
           </div>
         ) : null}
-        <ElDialog
-          data-re8be4873={""}
-          modelValue={_ctx.showMediaModal ?? undefined}
-          onUpdateModelValue={($event) => {
+        <MinaDialog
+          title={_ctx.modalMediaType === "image" ? "图片预览" : "视频预览"}
+          size="lg"
+          open={!!_ctx.showMediaModal}
+          onOpenChange={($event) => {
             _ctx.showMediaModal = $event;
-          }}
-          width={"90%"}
-          top={"5vh"}
-          onClose={_ctx.closeMediaModal}
-          slots={{
-            header: (__slot) => (
-              <>
-                <div
-                  data-re8be4873={""}
-                  className={classes("flex items-center justify-between")}
-                >
-                  <span
-                    data-re8be4873={""}
-                    className={classes("text-lg font-semibold")}
-                  >
-                    {display(
-                      _ctx.modalMediaType === "image"
-                        ? "Image Preview"
-                        : "Video Preview",
-                    )}
-                  </span>
-                </div>
-              </>
-            ),
+            if (!$event) _ctx.closeMediaModal();
           }}
         >
           <div
@@ -615,7 +593,7 @@ export default view(function Page_DataGridEnhanced({
               {display(_ctx.modalMediaUrl)}
             </div>
           </div>
-        </ElDialog>
+        </MinaDialog>
       </div>
     </>
   );

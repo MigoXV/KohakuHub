@@ -37,54 +37,11 @@
   color: var(--text-secondary);
 }
 .dataset-audio-range {
-  --audio-track: linear-gradient(
-    to right,
-    var(--accent-strong) var(--audio-progress),
-    var(--border-strong) var(--audio-progress)
-  );
-  appearance: none;
   width: 100%;
   min-width: 0;
-  height: 32px;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  border-radius: var(--control-radius);
 }
-.dataset-audio-range:not(:disabled) {
-  cursor: pointer;
-}
-.dataset-audio-range::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--audio-track);
-}
-.dataset-audio-range::-moz-range-track {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--audio-track);
-}
-.dataset-audio-range::-webkit-slider-thumb {
-  appearance: none;
-  width: 10px;
-  height: 10px;
-  margin-top: -3px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent-strong);
-}
-.dataset-audio-range::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent-strong);
-}
-.dataset-audio-range:disabled::-webkit-slider-thumb {
-  opacity: 0.55;
-}
-.dataset-audio-range:disabled::-moz-range-thumb {
-  opacity: 0.55;
+.dataset-audio-player {
+  --mi-av-control-h: 32px;
 }
 .dataset-audio-volume {
   display: grid;

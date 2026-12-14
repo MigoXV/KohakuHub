@@ -1,21 +1,17 @@
+import { Button, Dialog as MinaDialog, Loading } from "@eacsu/mina-ui";
+
+import {
+  ChoiceField,
+  showMessage,
+  dialogs,
+  FormField,
+  ModelInput,
+  NumericField,
+} from "@shared/ui";
 import StatsCard from "@admin/components/StatsCard";
 import { view, bindings, cell } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElButton,
-  ElTag,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElInputNumber,
-  ElSwitch,
-  ElTable,
-  ElTableColumn,
-  LoadingMask,
-} = UI;
+const { ElTag, ElForm, ElSwitch, ElTable, ElTableColumn } = UI;
 import AdminLayout from "@admin/components/AdminLayout.jsx";
 import { useAdminStore } from "@admin/stores/admin";
 import {
@@ -26,7 +22,7 @@ import {
   getFallbackCacheStats,
   clearFallbackCache,
 } from "@admin/utils/api";
-import { ElMessage, ElMessageBox } from "@shared/ui";
+
 import dayjs from "dayjs";
 import "./fallback-sources.css";
 export default view(function Page_fallback_sources({
@@ -72,7 +68,9 @@ export default view(function Page_fallback_sources({
       sources.value = await listFallbackSources(adminStore.token);
     } catch (error) {
       console.error("加载回退源失败:", error);
-      ElMessage.error(error.response?.data?.detail?.error || "加载回退源失败");
+      showMessage.error(
+        error.response?.data?.detail?.error || "加载回退源失败",
+      );
     } finally {
       loading.value = false;
     }
@@ -119,18 +117,20 @@ export default view(function Page_fallback_sources({
     try {
       if (dialogMode.value === "create") {
         await createFallbackSource(adminStore.token, formData.value);
-        ElMessage.success("回退源已创建");
+        showMessage.success("回退源已创建");
       } else {
         const { id, ...updateData } = formData.value;
         await updateFallbackSource(adminStore.token, id, updateData);
-        ElMessage.success("回退源已更新");
+        showMessage.success("回退源已更新");
       }
       dialogVisible.value = false;
       await loadSources();
       await loadCacheStats();
     } catch (error) {
       console.error("保存回退源失败:", error);
-      ElMessage.error(error.response?.data?.detail?.error || "保存回退源失败");
+      showMessage.error(
+        error.response?.data?.detail?.error || "保存回退源失败",
+      );
     } finally {
       loading.value = false;
     }
@@ -138,7 +138,7 @@ export default view(function Page_fallback_sources({
   async function handleDelete(source) {
     if (!checkAuth()) return;
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         `确定删除「${source.name}」？此操作无法撤销。`,
         "确认删除",
         {
@@ -149,13 +149,13 @@ export default view(function Page_fallback_sources({
       );
       loading.value = true;
       await deleteFallbackSource(adminStore.token, source.id);
-      ElMessage.success(`已删除回退源「${source.name}」`);
+      showMessage.success(`已删除回退源「${source.name}」`);
       await loadSources();
       await loadCacheStats();
     } catch (error) {
       if (error !== "cancel") {
         console.error("删除回退源失败:", error);
-        ElMessage.error(
+        showMessage.error(
           error.response?.data?.detail?.error || "删除回退源失败",
         );
       }
@@ -170,13 +170,13 @@ export default view(function Page_fallback_sources({
       await updateFallbackSource(adminStore.token, source.id, {
         enabled: !source.enabled,
       });
-      ElMessage.success(
+      showMessage.success(
         `回退源「${source.name}」 ${!source.enabled ? "已启用" : "已停用"}`,
       );
       await loadSources();
     } catch (error) {
       console.error("更改回退源状态失败:", error);
-      ElMessage.error(
+      showMessage.error(
         error.response?.data?.detail?.error || "更改回退源状态失败",
       );
     } finally {
@@ -186,7 +186,7 @@ export default view(function Page_fallback_sources({
   async function handleClearCache() {
     if (!checkAuth()) return;
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         "将清除所有仓库与回退源的映射缓存。确定清空？",
         "确认清空缓存",
         {
@@ -197,12 +197,14 @@ export default view(function Page_fallback_sources({
       );
       loading.value = true;
       await clearFallbackCache(adminStore.token);
-      ElMessage.success("缓存已清空");
+      showMessage.success("缓存已清空");
       await loadCacheStats();
     } catch (error) {
       if (error !== "cancel") {
         console.error("清空缓存失败:", error);
-        ElMessage.error(error.response?.data?.detail?.error || "清空缓存失败");
+        showMessage.error(
+          error.response?.data?.detail?.error || "清空缓存失败",
+        );
       }
     } finally {
       loading.value = false;
@@ -295,11 +297,11 @@ export default view(function Page_fallback_sources({
       get clearFallbackCache() {
         return clearFallbackCache;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
-      get ElMessageBox() {
-        return ElMessageBox;
+      get dialogs() {
+        return dialogs;
       },
       get dayjs() {
         return dayjs;
@@ -322,13 +324,13 @@ export default view(function Page_fallback_sources({
               管理外部来源及仓库数据缓存。
             </p>
           </div>
-          <ElButton type="primary" onClick={_ctx.openCreateDialog}>
+          <Button variant="primary" onClick={_ctx.openCreateDialog}>
             添加来源
-          </ElButton>
+          </Button>
         </div>
         <section aria-label="已配置来源">
           <div aria-busy={_ctx.loading}>
-            {_ctx.loading && <LoadingMask />}
+            {_ctx.loading && <Loading label="加载中" />}
             <ElTable
               className="admin-fallback-sources-table admin-records"
               data={_ctx.sources}
@@ -386,18 +388,24 @@ export default view(function Page_fallback_sources({
                 slots={{
                   default: ({ row }) => (
                     <div className="fallback-row-actions">
-                      <ElButton
-                        text
+                      <Button
+                        variant="ghost"
                         onClick={() => _ctx.handleToggleEnabled(row)}
                       >
                         {row.enabled ? "停用" : "启用"}
-                      </ElButton>
-                      <ElButton text onClick={() => _ctx.openEditDialog(row)}>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => _ctx.openEditDialog(row)}
+                      >
                         编辑
-                      </ElButton>
-                      <ElButton text onClick={() => _ctx.handleDelete(row)}>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => _ctx.handleDelete(row)}
+                      >
                         删除
-                      </ElButton>
+                      </Button>
                     </div>
                   ),
                 }}
@@ -408,14 +416,14 @@ export default view(function Page_fallback_sources({
         <section className="admin-data-section">
           <div className="admin-section-heading">
             <h2>来源缓存</h2>
-            <ElButton
-              type="danger"
-              text
-              onClick={_ctx.handleClearCache}
+            <Button
+              variant="ghost"
+              data-tone="danger"
               disabled={_ctx.loading}
+              onClick={_ctx.handleClearCache}
             >
               清空缓存
-            </ElButton>
+            </Button>
           </div>
           <dl className="admin-metrics">
             {[
@@ -434,118 +442,121 @@ export default view(function Page_fallback_sources({
             ))}
           </dl>
         </section>
-        <ElDialog
-          modelValue={_ctx.dialogVisible}
-          onUpdateModelValue={(value) => {
+        <MinaDialog
+          title={_ctx.dialogMode === "create" ? "添加回退源" : "编辑回退源"}
+          size="lg"
+          open={!!_ctx.dialogVisible}
+          onOpenChange={(value) => {
             _ctx.dialogVisible = value;
           }}
-          title={_ctx.dialogMode === "create" ? "添加回退源" : "编辑回退源"}
-          width="736px"
-          className="fallback-source-dialog"
-          slots={{
-            footer: () => (
-              <>
-                <ElButton
-                  onClick={() => {
-                    _ctx.dialogVisible = false;
-                  }}
-                >
-                  取消
-                </ElButton>
-                <ElButton
-                  type="primary"
-                  loading={_ctx.loading}
-                  onClick={_ctx.handleSubmit}
-                >
-                  {_ctx.dialogMode === "create" ? "创建" : "更新"}
-                </ElButton>
-              </>
-            ),
-          }}
-        >
-          <ElForm
-            labelPosition="top"
-            model={_ctx.formData}
-            className="fallback-source-form"
-          >
-            <ElFormItem label="名称" required>
-              <ElInput
-                aria-label="来源名称"
-                modelValue={_ctx.formData.name}
-                onUpdateModelValue={(value) => {
-                  _ctx.formData.name = value;
-                }}
-                placeholder="例如 Hugging Face"
-              />
-            </ElFormItem>
-            <ElFormItem label="来源类型">
-              <ElSelect
-                aria-label="来源类型"
-                modelValue={_ctx.formData.source_type}
-                onUpdateModelValue={(value) => {
-                  _ctx.formData.source_type = value;
+          busy={!!_ctx.loading}
+          footer={
+            <>
+              <Button
+                onClick={() => {
+                  _ctx.dialogVisible = false;
                 }}
               >
-                <ElOption value="huggingface" label="Hugging Face" />
-                <ElOption value="kohakuhub" label="KohakuHub" />
-              </ElSelect>
-            </ElFormItem>
-            <ElFormItem label="URL" required className="fallback-field-wide">
-              <ElInput
-                aria-label="来源 URL"
-                modelValue={_ctx.formData.url}
-                onUpdateModelValue={(value) => {
-                  _ctx.formData.url = value;
-                }}
-                placeholder="https://huggingface.co"
-              />
-            </ElFormItem>
-            <ElFormItem label="令牌（可选）" className="fallback-field-wide">
-              <ElInput
-                aria-label="来源令牌"
-                type="password"
-                showPassword
-                modelValue={_ctx.formData.token}
-                onUpdateModelValue={(value) => {
-                  _ctx.formData.token = value;
-                }}
-                placeholder="访问私有仓库时使用的 API 令牌"
-              />
-            </ElFormItem>
-            <ElFormItem label="命名空间">
-              <ElInput
-                aria-label="来源命名空间"
-                modelValue={_ctx.formData.namespace}
-                onUpdateModelValue={(value) => {
-                  _ctx.formData.namespace = value;
-                }}
-                placeholder="留空表示全局"
-              />
-            </ElFormItem>
-            <ElFormItem label="优先级">
-              <ElInputNumber
-                aria-label="来源优先级"
-                min={1}
-                max={1000}
-                modelValue={_ctx.formData.priority}
-                onUpdateModelValue={(value) => {
-                  _ctx.formData.priority = value;
-                }}
-              />
-              <p className="fallback-field-help">数值越小，优先级越高。</p>
-            </ElFormItem>
-            <ElFormItem label="状态">
-              <ElSwitch
-                modelValue={_ctx.formData.enabled}
-                onUpdateModelValue={(value) => {
-                  _ctx.formData.enabled = value;
-                }}
-                activeText="已启用"
-                inactiveText="已停用"
-              />
-            </ElFormItem>
-          </ElForm>
-        </ElDialog>
+                取消
+              </Button>
+              <Button
+                variant="primary"
+                aria-busy={!!_ctx.loading}
+                disabled={_ctx.loading}
+                onClick={_ctx.handleSubmit}
+              >
+                {_ctx.loading && <Loading label="" />}
+                {_ctx.dialogMode === "create" ? "创建" : "更新"}
+              </Button>
+            </>
+          }
+        >
+          <div className={"fallback-source-dialog"}>
+            <ElForm
+              labelPosition="top"
+              model={_ctx.formData}
+              className="fallback-source-form"
+            >
+              <FormField label="名称" required>
+                <ModelInput
+                  aria-label="来源名称"
+                  value={_ctx.formData.name}
+                  onValueChange={(value) => {
+                    _ctx.formData.name = value;
+                  }}
+                  placeholder="例如 Hugging Face"
+                />
+              </FormField>
+              <FormField label="来源类型">
+                <ChoiceField
+                  label={"来源类型"}
+                  value={_ctx.formData.source_type}
+                  onValueChange={(value) => {
+                    _ctx.formData.source_type = value;
+                  }}
+                  options={[
+                    { value: "huggingface", label: "Hugging Face" },
+                    { value: "kohakuhub", label: "KohakuHub" },
+                  ]}
+                />
+              </FormField>
+              <FormField label="URL" required className="fallback-field-wide">
+                <ModelInput
+                  aria-label="来源 URL"
+                  value={_ctx.formData.url}
+                  onValueChange={(value) => {
+                    _ctx.formData.url = value;
+                  }}
+                  placeholder="https://huggingface.co"
+                />
+              </FormField>
+              <FormField label="令牌（可选）" className="fallback-field-wide">
+                <ModelInput
+                  aria-label="来源令牌"
+                  type="password"
+                  showPassword
+                  value={_ctx.formData.token}
+                  onValueChange={(value) => {
+                    _ctx.formData.token = value;
+                  }}
+                  placeholder="访问私有仓库时使用的 API 令牌"
+                />
+              </FormField>
+              <FormField label="命名空间">
+                <ModelInput
+                  aria-label="来源命名空间"
+                  value={_ctx.formData.namespace}
+                  onValueChange={(value) => {
+                    _ctx.formData.namespace = value;
+                  }}
+                  placeholder="留空表示全局"
+                />
+              </FormField>
+              <FormField label="优先级">
+                <NumericField
+                  aria-label="来源优先级"
+                  min={1}
+                  max={1000}
+                  value={_ctx.formData.priority}
+                  onValueChange={(value) => {
+                    _ctx.formData.priority = value;
+                  }}
+                />
+                <p className="fallback-field-help">数值越小，优先级越高。</p>
+              </FormField>
+              <FormField label="状态">
+                <ElSwitch
+                  modelValue={_ctx.formData.enabled}
+                  onUpdateModelValue={(value) => {
+                    _ctx.formData.enabled = value;
+                  }}
+                  activeText="已启用"
+                  inactiveText="已停用"
+                />
+              </FormField>
+            </ElForm>
+          </div>
+        </MinaDialog>
       </div>
     </AdminLayout>
   );

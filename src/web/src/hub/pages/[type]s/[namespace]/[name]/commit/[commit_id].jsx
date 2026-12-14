@@ -1,14 +1,31 @@
-import { view, bindings, cell, derived, classes, styleObject, display, each } from "@shared/state";
+import {
+  Button,
+  Checkbox,
+  Dialog as MinaDialog,
+  Loading,
+} from "@eacsu/mina-ui";
+
+import { ChoiceField, showMessage, ModelInput } from "@shared/ui";
+import {
+  view,
+  bindings,
+  cell,
+  derived,
+  classes,
+  styleObject,
+  display,
+  each,
+} from "@shared/state";
 import { RouterLink } from "@shared/router";
 import { RepositorySubpageHeader } from "@/components/repo/RepositoryHeader";
 import { copyToClipboard } from "@/utils/clipboard";
 import { useAuthStore } from "@/stores/auth";
 import * as UI from "@shared/ui";
-const { ElIcon, ElButton, ElDialog, ElAlert, ElSelect, ElOption, ElCheckbox, ElInput, ElTag, ElCollapse, ElCollapseItem } = UI;
+const { ElIcon, ElAlert, ElTag, ElCollapse, ElCollapseItem } = UI;
 import axios from "axios";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import { ElMessage } from "@shared/ui";
+
 import "./[commit_id].css";
 export default view(function Page__commit_id_({
   props: __props,
@@ -98,7 +115,7 @@ export default view(function Page__commit_id_({
           allow_empty: false,
         },
       );
-      ElMessage.success("已创建撤销提交");
+      showMessage.success("已创建撤销提交");
       revertDialogVisible.value = false;
 
       // Redirect to commits page
@@ -110,9 +127,9 @@ export default view(function Page__commit_id_({
       const errorMsg =
         err.response?.data?.detail?.error || "Failed to revert commit";
       if (err.response?.status === 409) {
-        ElMessage.error("Revert conflict: " + errorMsg);
+        showMessage.error("Revert conflict: " + errorMsg);
       } else {
-        ElMessage.error(errorMsg);
+        showMessage.error(errorMsg);
       }
     } finally {
       reverting.value = false;
@@ -134,7 +151,7 @@ export default view(function Page__commit_id_({
         `/api/${type.value}s/${repoId.value}/branch/${selectedBranch.value}/reset`,
         payload,
       );
-      ElMessage.success("已创建重置提交");
+      showMessage.success("已创建重置提交");
       resetDialogVisible.value = false;
 
       // Redirect to commits page to see the new commit
@@ -146,9 +163,9 @@ export default view(function Page__commit_id_({
       const errorMsg =
         err.response?.data?.detail?.error || "Failed to reset branch";
       if (err.response?.status === 400 && errorMsg.includes("LFS")) {
-        ElMessage.error("LFS files missing: " + errorMsg);
+        showMessage.error("LFS files missing: " + errorMsg);
       } else {
-        ElMessage.error(errorMsg);
+        showMessage.error(errorMsg);
       }
     } finally {
       resetting.value = false;
@@ -317,25 +334,43 @@ export default view(function Page__commit_id_({
   }
   function renderDiff(diff) {
     let before, after;
-    return diff.replace(/\n$/, "").split("\n").map((line, index) => {
-      const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
-      if (hunk) {
-        before = Number(hunk[1]);
-        after = Number(hunk[2]);
-      }
-      if (before == null || hunk || !/^[+ -]/.test(line)) {
-        return <span className="diff-context" key={index}>{line}{"\n"}</span>;
-      }
-      const addition = line.startsWith("+");
-      const deletion = line.startsWith("-");
-      return (
-        <span className={classes(["diff-line", addition && "diff-addition", deletion && "diff-deletion"])} key={index}>
-          <span aria-hidden="true">{addition ? "" : before++}</span>
-          <span aria-hidden="true">{deletion ? "" : after++}</span>
-          <span>{line}{"\n"}</span>
-        </span>
-      );
-    });
+    return diff
+      .replace(/\n$/, "")
+      .split("\n")
+      .map((line, index) => {
+        const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+        if (hunk) {
+          before = Number(hunk[1]);
+          after = Number(hunk[2]);
+        }
+        if (before == null || hunk || !/^[+ -]/.test(line)) {
+          return (
+            <span className="diff-context" key={index}>
+              {line}
+              {"\n"}
+            </span>
+          );
+        }
+        const addition = line.startsWith("+");
+        const deletion = line.startsWith("-");
+        return (
+          <span
+            className={classes([
+              "diff-line",
+              addition && "diff-addition",
+              deletion && "diff-deletion",
+            ])}
+            key={index}
+          >
+            <span aria-hidden="true">{addition ? "" : before++}</span>
+            <span aria-hidden="true">{deletion ? "" : after++}</span>
+            <span>
+              {line}
+              {"\n"}
+            </span>
+          </span>
+        );
+      });
   }
   __life.onMount(() => {
     loadCommitDetails();
@@ -450,8 +485,8 @@ export default view(function Page__commit_id_({
       get relativeTime() {
         return relativeTime;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
     },
     __props,
@@ -467,10 +502,31 @@ export default view(function Page__commit_id_({
         data-r9445fc62={""}
         className="container-main repo-page-reading repo-commit-page"
       >
-        <RepositorySubpageHeader type={_ctx.type} namespace={_ctx.namespace} name={_ctx.name} revision={_ctx.commitId} historyRevision={route.query.revision || "main"} tab="commits" />
+        <RepositorySubpageHeader
+          type={_ctx.type}
+          namespace={_ctx.namespace}
+          name={_ctx.name}
+          revision={_ctx.commitId}
+          historyRevision={route.query.revision || "main"}
+          tab="commits"
+        />
         <div className="commit-navigation">
-          <RouterLink to={_ctx.repositoryLink + "/commits/" + encodeURIComponent(route.query.revision || "main")}>← 全部提交记录</RouterLink>
-          <RouterLink to={_ctx.repositoryLink + "/tree/" + encodeURIComponent(_ctx.commitId)}>浏览此版本 →</RouterLink>
+          <RouterLink
+            to={
+              _ctx.repositoryLink +
+              "/commits/" +
+              encodeURIComponent(route.query.revision || "main")
+            }
+          >
+            ← 全部提交记录
+          </RouterLink>
+          <RouterLink
+            to={
+              _ctx.repositoryLink + "/tree/" + encodeURIComponent(_ctx.commitId)
+            }
+          >
+            浏览此版本 →
+          </RouterLink>
         </div>
         {_ctx.loading ? (
           <div
@@ -508,16 +564,16 @@ export default view(function Page__commit_id_({
             >
               {display(_ctx.error)}
             </p>
-            <ElButton
+            <Button
+              variant="primary"
               data-r9445fc62={""}
-              type={"primary"}
               onClick={(_$event) => {
                 _ctx.$router.back();
               }}
               className={classes("mt-4")}
             >
               {" 返回 "}
-            </ElButton>
+            </Button>
           </div>
         ) : _ctx.commitData ? (
           <div data-r9445fc62={""}>
@@ -527,10 +583,7 @@ export default view(function Page__commit_id_({
                 className={classes("flex items-start gap-4 mb-4")}
               >
                 <div data-r9445fc62={""} className={classes("flex-1 min-w-0")}>
-                  <h1
-                    data-r9445fc62={""}
-                    className="commit-title"
-                  >
+                  <h1 data-r9445fc62={""} className="commit-title">
                     {display(_ctx.commitData.message)}
                   </h1>
                   <div
@@ -584,12 +637,19 @@ export default view(function Page__commit_id_({
                       >
                         {display(_ctx.commitData.commit_id?.substring(0, 8))}
                       </code>
-                      <button type="button" aria-label="复制提交编号" className="dataset-name-button" onClick={async () => {
-                        if (await copyToClipboard(_ctx.commitId)) ElMessage.success("提交编号已复制");
-                        else ElMessage.error("复制失败");
-                      }}>
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        aria-label="复制提交编号"
+                        className="dataset-name-button"
+                        onClick={async () => {
+                          if (await copyToClipboard(_ctx.commitId))
+                            showMessage.success("提交编号已复制");
+                          else showMessage.error("复制失败");
+                        }}
+                      >
                         <span className="i-carbon-copy" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
                   {_ctx.commitData.description ? (
@@ -602,32 +662,34 @@ export default view(function Page__commit_id_({
                   ) : null}
                 </div>
               </div>
-              {auth.canWriteToNamespace(_ctx.namespace) && <div data-r9445fc62={""} className={classes("flex gap-3 mb-4")}>
-                <ElButton
-                  data-r9445fc62={""}
-                  type="danger"
-                  size={"small"}
-                  onClick={_ctx.showRevertDialog}
-                >
-                  <div
+              {auth.canWriteToNamespace(_ctx.namespace) && (
+                <div data-r9445fc62={""} className={classes("flex gap-3 mb-4")}>
+                  <Button
+                    data-tone="danger"
+                    data-size={"small"}
                     data-r9445fc62={""}
-                    className={classes("i-carbon-undo inline-block mr-1")}
-                  ></div>
-                  {" 撤销提交 "}
-                </ElButton>
-                <ElButton
-                  data-r9445fc62={""}
-                  type="danger"
-                  size={"small"}
-                  onClick={_ctx.showResetDialog}
-                >
-                  <div
+                    onClick={_ctx.showRevertDialog}
+                  >
+                    <div
+                      data-r9445fc62={""}
+                      className={classes("i-carbon-undo inline-block mr-1")}
+                    ></div>
+                    {" 撤销提交 "}
+                  </Button>
+                  <Button
+                    data-tone="danger"
+                    data-size={"small"}
                     data-r9445fc62={""}
-                    className={classes("i-carbon-reset inline-block mr-1")}
-                  ></div>
-                  {" 重置到此状态 "}
-                </ElButton>
-              </div>}
+                    onClick={_ctx.showResetDialog}
+                  >
+                    <div
+                      data-r9445fc62={""}
+                      className={classes("i-carbon-reset inline-block mr-1")}
+                    ></div>
+                    {" 重置到此状态 "}
+                  </Button>
+                </div>
+              )}
               {_ctx.commitData.parent_commit ? (
                 <div
                   data-r9445fc62={""}
@@ -657,45 +719,43 @@ export default view(function Page__commit_id_({
                 </div>
               ) : null}
             </div>
-            <ElDialog
-              data-r9445fc62={""}
-              modelValue={_ctx.revertDialogVisible ?? undefined}
-              onUpdateModelValue={($event) => {
+            <MinaDialog
+              title={"撤销提交"}
+              size="md"
+              open={!!_ctx.revertDialogVisible}
+              onOpenChange={($event) => {
                 _ctx.revertDialogVisible = $event;
               }}
-              title={"撤销提交"}
-              width={"500px"}
-              slots={{
-                footer: (__slot) => (
-                  <>
-                    <ElButton
-                      data-r9445fc62={""}
-                      onClick={(_$event) => {
-                        _ctx.revertDialogVisible = false;
-                      }}
-                    >
-                      {"取消"}
-                    </ElButton>
-                    <ElButton
-                      data-r9445fc62={""}
-                      type={"warning"}
-                      onClick={_ctx.doRevert}
-                      loading={_ctx.reverting}
-                    >
-                      {"确认撤销"}
-                    </ElButton>
-                  </>
-                ),
-              }}
+              busy={!!_ctx.reverting}
+              footer={
+                <>
+                  <Button
+                    data-r9445fc62={""}
+                    onClick={(_$event) => {
+                      _ctx.revertDialogVisible = false;
+                    }}
+                  >
+                    {"取消"}
+                  </Button>
+                  <Button
+                    data-tone="warning"
+                    aria-busy={!!_ctx.reverting}
+                    disabled={_ctx.reverting}
+                    data-r9445fc62={""}
+                    onClick={_ctx.doRevert}
+                  >
+                    {_ctx.reverting && <Loading label="" />}
+                    {"确认撤销"}
+                  </Button>
+                </>
+              }
             >
               <div data-r9445fc62={""} className={classes("space-y-4")}>
                 <p
                   data-r9445fc62={""}
                   className={classes("text-ink dark:text-muted")}
                 >
-                  {
-                    "将创建一次新提交，撤销以下提交引入的更改。"
-                  }
+                  {"将创建一次新提交，撤销以下提交引入的更改。"}
                   <code
                     data-r9445fc62={""}
                     className={classes(
@@ -712,11 +772,7 @@ export default view(function Page__commit_id_({
                   showIcon={true}
                   slots={{
                     title: (__slot) => (
-                      <>
-                        {
-                          "撤销后，原提交仍保留在历史记录中。"
-                        }
-                      </>
+                      <>{"撤销后，原提交仍保留在历史记录中。"}</>
                     ),
                   }}
                 ></ElAlert>
@@ -727,74 +783,70 @@ export default view(function Page__commit_id_({
                   >
                     {"目标分支"}
                   </label>
-                  <ElSelect
+                  <ChoiceField
                     data-r9445fc62={""}
-                    modelValue={_ctx.selectedBranch ?? undefined}
-                    onUpdateModelValue={($event) => {
-                      _ctx.selectedBranch = $event;
-                    }}
                     placeholder={"选择分支"}
                     className={classes("w-full")}
-                  >
-                    <ElOption
-                      data-r9445fc62={""}
-                      value={"main"}
-                      label={"main"}
-                    ></ElOption>
-                  </ElSelect>
+                    label={"选择分支"}
+                    value={_ctx.selectedBranch}
+                    onValueChange={($event) => {
+                      _ctx.selectedBranch = $event;
+                    }}
+                    options={[{ value: "main", label: "main" }]}
+                  />
                 </div>
                 <div data-r9445fc62={""}>
-                  <ElCheckbox
-                    data-r9445fc62={""}
-                    modelValue={_ctx.revertForce ?? undefined}
-                    onUpdateModelValue={($event) => {
-                      _ctx.revertForce = $event;
-                    }}
-                  >
+                  <label className="hub-check">
+                    <Checkbox
+                      checked={!!(_ctx.revertForce ?? undefined)}
+                      onChange={(e) =>
+                        (($event) => {
+                          _ctx.revertForce = $event;
+                        })(e.target.checked)
+                      }
+                    />
                     {"忽略冲突并强制撤销"}
-                  </ElCheckbox>
+                  </label>
                 </div>
               </div>
-            </ElDialog>
-            <ElDialog
-              data-r9445fc62={""}
-              modelValue={_ctx.resetDialogVisible ?? undefined}
-              onUpdateModelValue={($event) => {
+            </MinaDialog>
+            <MinaDialog
+              title={"重置分支到此提交"}
+              size="md"
+              open={!!_ctx.resetDialogVisible}
+              onOpenChange={($event) => {
                 _ctx.resetDialogVisible = $event;
               }}
-              title={"重置分支到此提交"}
-              width={"500px"}
-              slots={{
-                footer: (__slot) => (
-                  <>
-                    <ElButton
-                      data-r9445fc62={""}
-                      onClick={(_$event) => {
-                        _ctx.resetDialogVisible = false;
-                      }}
-                    >
-                      {"取消"}
-                    </ElButton>
-                    <ElButton
-                      data-r9445fc62={""}
-                      type={"primary"}
-                      onClick={_ctx.doReset}
-                      loading={_ctx.resetting}
-                    >
-                      {"创建重置提交"}
-                    </ElButton>
-                  </>
-                ),
-              }}
+              busy={!!_ctx.resetting}
+              footer={
+                <>
+                  <Button
+                    data-r9445fc62={""}
+                    onClick={(_$event) => {
+                      _ctx.resetDialogVisible = false;
+                    }}
+                  >
+                    {"取消"}
+                  </Button>
+                  <Button
+                    variant="primary"
+                    aria-busy={!!_ctx.resetting}
+                    disabled={_ctx.resetting}
+                    data-r9445fc62={""}
+                    onClick={_ctx.doReset}
+                  >
+                    {_ctx.resetting && <Loading label="" />}
+                    {"创建重置提交"}
+                  </Button>
+                </>
+              }
             >
               <div data-r9445fc62={""} className={classes("space-y-4")}>
                 <p
                   data-r9445fc62={""}
                   className={classes("text-ink dark:text-muted")}
                 >
-                  {
-                    "将创建一次新提交，把分支恢复到以下版本。"
-                  }
+                  {"将创建一次新提交，把分支恢复到以下版本。"}
                   <code
                     data-r9445fc62={""}
                     className={classes(
@@ -811,11 +863,7 @@ export default view(function Page__commit_id_({
                   showIcon={true}
                   slots={{
                     title: (__slot) => (
-                      <>
-                        {
-                          "重置后，仍可在提交记录中查看此版本之后的更改。"
-                        }
-                      </>
+                      <>{"重置后，仍可在提交记录中查看此版本之后的更改。"}</>
                     ),
                   }}
                 ></ElAlert>
@@ -826,21 +874,17 @@ export default view(function Page__commit_id_({
                   >
                     {"目标分支"}
                   </label>
-                  <ElSelect
+                  <ChoiceField
                     data-r9445fc62={""}
-                    modelValue={_ctx.selectedBranch ?? undefined}
-                    onUpdateModelValue={($event) => {
-                      _ctx.selectedBranch = $event;
-                    }}
                     placeholder={"选择分支"}
                     className={classes("w-full")}
-                  >
-                    <ElOption
-                      data-r9445fc62={""}
-                      value={"main"}
-                      label={"main"}
-                    ></ElOption>
-                  </ElSelect>
+                    label={"选择分支"}
+                    value={_ctx.selectedBranch}
+                    onValueChange={($event) => {
+                      _ctx.selectedBranch = $event;
+                    }}
+                    options={[{ value: "main", label: "main" }]}
+                  />
                 </div>
                 <div data-r9445fc62={""}>
                   <label
@@ -849,30 +893,32 @@ export default view(function Page__commit_id_({
                   >
                     {"提交说明（可选）"}
                   </label>
-                  <ElInput
+                  <ModelInput
                     data-r9445fc62={""}
-                    modelValue={_ctx.resetMessage ?? undefined}
-                    onUpdateModelValue={($event) => {
+                    value={_ctx.resetMessage ?? undefined}
+                    onValueChange={($event) => {
                       _ctx.resetMessage = $event;
                     }}
                     placeholder={"恢复到之前的版本"}
                     type={"textarea"}
                     rows={2}
-                  ></ElInput>
+                  />
                 </div>
                 <div data-r9445fc62={""}>
-                  <ElCheckbox
-                    data-r9445fc62={""}
-                    modelValue={_ctx.resetForce ?? undefined}
-                    onUpdateModelValue={($event) => {
-                      _ctx.resetForce = $event;
-                    }}
-                  >
+                  <label className="hub-check">
+                    <Checkbox
+                      checked={!!(_ctx.resetForce ?? undefined)}
+                      onChange={(e) =>
+                        (($event) => {
+                          _ctx.resetForce = $event;
+                        })(e.target.checked)
+                      }
+                    />
                     {"强制重置（main 分支需要勾选）"}
-                  </ElCheckbox>
+                  </label>
                 </div>
               </div>
-            </ElDialog>
+            </MinaDialog>
             <div data-r9445fc62={""} className={classes("card")}>
               <h2
                 data-r9445fc62={""}
@@ -881,7 +927,9 @@ export default view(function Page__commit_id_({
                 )}
               >
                 更改的文件
-                <span className="text-sm text-muted">{_ctx.commitData.files?.length || 0} 个</span>
+                <span className="text-sm text-muted">
+                  {_ctx.commitData.files?.length || 0} 个
+                </span>
               </h2>
               {!_ctx.commitData.files || _ctx.commitData.files.length === 0 ? (
                 <div
@@ -1195,9 +1243,7 @@ export default view(function Page__commit_id_({
                               >
                                 <pre
                                   data-r9445fc62={""}
-                                  className={classes(
-                                    "overflow-x-auto",
-                                  )}
+                                  className={classes("overflow-x-auto")}
                                 >
                                   <code>{_ctx.renderDiff(file.diff)}</code>
                                 </pre>
@@ -1368,16 +1414,15 @@ export default view(function Page__commit_id_({
                                     data-r9445fc62={""}
                                     className={classes("mt-3")}
                                   >
-                                    <ElButton
+                                    <Button
+                                      data-size={"small"}
                                       data-r9445fc62={""}
-                                      size={"small"}
                                       onClick={(_$event) => {
                                         _ctx.viewFile(file.path);
                                       }}
-                                      icon={"View"}
                                     >
                                       {" View File "}
-                                    </ElButton>
+                                    </Button>
                                   </div>
                                 ) : null}
                               </div>
@@ -1391,16 +1436,15 @@ export default view(function Page__commit_id_({
                                 >
                                   {" New file created "}
                                 </div>
-                                <ElButton
+                                <Button
+                                  data-size={"small"}
                                   data-r9445fc62={""}
-                                  size={"small"}
                                   onClick={(_$event) => {
                                     _ctx.viewFile(file.path);
                                   }}
-                                  icon={"View"}
                                 >
                                   {" View File "}
-                                </ElButton>
+                                </Button>
                               </div>
                             ) : file.type === "removed" ? (
                               <div data-r9445fc62={""}>
@@ -1429,16 +1473,15 @@ export default view(function Page__commit_id_({
                                   )}
                                 </div>
                                 {file.type !== "removed" ? (
-                                  <ElButton
+                                  <Button
+                                    data-size={"small"}
                                     data-r9445fc62={""}
-                                    size={"small"}
                                     onClick={(_$event) => {
                                       _ctx.viewFile(file.path);
                                     }}
-                                    icon={"View"}
                                   >
                                     {" View File "}
-                                  </ElButton>
+                                  </Button>
                                 ) : null}
                               </div>
                             )}

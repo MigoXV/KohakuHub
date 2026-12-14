@@ -1,3 +1,5 @@
+import { Button, Tabs } from "@eacsu/mina-ui";
+
 import { useMemo, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { Line } from "react-chartjs-2";
@@ -137,69 +139,47 @@ const Plot = observer(function Plot({ source, metric, days, now }) {
 export default function ChartCard({ report, days, setDays }) {
   const [metric, select] = useState("commits");
   const keys = Object.keys(activities);
-  function move(event, i) {
-    const next = {
-      ArrowLeft: (i + keys.length - 1) % keys.length,
-      ArrowRight: (i + 1) % keys.length,
-      Home: 0,
-      End: keys.length - 1,
-    }[event.key];
-    if (next == null) return;
-    event.preventDefault();
-    event.currentTarget.parentElement.children[next].focus();
-    select(keys[next]);
-  }
   return (
     <section className="dashboard-section admin-chart" aria-label="活动趋势">
       <div className="activity-heading">
         <h2>活动趋势</h2>
         <div role="group" aria-label="时间范围" className="activity-period">
           {[7, 30, 90].map((d) => (
-            <button
+            <Button
+              variant="ghost"
               key={d}
               type="button"
               aria-pressed={d === days}
               onClick={() => setDays(d)}
             >
               近 {d} 天
-            </button>
+            </Button>
           ))}
         </div>
       </div>
-      <div className="activity-tabs" role="tablist" aria-label="活动类型">
-        {keys.map((key, i) => (
-          <button
-            key={key}
-            role="tab"
-            id={"chart-" + key}
-            aria-selected={metric === key}
-            aria-controls="activity-panel"
-            tabIndex={metric === key ? 0 : -1}
-            onKeyDown={(e) => move(e, i)}
-            onClick={() => select(key)}
-          >
-            {activities[key]}
-          </button>
-        ))}
-      </div>
-      <div
-        id="activity-panel"
-        role="tabpanel"
-        aria-labelledby={"chart-" + metric}
-        aria-busy={report.pending}
-        tabIndex={0}
-      >
-        <Report report={report} label="活动趋势">
-          {(source) => (
-            <Plot
-              source={source}
-              metric={metric}
-              days={days}
-              now={report.received}
-            />
-          )}
-        </Report>
-      </div>
+      <Tabs
+        label="活动类型"
+        value={metric}
+        onValueChange={select}
+        items={keys.map((key) => ({
+          value: key,
+          label: activities[key],
+          content: (
+            <div aria-busy={report.pending}>
+              <Report report={report} label="活动趋势">
+                {(source) => (
+                  <Plot
+                    source={source}
+                    metric={key}
+                    days={days}
+                    now={report.received}
+                  />
+                )}
+              </Report>
+            </div>
+          ),
+        }))}
+      />
     </section>
   );
 }

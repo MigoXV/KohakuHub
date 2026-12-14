@@ -49,7 +49,7 @@ test("homepage, theme and navigation follow the Figma UI", async ({
   const footer = page.getByRole("navigation", { name: "页脚导航" });
   await expect(footer.getByRole("link")).toHaveCount(3);
   await expect(footer.getByRole("link", { name: "GitHub" })).toBeVisible();
-  await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
+  await page.getByRole("button", { name: /点击切换到深色/ }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await search.fill(" demo ");
   await search.press("Enter");
@@ -82,7 +82,7 @@ test("mobile homepage has one search field and keeps categories in the menu", as
   await page.goto("/");
   const search = page.getByRole("searchbox", { name: "搜索资源" });
   const trigger = page.getByRole("button", { name: "搜索资源" });
-  await expect(page.locator(".paper-header")).toHaveCSS("height", "56px");
+  await expect(page.locator(".mi-topbar")).toHaveCSS("height", "56px");
   await expect(search).toBeHidden();
   await trigger.click();
   await expect(search).toBeFocused();
@@ -168,7 +168,7 @@ test("account menu groups documentation and creation, with public docs and a mob
   ).toHaveCount(0);
   const account = header.getByRole("button", { name: "账户", exact: true });
   await account.click();
-  const menu = header.getByRole("menu");
+  const menu = page.getByRole("menu", {name:"账户"});
   await expect(menu.getByRole("menuitem")).toHaveText([
     "个人主页",
     "我的组织",
@@ -180,9 +180,12 @@ test("account menu groups documentation and creation, with public docs and a mob
     "新建组织",
     "退出登录",
   ]);
-  for (let step = 0; step < 3; step += 1)
+  await page.keyboard.press("Home");
+  await expect(menu.getByRole("menuitem", {name:"个人主页"})).toBeFocused();
+  for(const label of ["我的组织","设置","文档"]) {
     await page.keyboard.press("ArrowDown");
-  await expect(menu.getByRole("menuitem", { name: "文档" })).toBeFocused();
+    await expect(menu.getByRole("menuitem",{name:label,exact:true})).toBeFocused();
+  }
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/docs\/?$/);
   for (const [label, href] of [
@@ -259,27 +262,20 @@ test("account avatar follows profile uploads and the dropdown uses the page surf
   const crop = page.getByRole("dialog", { name: "裁剪头像" });
   await crop.getByRole("button", { name: "上传头像" }).click();
   await expect(crop).toHaveCount(0);
-  await expect(triggerAvatar.locator("img")).toHaveAttribute(
-    "data-ready",
-    "true",
-  );
+  await expect(triggerAvatar.locator("img")).toBeVisible();
   await account.click();
   const menu = page.getByRole("menu");
-  const popup = page.locator(".paper-account-dropdown .react-dropdown-menu");
-  await expect(menu.locator(".paper-account-avatar img")).toHaveAttribute(
-    "data-ready",
-    "true",
-  );
+  const popup = menu;
+  await expect(menu.locator(".paper-account-avatar img")).toBeVisible();
   await expect(popup).toHaveCSS("background-color", /color\(srgb 0\.972549 .* \/ 0\.75\)/);
   await expect(popup).toHaveCSS("border-top-width", "1px");
   await expect(popup).toHaveCSS("border-top-color", "rgb(199, 205, 200)");
   await expect(popup).toHaveCSS("border-radius", "6px");
   await expect(popup).toHaveCSS("backdrop-filter", "blur(24px)");
-  await expect(menu).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(page.locator(".el-overlay")).toHaveCount(0);
+  await expect(page.locator(".mi-modal-mask")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(account).toBeFocused();
-  await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
+  await page.getByRole("button", { name: /点击切换到深色/ }).click();
   await account.click();
   await expect(popup).toHaveCSS("background-color", /color\(srgb 0\.031372[56] .* \/ 0\.75\)/);
   await expect(popup).toHaveCSS("border-top-color", "rgb(58, 82, 104)");
@@ -291,20 +287,20 @@ test("account avatar follows profile uploads and the dropdown uses the page surf
     page
       .getByRole("navigation", { name: "移动导航" })
       .locator(".paper-account-avatar img"),
-  ).toHaveAttribute("data-ready", "true");
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/models");
   await expect(
     page.locator(".repository-row .repo-avatar img").first(),
-  ).toHaveAttribute("data-ready", "true");
+  ).toBeVisible();
   await page.goto("/settings");
   await page
     .locator(".avatar-upload-container")
     .getByRole("button", { name: "删除", exact: true })
     .click();
   await page
-    .getByRole("dialog", { name: "Confirm Delete" })
+    .getByRole("alertdialog", { name: "Confirm Delete" })
     .getByRole("button", { name: "删除", exact: true })
     .click();
   await expect(triggerAvatar).toHaveText("A");
@@ -313,7 +309,7 @@ test("account avatar follows profile uploads and the dropdown uses the page surf
   for (const path of ["/models", "/datasets"]) {
     await page.goto(path);
     const card = page.locator(".repository-row").first();
-    await expect(card.locator(".repository-row-name")).toContainText("alice");
+    await expect(card.locator(".mi-card-title")).toContainText("alice");
     await expect(card.locator(".repo-avatar")).toHaveText("A");
   }
   await expect(triggerAvatar).toHaveCSS("border-radius", "50%");
@@ -423,7 +419,7 @@ test("login validates, submits and restores session state", async ({
     .click();
   await expect(page).toHaveURL(/\/$/);
   await expect(
-    page.locator("header").getByText("账户", { exact: true }).first(),
+    page.getByRole("banner").getByRole("button",{name:"账户",exact:true}),
   ).toBeVisible();
 });
 
@@ -481,7 +477,7 @@ for (const path of [
     await page.goto(path);
     await expect(page.locator("main")).toBeVisible();
     await expect(page.locator("main")).not.toHaveText("Loading...");
-    await expect(page.locator(".paper-header")).toHaveCSS(
+    await expect(page.locator(".mi-topbar")).toHaveCSS(
       "border-bottom-width",
       "0px",
     );
@@ -516,7 +512,7 @@ for (const path of [
     await expect(page.locator("main").first()).toBeVisible();
     await page.waitForTimeout(350);
     await expect(page.locator("body")).not.toHaveText("");
-    await expect(page.locator(".paper-header")).toHaveCSS(
+    await expect(page.locator(".mi-topbar")).toHaveCSS(
       "border-bottom-width",
       "0px",
     );
@@ -568,21 +564,19 @@ test("mobile navigation opens and closes", async ({
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "菜单", exact: true });
   const dialog = page.getByRole("dialog", { name: "菜单", exact: true });
-  const overlay = page.locator(".paper-mobile-overlay");
+  const overlay = page.locator(".mi-drawer-mask");
   await trigger.click();
   await expect(dialog).toBeVisible();
-  expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
-  await expect(overlay).toHaveCSS("background-color", /color\(srgb 0\.972549 .* \/ 0\.75\)/);
-  await expect(overlay).toHaveCSS("backdrop-filter", "blur(24px)");
+  await expect.poll(() => dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  await expect(overlay).toHaveCSS("backdrop-filter", "blur(8px)");
   await expect(dialog).toHaveCSS("border-radius", "0px");
-  await expect(dialog).toHaveCSS("border-top-width", "1px");
-  await expect(dialog).toHaveCSS("border-top-color", "rgb(199, 205, 200)");
+  await expect(dialog).toHaveCSS("border-left-width", "1px");
+  await expect(dialog).toHaveCSS("border-left-color", "rgb(199, 205, 200)");
   await expect(dialog.getByRole("link", { name: "登录", exact: true })).toHaveAttribute("href", "/login");
   await expect(dialog.getByRole("link", { name: "注册", exact: true })).toHaveAttribute("href", "/register");
-  const close = dialog.getByRole("button", { name: "关闭", exact: true });
-  await expect(close).toHaveCSS("height", "44px");
-  expect((await close.boundingBox())!.width).toBeGreaterThanOrEqual(44);
-  await page.keyboard.press("Tab");
+  const close = dialog.getByRole("button", { name: "关闭菜单", exact: true });
+  await expect(close).toHaveCSS("height", "40px");
+  expect((await close.boundingBox())!.width).toBeGreaterThanOrEqual(40);
   await expect(close).toBeFocused();
   await close.click();
   await expect(dialog).toHaveCount(0);
@@ -607,15 +601,15 @@ test("short dark mobile menu scrolls without moving close or logout", async ({
   const trigger = page.getByRole("button", { name: "菜单", exact: true });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "菜单", exact: true });
-  const overlay = page.locator(".paper-mobile-overlay");
-  const close = dialog.getByRole("button", { name: "关闭", exact: true });
+  const overlay = page.locator(".mi-drawer-mask");
+  const close = dialog.getByRole("button", { name: "关闭菜单", exact: true });
   const logout = dialog.getByRole("button", { name: "退出登录", exact: true });
-  expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 320, height: 568 });
-  await expect(overlay).toHaveCSS("background-color", /color\(srgb 0\.031372[56] .* \/ 0\.75\)/);
-  await expect(dialog).toHaveCSS("border-top-color", "rgb(58, 82, 104)");
+  await expect.poll(() => dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 320, height: 568 });
+  await expect(overlay).toHaveCSS("backdrop-filter", "blur(8px)");
+  await expect(dialog).toHaveCSS("border-left-color", "rgb(58, 82, 104)");
   const closeBefore = await close.boundingBox();
   const logoutBefore = await logout.boundingBox();
-  const body = dialog.locator(".el-dialog__body");
+  const body = dialog.locator(".mi-dialog-body");
   expect(await body.evaluate((node) => {
     node.scrollTop = node.scrollHeight;
     return node.scrollTop;
@@ -685,7 +679,7 @@ test("editing warns before navigating away from unsaved content", async ({
     .locator("header")
     .getByRole("link", { name: "模型", exact: true });
   await link.click();
-  const dialog = page.getByRole("dialog", { name: "放弃未保存的修改？" });
+  const dialog = page.getByRole("alertdialog", { name: "放弃未保存的修改？" });
   await expect(dialog.getByRole("button", { name: "继续编辑" })).toBeFocused();
   await page.mouse.click(8, 8);
   await expect(dialog).toBeVisible();

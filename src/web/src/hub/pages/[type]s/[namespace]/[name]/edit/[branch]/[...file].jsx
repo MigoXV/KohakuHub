@@ -1,3 +1,6 @@
+import { Button, Dialog as MinaDialog, Loading } from "@eacsu/mina-ui";
+
+import { showMessage, FormField, ModelInput } from "@shared/ui";
 import {
   view,
   bindings,
@@ -8,17 +11,8 @@ import {
   each,
 } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElBreadcrumb,
-  ElBreadcrumbItem,
-  ElIcon,
-  ElButton,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput,
-} = UI;
-import { ElMessage } from "@shared/ui";
+const { ElBreadcrumb, ElBreadcrumbItem, ElIcon, ElForm } = UI;
+
 import CodeEditor from "@/components/common/CodeEditor.jsx";
 import { repoAPI } from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
@@ -114,7 +108,7 @@ export default view(function Page_____file_({
   }
   async function submitCommit() {
     if (!commitForm.value.message.trim()) {
-      ElMessage.warning("Please enter a commit message");
+      showMessage.warning("Please enter a commit message");
       return;
     }
     committing.value = true;
@@ -136,7 +130,7 @@ export default view(function Page_____file_({
           description: commitForm.value.description,
         },
       );
-      ElMessage.success("Changes committed successfully");
+      showMessage.success("Changes committed successfully");
       showCommitDialog.value = false;
 
       // Update original content to prevent "unsaved changes" warning
@@ -148,7 +142,7 @@ export default view(function Page_____file_({
       }, 500);
     } catch (err) {
       const errorMsg = err.response?.data?.detail || "Failed to commit changes";
-      ElMessage.error(errorMsg);
+      showMessage.error(errorMsg);
       console.error("Commit error:", err);
     } finally {
       committing.value = false;
@@ -162,12 +156,12 @@ export default view(function Page_____file_({
   __life.onMount(() => {
     // Check if user has permission to edit
     if (!authStore.isAuthenticated) {
-      ElMessage.error("You must be logged in to edit files");
+      showMessage.error("You must be logged in to edit files");
       router.push(`/${repoType.value}s/${namespace.value}/${name.value}`);
       return;
     }
     if (!authStore.canWriteToNamespace(namespace.value)) {
-      ElMessage.error("You don't have permission to edit this file");
+      showMessage.error("You don't have permission to edit this file");
       router.push(blobUrl.value);
       return;
     }
@@ -258,8 +252,8 @@ export default view(function Page_____file_({
       get cancelEdit() {
         return cancelEdit;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
       get CodeEditor() {
         return CodeEditor;
@@ -351,14 +345,14 @@ export default view(function Page_____file_({
             >
               {display(_ctx.error)}
             </h2>
-            <ElButton
+            <Button
               data-r1c0225ce={""}
               onClick={(_$event) => {
                 _ctx.$router.back();
               }}
             >
               {"返回"}
-            </ElButton>
+            </Button>
           </div>
         ) : (
           <div data-r1c0225ce={""}>
@@ -413,13 +407,13 @@ export default view(function Page_____file_({
                   data-r1c0225ce={""}
                   className={classes("flex items-center gap-2")}
                 >
-                  <ElButton data-r1c0225ce={""} onClick={_ctx.cancelEdit}>
+                  <Button data-r1c0225ce={""} onClick={_ctx.cancelEdit}>
                     <div
                       data-r1c0225ce={""}
                       className={classes("i-carbon-close inline-block mr-1")}
                     ></div>
                     {" 取消 "}
-                  </ElButton>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -439,68 +433,68 @@ export default view(function Page_____file_({
                 onSave={_ctx.handleSave}
               ></CodeEditor>
             </div>
-            <ElDialog
-              data-r1c0225ce={""}
-              modelValue={_ctx.showCommitDialog ?? undefined}
-              onUpdateModelValue={($event) => {
+            <MinaDialog
+              title={"提交更改"}
+              size="md"
+              open={!!_ctx.showCommitDialog}
+              onOpenChange={($event) => {
                 _ctx.showCommitDialog = $event;
               }}
-              title={"提交更改"}
-              width={"500px"}
-              slots={{
-                footer: (__slot) => (
-                  <>
-                    <ElButton
-                      data-r1c0225ce={""}
-                      onClick={(_$event) => {
-                        _ctx.showCommitDialog = false;
-                      }}
-                    >
-                      {"取消"}
-                    </ElButton>
-                    <ElButton
-                      data-r1c0225ce={""}
-                      type={"primary"}
-                      loading={_ctx.committing}
-                      onClick={_ctx.submitCommit}
-                    >
-                      {" 提交更改 "}
-                    </ElButton>
-                  </>
-                ),
-              }}
+              busy={!!_ctx.committing}
+              footer={
+                <>
+                  <Button
+                    data-r1c0225ce={""}
+                    onClick={(_$event) => {
+                      _ctx.showCommitDialog = false;
+                    }}
+                  >
+                    {"取消"}
+                  </Button>
+                  <Button
+                    variant="primary"
+                    aria-busy={!!_ctx.committing}
+                    disabled={_ctx.committing}
+                    data-r1c0225ce={""}
+                    onClick={_ctx.submitCommit}
+                  >
+                    {_ctx.committing && <Loading label="" />}
+                    {" 提交更改 "}
+                  </Button>
+                </>
+              }
             >
               <ElForm
                 data-r1c0225ce={""}
                 model={_ctx.commitForm}
                 labelPosition={"top"}
               >
-                <ElFormItem data-r1c0225ce={""} label={"提交信息"}>
-                  <ElInput
+                <FormField data-r1c0225ce={""} label={"提交信息"}>
+                  <ModelInput
                     data-r1c0225ce={""}
-                    modelValue={_ctx.commitForm.message ?? undefined}
-                    onUpdateModelValue={($event) => {
+                    value={_ctx.commitForm.message ?? undefined}
+                    onValueChange={($event) => {
                       _ctx.commitForm.message = $event;
                     }}
                     type={"textarea"}
                     rows={3}
                     placeholder={"Update file via web editor"}
-                  ></ElInput>
-                </ElFormItem>
-                <ElFormItem data-r1c0225ce={""} label={"提交说明（选填）"}>
-                  <ElInput
+                  />
+                </FormField>
+                <FormField data-r1c0225ce={""} label={"提交说明（选填）"}>
+                  <ModelInput
                     data-r1c0225ce={""}
-                    modelValue={_ctx.commitForm.description ?? undefined}
-                    onUpdateModelValue={($event) => {
+                    value={_ctx.commitForm.description ?? undefined}
+                    onValueChange={($event) => {
                       _ctx.commitForm.description = $event;
                     }}
                     type={"textarea"}
                     rows={2}
                     placeholder={"Additional details about this change..."}
-                  ></ElInput>
-                </ElFormItem>
+                  />
+                </FormField>
               </ElForm>
-            </ElDialog>
+            </MinaDialog>
           </div>
         )}
       </div>

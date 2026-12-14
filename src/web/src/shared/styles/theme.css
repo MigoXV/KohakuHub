@@ -181,158 +181,49 @@ h3,
 p {
   overflow-wrap: break-word;
 }
-.el-button {
-  height: var(--av-control-h);
-  padding: 0 16px;
-  border-radius: var(--control-radius);
-  border-color: var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
-  font-weight: 500;
-  box-shadow: none;
-  gap: 6px;
-  transition:
-    background-color 160ms,
-    border-color 160ms;
+
+.hub-control,
+.hub-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
-.el-button + .el-button {
-  margin-left: 0;
+.hub-control > :is(.mi-input, .mi-search) {
+  flex: 1;
+  min-width: 0;
 }
-.el-button:hover,
-.el-button:focus-visible {
-  color: var(--text-primary);
-  border-color: var(--border-strong);
-  background: var(--hover);
+.hub-control > .mi-icon {
+  flex-shrink: 0;
 }
-.el-button--primary {
-  --el-button-bg-color: var(--button-primary-bg);
-  --el-button-border-color: var(--button-primary-bg);
+.hub-field,
+.form-actions {
+  margin-block-end: 20px;
+  min-width: 0;
 }
-.el-button.el-button--primary:not(.is-text):not(.is-link):not(.is-plain) {
-  color: var(--button-primary-text);
-  background: var(--button-primary-bg);
-  border-color: var(--button-primary-bg);
+.hub-field.is-required > label::before {
+  content: "* ";
+  color: var(--av-danger);
 }
-.el-button.el-button--primary:hover {
-  filter: brightness(1.06);
+.field-content {
+  min-width: 0;
 }
-.el-button--danger {
-  color: var(--text-primary);
-  border-color: var(--av-danger);
-  background: transparent;
-}
-.el-button--danger:hover {
-  color: var(--text-primary);
-  background: var(--surface-subtle);
-  border-color: var(--av-danger);
-}
-.el-button--small {
-  height: 32px;
-  padding: 0 12px;
+.mi-button[data-size="small"] {
+  --mi-av-control-h: 32px;
   font-size: 13px;
+  padding-inline: 10px;
 }
-.el-button--large {
-  height: 40px;
-  font-size: 14px;
+.mi-button[data-tone="warning"] {
+  color: var(--av-warning);
 }
-.el-button.is-text,
-.el-button.is-link {
-  background: transparent;
-  border-color: transparent;
-  color: var(--text-primary);
-}
-.el-button.is-text:hover,
-.el-button.is-link:hover {
-  background: var(--hover);
-}
-.el-button.is-circle {
-  width: 40px;
-  padding: 0;
-  border-radius: 3px;
-}
-.el-button:disabled {
-  opacity: 0.5;
-  filter: none;
-}
-.el-input,
-.el-select,
-.el-input-number {
-  --el-input-height: 40px;
-  --el-select-input-font-size: 14px;
-}
-.el-input__wrapper,
-.el-select__wrapper {
-  min-height: 40px;
-  padding: 0 15px;
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border) inset;
-}
-.el-input__wrapper.is-focus,
-.el-select__wrapper.is-focused {
-  box-shadow: 0 0 0 1px var(--focus) inset;
-}
-.el-input__wrapper:has(:focus-visible),
-.el-textarea__inner:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.el-input.is-disabled .el-input__wrapper,
-.el-select__wrapper.is-disabled {
-  background: var(--surface-subtle);
-}
-.el-input.is-disabled .el-input__inner,
-.el-select__wrapper.is-disabled .el-select__selected-item {
-  color: var(--text-secondary);
-}
-.el-input__inner {
-  height: 40px;
-  color: var(--text-primary);
-}
-.el-input__inner::placeholder,
-.el-textarea__inner::placeholder {
-  color: var(--text-secondary);
-}
-.el-input__prefix,
-.el-input__suffix {
-  color: var(--text-secondary);
-}
-.el-input--small .el-input__wrapper,
-.el-select--small .el-select__wrapper {
-  min-height: 32px;
-}
-.el-input--small .el-input__inner {
-  height: 32px;
+.mi-input,
+.mi-select {
+  min-width: 0;
 }
 .el-textarea__inner {
   background: var(--surface);
   color: var(--text-primary);
   border-radius: var(--control-radius);
-}
-.el-form-item {
-  margin-bottom: 24px;
-}
-.el-form-item__label {
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-.el-form--label-top .el-form-item__label {
-  margin-bottom: 8px;
-}
-.el-form-item.is-required .el-form-item__label::before {
-  color: var(--accent-strong) !important;
-}
-.el-form-item__error {
-  position: static;
-  flex-basis: 100%;
-  color: var(--text-secondary);
-  line-height: 16px;
-  padding-block-start: 4px;
-  overflow-wrap: anywhere;
-}
-.el-form-item.is-error .el-input__wrapper,
-.el-form-item.is-error .el-select__wrapper {
-  box-shadow: 0 0 0 1px var(--av-danger) inset;
 }
 .el-table {
   --el-table-bg-color: var(--bg-primary);
@@ -369,93 +260,6 @@ p {
   border-color: var(--accent-strong);
   color: var(--accent-strong);
 }
-.el-tabs__header {
-  margin-bottom: 24px;
-}
-.el-tabs__nav {
-  gap: 32px;
-  float: none;
-  min-width: max-content;
-}
-.el-tabs__item {
-  height: 48px;
-  padding: 0;
-  color: var(--text-secondary);
-  font-weight: 400;
-}
-.el-tabs__item.is-active {
-  color: var(--text-primary);
-  border-bottom: 2px solid var(--accent-strong);
-}
-.el-tabs__nav-wrap::after {
-  height: 1px;
-  background: var(--border);
-}
-.el-tabs--border-card,
-.el-tabs--card > .el-tabs__header {
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-}
-.el-tabs--border-card > .el-tabs__header {
-  background: transparent;
-  border-bottom: 1px solid var(--border);
-}
-.el-tabs--border-card > .el-tabs__header .el-tabs__item {
-  border: 0;
-}
-.el-tabs--border-card > .el-tabs__content {
-  padding: 0;
-}
-.el-tabs__nav-wrap {
-  overflow-x: auto;
-}
-.el-card {
-  background: var(--bg-primary);
-  border-color: var(--border);
-  border-radius: 6px;
-  box-shadow: none !important;
-}
-.el-card__header {
-  border-color: var(--border);
-  padding: 16px 0;
-}
-.el-card__body {
-  padding: 20px 0;
-}
-.el-dialog {
-  max-width: calc(100vw - 32px);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--control-radius);
-  padding: 24px;
-  color: var(--text-primary);
-  background: var(--surface);
-  box-shadow: none;
-}
-.el-dialog__header {
-  padding: 0 32px 24px 0;
-}
-.el-dialog__title {
-  font-size: 20px;
-  font-weight: 500;
-}
-.el-dialog__body {
-  padding: 0;
-  overflow-wrap: anywhere;
-}
-.el-dialog .el-table {
-  --el-table-bg-color: var(--surface);
-  --el-table-tr-bg-color: var(--surface);
-}
-.el-dialog__footer {
-  padding: 24px 0 0;
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-.el-overlay {
-  background: var(--modal-mask);
-}
 .el-alert {
   background: var(--surface-subtle);
   color: var(--text-primary);
@@ -474,31 +278,8 @@ p {
 .el-progress__text {
   color: var(--text-secondary);
 }
-.el-loading-mask {
-  background: var(--el-mask-color);
-}
-.el-radio__label,
-.el-checkbox__label {
+.el-radio__label {
   color: var(--text-primary);
-}
-.el-checkbox__inner {
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  border-color: var(--border-strong);
-}
-.el-checkbox__input.is-checked .el-checkbox__inner {
-  border-color: var(--button-primary-bg);
-  background: var(--button-primary-bg);
-}
-.el-checkbox__input.is-checked .el-checkbox__inner::after {
-  border-color: var(--button-primary-text);
-}
-.el-checkbox:has(input:focus-visible) .el-checkbox__inner {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-input[type="checkbox"] {
-  accent-color: var(--button-primary-bg);
 }
 .el-radio.is-checked .el-radio__label {
   color: var(--text-primary);
@@ -545,42 +326,13 @@ input[type="checkbox"] {
   color: var(--text-secondary);
   font-weight: 400;
 }
-.el-input__prefix,
-.el-input__suffix {
-  display: inline-flex;
-  align-items: center;
-  align-self: stretch;
-  position: static;
-}
 
-.el-message {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 12px 16px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  font-size: 14px;
-  line-height: 20px;
-  overflow-wrap: anywhere;
+.mi-dialog:has(.global-search-dialog) {
+  width: min(864px, calc(100vw - 32px));
 }
-.el-message__content {
-  margin: 0;
-  color: inherit;
+.mi-dialog:has(.repo-detail-dialog) {
+  width: min(960px, calc(100vw - 32px));
 }
-.el-message--success {
-  border-color: var(--av-success);
-}
-.el-message--warning {
-  border-color: var(--av-warning);
-}
-.el-message--error {
-  border-color: var(--av-danger);
+.mi-dialog:has(.media-container) {
+  width: 90vw;
 }

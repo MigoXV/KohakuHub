@@ -1,3 +1,13 @@
+import {
+  Button,
+  CardAction,
+  CardActions,
+  CardGrid,
+  Checkbox,
+  Input,
+  ResourceCard,
+} from "@eacsu/mina-ui";
+
 import ResourceDirectoryFilter from "@/components/pages/ResourceDirectoryFilter";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -69,13 +79,14 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
         </h1>
         {auth.isAuthenticated && !creating && (
           <div className="resource-directory-actions">
-            <button
+            <Button
+              variant="primary"
               type="button"
               className="resource-directory-create"
               onClick={() => setCreating(true)}
             >
               <span className="i-carbon-add" aria-hidden="true" /> 新建存储桶
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -83,7 +94,7 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
         <form className="bucket-create" onSubmit={create}>
           <label>
             桶名称{" "}
-            <input
+            <Input
               required
               maxLength={96}
               value={name}
@@ -91,31 +102,36 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
             />
           </label>
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={privateBucket}
               onChange={(event) => setPrivateBucket(event.target.checked)}
             />{" "}
             私有
           </label>
-          <button
+          <Button
+            variant="primary"
             type="submit"
             className="bucket-button bucket-primary"
             disabled={busy || !name.trim()}
           >
             创建
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
             type="button"
             className="bucket-button"
             onClick={() => setCreating(false)}
             disabled={busy}
           >
             取消
-          </button>
+          </Button>
         </form>
       )}
-      <ResourceDirectoryFilter label="筛选存储桶" value={filter} onChange={setFilter} />
+      <ResourceDirectoryFilter
+        label="筛选存储桶"
+        value={filter}
+        onChange={setFilter}
+      />
       {error && (
         <p className="bucket-message" role="alert">
           {error}
@@ -128,32 +144,39 @@ export const BucketsDirectory = observer(function BucketsDirectory() {
       )}
       {!!listed?.length && (
         <>
-          <ul className="bucket-cards resource-directory-grid">
+          <CardGrid className="bucket-cards" role="list">
             {listed.map((bucket) => (
-              <li className="bucket-card resource-directory-card" key={bucket.id}>
-                <div className="bucket-card-row">
-                  <Link className="bucket-card-name" to={detailPath(bucket.id)}>
-                    {bucket.id}
-                  </Link>
+              <ResourceCard
+                key={bucket.id}
+                role="listitem"
+                title={bucket.id}
+                renderAction={(title) => (
+                  <CardAction asChild>
+                    <Link to={detailPath(bucket.id)}>{title}</Link>
+                  </CardAction>
+                )}
+                meta={[bucket.totalFiles + " 个文件", formatSize(bucket.size)]}
+                actions={
                   <Link
                     className="bucket-quiet"
-                    to={`${detailPath(bucket.id)}?view=settings`}
+                    to={detailPath(bucket.id) + "?view=settings"}
                   >
                     查看配置
                   </Link>
-                </div>
-                <p>
-                  {bucket.totalFiles} 个文件 · {formatSize(bucket.size)}
-                </p>
-                <div className="bucket-card-row bucket-card-meta">
-                  <span>{bucket.private ? "私有" : "公开"}</span>
-                  <Link className="bucket-quiet" to={detailPath(bucket.id)}>
-                    浏览对象
-                  </Link>
-                </div>
-              </li>
+                }
+                footer={
+                  <>
+                    <span>{bucket.private ? "私有" : "公开"}</span>
+                    <CardActions>
+                      <Link className="bucket-quiet" to={detailPath(bucket.id)}>
+                        浏览对象
+                      </Link>
+                    </CardActions>
+                  </>
+                }
+              />
             ))}
-          </ul>
+          </CardGrid>
           <p className="bucket-directory-count">{listed.length} 个存储桶</p>
         </>
       )}

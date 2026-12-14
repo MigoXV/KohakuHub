@@ -1,3 +1,11 @@
+import {
+  Button,
+  Checkbox,
+  Dialog as MinaDialog,
+  Loading,
+} from "@eacsu/mina-ui";
+
+import { ChoiceField, showMessage, FormField, ModelInput } from "@shared/ui";
 import "./ResourceDirectory.css";
 import "./RepoListPage.css";
 import { Link } from "react-router-dom";
@@ -12,24 +20,13 @@ import {
   derived,
   storeFields,
   withDefaults,
-  each,
 } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElButton,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElSkeleton,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElCheckbox,
-} = UI;
+const { ElSkeleton, ElForm } = UI;
 import { repoAPI, orgAPI } from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
-import RepoList from "@/components/repo/RepoList.jsx";
-import { ElMessage } from "@shared/ui";
+import RepositoryRows from "./RepositoryRows";
+
 export default view(function Page_RepoListPage({
   props: __props,
   lifecycle: __life,
@@ -140,7 +137,7 @@ export default view(function Page_RepoListPage({
       repos.value = data;
     } catch (err) {
       console.error(`Failed to load ${props.repoType}s:`, err);
-      ElMessage.error(`Failed to load ${props.repoType}s`);
+      showMessage.error(`Failed to load ${props.repoType}s`);
     } finally {
       loading.value = false;
     }
@@ -166,14 +163,14 @@ export default view(function Page_RepoListPage({
           organization: form.organization || null,
           private: form.private,
         });
-        ElMessage.success(`${repoTypeLabel.value} created successfully`);
+        showMessage.success(`${repoTypeLabel.value} created successfully`);
         showCreateDialog.value = false;
         const repoId =
           data.repo_id ||
           `${form.organization || currentUser.value}/${form.name}`;
         router.push(`/${props.repoType}s/${repoId}`);
       } catch (err) {
-        ElMessage.error(
+        showMessage.error(
           err.response?.data?.detail || `Failed to create ${props.repoType}`,
         );
       } finally {
@@ -282,11 +279,9 @@ export default view(function Page_RepoListPage({
       get useAuthStore() {
         return useAuthStore;
       },
-      get RepoList() {
-        return RepoList;
-      },
-      get ElMessage() {
-        return ElMessage;
+
+      get showMessage() {
+        return showMessage;
       },
     },
     __props,
@@ -308,76 +303,82 @@ export default view(function Page_RepoListPage({
             className="resource-directory-create"
             to={"/new?type=" + _ctx.repoType}
           >
-            <span className="i-carbon-add" aria-hidden="true" /> 新建{_ctx.repoTypeLabel}
+            <span className="i-carbon-add" aria-hidden="true" /> 新建
+            {_ctx.repoTypeLabel}
           </Link>
         </div>
       </div>
       <div className="discovery-toolbar">
-        <ElInput
+        <ModelInput
           className="discovery-search"
           aria-label={"搜索" + _ctx.pageTitle}
-          modelValue={_ctx.searchQuery}
-          onUpdateModelValue={(v) => {
+          value={_ctx.searchQuery}
+          onValueChange={(v) => {
             _ctx.searchQuery = v;
           }}
           placeholder={"按名称搜索" + _ctx.pageTitle + "…"}
           clearable
           slots={{ prefix: () => <DesignIcon name="search" /> }}
         />
-        <ElSelect
-          aria-label="排序方式"
+        <ChoiceField
           className="discovery-sort"
-          modelValue={_ctx.sortBy}
-          onUpdateModelValue={(v) => {
+          label={"排序方式"}
+          value={_ctx.sortBy}
+          onValueChange={(v) => {
             _ctx.sortBy = v;
           }}
-        >
-          <ElOption value="updated" label="最近更新" />
-          <ElOption value="created" label="最近创建" />
-          <ElOption value="downloads" label="最多下载" />
-          <ElOption value="likes" label="最多喜欢" />
-        </ElSelect>
+          options={[
+            { value: "updated", label: "最近更新" },
+            { value: "created", label: "最近创建" },
+            { value: "downloads", label: "最多下载" },
+            { value: "likes", label: "最多喜欢" },
+          ]}
+        />
       </div>
       <ElSkeleton loading={_ctx.loading} rows={5} animated>
         <p className="discovery-result-count">
           {_ctx.filteredRepos.length} 个{_ctx.pageTitle}
         </p>
-        <RepoList repos={_ctx.filteredRepos} type={_ctx.repoType} />
+        <RepositoryRows
+          discovery
+          repos={_ctx.filteredRepos}
+          kind={_ctx.repoType + "s"}
+        />
         <p className="discovery-results-end">
           已显示全部 {_ctx.filteredRepos.length} 个{_ctx.pageTitle}
         </p>
       </ElSkeleton>
-      <ElDialog
-        data-r9a10b535={""}
-        modelValue={_ctx.showCreateDialog ?? undefined}
-        onUpdateModelValue={($event) => {
+      <MinaDialog
+        title={`Create New ${_ctx.repoTypeLabel}`}
+        size="md"
+        open={!!_ctx.showCreateDialog}
+        onOpenChange={($event) => {
           _ctx.showCreateDialog = $event;
         }}
-        title={`Create New ${_ctx.repoTypeLabel}`}
-        width={"500px"}
-        slots={{
-          footer: (__slot) => (
-            <>
-              <ElButton
-                data-r9a10b535={""}
-                onClick={(_$event) => {
-                  _ctx.showCreateDialog = false;
-                }}
-              >
-                {"取消"}
-              </ElButton>
-              <ElButton
-                data-r9a10b535={""}
-                type={"primary"}
-                loading={_ctx.creating}
-                onClick={_ctx.handleCreate}
-              >
-                {" 创建 "}
-                {display(_ctx.repoTypeLabel)}
-              </ElButton>
-            </>
-          ),
-        }}
+        busy={!!_ctx.creating}
+        footer={
+          <>
+            <Button
+              data-r9a10b535={""}
+              onClick={(_$event) => {
+                _ctx.showCreateDialog = false;
+              }}
+            >
+              {"取消"}
+            </Button>
+            <Button
+              variant="primary"
+              aria-busy={!!_ctx.creating}
+              disabled={_ctx.creating}
+              data-r9a10b535={""}
+              onClick={_ctx.handleCreate}
+            >
+              {_ctx.creating && <Loading label="" />}
+              {" 创建 "}
+              {display(_ctx.repoTypeLabel)}
+            </Button>
+          </>
+        }
       >
         <ElForm
           data-r9a10b535={""}
@@ -389,19 +390,19 @@ export default view(function Page_RepoListPage({
           rules={_ctx.rules}
           labelPosition={"top"}
         >
-          <ElFormItem
+          <FormField
             data-r9a10b535={""}
             label={`${_ctx.repoTypeLabel} Name`}
             prop={"name"}
           >
-            <ElInput
+            <ModelInput
               data-r9a10b535={""}
-              modelValue={_ctx.form.name ?? undefined}
-              onUpdateModelValue={($event) => {
+              value={_ctx.form.name ?? undefined}
+              onValueChange={($event) => {
                 _ctx.form.name = $event;
               }}
               placeholder={`my-${_ctx.repoType}`}
-            ></ElInput>
+            />
             <div
               data-r9a10b535={""}
               className={classes("text-xs text-muted mt-1")}
@@ -411,53 +412,46 @@ export default view(function Page_RepoListPage({
               {"/"}
               {display(_ctx.form.name || `${_ctx.repoType}-name`)}
             </div>
-          </ElFormItem>
-          <ElFormItem
+          </FormField>
+          <FormField
             data-r9a10b535={""}
             label={"Organization (Optional)"}
             prop={"organization"}
           >
-            <ElSelect
+            <ChoiceField
               data-r9a10b535={""}
-              modelValue={_ctx.form.organization ?? undefined}
-              onUpdateModelValue={($event) => {
-                _ctx.form.organization = $event;
-              }}
               placeholder={"Select organization or leave empty"}
               clearable={true}
               className={classes("w-full")}
-            >
-              <>
-                {each(
-                  _ctx.userOrgs,
-                  (org, ___index) => (
-                    <ElOption
-                      data-r9a10b535={""}
-                      key={org.name}
-                      label={org.name}
-                      value={org.name}
-                    ></ElOption>
-                  ),
-                  undefined,
-                )}
-              </>
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem data-r9a10b535={""}>
-            <ElCheckbox
-              data-r9a10b535={""}
-              modelValue={_ctx.form.private ?? undefined}
-              onUpdateModelValue={($event) => {
-                _ctx.form.private = $event;
+              value={_ctx.form.organization}
+              onValueChange={($event) => {
+                _ctx.form.organization = $event;
               }}
-            >
+              options={[
+                ..._ctx.userOrgs.map((org) => ({
+                  value: org.name,
+                  label: org.name,
+                })),
+              ]}
+            />
+          </FormField>
+          <FormField data-r9a10b535={""}>
+            <label className="hub-check">
+              <Checkbox
+                checked={!!(_ctx.form.private ?? undefined)}
+                onChange={(e) =>
+                  (($event) => {
+                    _ctx.form.private = $event;
+                  })(e.target.checked)
+                }
+              />
               {" Make this "}
               {display(_ctx.repoType)}
               {" 私有 "}
-            </ElCheckbox>
-          </ElFormItem>
+            </label>
+          </FormField>
         </ElForm>
-      </ElDialog>
+      </MinaDialog>
     </div>
   );
 });

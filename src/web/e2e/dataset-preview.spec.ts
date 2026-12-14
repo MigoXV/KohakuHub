@@ -235,7 +235,7 @@ test("audio preview scrolls, resizes columns, and paginates fifty rows", async (
     await rows.first().hover();
     expect(await audioBackground(0)).toBe(hovered);
     await expectColumnRules();
-    await page.getByRole("button", { name: `切换${theme}主题` }).click();
+    await page.getByRole("button", { name: `点击切换到${theme.slice(-2)}` }).click();
   }
   const baseline = await geometry();
   expect(baseline.slice(3, 5)).toEqual([248, 44]);
@@ -797,7 +797,7 @@ test("dataset overview and full viewer select nested training data and render em
     );
   };
   await checkReadme("rgb(37, 42, 42)", "rgb(93, 112, 108)");
-  await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
+  await page.getByRole("button", { name: /点击切换到深色/ }).click();
   await expect(viewer.locator("tbody tr").first()).toHaveCSS(
     "background-color",
     "rgba(0, 0, 0, 0)",
@@ -814,35 +814,18 @@ test("dataset overview and full viewer select nested training data and render em
   await expect(split).toHaveCSS("font-size", "14px");
   await expect(header).toHaveCSS("background-color", "rgb(8, 10, 13)");
   expect((await splitArea.boundingBox())!.width).toBeLessThan((await toolbar.boundingBox())!.width / 2);
-  const tableBackground = await viewport.evaluate((element) => getComputedStyle(element).backgroundColor);
   await split.press("Space");
-  await expect
-    .poll(() => split.evaluate((element) => element.matches(":open")))
-    .toBe(true);
-  await expect(split.locator('option[value="test"]')).toHaveCSS(
-    "color",
-    "rgb(231, 238, 244)",
-  );
-  await expect(split.locator('option[value="test"]')).toHaveCSS(
-    "background-color",
-    tableBackground,
-  );
-  await expect(split.locator('option[value="test"]')).toHaveCSS(
-    "font-size",
-    "16px",
-  );
-  await expect(split.locator('option[value="test"]')).toHaveCSS(
-    "line-height",
-    "24px",
-  );
-  expect(
-    await split.evaluate(
-      (element) =>
-        getComputedStyle(element, "::picker(select)").backgroundColor,
-    ),
-  ).toBe(tableBackground);
+  const options = page.getByRole("listbox", { name: "数据划分" });
+  await expect(options).toBeVisible();
+  await expect(options).toHaveCSS("backdrop-filter","blur(24px)");
+  const testSplit=options.getByRole("option",{name:/test$/});
+  await expect(testSplit).toHaveCSS("color","rgb(231, 238, 244)");
+  await expect(testSplit).toHaveCSS("font-size","14px");
+  await expect(testSplit).toHaveCSS("line-height","20px");
   await page.keyboard.press("Escape");
-  await split.selectOption("test");
+  await expect(split).toBeFocused();
+  await split.click();
+  await page.getByRole("option", {name: /test$/}).click();
   await expect(viewer.getByText("共 10,000 行", { exact: true })).toBeVisible();
   await expect(aside.locator(".repo-facts").first()).toHaveText(
     /default \/ test.*10,000/,
@@ -855,7 +838,8 @@ test("dataset overview and full viewer select nested training data and render em
   shortRowsReady = new Promise<void>((resolve) => {
     releaseShortRows = resolve;
   });
-  await viewer.getByRole("combobox", { name: "子集" }).selectOption("other");
+  await viewer.getByRole("combobox", { name: "子集" }).click();
+  await page.getByRole("option", {name: "other", exact: true}).click();
   await expect(viewport.getByRole("status")).toHaveText("正在读取数据…");
   expect(await height()).toBeCloseTo(312, 0);
   releaseShortRows();
@@ -903,7 +887,8 @@ test("dataset overview and full viewer select nested training data and render em
   await expect(page).toHaveURL(/tab=viewer$/);
   await expect(sixthRow).toHaveAttribute("aria-expanded", "true");
   await expect(sixthRow).toBeFocused();
-  await viewer.getByRole("combobox", { name: "子集" }).selectOption("default");
+  await viewer.getByRole("combobox", { name: "子集" }).click();
+  await page.getByRole("option", {name: "default", exact: true}).click();
   await expect(viewer.getByText("共 60,000 行", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "概览", exact: true }).click();
   await expect(viewer.getByLabel("数据分页")).toContainText("4–6 行");
@@ -936,7 +921,8 @@ test("dataset overview and full viewer select nested training data and render em
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
-  await viewer.getByRole("combobox", { name: "子集" }).selectOption("other");
+  await viewer.getByRole("combobox", { name: "子集" }).click();
+  await page.getByRole("option", {name: "other", exact: true}).click();
   const viewerRows = table.locator("tbody > tr");
   const firstRow = viewerRows.nth(0);
   const secondRow = viewerRows.nth(1);
@@ -966,9 +952,11 @@ test("dataset overview and full viewer select nested training data and render em
   await expect(firstRow).toHaveAttribute("aria-expanded", "false");
   await expect(secondRow).toHaveAttribute("aria-expanded", "true");
   await secondRow.getByRole("button", { name: "查看第 2 行详情" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const rowDialog = page.getByRole("dialog", { name: "第 2 行" });
+  await expect(rowDialog).toBeVisible();
+  await expect(viewer).toHaveCount(0);
+  await rowDialog.getByRole("button", { name: "关闭", exact: true }).click();
   await expect(secondRow).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("button", { name: "关闭", exact: true }).click();
   await viewer.getByRole("button", { name: "下一页" }).click();
   await expect(
     viewer.getByRole("button", { name: "查看第 4 行详情" }),
@@ -977,9 +965,7 @@ test("dataset overview and full viewer select nested training data and render em
   await expect(firstRow).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(secondRow).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await page.getByRole("button", { name: "概览", exact: true }).click();
-  await expect(viewer.getByRole("combobox", { name: "子集" })).toHaveValue(
-    "other",
-  );
+  await expect(viewer.getByRole("combobox", { name: "子集" })).toHaveText("other");
 });
 
 test("metadata, workbench and file history keep version-specific state", async ({
@@ -1145,12 +1131,14 @@ test("metadata, workbench and file history keep version-specific state", async (
     viewer.getByRole("cell", { name: "commit-main-1" }),
   ).toBeVisible();
 
-  await viewer.getByRole("combobox", { name: "版本" }).selectOption("v1");
+  await viewer.getByRole("combobox", { name: "版本" }).click();
+  await page.getByRole("option", {name: "v1", exact: true}).click();
   await expect(page).toHaveURL(/revision=v1/);
   await expect(toggleHeader).toHaveAttribute("aria-expanded", "false");
   await expect(viewer.getByRole("cell", { name: "commit-v1-0" })).toBeVisible();
   await expect(query).not.toHaveValue(sql);
-  await viewer.getByRole("combobox", { name: "版本" }).selectOption("main");
+  await viewer.getByRole("combobox", { name: "版本" }).click();
+  await page.getByRole("option", {name: "main", exact: true}).click();
   await expect(
     viewer.getByRole("cell", { name: "commit-main-1" }),
   ).toBeVisible();
@@ -1207,7 +1195,7 @@ test("metadata, workbench and file history keep version-specific state", async (
   await expect(search).toHaveValue("csv");
   await expect(page.getByRole("button", { name: "extra.csv" })).toBeVisible();
 
-  await page.getByRole("button", { name: "切换苍渊深色主题" }).click();
+  await page.getByRole("button", { name: /点击切换到深色/ }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await workspace().click();
   await viewer.getByRole("button", { name: "SQL 查询" }).click();

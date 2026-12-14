@@ -173,7 +173,7 @@ test("真实会话、令牌、上传与后台仓库查询", async ({ page, reque
   ).toBeVisible();
   await details.getByRole("tab", { name: "操作", exact: true }).click();
   await details.getByRole("button", { name: "删除仓库" }).click();
-  const confirmation = page.getByRole("dialog", { name: "确认删除" });
+  const confirmation = page.getByRole("alertdialog", { name: "确认删除" });
   await expect(confirmation).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(confirmation).toHaveCount(0);

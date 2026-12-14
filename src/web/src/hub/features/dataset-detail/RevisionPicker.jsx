@@ -1,3 +1,5 @@
+import { Button } from "@eacsu/mina-ui";
+import { ChoiceField } from "@shared/ui";
 import { useEffect, useState } from "react";
 import api from "@/utils/api";
 
@@ -30,23 +32,26 @@ export default function RevisionPicker({
 
   return (
     <div className="dataset-revision-controls">
-      <select
-        aria-label="版本"
+      <ChoiceField
+        label={"版本"}
         value={revision}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {[...new Set([revision, "main", ...refs])].map((ref) => (
-          <option key={ref}>{ref}</option>
-        ))}
-      </select>
+        onValueChange={(selected) => onChange(selected)}
+        options={[
+          ...[...new Set([revision, "main", ...refs])].map((ref) => ({
+            value: ref,
+            label: ref,
+          })),
+        ]}
+      />
       {onRefresh && (
-        <button
+        <Button
+          variant="ghost"
           type="button"
           className="dataset-quiet-button"
           onClick={onRefresh}
         >
           刷新版本
-        </button>
+        </Button>
       )}
     </div>
   );

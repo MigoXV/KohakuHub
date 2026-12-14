@@ -1,3 +1,5 @@
+import { Button, Loading } from "@eacsu/mina-ui";
+import { ModelInput } from "@shared/ui";
 import {
   view,
   bindings,
@@ -7,7 +9,7 @@ import {
   display,
 } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElInput, ElButton, ElTable, ElTableColumn, ElTag } = UI;
+const { ElTable, ElTableColumn, ElTag } = UI;
 import { getRepositoryFiles, formatBytes } from "@admin/utils/api";
 import "./FileTree.css";
 export default view(function Page_FileTree({
@@ -165,17 +167,22 @@ export default view(function Page_FileTree({
             _ctx.loadFiles();
           }}
         >
-          <ElInput
+          <ModelInput
             aria-label="分支或版本"
-            modelValue={_ctx.selectedRef}
-            onUpdateModelValue={(value) => {
+            value={_ctx.selectedRef}
+            onValueChange={(value) => {
               _ctx.selectedRef = value;
             }}
             placeholder="main"
           />
-          <ElButton nativeType="submit" loading={_ctx.loading}>
+          <Button
+            type={"submit"}
+            aria-busy={!!_ctx.loading}
+            disabled={_ctx.loading}
+          >
+            {_ctx.loading && <Loading label="" />}
             刷新
-          </ElButton>
+          </Button>
         </form>
         {loadError.value && (
           <p className="repo-detail-status" role="alert">

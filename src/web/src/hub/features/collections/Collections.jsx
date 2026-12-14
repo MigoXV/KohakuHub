@@ -1,3 +1,15 @@
+import {
+  Button,
+  CardAction,
+  CardGrid,
+  Dialog as MinaDialog,
+  Dropdown,
+  IconButton,
+  Input,
+  ResourceCard,
+} from "@eacsu/mina-ui";
+
+import { ChoiceField, dialogs } from "@shared/ui";
 import { useEffect, useRef, useState } from "react";
 import {
   Link,
@@ -6,18 +18,12 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import {
-  ElDialog,
-  ElMessageBox,
-  ElDropdown,
-  ElDropdownItem,
-  ElDropdownMenu,
-} from "@shared/ui";
+
 import api from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
 import { useBucketsEnabled } from "@/features/buckets/useBucketsEnabled";
 import AccountAvatar from "@/components/profile/AccountAvatar";
-import ResourceCard from "@/components/pages/ResourceCard";
+import { RepositoryRow } from "@/components/pages/RepositoryRows";
 import ResourceDirectoryFilter from "@/components/pages/ResourceDirectoryFilter";
 import "@/components/pages/ResourceDirectory.css";
 import "./collections.css";
@@ -55,28 +61,32 @@ function useGet(url) {
     refresh: () => refresh((v) => v + 1),
   };
 }
-function CollectionCards({ items }) {
+function CollectionCards({ items, preview = false }) {
   return (
-    <div className="collection-grid">
+    <CardGrid
+      className="collection-grid"
+      maxColumns={preview ? 2 : 3}
+      role="list"
+    >
       {items.map((c) => (
-        <Link
-          className="collection-card"
+        <ResourceCard
           key={c.slug}
-          to={"/collections/" + c.slug}
-        >
-          <span className="collection-owner">
-            <AccountAvatar namespace={c.owner} />
-            {c.owner}
-          </span>
-          <strong title={c.title}>{c.title}</strong>
-          {c.description && <p>{c.description}</p>}
-          <small>
-            <span>{c.itemCount} 个资源</span>
-            <span>{c.private ? "私有" : "公开"}</span>
-          </small>
-        </Link>
+          className="collection-card"
+          role="listitem"
+          owner={c.owner}
+          ownerPlacement="above"
+          leading={<AccountAvatar namespace={c.owner} size={22} />}
+          title={c.title}
+          description={c.description}
+          meta={[c.itemCount + " 个资源", c.private ? "私有" : "公开"]}
+          renderAction={(title) => (
+            <CardAction asChild>
+              <Link to={"/collections/" + c.slug}>{title}</Link>
+            </CardAction>
+          )}
+        />
       ))}
-    </div>
+    </CardGrid>
   );
 }
 export function OwnerCollections({ owner }) {
@@ -86,22 +96,15 @@ export function OwnerCollections({ owner }) {
   return list.data?.length ? (
     <section className="collection-preview">
       <h2>合集</h2>
-      <CollectionCards items={list.data} />
+      <CollectionCards preview items={list.data} />
     </section>
   ) : null;
 }
 function Dialog({ title, close, children, busy }) {
   return (
-    <ElDialog
-      modelValue
-      width="420px"
-      title={title}
-      className="collection-dialog"
-      busy={busy}
-      onClose={close}
-    >
-      {children}
-    </ElDialog>
+    <MinaDialog title={title} size="sm" open onOpenChange={close} busy={busy}>
+      <div className={"collection-dialog"}>{children}</div>
+    </MinaDialog>
   );
 }
 function useAction() {
@@ -160,23 +163,26 @@ const CollectionForm = observer(function CollectionForm({
         {!initial && (
           <label>
             所有者
-            <select value={namespace} onChange={(e) => owner(e.target.value)}>
-              {[
-                auth.username,
-                ...(auth.organizations || [])
-                  .filter(
-                    (o) => !["read", "visitor", "no_access"].includes(o.role),
-                  )
-                  .map((o) => o.name),
-              ].map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
+            <ChoiceField
+              label={"所有者"}
+              value={namespace}
+              onValueChange={(selected) => owner(selected)}
+              options={[
+                ...[
+                  auth.username,
+                  ...(auth.organizations || [])
+                    .filter(
+                      (o) => !["read", "visitor", "no_access"].includes(o.role),
+                    )
+                    .map((o) => o.name),
+                ].map((n) => ({ value: n, label: n })),
+              ]}
+            />
           </label>
         )}
         <label>
           名称
-          <input
+          <Input
             required
             maxLength={120}
             value={title}
@@ -193,21 +199,25 @@ const CollectionForm = observer(function CollectionForm({
         </label>
         <label>
           可见性
-          <select
+          <ChoiceField
+            label={"可见性"}
             value={isPrivate ? "private" : "public"}
-            onChange={(e) => priv(e.target.value === "private")}
-          >
-            <option value="public">公开</option>
-            <option value="private">私有</option>
-          </select>
+            onValueChange={(selected) => priv(selected === "private")}
+            options={[
+              { value: "public", label: "公开" },
+              { value: "private", label: "私有" },
+            ]}
+          />
         </label>
         {action.error && <p role="alert">{action.error}</p>}
-        <button
+        <Button
+          variant="primary"
+          type="submit"
           className="collection-primary"
           disabled={action.busy || !title.trim()}
         >
           {initial ? "保存" : "创建合集"}
-        </button>
+        </Button>
       </form>
     </Dialog>
   );
@@ -241,13 +251,14 @@ export const Directory = observer(function Directory() {
         <h1 id="collections-title">{owner ? owner + " 的合集" : "合集"}</h1>
         {auth.isAuthenticated && (
           <div className="resource-directory-actions">
-            <button
+            <Button
+              variant="primary"
               type="button"
               className="resource-directory-create"
               onClick={() => setCreate(true)}
             >
               <span className="i-carbon-add" aria-hidden="true" /> 新建合集
-            </button>
+            </Button>
           </div>
         )}
       </header>
@@ -264,7 +275,8 @@ export const Directory = observer(function Directory() {
         {auth.isAuthenticated && (
           <nav className="collection-tabs" aria-label="合集范围">
             {["全部合集", "我管理的"].map((name, i) => (
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 key={name}
                 aria-pressed={mine === !!i}
@@ -274,7 +286,7 @@ export const Directory = observer(function Directory() {
                 }}
               >
                 {name}
-              </button>
+              </Button>
             ))}
           </nav>
         )}
@@ -283,9 +295,7 @@ export const Directory = observer(function Directory() {
         <div className="resource-directory-state" role="alert">
           {list.error}
         </div>
-      ) : !list.data ? (
-        null
-      ) : list.data.length ? (
+      ) : !list.data ? null : list.data.length ? (
         <CollectionCards items={list.data} />
       ) : (
         <div className="resource-directory-state" role="status">
@@ -298,12 +308,20 @@ export const Directory = observer(function Directory() {
       )}
       {(page > 0 || list.more) && (
         <div className="collection-actions">
-          <button disabled={!page} onClick={() => setPage(page - 1)}>
+          <Button
+            variant="ghost"
+            disabled={!page}
+            onClick={() => setPage(page - 1)}
+          >
             上一页
-          </button>
-          <button disabled={!list.more} onClick={() => setPage(page + 1)}>
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={!list.more}
+            onClick={() => setPage(page + 1)}
+          >
             下一页
-          </button>
+          </Button>
         </div>
       )}
       {create && (
@@ -315,7 +333,7 @@ export const Directory = observer(function Directory() {
     </section>
   );
 });
-function Picker({ id, type, close }) {
+export function CollectionPicker({ id, type, close }) {
   const [offset, setOffset] = useState(0),
     [target, choose] = useState(""),
     [create, setCreate] = useState(false);
@@ -362,22 +380,23 @@ function Picker({ id, type, close }) {
           </p>
           <label>
             选择合集
-            <select
+            <ChoiceField
               required
+              label={"选择合集"}
               value={target}
-              onChange={(e) => choose(e.target.value)}
-            >
-              <option value="">请选择</option>
-              {items.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.owner} / {c.title}
-                </option>
-              ))}
-            </select>
+              onValueChange={(selected) => choose(selected)}
+              options={[
+                ...items.map((c) => ({
+                  value: c.slug,
+                  label: c.owner + " / " + c.title,
+                })),
+              ]}
+            />
           </label>
           {(offset > 0 || list.more) && (
             <div className="collection-actions">
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 disabled={!offset}
                 onClick={() => {
@@ -386,8 +405,9 @@ function Picker({ id, type, close }) {
                 }}
               >
                 上一页
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
                 type="button"
                 disabled={!list.more}
                 onClick={() => {
@@ -396,22 +416,28 @@ function Picker({ id, type, close }) {
                 }}
               >
                 下一页
-              </button>
+              </Button>
             </div>
           )}
           {(action.error || list.error) && (
             <p role="alert">{action.error || list.error}</p>
           )}
           <div className="collection-actions">
-            <button type="button" onClick={() => setCreate(true)}>
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => setCreate(true)}
+            >
               新建合集
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="primary"
+              type="submit"
               className="collection-primary"
               disabled={!target || action.busy}
             >
               添加
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -425,11 +451,20 @@ function ResourceCollectionAction({ id, type }) {
   return (
     auth.isAuthenticated && (
       <>
-        <button className="collection-trigger" title="添加到合集" onClick={() => setOpen(true)}>
+        <Button
+          variant="ghost"
+          className="collection-trigger"
+          title="添加到合集"
+          onClick={() => setOpen(true)}
+        >
           <span aria-hidden="true" className="i-carbon-bookmark" />
-          <span className={type === "bucket" ? undefined : "sr-only"}>添加到合集</span>
-        </button>
-        {open && <Picker id={id} type={type} close={() => setOpen(false)} />}
+          <span className={type === "bucket" ? undefined : "sr-only"}>
+            添加到合集
+          </span>
+        </Button>
+        {open && (
+          <CollectionPicker id={id} type={type} close={() => setOpen(false)} />
+        )}
       </>
     )
   );
@@ -464,19 +499,20 @@ function ItemForm({ entry, url, saved, close }) {
           <>
             <label>
               资源类型
-              <select value={type} onChange={(e) => setType(e.target.value)}>
-                {Object.entries(labels)
-                  .filter(([k]) => k !== "bucket" || buckets)
-                  .map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-              </select>
+              <ChoiceField
+                label={"资源类型"}
+                value={type}
+                onValueChange={(selected) => setType(selected)}
+                options={[
+                  ...Object.entries(labels)
+                    .filter(([k]) => k !== "bucket" || buckets)
+                    .map(([k, v]) => ({ value: k, label: v })),
+                ]}
+              />
             </label>
             <label>
               仓库路径
-              <input
+              <Input
                 required
                 value={id}
                 placeholder="所有者/名称"
@@ -495,9 +531,14 @@ function ItemForm({ entry, url, saved, close }) {
           />
         </label>
         {action.error && <p role="alert">{action.error}</p>}
-        <button className="collection-primary" disabled={action.busy}>
+        <Button
+          variant="primary"
+          type="submit"
+          className="collection-primary"
+          disabled={action.busy}
+        >
           {entry ? "保存" : "添加"}
-        </button>
+        </Button>
       </form>
     </Dialog>
   );
@@ -550,13 +591,16 @@ export function Detail() {
         <h1 id="collection-title">{c.title}</h1>
         {c.canWrite && (
           <div className="collection-actions">
-            <button
+            <Button
+              variant="primary"
               className="collection-primary"
               onClick={() => setModal({ add: true })}
             >
               添加资源
-            </button>
-            <button onClick={() => setModal({ edit: true })}>编辑合集</button>
+            </Button>
+            <Button variant="ghost" onClick={() => setModal({ edit: true })}>
+              编辑合集
+            </Button>
           </div>
         )}
       </header>
@@ -570,9 +614,10 @@ export function Detail() {
       <h2>资源</h2>
       {action.error && <p role="alert">{action.error}</p>}
       {!c.items.length && <p>尚未添加资源</p>}
-      <ol className="discovery-grid collection-items" aria-label="合集资源">
+      <CardGrid className="collection-items" role="list" aria-label="合集资源">
         {c.items.map((item, i) => (
-          <li
+          <div
+            role="presentation"
             key={item._id}
             draggable={c.canWrite && !action.busy}
             onDragStart={() => {
@@ -591,58 +636,59 @@ export function Detail() {
               drag.current = null;
             }}
           >
-            <ResourceCard
+            <RepositoryRow
+              discovery
               repo={item.resource || { id: item.id }}
               kind={item.type + "s"}
               typeLabel={labels[item.type]}
               note={item.note?.text}
+              actions={
+                c.canWrite && (
+                  <Dropdown
+                    label="资源操作"
+                    trigger={
+                      <IconButton label={item.id + " 的管理操作"}>
+                        <span
+                          className="i-carbon-overflow-menu-horizontal"
+                          aria-hidden="true"
+                        />
+                      </IconButton>
+                    }
+                    items={[
+                      {
+                        id: "up",
+                        label: "上移",
+                        disabled: action.busy || !i,
+                        onSelect: () => move(item._id, i - 1),
+                      },
+                      {
+                        id: "down",
+                        label: "下移",
+                        disabled: action.busy || i + 1 === c.items.length,
+                        onSelect: () => move(item._id, i + 1),
+                      },
+                      {
+                        id: "note",
+                        label: "编辑备注",
+                        onSelect: () => setModal({ entry: item }),
+                      },
+                      {
+                        id: "remove",
+                        label: "从合集移除",
+                        tone: "danger",
+                        separatorBefore: true,
+                        disabled: action.busy,
+                        onSelect: () =>
+                          change(() => api.delete(url + "/items/" + item._id)),
+                      },
+                    ]}
+                  />
+                )
+              }
             />
-            {c.canWrite && (
-              <ElDropdown
-                trigger="click"
-                className="collection-item-menu"
-                triggerClassName="collection-item-trigger"
-                slots={{
-                  dropdown: () => (
-                    <ElDropdownMenu>
-                      <ElDropdownItem
-                        disabled={action.busy || !i}
-                        onClick={() => move(item._id, i - 1)}
-                      >
-                        上移
-                      </ElDropdownItem>
-                      <ElDropdownItem
-                        disabled={action.busy || i + 1 === c.items.length}
-                        onClick={() => move(item._id, i + 1)}
-                      >
-                        下移
-                      </ElDropdownItem>
-                      <ElDropdownItem onClick={() => setModal({ entry: item })}>
-                        编辑备注
-                      </ElDropdownItem>
-                      <ElDropdownItem
-                        divided
-                        disabled={action.busy}
-                        onClick={() =>
-                          change(() => api.delete(url + "/items/" + item._id))
-                        }
-                      >
-                        从合集移除
-                      </ElDropdownItem>
-                    </ElDropdownMenu>
-                  ),
-                }}
-              >
-                <span
-                  className="i-carbon-overflow-menu-horizontal"
-                  aria-hidden="true"
-                />
-                <span className="sr-only">{item.id} 的管理操作</span>
-              </ElDropdown>
-            )}
-          </li>
+          </div>
         ))}
-      </ol>
+      </CardGrid>
       {modal?.edit && (
         <CollectionForm
           initial={c}
@@ -665,12 +711,13 @@ export function Detail() {
         />
       )}
       {c.canWrite && (
-        <button
+        <Button
+          variant="ghost"
           className="collection-delete"
           disabled={action.busy}
           onClick={async () => {
             try {
-              await ElMessageBox.confirm(
+              await dialogs.confirm(
                 "合集内的资源仍保留在各自仓库中。",
                 "删除这个合集？",
                 { confirmButtonText: "删除合集", type: "warning" },
@@ -685,7 +732,7 @@ export function Detail() {
           }}
         >
           删除合集
-        </button>
+        </Button>
       )}
     </section>
   );

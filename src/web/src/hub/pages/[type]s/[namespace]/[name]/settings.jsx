@@ -1,9 +1,26 @@
+import { Button, Loading, Tabs } from "@eacsu/mina-ui";
+
+import {
+  showMessage,
+  dialogs,
+  FormField,
+  ModelInput,
+  NumericField,
+} from "@shared/ui";
 import { RepositorySubpageHeader } from "@/components/repo/RepositoryHeader";
-import { view, bindings, cell, derived, classes, display, each } from "@shared/state";
+import {
+  view,
+  bindings,
+  cell,
+  derived,
+  classes,
+  display,
+  each,
+} from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElTabs, ElTabPane, ElForm, ElFormItem, ElButton, ElInput, ElIcon, ElRadioGroup, ElRadio, ElInputNumber, ElProgress } = UI;
+const { ElForm, ElIcon, ElRadioGroup, ElRadio, ElProgress } = UI;
 import { repoAPI, settingsAPI, validationAPI, quotaAPI } from "@/utils/api";
-import { ElMessage, ElMessageBox } from "@shared/ui";
+
 import { useAuthStore } from "@/stores/auth";
 import "./settings.css";
 export default view(function Page_settings({
@@ -81,7 +98,7 @@ export default view(function Page_settings({
       moveToRepo.value = repoId.value;
     } catch (err) {
       console.error("Failed to load repo info:", err);
-      ElMessage.error("Failed to load repository information");
+      showMessage.error("Failed to load repository information");
     }
   }
   async function saveGeneralSettings() {
@@ -95,10 +112,10 @@ export default view(function Page_settings({
         },
       );
       repoInfo.value = { ...repoInfo.value, private: settings.value.private };
-      ElMessage.success("设置已保存");
+      showMessage.success("设置已保存");
     } catch (err) {
       console.error("Failed to update settings:", err);
-      ElMessage.error("Failed to update settings");
+      showMessage.error("Failed to update settings");
     }
   }
   let validateTimeout = null;
@@ -168,7 +185,7 @@ export default view(function Page_settings({
   }
   async function handleMoveRepo() {
     if (!moveToRepo.value) {
-      ElMessage.warning("Please enter a new repository ID");
+      showMessage.warning("Please enter a new repository ID");
       return;
     }
 
@@ -176,11 +193,11 @@ export default view(function Page_settings({
     const normalizedCurrent = repoId.value.toLowerCase().trim();
     const normalizedNew = moveToRepo.value.toLowerCase().trim();
     if (normalizedCurrent === normalizedNew) {
-      ElMessage.warning("New repository ID is the same as current ID");
+      showMessage.warning("New repository ID is the same as current ID");
       return;
     }
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         `This will move the repository to ${moveToRepo.value}. Old links will redirect to the new location. Continue?`,
         "移动仓库",
         {
@@ -194,7 +211,7 @@ export default view(function Page_settings({
         toRepo: moveToRepo.value,
         type: repoType.value,
       });
-      ElMessage.success("Repository moved successfully");
+      showMessage.success("Repository moved successfully");
 
       // Redirect to new location
       const [newNamespace, newName] = moveToRepo.value.split("/");
@@ -204,13 +221,13 @@ export default view(function Page_settings({
         console.error("Failed to move repository:", err);
         const errorMsg =
           err.response?.data?.detail?.error || "Failed to move repository";
-        ElMessage.error(errorMsg);
+        showMessage.error(errorMsg);
       }
     }
   }
   async function handleSquashRepo() {
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         `This will clear all commit history for ${repoId.value} and optimize storage. Only the current state will be preserved. This action cannot be undone!`,
         "清除历史",
         {
@@ -221,7 +238,7 @@ export default view(function Page_settings({
       );
 
       // Second confirmation
-      await ElMessageBox.prompt(
+      await dialogs.prompt(
         `Please type the repository name "${route.params.name}" to confirm`,
         "Confirm Squash",
         {
@@ -231,7 +248,7 @@ export default view(function Page_settings({
           inputErrorMessage: "Repository name does not match",
         },
       );
-      const loading = ElMessage({
+      const loading = showMessage({
         message: "Squashing repository... This may take a few minutes.",
         type: "info",
         duration: 0,
@@ -242,7 +259,7 @@ export default view(function Page_settings({
           type: repoType.value,
         });
         loading.close();
-        ElMessage.success("Repository squashed successfully");
+        showMessage.success("Repository squashed successfully");
 
         // Reload page to show updated state
         setTimeout(() => {
@@ -257,25 +274,24 @@ export default view(function Page_settings({
         console.error("Failed to squash repository:", err);
         const errorMsg =
           err.response?.data?.detail?.error || "Failed to squash repository";
-        ElMessage.error(errorMsg);
+        showMessage.error(errorMsg);
       }
     }
   }
   async function handleDeleteRepo() {
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         `Are you sure you want to delete ${repoId.value}? This action cannot be undone!`,
         "删除仓库",
         {
           type: "error",
           confirmButtonText: "删除",
           cancelButtonText: "取消",
-          confirmButtonClass: "el-button--danger",
         },
       );
 
       // Second confirmation
-      await ElMessageBox.prompt(
+      await dialogs.prompt(
         `Please type the repository name "${route.params.name}" to confirm`,
         "Confirm Deletion",
         {
@@ -290,18 +306,18 @@ export default view(function Page_settings({
         name: route.params.name,
         organization: route.params.namespace,
       });
-      ElMessage.success("Repository deleted successfully");
+      showMessage.success("Repository deleted successfully");
       router.push("/");
     } catch (err) {
       if (err !== "cancel" && err !== "close") {
         console.error("Failed to delete repository:", err);
-        ElMessage.error("Failed to delete repository");
+        showMessage.error("Failed to delete repository");
       }
     }
   }
   async function handleCreateBranch() {
     if (!newBranch.value.name) {
-      ElMessage.warning("Please enter a branch name");
+      showMessage.warning("Please enter a branch name");
       return;
     }
     try {
@@ -314,7 +330,7 @@ export default view(function Page_settings({
           revision: newBranch.value.revision || undefined,
         },
       );
-      ElMessage.success(
+      showMessage.success(
         `Branch '${newBranch.value.name}' created successfully`,
       );
       newBranch.value = {
@@ -323,12 +339,12 @@ export default view(function Page_settings({
       };
     } catch (err) {
       console.error("Failed to create branch:", err);
-      ElMessage.error("Failed to create branch");
+      showMessage.error("Failed to create branch");
     }
   }
   async function handleCreateTag() {
     if (!newTag.value.name) {
-      ElMessage.warning("Please enter a tag name");
+      showMessage.warning("Please enter a tag name");
       return;
     }
     try {
@@ -342,7 +358,7 @@ export default view(function Page_settings({
           message: newTag.value.message || undefined,
         },
       );
-      ElMessage.success(`Tag '${newTag.value.name}' created successfully`);
+      showMessage.success(`Tag '${newTag.value.name}' created successfully`);
       newTag.value = {
         name: "",
         revision: "",
@@ -350,7 +366,7 @@ export default view(function Page_settings({
       };
     } catch (err) {
       console.error("Failed to create tag:", err);
-      ElMessage.error("Failed to create tag");
+      showMessage.error("Failed to create tag");
     }
   }
   async function loadQuotaInfo() {
@@ -373,7 +389,7 @@ export default view(function Page_settings({
       }
     } catch (err) {
       console.error("Failed to load quota info:", err);
-      ElMessage.error("Failed to load quota information");
+      showMessage.error("Failed to load quota information");
     }
   }
   async function handleRecalculateStorage() {
@@ -385,12 +401,12 @@ export default view(function Page_settings({
         route.params.name,
       );
       quotaInfo.value = data;
-      ElMessage.success("Storage recalculated successfully");
+      showMessage.success("Storage recalculated successfully");
     } catch (err) {
       console.error("Failed to recalculate storage:", err);
       const errorMsg =
         err.response?.data?.detail?.error || "Failed to recalculate storage";
-      ElMessage.error(errorMsg);
+      showMessage.error(errorMsg);
     } finally {
       recalculating.value = false;
     }
@@ -411,12 +427,12 @@ export default view(function Page_settings({
         },
       );
       quotaInfo.value = data;
-      ElMessage.success("Quota settings saved successfully");
+      showMessage.success("Quota settings saved successfully");
     } catch (err) {
       console.error("Failed to save quota settings:", err);
       const errorMsg =
         err.response?.data?.detail?.error || "Failed to save quota settings";
-      ElMessage.error(errorMsg);
+      showMessage.error(errorMsg);
     } finally {
       savingQuota.value = false;
     }
@@ -470,7 +486,7 @@ export default view(function Page_settings({
       };
     } catch (err) {
       console.error("Failed to load LFS settings:", err);
-      ElMessage.error("Failed to load LFS settings");
+      showMessage.error("Failed to load LFS settings");
     }
   }
   async function saveLfsSettings() {
@@ -504,7 +520,7 @@ export default view(function Page_settings({
         route.params.name,
         payload,
       );
-      ElMessage.success("LFS settings saved successfully");
+      showMessage.success("LFS settings saved successfully");
 
       // Reload to show updated effective values
       await loadLfsSettings();
@@ -512,7 +528,7 @@ export default view(function Page_settings({
       console.error("Failed to save LFS settings:", err);
       const errorMsg =
         err.response?.data?.detail?.error || "Failed to save LFS settings";
-      ElMessage.error(errorMsg);
+      showMessage.error(errorMsg);
     } finally {
       savingLfs.value = false;
     }
@@ -536,7 +552,7 @@ export default view(function Page_settings({
   );
   __life.onMount(() => {
     if (!authStore.isAuthenticated) {
-      ElMessage.error("You must be logged in to access settings");
+      showMessage.error("You must be logged in to access settings");
       router.push("/login");
       return;
     }
@@ -564,7 +580,9 @@ export default view(function Page_settings({
       get activeTab() {
         return activeTab;
       },
-      get repoInfo() { return repoInfo; },
+      get repoInfo() {
+        return repoInfo;
+      },
       get settings() {
         return settings;
       },
@@ -679,11 +697,11 @@ export default view(function Page_settings({
       get quotaAPI() {
         return quotaAPI;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
-      get ElMessageBox() {
-        return ElMessageBox;
+      get dialogs() {
+        return dialogs;
       },
       get useAuthStore() {
         return useAuthStore;
@@ -702,764 +720,885 @@ export default view(function Page_settings({
         data-rabf00068={""}
         className={classes("container-main repo-page-reading repo-settings")}
       >
-        <RepositorySubpageHeader type={_ctx.repoType} namespace={_ctx.route.params.namespace} name={_ctx.route.params.name} info={_ctx.repoInfo} tab="settings" />
+        <RepositorySubpageHeader
+          type={_ctx.repoType}
+          namespace={_ctx.route.params.namespace}
+          name={_ctx.route.params.name}
+          info={_ctx.repoInfo}
+          tab="settings"
+        />
         <h1 className="sr-only">仓库设置</h1>
-        <ElTabs
-          data-rabf00068={""}
-          modelValue={_ctx.activeTab ?? undefined}
-          onUpdateModelValue={($event) => {
+        <Tabs
+          label="仓库设置"
+          value={_ctx.activeTab}
+          onValueChange={($event) => {
             _ctx.activeTab = $event;
           }}
-        >
-          <ElTabPane data-rabf00068={""} label={"常规"} name={"general"}>
-            <div className="repo-general-settings">
-              <section>
-                <h2>仓库可见性</h2>
-                <ElRadioGroup
-                  className="settings-visibility"
-                  modelValue={_ctx.settings.private}
-                  onUpdateModelValue={(v) => {
-                    _ctx.settings.private = v;
-                  }}
-                >
-                  <ElRadio value={false}>
-                    <span>
-                      公开<small>任何人都可以查看此仓库。</small>
-                    </span>
-                  </ElRadio>
-                  <ElRadio value={true}>
-                    <span>
-                      私有<small>仅你和协作者可以查看此仓库。</small>
-                    </span>
-                  </ElRadio>
-                </ElRadioGroup>
-                <ElButton type="primary" onClick={_ctx.saveGeneralSettings}>
-                  保存更改
-                </ElButton>
-              </section>
-              <section>
-                <h2>移动或重命名仓库</h2>
-                <p>移动仓库后，旧 URL 会重定向至新地址。</p>
-                <ElForm labelPosition="top">
-                  <ElFormItem
-                    label="新仓库 ID（命名空间/名称）"
-                    error={
-                      _ctx.moveToRepoValidation.available === false
-                        ? _ctx.moveToRepoValidation.message
-                        : undefined
-                    }
-                  >
-                    <ElInput
-                      modelValue={_ctx.moveToRepo}
-                      onUpdateModelValue={(v) => {
-                        _ctx.moveToRepo = v;
-                      }}
-                      onInput={_ctx.handleMoveToRepoChange}
-                      aria-label="新仓库 ID"
-                    />
-                  </ElFormItem>
-                  <ElButton
-                    onClick={_ctx.handleMoveRepo}
-                    disabled={_ctx.moveToRepoValidation.available !== true}
-                  >
-                    移动仓库
-                  </ElButton>
-                </ElForm>
-              </section>
-              <section className="repo-danger-section">
-                <h2>危险操作</h2>
-                <div className="repo-danger-grid">
-                  <div>
-                    <h3>清除仓库历史</h3>
-                    <p>
-                      清除全部提交历史和旧版本，仅保留当前状态。此操作不可撤销。
-                    </p>
-                    <ElButton type="danger" onClick={_ctx.handleSquashRepo}>
-                      清除历史
-                    </ElButton>
-                  </div>
-                  <div>
-                    <h3>删除此仓库</h3>
-                    <p>永久删除此仓库。此操作不可撤销。</p>
-                    <ElButton type="danger" onClick={_ctx.handleDeleteRepo}>
-                      删除仓库
-                    </ElButton>
-                  </div>
-                </div>
-              </section>
-            </div>
-          </ElTabPane>
-          <ElTabPane data-rabf00068={""} label={"分支与标签"} name={"branches"}>
-            <div data-rabf00068={""} className={classes("max-w-2xl space-y-6")}>
-              <div data-rabf00068={""} className={classes("card")}>
-                <h2
-                  data-rabf00068={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"Branches"}
-                </h2>
-                <div data-rabf00068={""} className={classes("mb-6")}>
-                  <h3
-                    data-rabf00068={""}
-                    className={classes("font-medium mb-3")}
-                  >
-                    {"新建分支"}
-                  </h3>
-                  <ElForm data-rabf00068={""} inline={true}>
-                    <ElFormItem data-rabf00068={""} label={"分支名称"}>
-                      <ElInput
-                        data-rabf00068={""}
-                        modelValue={_ctx.newBranch.name ?? undefined}
-                        onUpdateModelValue={($event) => {
-                          _ctx.newBranch.name = $event;
+          items={[
+            {
+              label: "常规",
+              value: "general",
+              content: (
+                <>
+                  <div className="repo-general-settings">
+                    <section>
+                      <h2>仓库可见性</h2>
+                      <ElRadioGroup
+                        className="settings-visibility"
+                        modelValue={_ctx.settings.private}
+                        onUpdateModelValue={(v) => {
+                          _ctx.settings.private = v;
                         }}
-                        placeholder={"my-feature-branch"}
-                      ></ElInput>
-                    </ElFormItem>
-                    <ElFormItem data-rabf00068={""} label={"起始版本"}>
-                      <ElInput
-                        data-rabf00068={""}
-                        modelValue={_ctx.newBranch.revision ?? undefined}
-                        onUpdateModelValue={($event) => {
-                          _ctx.newBranch.revision = $event;
-                        }}
-                        placeholder={"main (default)"}
-                      ></ElInput>
-                    </ElFormItem>
-                    <ElButton
-                      data-rabf00068={""}
-                      type={"primary"}
-                      onClick={_ctx.handleCreateBranch}
-                    >
-                      {" 创建分支 "}
-                    </ElButton>
-                  </ElForm>
-                </div>
-              </div>
-              <div data-rabf00068={""} className={classes("card")}>
-                <h2
-                  data-rabf00068={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"Tags"}
-                </h2>
-                <div data-rabf00068={""} className={classes("mb-6")}>
-                  <h3
-                    data-rabf00068={""}
-                    className={classes("font-medium mb-3")}
-                  >
-                    {"新建标签"}
-                  </h3>
-                  <ElForm data-rabf00068={""} labelPosition={"top"}>
-                    <ElFormItem data-rabf00068={""} label={"标签名称"}>
-                      <ElInput
-                        data-rabf00068={""}
-                        modelValue={_ctx.newTag.name ?? undefined}
-                        onUpdateModelValue={($event) => {
-                          _ctx.newTag.name = $event;
-                        }}
-                        placeholder={"v1.0.0"}
-                      ></ElInput>
-                    </ElFormItem>
-                    <ElFormItem data-rabf00068={""} label={"起始版本（选填）"}>
-                      <ElInput
-                        data-rabf00068={""}
-                        modelValue={_ctx.newTag.revision ?? undefined}
-                        onUpdateModelValue={($event) => {
-                          _ctx.newTag.revision = $event;
-                        }}
-                        placeholder={"main (default)"}
-                      ></ElInput>
-                    </ElFormItem>
-                    <ElFormItem data-rabf00068={""} label={"说明（选填）"}>
-                      <ElInput
-                        data-rabf00068={""}
-                        modelValue={_ctx.newTag.message ?? undefined}
-                        onUpdateModelValue={($event) => {
-                          _ctx.newTag.message = $event;
-                        }}
-                        type={"textarea"}
-                        placeholder={"Release notes..."}
-                      ></ElInput>
-                    </ElFormItem>
-                    <ElButton
-                      data-rabf00068={""}
-                      type={"primary"}
-                      onClick={_ctx.handleCreateTag}
-                    >
-                      {" 创建标签 "}
-                    </ElButton>
-                  </ElForm>
-                </div>
-              </div>
-            </div>
-          </ElTabPane>
-          <ElTabPane data-rabf00068={""} label={"LFS 设置"} name={"lfs"}>
-            <div data-rabf00068={""} className={classes("max-w-2xl space-y-6")}>
-              <div data-rabf00068={""} className={classes("card")}>
-                <h2
-                  data-rabf00068={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"LFS 阈值"}
-                </h2>
-                <p
-                  data-rabf00068={""}
-                  className={classes("text-sm text-muted dark:text-muted mb-4")}
-                >
-                  {
-                    " Files larger than this size will be stored using Git LFS (Large File Storage). This setting affects upload performance and storage deduplication. "
-                  }
-                </p>
-                {_ctx.lfsSettings ? (
-                  <div data-rabf00068={""} className={classes("space-y-4")}>
-                    <ElForm data-rabf00068={""} labelPosition={"top"}>
-                      <ElFormItem data-rabf00068={""} label={"Threshold Mode"}>
-                        <ElRadioGroup
-                          data-rabf00068={""}
-                          modelValue={
-                            _ctx.lfsSettings.threshold_mode ?? undefined
-                          }
-                          onUpdateModelValue={($event) => {
-                            _ctx.lfsSettings.threshold_mode = $event;
-                          }}
-                        >
-                          <div
-                            data-rabf00068={""}
-                            className={classes("space-y-2")}
-                          >
-                            <ElRadio
-                              data-rabf00068={""}
-                              label={"server_default"}
-                            >
-                              {" 使用服务器默认值 "}
-                              <span
-                                data-rabf00068={""}
-                                className={classes(
-                                  "text-sm text-muted dark:text-muted",
-                                )}
-                              >
-                                {" ("}
-                                {display(
-                                  _ctx.formatSize(
-                                    _ctx.lfsSettings.server_defaults
-                                      .lfs_threshold_bytes,
-                                  ),
-                                )}
-                                {") "}
-                              </span>
-                            </ElRadio>
-                            <ElRadio data-rabf00068={""} label={"custom"}>
-                              {"自定义阈值"}
-                            </ElRadio>
-                          </div>
-                        </ElRadioGroup>
-                      </ElFormItem>
-                      {_ctx.lfsSettings.threshold_mode === "custom" ? (
-                        <ElFormItem
-                          data-rabf00068={""}
-                          label={"Custom Threshold (MB)"}
-                        >
-                          <ElInputNumber
-                            data-rabf00068={""}
-                            modelValue={
-                              _ctx.lfsSettings.threshold_mb ?? undefined
-                            }
-                            onUpdateModelValue={($event) => {
-                              _ctx.lfsSettings.threshold_mb = $event;
-                            }}
-                            min={1}
-                            max={10000}
-                            step={1}
-                            precision={0}
-                          ></ElInputNumber>
-                          <div
-                            data-rabf00068={""}
-                            className={classes(
-                              "text-sm text-muted dark:text-muted mt-1",
-                            )}
-                          >
-                            {
-                              " Minimum: 1 MB (recommended: 5-10 MB for ML models) "
-                            }
-                          </div>
-                        </ElFormItem>
-                      ) : null}
-                      {_ctx.lfsSettings.lfs_threshold_bytes_effective ? (
-                        <div
-                          data-rabf00068={""}
-                          className={classes(
-                            "text-sm text-muted dark:text-muted",
-                          )}
-                        >
-                          <strong data-rabf00068={""}>
-                            {"Currently using:"}
-                          </strong>
-
-                          {display(
-                            _ctx.formatSize(
-                              _ctx.lfsSettings.lfs_threshold_bytes_effective,
-                            ),
-                          )}
-                          {" ("}
-                          {display(
-                            _ctx.lfsSettings.lfs_threshold_bytes_source ===
-                              "repository"
-                              ? "custom"
-                              : "server default",
-                          )}
-                          {") "}
-                        </div>
-                      ) : null}
-                    </ElForm>
-                  </div>
-                ) : null}
-              </div>
-              <div data-rabf00068={""} className={classes("card")}>
-                <h2
-                  data-rabf00068={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"LFS 版本历史"}
-                </h2>
-                <p
-                  data-rabf00068={""}
-                  className={classes("text-sm text-muted dark:text-muted mb-4")}
-                >
-                  {
-                    " Number of historical versions to keep for each LFS file. Older versions are garbage collected. Higher values allow more git reset/revert operations. "
-                  }
-                </p>
-                {_ctx.lfsSettings ? (
-                  <div data-rabf00068={""} className={classes("space-y-4")}>
-                    <ElForm data-rabf00068={""} labelPosition={"top"}>
-                      <ElFormItem
-                        data-rabf00068={""}
-                        label={"Version History Mode"}
                       >
-                        <ElRadioGroup
-                          data-rabf00068={""}
-                          modelValue={
-                            _ctx.lfsSettings.versions_mode ?? undefined
+                        <ElRadio value={false}>
+                          <span>
+                            公开<small>任何人都可以查看此仓库。</small>
+                          </span>
+                        </ElRadio>
+                        <ElRadio value={true}>
+                          <span>
+                            私有<small>仅你和协作者可以查看此仓库。</small>
+                          </span>
+                        </ElRadio>
+                      </ElRadioGroup>
+                      <Button
+                        variant="primary"
+                        onClick={_ctx.saveGeneralSettings}
+                      >
+                        保存更改
+                      </Button>
+                    </section>
+                    <section>
+                      <h2>移动或重命名仓库</h2>
+                      <p>移动仓库后，旧 URL 会重定向至新地址。</p>
+                      <ElForm labelPosition="top">
+                        <FormField
+                          label="新仓库 ID（命名空间/名称）"
+                          error={
+                            _ctx.moveToRepoValidation.available === false
+                              ? _ctx.moveToRepoValidation.message
+                              : undefined
                           }
-                          onUpdateModelValue={($event) => {
-                            _ctx.lfsSettings.versions_mode = $event;
-                          }}
                         >
-                          <div
-                            data-rabf00068={""}
-                            className={classes("space-y-2")}
-                          >
-                            <ElRadio
-                              data-rabf00068={""}
-                              label={"server_default"}
-                            >
-                              {" 使用服务器默认值 "}
-                              <span
-                                data-rabf00068={""}
-                                className={classes(
-                                  "text-sm text-muted dark:text-muted",
-                                )}
-                              >
-                                {" ("}
-                                {display(
-                                  _ctx.lfsSettings.server_defaults
-                                    .lfs_keep_versions,
-                                )}
-                                {" versions) "}
-                              </span>
-                            </ElRadio>
-                            <ElRadio data-rabf00068={""} label={"custom"}>
-                              {"自定义版本数"}
-                            </ElRadio>
-                          </div>
-                        </ElRadioGroup>
-                      </ElFormItem>
-                      {_ctx.lfsSettings.versions_mode === "custom" ? (
-                        <ElFormItem data-rabf00068={""} label={"Keep Versions"}>
-                          <ElInputNumber
-                            data-rabf00068={""}
-                            modelValue={
-                              _ctx.lfsSettings.keep_versions ?? undefined
-                            }
-                            onUpdateModelValue={($event) => {
-                              _ctx.lfsSettings.keep_versions = $event;
+                          <ModelInput
+                            value={_ctx.moveToRepo}
+                            onValueChange={(v) => {
+                              _ctx.moveToRepo = v;
                             }}
-                            min={2}
-                            max={100}
-                            step={1}
-                          ></ElInputNumber>
-                          <div
-                            data-rabf00068={""}
-                            className={classes(
-                              "text-sm text-muted dark:text-muted mt-1",
-                            )}
-                          >
-                            {
-                              " Minimum: 2 versions (recommended: 5-10 for production) "
-                            }
-                          </div>
-                        </ElFormItem>
-                      ) : null}
-                      {_ctx.lfsSettings.lfs_keep_versions_effective ? (
-                        <div
-                          data-rabf00068={""}
-                          className={classes(
-                            "text-sm text-muted dark:text-muted",
-                          )}
-                        >
-                          <strong data-rabf00068={""}>
-                            {"Currently using:"}
-                          </strong>
-
-                          {display(
-                            _ctx.lfsSettings.lfs_keep_versions_effective,
-                          )}
-                          {" versions ("}
-                          {display(
-                            _ctx.lfsSettings.lfs_keep_versions_source ===
-                              "repository"
-                              ? "custom"
-                              : "server default",
-                          )}
-                          {") "}
-                        </div>
-                      ) : null}
-                    </ElForm>
-                  </div>
-                ) : null}
-              </div>
-              <div data-rabf00068={""} className={classes("card")}>
-                <h2
-                  data-rabf00068={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"LFS 后缀规则"}
-                </h2>
-                <p
-                  data-rabf00068={""}
-                  className={classes("text-sm text-muted dark:text-muted mb-4")}
-                >
-                  {
-                    " File extensions that should ALWAYS use LFS, regardless of file size. Useful for model formats that should always be treated as large files. "
-                  }
-                </p>
-                {_ctx.lfsSettings ? (
-                  <div data-rabf00068={""} className={classes("space-y-4")}>
-                    <ElForm data-rabf00068={""} labelPosition={"top"}>
-                      <ElFormItem data-rabf00068={""} label={"Suffix Rules"}>
-                        <div
-                          data-rabf00068={""}
-                          className={classes("space-y-2")}
-                        >
-                          <>
-                            {each(
-                              _ctx.lfsSettings.suffix_rules,
-                              (_suffix, index) => (
-                                <div
-                                  data-rabf00068={""}
-                                  key={index}
-                                  className={classes("flex items-center gap-2")}
-                                >
-                                  <ElInput
-                                    data-rabf00068={""}
-                                    modelValue={
-                                      _ctx.lfsSettings.suffix_rules[index] ??
-                                      undefined
-                                    }
-                                    onUpdateModelValue={($event) => {
-                                      _ctx.lfsSettings.suffix_rules[index] =
-                                        $event;
-                                    }}
-                                    placeholder={".safetensors"}
-                                    className={classes("flex-1")}
-                                  ></ElInput>
-                                  <ElButton
-                                    data-rabf00068={""}
-                                    type={"danger"}
-                                    size={"small"}
-                                    onClick={(_$event) => {
-                                      _ctx.removeSuffixRule(index);
-                                    }}
-                                  >
-                                    <div
-                                      data-rabf00068={""}
-                                      className={classes("i-carbon-trash-can")}
-                                    ></div>
-                                  </ElButton>
-                                </div>
-                              ),
-                              undefined,
-                            )}
-                          </>
-                          <ElButton
-                            data-rabf00068={""}
-                            type={"primary"}
-                            size={"small"}
-                            onClick={_ctx.addSuffixRule}
-                          >
-                            <div
-                              data-rabf00068={""}
-                              className={classes(
-                                "i-carbon-add inline-block mr-1",
-                              )}
-                            ></div>
-                            {" 添加后缀规则 "}
-                          </ElButton>
-                        </div>
-                        <div
-                          data-rabf00068={""}
-                          className={classes(
-                            "text-sm text-muted dark:text-muted mt-2",
-                          )}
-                        >
-                          <strong data-rabf00068={""}>
-                            {"Common ML formats:"}
-                          </strong>
-                          {
-                            " .safetensors, .bin, .gguf, .pt, .pth, .onnx, .msgpack "
+                            onInput={_ctx.handleMoveToRepoChange}
+                            aria-label="新仓库 ID"
+                          />
+                        </FormField>
+                        <Button
+                          disabled={
+                            _ctx.moveToRepoValidation.available !== true
                           }
-                        </div>
-                      </ElFormItem>
-                      {_ctx.lfsSettings.lfs_suffix_rules_effective &&
-                      _ctx.lfsSettings.lfs_suffix_rules_effective.length > 0 ? (
-                        <div
-                          data-rabf00068={""}
-                          className={classes(
-                            "text-sm text-muted dark:text-muted",
-                          )}
+                          onClick={_ctx.handleMoveRepo}
                         >
-                          <strong data-rabf00068={""}>
-                            {"Currently active:"}
-                          </strong>
-
-                          {display(
-                            _ctx.lfsSettings.lfs_suffix_rules_effective.join(
-                              ", ",
-                            ),
-                          )}
+                          移动仓库
+                        </Button>
+                      </ElForm>
+                    </section>
+                    <section className="repo-danger-section">
+                      <h2>危险操作</h2>
+                      <div className="repo-danger-grid">
+                        <div>
+                          <h3>清除仓库历史</h3>
+                          <p>
+                            清除全部提交历史和旧版本，仅保留当前状态。此操作不可撤销。
+                          </p>
+                          <Button
+                            data-tone="danger"
+                            onClick={_ctx.handleSquashRepo}
+                          >
+                            清除历史
+                          </Button>
                         </div>
-                      ) : null}
-                    </ElForm>
+                        <div>
+                          <h3>删除此仓库</h3>
+                          <p>永久删除此仓库。此操作不可撤销。</p>
+                          <Button
+                            data-tone="danger"
+                            onClick={_ctx.handleDeleteRepo}
+                          >
+                            删除仓库
+                          </Button>
+                        </div>
+                      </div>
+                    </section>
                   </div>
-                ) : null}
-              </div>
-              <div data-rabf00068={""} className={classes("card")}>
-                <ElButton
-                  data-rabf00068={""}
-                  type={"primary"}
-                  onClick={_ctx.saveLfsSettings}
-                  loading={_ctx.savingLfs}
-                  size={"large"}
-                >
-                  {" 保存 LFS 设置 "}
-                </ElButton>
-              </div>
-            </div>
-          </ElTabPane>
-          <ElTabPane data-rabf00068={""} label={"存储与配额"} name={"quota"}>
-            <div data-rabf00068={""} className={classes("max-w-2xl space-y-6")}>
-              <div data-rabf00068={""} className={classes("card")}>
-                <h2
-                  data-rabf00068={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"存储用量"}
-                </h2>
-                {_ctx.quotaInfo ? (
-                  <div data-rabf00068={""} className={classes("space-y-4")}>
-                    <div data-rabf00068={""}>
-                      <div
+                </>
+              ),
+            },
+            {
+              label: "分支与标签",
+              value: "branches",
+              content: (
+                <>
+                  <div
+                    data-rabf00068={""}
+                    className={classes("max-w-2xl space-y-6")}
+                  >
+                    <div data-rabf00068={""} className={classes("card")}>
+                      <h2
+                        data-rabf00068={""}
+                        className={classes("text-xl font-semibold mb-4")}
+                      >
+                        {"Branches"}
+                      </h2>
+                      <div data-rabf00068={""} className={classes("mb-6")}>
+                        <h3
+                          data-rabf00068={""}
+                          className={classes("font-medium mb-3")}
+                        >
+                          {"新建分支"}
+                        </h3>
+                        <ElForm data-rabf00068={""} inline={true}>
+                          <FormField data-rabf00068={""} label={"分支名称"}>
+                            <ModelInput
+                              data-rabf00068={""}
+                              value={_ctx.newBranch.name ?? undefined}
+                              onValueChange={($event) => {
+                                _ctx.newBranch.name = $event;
+                              }}
+                              placeholder={"my-feature-branch"}
+                            />
+                          </FormField>
+                          <FormField data-rabf00068={""} label={"起始版本"}>
+                            <ModelInput
+                              data-rabf00068={""}
+                              value={_ctx.newBranch.revision ?? undefined}
+                              onValueChange={($event) => {
+                                _ctx.newBranch.revision = $event;
+                              }}
+                              placeholder={"main (default)"}
+                            />
+                          </FormField>
+                          <Button
+                            variant="primary"
+                            data-rabf00068={""}
+                            onClick={_ctx.handleCreateBranch}
+                          >
+                            {" 创建分支 "}
+                          </Button>
+                        </ElForm>
+                      </div>
+                    </div>
+                    <div data-rabf00068={""} className={classes("card")}>
+                      <h2
+                        data-rabf00068={""}
+                        className={classes("text-xl font-semibold mb-4")}
+                      >
+                        {"Tags"}
+                      </h2>
+                      <div data-rabf00068={""} className={classes("mb-6")}>
+                        <h3
+                          data-rabf00068={""}
+                          className={classes("font-medium mb-3")}
+                        >
+                          {"新建标签"}
+                        </h3>
+                        <ElForm data-rabf00068={""} labelPosition={"top"}>
+                          <FormField data-rabf00068={""} label={"标签名称"}>
+                            <ModelInput
+                              data-rabf00068={""}
+                              value={_ctx.newTag.name ?? undefined}
+                              onValueChange={($event) => {
+                                _ctx.newTag.name = $event;
+                              }}
+                              placeholder={"v1.0.0"}
+                            />
+                          </FormField>
+                          <FormField
+                            data-rabf00068={""}
+                            label={"起始版本（选填）"}
+                          >
+                            <ModelInput
+                              data-rabf00068={""}
+                              value={_ctx.newTag.revision ?? undefined}
+                              onValueChange={($event) => {
+                                _ctx.newTag.revision = $event;
+                              }}
+                              placeholder={"main (default)"}
+                            />
+                          </FormField>
+                          <FormField data-rabf00068={""} label={"说明（选填）"}>
+                            <ModelInput
+                              data-rabf00068={""}
+                              value={_ctx.newTag.message ?? undefined}
+                              onValueChange={($event) => {
+                                _ctx.newTag.message = $event;
+                              }}
+                              type={"textarea"}
+                              placeholder={"Release notes..."}
+                            />
+                          </FormField>
+                          <Button
+                            variant="primary"
+                            data-rabf00068={""}
+                            onClick={_ctx.handleCreateTag}
+                          >
+                            {" 创建标签 "}
+                          </Button>
+                        </ElForm>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ),
+            },
+            {
+              label: "LFS 设置",
+              value: "lfs",
+              content: (
+                <>
+                  <div
+                    data-rabf00068={""}
+                    className={classes("max-w-2xl space-y-6")}
+                  >
+                    <div data-rabf00068={""} className={classes("card")}>
+                      <h2
+                        data-rabf00068={""}
+                        className={classes("text-xl font-semibold mb-4")}
+                      >
+                        {"LFS 阈值"}
+                      </h2>
+                      <p
                         data-rabf00068={""}
                         className={classes(
-                          "text-sm text-muted dark:text-muted mb-1",
+                          "text-sm text-muted dark:text-muted mb-4",
                         )}
                       >
-                        {" Current Usage "}
-                      </div>
-                      <div
-                        data-rabf00068={""}
-                        className={classes("text-3xl font-bold")}
-                      >
-                        {display(_ctx.formatSize(_ctx.quotaInfo.used_bytes))}
-                      </div>
-                      {_ctx.quotaInfo.effective_quota_bytes ? (
+                        {
+                          " Files larger than this size will be stored using Git LFS (Large File Storage). This setting affects upload performance and storage deduplication. "
+                        }
+                      </p>
+                      {_ctx.lfsSettings ? (
                         <div
                           data-rabf00068={""}
-                          className={classes(
-                            "text-sm text-muted dark:text-muted mt-1",
-                          )}
+                          className={classes("space-y-4")}
                         >
-                          {" of "}
-                          {display(
-                            _ctx.formatSize(
-                              _ctx.quotaInfo.effective_quota_bytes,
-                            ),
-                          )}
+                          <ElForm data-rabf00068={""} labelPosition={"top"}>
+                            <FormField
+                              data-rabf00068={""}
+                              label={"Threshold Mode"}
+                            >
+                              <ElRadioGroup
+                                data-rabf00068={""}
+                                modelValue={
+                                  _ctx.lfsSettings.threshold_mode ?? undefined
+                                }
+                                onUpdateModelValue={($event) => {
+                                  _ctx.lfsSettings.threshold_mode = $event;
+                                }}
+                              >
+                                <div
+                                  data-rabf00068={""}
+                                  className={classes("space-y-2")}
+                                >
+                                  <ElRadio
+                                    data-rabf00068={""}
+                                    label={"server_default"}
+                                  >
+                                    {" 使用服务器默认值 "}
+                                    <span
+                                      data-rabf00068={""}
+                                      className={classes(
+                                        "text-sm text-muted dark:text-muted",
+                                      )}
+                                    >
+                                      {" ("}
+                                      {display(
+                                        _ctx.formatSize(
+                                          _ctx.lfsSettings.server_defaults
+                                            .lfs_threshold_bytes,
+                                        ),
+                                      )}
+                                      {") "}
+                                    </span>
+                                  </ElRadio>
+                                  <ElRadio data-rabf00068={""} label={"custom"}>
+                                    {"自定义阈值"}
+                                  </ElRadio>
+                                </div>
+                              </ElRadioGroup>
+                            </FormField>
+                            {_ctx.lfsSettings.threshold_mode === "custom" ? (
+                              <FormField
+                                data-rabf00068={""}
+                                label={"Custom Threshold (MB)"}
+                              >
+                                <NumericField
+                                  data-rabf00068={""}
+                                  value={
+                                    _ctx.lfsSettings.threshold_mb ?? undefined
+                                  }
+                                  onValueChange={($event) => {
+                                    _ctx.lfsSettings.threshold_mb = $event;
+                                  }}
+                                  min={1}
+                                  max={10000}
+                                  step={1}
+                                />
+                                <div
+                                  data-rabf00068={""}
+                                  className={classes(
+                                    "text-sm text-muted dark:text-muted mt-1",
+                                  )}
+                                >
+                                  {
+                                    " Minimum: 1 MB (recommended: 5-10 MB for ML models) "
+                                  }
+                                </div>
+                              </FormField>
+                            ) : null}
+                            {_ctx.lfsSettings.lfs_threshold_bytes_effective ? (
+                              <div
+                                data-rabf00068={""}
+                                className={classes(
+                                  "text-sm text-muted dark:text-muted",
+                                )}
+                              >
+                                <strong data-rabf00068={""}>
+                                  {"Currently using:"}
+                                </strong>
+
+                                {display(
+                                  _ctx.formatSize(
+                                    _ctx.lfsSettings
+                                      .lfs_threshold_bytes_effective,
+                                  ),
+                                )}
+                                {" ("}
+                                {display(
+                                  _ctx.lfsSettings
+                                    .lfs_threshold_bytes_source === "repository"
+                                    ? "custom"
+                                    : "server default",
+                                )}
+                                {") "}
+                              </div>
+                            ) : null}
+                          </ElForm>
                         </div>
                       ) : null}
                     </div>
-                    {_ctx.quotaInfo.percentage_used !== null &&
-                    _ctx.quotaInfo.percentage_used !== undefined ? (
-                      <div data-rabf00068={""}>
-                        <ElProgress
-                          data-rabf00068={""}
-                          percentage={Math.min(
-                            100,
-                            Math.round(_ctx.quotaInfo.percentage_used * 100) /
-                              100,
-                          )}
-                          color={_ctx.getProgressColor(
-                            _ctx.quotaInfo.percentage_used,
-                          )}
-                          strokeWidth={8}
-                          format={(percentage) => `${percentage.toFixed(2)}%`}
-                        ></ElProgress>
-                      </div>
-                    ) : null}
-                    <ElButton
-                      data-rabf00068={""}
-                      onClick={_ctx.handleRecalculateStorage}
-                      loading={_ctx.recalculating}
-                    >
-                      <div
+                    <div data-rabf00068={""} className={classes("card")}>
+                      <h2
                         data-rabf00068={""}
-                        className={classes("i-carbon-renew inline-block mr-1")}
-                      ></div>
-                      {" 重新计算存储 "}
-                    </ElButton>
+                        className={classes("text-xl font-semibold mb-4")}
+                      >
+                        {"LFS 版本历史"}
+                      </h2>
+                      <p
+                        data-rabf00068={""}
+                        className={classes(
+                          "text-sm text-muted dark:text-muted mb-4",
+                        )}
+                      >
+                        {
+                          " Number of historical versions to keep for each LFS file. Older versions are garbage collected. Higher values allow more git reset/revert operations. "
+                        }
+                      </p>
+                      {_ctx.lfsSettings ? (
+                        <div
+                          data-rabf00068={""}
+                          className={classes("space-y-4")}
+                        >
+                          <ElForm data-rabf00068={""} labelPosition={"top"}>
+                            <FormField
+                              data-rabf00068={""}
+                              label={"Version History Mode"}
+                            >
+                              <ElRadioGroup
+                                data-rabf00068={""}
+                                modelValue={
+                                  _ctx.lfsSettings.versions_mode ?? undefined
+                                }
+                                onUpdateModelValue={($event) => {
+                                  _ctx.lfsSettings.versions_mode = $event;
+                                }}
+                              >
+                                <div
+                                  data-rabf00068={""}
+                                  className={classes("space-y-2")}
+                                >
+                                  <ElRadio
+                                    data-rabf00068={""}
+                                    label={"server_default"}
+                                  >
+                                    {" 使用服务器默认值 "}
+                                    <span
+                                      data-rabf00068={""}
+                                      className={classes(
+                                        "text-sm text-muted dark:text-muted",
+                                      )}
+                                    >
+                                      {" ("}
+                                      {display(
+                                        _ctx.lfsSettings.server_defaults
+                                          .lfs_keep_versions,
+                                      )}
+                                      {" versions) "}
+                                    </span>
+                                  </ElRadio>
+                                  <ElRadio data-rabf00068={""} label={"custom"}>
+                                    {"自定义版本数"}
+                                  </ElRadio>
+                                </div>
+                              </ElRadioGroup>
+                            </FormField>
+                            {_ctx.lfsSettings.versions_mode === "custom" ? (
+                              <FormField
+                                data-rabf00068={""}
+                                label={"Keep Versions"}
+                              >
+                                <NumericField
+                                  data-rabf00068={""}
+                                  value={
+                                    _ctx.lfsSettings.keep_versions ?? undefined
+                                  }
+                                  onValueChange={($event) => {
+                                    _ctx.lfsSettings.keep_versions = $event;
+                                  }}
+                                  min={2}
+                                  max={100}
+                                  step={1}
+                                />
+                                <div
+                                  data-rabf00068={""}
+                                  className={classes(
+                                    "text-sm text-muted dark:text-muted mt-1",
+                                  )}
+                                >
+                                  {
+                                    " Minimum: 2 versions (recommended: 5-10 for production) "
+                                  }
+                                </div>
+                              </FormField>
+                            ) : null}
+                            {_ctx.lfsSettings.lfs_keep_versions_effective ? (
+                              <div
+                                data-rabf00068={""}
+                                className={classes(
+                                  "text-sm text-muted dark:text-muted",
+                                )}
+                              >
+                                <strong data-rabf00068={""}>
+                                  {"Currently using:"}
+                                </strong>
+
+                                {display(
+                                  _ctx.lfsSettings.lfs_keep_versions_effective,
+                                )}
+                                {" versions ("}
+                                {display(
+                                  _ctx.lfsSettings.lfs_keep_versions_source ===
+                                    "repository"
+                                    ? "custom"
+                                    : "server default",
+                                )}
+                                {") "}
+                              </div>
+                            ) : null}
+                          </ElForm>
+                        </div>
+                      ) : null}
+                    </div>
+                    <div data-rabf00068={""} className={classes("card")}>
+                      <h2
+                        data-rabf00068={""}
+                        className={classes("text-xl font-semibold mb-4")}
+                      >
+                        {"LFS 后缀规则"}
+                      </h2>
+                      <p
+                        data-rabf00068={""}
+                        className={classes(
+                          "text-sm text-muted dark:text-muted mb-4",
+                        )}
+                      >
+                        {
+                          " File extensions that should ALWAYS use LFS, regardless of file size. Useful for model formats that should always be treated as large files. "
+                        }
+                      </p>
+                      {_ctx.lfsSettings ? (
+                        <div
+                          data-rabf00068={""}
+                          className={classes("space-y-4")}
+                        >
+                          <ElForm data-rabf00068={""} labelPosition={"top"}>
+                            <FormField
+                              data-rabf00068={""}
+                              label={"Suffix Rules"}
+                            >
+                              <div
+                                data-rabf00068={""}
+                                className={classes("space-y-2")}
+                              >
+                                <>
+                                  {each(
+                                    _ctx.lfsSettings.suffix_rules,
+                                    (_suffix, index) => (
+                                      <div
+                                        data-rabf00068={""}
+                                        key={index}
+                                        className={classes(
+                                          "flex items-center gap-2",
+                                        )}
+                                      >
+                                        <ModelInput
+                                          data-rabf00068={""}
+                                          value={
+                                            _ctx.lfsSettings.suffix_rules[
+                                              index
+                                            ] ?? undefined
+                                          }
+                                          onValueChange={($event) => {
+                                            _ctx.lfsSettings.suffix_rules[
+                                              index
+                                            ] = $event;
+                                          }}
+                                          placeholder={".safetensors"}
+                                          className={classes("flex-1")}
+                                        />
+                                        <Button
+                                          data-tone="danger"
+                                          data-size={"small"}
+                                          data-rabf00068={""}
+                                          onClick={(_$event) => {
+                                            _ctx.removeSuffixRule(index);
+                                          }}
+                                        >
+                                          <div
+                                            data-rabf00068={""}
+                                            className={classes(
+                                              "i-carbon-trash-can",
+                                            )}
+                                          ></div>
+                                        </Button>
+                                      </div>
+                                    ),
+                                    undefined,
+                                  )}
+                                </>
+                                <Button
+                                  variant="primary"
+                                  data-size={"small"}
+                                  data-rabf00068={""}
+                                  onClick={_ctx.addSuffixRule}
+                                >
+                                  <div
+                                    data-rabf00068={""}
+                                    className={classes(
+                                      "i-carbon-add inline-block mr-1",
+                                    )}
+                                  ></div>
+                                  {" 添加后缀规则 "}
+                                </Button>
+                              </div>
+                              <div
+                                data-rabf00068={""}
+                                className={classes(
+                                  "text-sm text-muted dark:text-muted mt-2",
+                                )}
+                              >
+                                <strong data-rabf00068={""}>
+                                  {"Common ML formats:"}
+                                </strong>
+                                {
+                                  " .safetensors, .bin, .gguf, .pt, .pth, .onnx, .msgpack "
+                                }
+                              </div>
+                            </FormField>
+                            {_ctx.lfsSettings.lfs_suffix_rules_effective &&
+                            _ctx.lfsSettings.lfs_suffix_rules_effective.length >
+                              0 ? (
+                              <div
+                                data-rabf00068={""}
+                                className={classes(
+                                  "text-sm text-muted dark:text-muted",
+                                )}
+                              >
+                                <strong data-rabf00068={""}>
+                                  {"Currently active:"}
+                                </strong>
+
+                                {display(
+                                  _ctx.lfsSettings.lfs_suffix_rules_effective.join(
+                                    ", ",
+                                  ),
+                                )}
+                              </div>
+                            ) : null}
+                          </ElForm>
+                        </div>
+                      ) : null}
+                    </div>
+                    <div data-rabf00068={""} className={classes("card")}>
+                      <Button
+                        variant="primary"
+                        data-size={"large"}
+                        aria-busy={!!_ctx.savingLfs}
+                        disabled={_ctx.savingLfs}
+                        data-rabf00068={""}
+                        onClick={_ctx.saveLfsSettings}
+                      >
+                        {_ctx.savingLfs && <Loading label="" />}
+                        {" 保存 LFS 设置 "}
+                      </Button>
+                    </div>
                   </div>
-                ) : (
+                </>
+              ),
+            },
+            {
+              label: "存储与配额",
+              value: "quota",
+              content: (
+                <>
                   <div
                     data-rabf00068={""}
-                    className={classes("text-center py-8")}
+                    className={classes("max-w-2xl space-y-6")}
                   >
-                    <ElIcon
-                      data-rabf00068={""}
-                      className={classes("is-loading")}
-                      size={40}
-                    >
-                      <div
+                    <div data-rabf00068={""} className={classes("card")}>
+                      <h2
                         data-rabf00068={""}
-                        className={classes("i-carbon-loading")}
-                      ></div>
-                    </ElIcon>
-                    <p
-                      data-rabf00068={""}
-                      className={classes("mt-4 text-muted dark:text-muted")}
-                    >
-                      {" Loading storage info... "}
-                    </p>
-                  </div>
-                )}
-              </div>
-              <div data-rabf00068={""} className={classes("card")}>
-                <h2
-                  data-rabf00068={""}
-                  className={classes("text-xl font-semibold mb-4")}
-                >
-                  {"仓库配额"}
-                </h2>
-                {_ctx.quotaInfo ? (
-                  <div data-rabf00068={""} className={classes("space-y-4")}>
-                    <ElForm data-rabf00068={""} labelPosition={"top"}>
-                      <ElFormItem data-rabf00068={""} label={"Storage Limit"}>
-                        <ElRadioGroup
-                          data-rabf00068={""}
-                          modelValue={_ctx.quotaSettings.mode ?? undefined}
-                          onUpdateModelValue={($event) => {
-                            _ctx.quotaSettings.mode = $event;
-                          }}
-                        >
-                          <div
-                            data-rabf00068={""}
-                            className={classes("space-y-2")}
-                          >
-                            <ElRadio data-rabf00068={""} label={"继承"}>
-                              {" Inherit from "}
-                              {display(_ctx.route.params.namespace)}
-
-                              {_ctx.quotaInfo.namespace_quota_bytes ? (
-                                <span
-                                  data-rabf00068={""}
-                                  className={classes("text-sm text-muted")}
-                                >
-                                  {" ("}
-                                  {display(
-                                    _ctx.formatSize(
-                                      _ctx.quotaInfo.namespace_quota_bytes,
-                                    ),
-                                  )}
-                                  {") "}
-                                </span>
-                              ) : (
-                                <span
-                                  data-rabf00068={""}
-                                  className={classes("text-sm text-muted")}
-                                >
-                                  {" (unlimited) "}
-                                </span>
-                              )}
-                            </ElRadio>
-                            <ElRadio data-rabf00068={""} label={"custom"}>
-                              {"自定义上限"}
-                            </ElRadio>
-                          </div>
-                        </ElRadioGroup>
-                      </ElFormItem>
-                      {_ctx.quotaSettings.mode === "custom" ? (
-                        <ElFormItem data-rabf00068={""} label={"自定义上限"}>
-                          <ElInputNumber
-                            data-rabf00068={""}
-                            modelValue={
-                              _ctx.quotaSettings.quota_gb ?? undefined
-                            }
-                            onUpdateModelValue={($event) => {
-                              _ctx.quotaSettings.quota_gb = $event;
-                            }}
-                            min={0}
-                            max={_ctx.maxQuotaGB}
-                            step={0.1}
-                            precision={2}
-                          ></ElInputNumber>
-                          {_ctx.quotaInfo.namespace_available_bytes !== null ? (
-                            <div
-                              data-rabf00068={""}
-                              className={classes(
-                                "text-sm text-muted dark:text-muted mt-1",
-                              )}
-                            >
-                              {" Maximum available: "}
-                              {display(_ctx.formatSize(_ctx.maxQuotaBytes))}
-                              {" (from namespace) "}
-                            </div>
-                          ) : (
-                            <div
-                              data-rabf00068={""}
-                              className={classes(
-                                "text-sm text-muted dark:text-muted mt-1",
-                              )}
-                            >
-                              {" Namespace has unlimited quota "}
-                            </div>
-                          )}
-                        </ElFormItem>
-                      ) : null}
-                      <ElButton
-                        data-rabf00068={""}
-                        type={"primary"}
-                        onClick={_ctx.saveQuotaSettings}
-                        loading={_ctx.savingQuota}
+                        className={classes("text-xl font-semibold mb-4")}
                       >
-                        {" 保存配额设置 "}
-                      </ElButton>
-                    </ElForm>
+                        {"存储用量"}
+                      </h2>
+                      {_ctx.quotaInfo ? (
+                        <div
+                          data-rabf00068={""}
+                          className={classes("space-y-4")}
+                        >
+                          <div data-rabf00068={""}>
+                            <div
+                              data-rabf00068={""}
+                              className={classes(
+                                "text-sm text-muted dark:text-muted mb-1",
+                              )}
+                            >
+                              {" Current Usage "}
+                            </div>
+                            <div
+                              data-rabf00068={""}
+                              className={classes("text-3xl font-bold")}
+                            >
+                              {display(
+                                _ctx.formatSize(_ctx.quotaInfo.used_bytes),
+                              )}
+                            </div>
+                            {_ctx.quotaInfo.effective_quota_bytes ? (
+                              <div
+                                data-rabf00068={""}
+                                className={classes(
+                                  "text-sm text-muted dark:text-muted mt-1",
+                                )}
+                              >
+                                {" of "}
+                                {display(
+                                  _ctx.formatSize(
+                                    _ctx.quotaInfo.effective_quota_bytes,
+                                  ),
+                                )}
+                              </div>
+                            ) : null}
+                          </div>
+                          {_ctx.quotaInfo.percentage_used !== null &&
+                          _ctx.quotaInfo.percentage_used !== undefined ? (
+                            <div data-rabf00068={""}>
+                              <ElProgress
+                                data-rabf00068={""}
+                                percentage={Math.min(
+                                  100,
+                                  Math.round(
+                                    _ctx.quotaInfo.percentage_used * 100,
+                                  ) / 100,
+                                )}
+                                color={_ctx.getProgressColor(
+                                  _ctx.quotaInfo.percentage_used,
+                                )}
+                                strokeWidth={8}
+                                format={(percentage) =>
+                                  `${percentage.toFixed(2)}%`
+                                }
+                              ></ElProgress>
+                            </div>
+                          ) : null}
+                          <Button
+                            aria-busy={!!_ctx.recalculating}
+                            disabled={_ctx.recalculating}
+                            data-rabf00068={""}
+                            onClick={_ctx.handleRecalculateStorage}
+                          >
+                            {_ctx.recalculating && <Loading label="" />}
+                            <div
+                              data-rabf00068={""}
+                              className={classes(
+                                "i-carbon-renew inline-block mr-1",
+                              )}
+                            ></div>
+                            {" 重新计算存储 "}
+                          </Button>
+                        </div>
+                      ) : (
+                        <div
+                          data-rabf00068={""}
+                          className={classes("text-center py-8")}
+                        >
+                          <ElIcon
+                            data-rabf00068={""}
+                            className={classes("is-loading")}
+                            size={40}
+                          >
+                            <div
+                              data-rabf00068={""}
+                              className={classes("i-carbon-loading")}
+                            ></div>
+                          </ElIcon>
+                          <p
+                            data-rabf00068={""}
+                            className={classes(
+                              "mt-4 text-muted dark:text-muted",
+                            )}
+                          >
+                            {" Loading storage info... "}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                    <div data-rabf00068={""} className={classes("card")}>
+                      <h2
+                        data-rabf00068={""}
+                        className={classes("text-xl font-semibold mb-4")}
+                      >
+                        {"仓库配额"}
+                      </h2>
+                      {_ctx.quotaInfo ? (
+                        <div
+                          data-rabf00068={""}
+                          className={classes("space-y-4")}
+                        >
+                          <ElForm data-rabf00068={""} labelPosition={"top"}>
+                            <FormField
+                              data-rabf00068={""}
+                              label={"Storage Limit"}
+                            >
+                              <ElRadioGroup
+                                data-rabf00068={""}
+                                modelValue={
+                                  _ctx.quotaSettings.mode ?? undefined
+                                }
+                                onUpdateModelValue={($event) => {
+                                  _ctx.quotaSettings.mode = $event;
+                                }}
+                              >
+                                <div
+                                  data-rabf00068={""}
+                                  className={classes("space-y-2")}
+                                >
+                                  <ElRadio data-rabf00068={""} label={"继承"}>
+                                    {" Inherit from "}
+                                    {display(_ctx.route.params.namespace)}
+
+                                    {_ctx.quotaInfo.namespace_quota_bytes ? (
+                                      <span
+                                        data-rabf00068={""}
+                                        className={classes(
+                                          "text-sm text-muted",
+                                        )}
+                                      >
+                                        {" ("}
+                                        {display(
+                                          _ctx.formatSize(
+                                            _ctx.quotaInfo
+                                              .namespace_quota_bytes,
+                                          ),
+                                        )}
+                                        {") "}
+                                      </span>
+                                    ) : (
+                                      <span
+                                        data-rabf00068={""}
+                                        className={classes(
+                                          "text-sm text-muted",
+                                        )}
+                                      >
+                                        {" (unlimited) "}
+                                      </span>
+                                    )}
+                                  </ElRadio>
+                                  <ElRadio data-rabf00068={""} label={"custom"}>
+                                    {"自定义上限"}
+                                  </ElRadio>
+                                </div>
+                              </ElRadioGroup>
+                            </FormField>
+                            {_ctx.quotaSettings.mode === "custom" ? (
+                              <FormField
+                                data-rabf00068={""}
+                                label={"自定义上限"}
+                              >
+                                <NumericField
+                                  data-rabf00068={""}
+                                  value={
+                                    _ctx.quotaSettings.quota_gb ?? undefined
+                                  }
+                                  onValueChange={($event) => {
+                                    _ctx.quotaSettings.quota_gb = $event;
+                                  }}
+                                  min={0}
+                                  max={_ctx.maxQuotaGB}
+                                  step={0.1}
+                                />
+                                {_ctx.quotaInfo.namespace_available_bytes !==
+                                null ? (
+                                  <div
+                                    data-rabf00068={""}
+                                    className={classes(
+                                      "text-sm text-muted dark:text-muted mt-1",
+                                    )}
+                                  >
+                                    {" Maximum available: "}
+                                    {display(
+                                      _ctx.formatSize(_ctx.maxQuotaBytes),
+                                    )}
+                                    {" (from namespace) "}
+                                  </div>
+                                ) : (
+                                  <div
+                                    data-rabf00068={""}
+                                    className={classes(
+                                      "text-sm text-muted dark:text-muted mt-1",
+                                    )}
+                                  >
+                                    {" Namespace has unlimited quota "}
+                                  </div>
+                                )}
+                              </FormField>
+                            ) : null}
+                            <Button
+                              variant="primary"
+                              aria-busy={!!_ctx.savingQuota}
+                              disabled={_ctx.savingQuota}
+                              data-rabf00068={""}
+                              onClick={_ctx.saveQuotaSettings}
+                            >
+                              {_ctx.savingQuota && <Loading label="" />}
+                              {" 保存配额设置 "}
+                            </Button>
+                          </ElForm>
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
-                ) : null}
-              </div>
-            </div>
-          </ElTabPane>
-        </ElTabs>
+                </>
+              ),
+            },
+          ]}
+        />
       </div>
     </>
   );

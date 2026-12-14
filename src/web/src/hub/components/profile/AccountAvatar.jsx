@@ -1,28 +1,34 @@
 import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useAuthStore } from "@/stores/auth";
-import "./AccountAvatar.css";
+import { Avatar } from "@eacsu/mina-ui";
 
-function AvatarImage({ namespace, sources, loading, className }) {
+// A namespace may belong to either a person or an organization.
+function AvatarImage({ namespace, sources, loading, className, size }) {
   const [index, setIndex] = useState(0);
-  const [ready, setReady] = useState(false);
-  const source = sources[index];
-
+  const [visible, setVisible] = useState(
+    loading !== "lazy" || typeof IntersectionObserver === "undefined",
+  );
   return (
-    <span className={`account-avatar ${className}`} aria-hidden="true">
-      {!ready && (Array.from(namespace)[0]?.toUpperCase() || "?")}
-      {source && (
-        <img
-          key={source}
-          src={source}
-          alt=""
-          loading={loading}
-          data-ready={ready}
-          onLoad={() => setReady(true)}
-          onError={() => setIndex(index + 1)}
-        />
-      )}
-    </span>
+    <Avatar
+      className={`account-avatar ${className}`}
+      name={namespace}
+      alt=""
+      size={size}
+      src={visible ? sources[index] : undefined}
+      ref={(node) => {
+        if (!node || visible) return;
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) setVisible(true);
+          },
+          { rootMargin: "200px" },
+        );
+        observer.observe(node);
+        return () => observer.disconnect();
+      }}
+      onErrorCapture={() => setIndex(index + 1)}
+    />
   );
 }
 
@@ -32,6 +38,11 @@ export default observer(function AccountAvatar({
   loading,
   className = "repo-avatar",
   src,
+  size = className === "profile-avatar"
+    ? 64
+    : className === "paper-account-avatar"
+      ? 28
+      : 24,
 }) {
   const auth = useAuthStore();
   const self = auth.username === namespace;
@@ -52,6 +63,7 @@ export default observer(function AccountAvatar({
       key={JSON.stringify(sources)}
       namespace={namespace}
       sources={sources}
+      size={size}
       loading={loading}
       className={className}
     />

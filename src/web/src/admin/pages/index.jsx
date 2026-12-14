@@ -1,7 +1,8 @@
+import { Button, Loading } from "@eacsu/mina-ui";
 import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { Link } from "react-router-dom";
-import { ElButton } from "@shared/ui";
+
 import AdminLayout from "@admin/components/AdminLayout";
 import StatsCard, {
   StorageStat,
@@ -144,10 +145,16 @@ export default observer(function Dashboard() {
       <div className="page-container dashboard-page">
         <div className="admin-page-heading">
           <h1>总览</h1>
-          <ElButton text onClick={() => refresh((n) => n + 1)} loading={busy}>
+          <Button
+            variant="ghost"
+            aria-busy={!!busy}
+            disabled={busy}
+            onClick={() => refresh((n) => n + 1)}
+          >
+            {busy && <Loading label="" />}
             <span className="i-carbon-renew" aria-hidden="true" />
             刷新统计
-          </ElButton>
+          </Button>
         </div>
         <Report report={quota} label="配额提醒" silent>
           {(q) => {

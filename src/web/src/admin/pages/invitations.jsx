@@ -1,26 +1,15 @@
+import { Button, Dialog as MinaDialog, Loading } from "@eacsu/mina-ui";
+
 import {
-  view,
-  bindings,
-  cell,
-  derived,
-  classes,
-  styleObject,
-  display,
-} from "@shared/state";
+  ChoiceField,
+  showMessage,
+  dialogs,
+  FormField,
+  ModelInput,
+} from "@shared/ui";
+import { view, bindings, cell, derived, classes, display } from "@shared/state";
 import * as UI from "@shared/ui";
-const {
-  ElButton,
-  ElTable,
-  ElTableColumn,
-  ElTag,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElSelect,
-  ElOption,
-  ElDivider,
-  ElInput,
-} = UI;
+const { ElTable, ElTableColumn, ElTag, ElForm, ElDivider } = UI;
 import AdminLayout from "@admin/components/AdminLayout.jsx";
 import { useAdminStore } from "@admin/stores/admin";
 import {
@@ -28,7 +17,7 @@ import {
   listInvitations,
   deleteInvitation,
 } from "@admin/utils/api";
-import { ElMessage, ElMessageBox } from "@shared/ui";
+
 import { copyToClipboard } from "@admin/utils/clipboard";
 import dayjs from "dayjs";
 import "./invitations.css";
@@ -80,18 +69,18 @@ export default view(function Page_invitations({
         payload,
       );
       generatedLink.value = response.invitation_link;
-      ElMessage.success("注册邀请已创建");
+      showMessage.success("注册邀请已创建");
     } catch (error) {
       console.error("创建邀请失败:", error);
-      ElMessage.error(error.response?.data?.detail?.error || "创建邀请失败");
+      showMessage.error(error.response?.data?.detail?.error || "创建邀请失败");
     }
   }
   async function handleCopyLink() {
     const success = await copyToClipboard(generatedLink.value);
     if (success) {
-      ElMessage.success("已复制邀请链接");
+      showMessage.success("已复制邀请链接");
     } else {
-      ElMessage.error("复制链接失败");
+      showMessage.error("复制链接失败");
     }
   }
   function resetForm() {
@@ -121,14 +110,14 @@ export default view(function Page_invitations({
       invitations.value = response.invitations;
     } catch (error) {
       console.error("加载邀请失败:", error);
-      ElMessage.error("加载邀请失败");
+      showMessage.error("加载邀请失败");
     } finally {
       loading.value = false;
     }
   }
   async function handleDeleteInvitation(invitation) {
     try {
-      await ElMessageBox.confirm(
+      await dialogs.confirm(
         `确定删除此${getActionLabel(invitation.action)}？
 
 已使用 ${invitation.usage_count} / ${invitation.max_usage === -1 ? "不限" : invitation.max_usage || 1}
@@ -143,12 +132,12 @@ ${invitation.email ? `邮箱 ${invitation.email}` : "通用链接"}
         },
       );
       await deleteInvitation(adminStore.token, invitation.token);
-      ElMessage.success("邀请已删除");
+      showMessage.success("邀请已删除");
       loadInvitations();
     } catch (error) {
       if (error !== "cancel" && error !== "close") {
         console.error("删除邀请失败:", error);
-        ElMessage.error("删除邀请失败");
+        showMessage.error("删除邀请失败");
       }
     }
   }
@@ -162,9 +151,9 @@ ${invitation.email ? `邮箱 ${invitation.email}` : "通用链接"}
     }
     const success = await copyToClipboard(link);
     if (success) {
-      ElMessage.success("已复制邀请链接");
+      showMessage.success("已复制邀请链接");
     } else {
-      ElMessage.error("复制链接失败");
+      showMessage.error("复制链接失败");
     }
   }
   function formatDate(dateStr) {
@@ -283,11 +272,11 @@ ${invitation.email ? `邮箱 ${invitation.email}` : "通用链接"}
       get deleteInvitation() {
         return deleteInvitation;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
-      get ElMessageBox() {
-        return ElMessageBox;
+      get dialogs() {
+        return dialogs;
       },
       get copyToClipboard() {
         return copyToClipboard;
@@ -311,31 +300,37 @@ ${invitation.email ? `邮箱 ${invitation.email}` : "通用链接"}
             <h1>邀请</h1>
             <p className="admin-page-description">管理注册邀请与组织邀请。</p>
           </div>
-          <ElButton
-            type="primary"
+          <Button
+            variant="primary"
             onClick={() => {
               _ctx.dialogVisible = true;
             }}
           >
             生成邀请
-          </ElButton>
+          </Button>
         </div>
         <div className="invitation-toolbar">
-          <ElSelect
-            aria-label="邀请类型"
-            modelValue={_ctx.filterAction}
-            onUpdateModelValue={(value) => {
+          <ChoiceField
+            label={"邀请类型"}
+            value={_ctx.filterAction}
+            onValueChange={(value) => {
               _ctx.filterAction = value;
+              _ctx.loadInvitations();
             }}
-            onChange={_ctx.loadInvitations}
+            options={[
+              { value: "all", label: "全部邀请类型" },
+              { value: "register_account", label: "注册邀请" },
+              { value: "join_org", label: "组织邀请" },
+            ]}
+          />
+          <Button
+            aria-busy={!!_ctx.loading}
+            disabled={_ctx.loading}
+            onClick={_ctx.loadInvitations}
           >
-            <ElOption value="all" label="全部邀请类型" />
-            <ElOption value="register_account" label="注册邀请" />
-            <ElOption value="join_org" label="组织邀请" />
-          </ElSelect>
-          <ElButton onClick={_ctx.loadInvitations} loading={_ctx.loading}>
+            {_ctx.loading && <Loading label="" />}
             刷新
-          </ElButton>
+          </Button>
         </div>
         <ElTable
           className="admin-invitations-table admin-records"
@@ -402,20 +397,20 @@ ${invitation.email ? `邮箱 ${invitation.email}` : "通用链接"}
             slots={{
               default: ({ row }) => (
                 <div className="admin-row-actions">
-                  <ElButton
-                    text
+                  <Button
+                    variant="ghost"
                     onClick={() =>
                       _ctx.handleCopyInvitationLink(row.token, row.action)
                     }
                   >
                     复制链接
-                  </ElButton>
-                  <ElButton
-                    text
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() => _ctx.handleDeleteInvitation(row)}
                   >
                     删除
-                  </ElButton>
+                  </Button>
                 </div>
               ),
             }}
@@ -429,234 +424,160 @@ ${invitation.email ? `邮箱 ${invitation.email}` : "通用链接"}
           </p>
           <p>使用次数限制：1–100，-1 表示不限。</p>
         </section>
-        <ElDialog
-          data-r15f3ecf1={""}
-          modelValue={_ctx.dialogVisible ?? undefined}
-          onUpdateModelValue={($event) => {
+        <MinaDialog
+          title={"创建注册邀请"}
+          size="lg"
+          open={!!_ctx.dialogVisible}
+          onOpenChange={($event) => {
             _ctx.dialogVisible = $event;
+            if (!$event) _ctx.resetForm();
           }}
-          title="创建注册邀请"
-          className="registration-invite-dialog"
-          width="736px"
-          onClose={_ctx.resetForm}
-          slots={{
-            footer: (__slot) => (
-              <>
-                <ElButton data-r15f3ecf1={""} onClick={_ctx.closeDialog}>
-                  {display(_ctx.generatedLink ? "Done" : "取消")}
-                </ElButton>
-                {!_ctx.generatedLink ? (
-                  <ElButton
-                    data-r15f3ecf1={""}
-                    type={"primary"}
-                    onClick={_ctx.handleCreateInvitation}
-                  >
-                    {" 生成邀请 "}
-                  </ElButton>
-                ) : null}
-              </>
-            ),
-          }}
-        >
-          <ElForm
-            data-r15f3ecf1={""}
-            model={_ctx.createForm}
-            labelPosition="top"
-          >
-            <ElFormItem data-r15f3ecf1={""} label={"最多使用次数"}>
-              <ElSelect
-                data-r15f3ecf1={""}
-                modelValue={_ctx.createForm.max_usage ?? undefined}
-                onUpdateModelValue={($event) => {
-                  _ctx.createForm.max_usage = $event;
-                }}
-                style={styleObject("width: 100%")}
-              >
-                <ElOption
+          footer={
+            <>
+              <Button data-r15f3ecf1={""} onClick={_ctx.closeDialog}>
+                {display(_ctx.generatedLink ? "Done" : "取消")}
+              </Button>
+              {!_ctx.generatedLink ? (
+                <Button
+                  variant="primary"
                   data-r15f3ecf1={""}
-                  label={"单次使用"}
-                  value={null}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"1 次"}
-                  value={1}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"5 次"}
-                  value={5}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"10 次"}
-                  value={10}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"25 次"}
-                  value={25}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"50 次"}
-                  value={50}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"100 次"}
-                  value={100}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"不限"}
-                  value={-1}
-                ></ElOption>
-              </ElSelect>
-              <div
-                data-r15f3ecf1={""}
-                className={classes("text-xs text-muted mt-1")}
-              >
-                {" 达到次数上限后，链接将失效。 "}
-              </div>
-            </ElFormItem>
-            <ElFormItem data-r15f3ecf1={""} label={"有效期"}>
-              <ElSelect
-                data-r15f3ecf1={""}
-                modelValue={_ctx.createForm.expires_days ?? undefined}
-                onUpdateModelValue={($event) => {
-                  _ctx.createForm.expires_days = $event;
-                }}
-                style={styleObject("width: 100%")}
-              >
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"1 天"}
-                  value={1}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"3 天"}
-                  value={3}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"7 天"}
-                  value={7}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"14 天"}
-                  value={14}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"30 天"}
-                  value={30}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"90 天"}
-                  value={90}
-                ></ElOption>
-                <ElOption
-                  data-r15f3ecf1={""}
-                  label={"365 天"}
-                  value={365}
-                ></ElOption>
-              </ElSelect>
-              <div
-                data-r15f3ecf1={""}
-                className={classes("text-xs text-muted mt-1")}
-              >
-                {" 有效期从邀请创建时开始计算。 "}
-              </div>
-            </ElFormItem>
-            <ElDivider data-r15f3ecf1={""}></ElDivider>
-            <ElFormItem data-r15f3ecf1={""} label={"自动加入组织"}>
-              <ElInput
-                data-r15f3ecf1={""}
-                modelValue={_ctx.createForm.org_id ?? undefined}
-                onUpdateModelValue={($event) => {
-                  _ctx.createForm.org_id = Number($event);
-                }}
-                type={"number"}
-                placeholder={"留空则不自动加入"}
-              ></ElInput>
-              <div
-                data-r15f3ecf1={""}
-                className={classes("text-xs text-muted mt-1")}
-              >
-                {" 填写组织 ID，注册后自动加入该组织。 "}
-              </div>
-            </ElFormItem>
-            {_ctx.createForm.org_id ? (
-              <ElFormItem data-r15f3ecf1={""} label={"组织角色"}>
-                <ElSelect
-                  data-r15f3ecf1={""}
-                  modelValue={_ctx.createForm.role ?? undefined}
-                  onUpdateModelValue={($event) => {
-                    _ctx.createForm.role = $event;
-                  }}
-                  style={styleObject("width: 100%")}
+                  onClick={_ctx.handleCreateInvitation}
                 >
-                  <ElOption
-                    data-r15f3ecf1={""}
-                    label={"访客（只读）"}
-                    value={"visitor"}
-                  ></ElOption>
-                  <ElOption
-                    data-r15f3ecf1={""}
-                    label={"成员"}
-                    value={"member"}
-                  ></ElOption>
-                  <ElOption
-                    data-r15f3ecf1={""}
-                    label={"管理员"}
-                    value={"admin"}
-                  ></ElOption>
-                </ElSelect>
+                  {" 生成邀请 "}
+                </Button>
+              ) : null}
+            </>
+          }
+        >
+          <div className={"registration-invite-dialog"}>
+            <ElForm
+              data-r15f3ecf1={""}
+              model={_ctx.createForm}
+              labelPosition="top"
+            >
+              <FormField data-r15f3ecf1={""} label={"最多使用次数"}>
+                <ChoiceField
+                  data-r15f3ecf1={""}
+                  value={_ctx.createForm.max_usage}
+                  onValueChange={($event) => {
+                    _ctx.createForm.max_usage = $event;
+                  }}
+                  options={[
+                    { value: null, label: "单次使用" },
+                    { value: 1, label: "1 次" },
+                    { value: 5, label: "5 次" },
+                    { value: 10, label: "10 次" },
+                    { value: 25, label: "25 次" },
+                    { value: 50, label: "50 次" },
+                    { value: 100, label: "100 次" },
+                    { value: -1, label: "不限" },
+                  ]}
+                />
                 <div
                   data-r15f3ecf1={""}
                   className={classes("text-xs text-muted mt-1")}
                 >
-                  {" 新成员加入时分配的角色 "}
+                  {" 达到次数上限后，链接将失效。 "}
                 </div>
-              </ElFormItem>
-            ) : null}
-            {_ctx.generatedLink ? (
-              <ElFormItem data-r15f3ecf1={""} label={"邀请链接"}>
-                <ElInput
+              </FormField>
+              <FormField data-r15f3ecf1={""} label={"有效期"}>
+                <ChoiceField
                   data-r15f3ecf1={""}
-                  value={_ctx.generatedLink}
-                  readonly={true}
-                  className={classes("font-mono text-sm")}
-                  slots={{
-                    append: (__slot) => (
-                      <>
-                        <ElButton
-                          data-r15f3ecf1={""}
-                          onClick={_ctx.handleCopyLink}
-                        >
-                          <div
-                            data-r15f3ecf1={""}
-                            className={classes("i-carbon-copy")}
-                          ></div>
-                        </ElButton>
-                      </>
-                    ),
+                  value={_ctx.createForm.expires_days}
+                  onValueChange={($event) => {
+                    _ctx.createForm.expires_days = $event;
                   }}
-                ></ElInput>
+                  options={[
+                    { value: 1, label: "1 天" },
+                    { value: 3, label: "3 天" },
+                    { value: 7, label: "7 天" },
+                    { value: 14, label: "14 天" },
+                    { value: 30, label: "30 天" },
+                    { value: 90, label: "90 天" },
+                    { value: 365, label: "365 天" },
+                  ]}
+                />
                 <div
                   data-r15f3ecf1={""}
-                  className={classes("text-xs text-accent mt-1")}
+                  className={classes("text-xs text-muted mt-1")}
                 >
-                  {" 邀请已创建，可以分享此链接。 "}
+                  {" 有效期从邀请创建时开始计算。 "}
                 </div>
-              </ElFormItem>
-            ) : null}
-          </ElForm>
-        </ElDialog>
+              </FormField>
+              <ElDivider data-r15f3ecf1={""}></ElDivider>
+              <FormField data-r15f3ecf1={""} label={"自动加入组织"}>
+                <ModelInput
+                  data-r15f3ecf1={""}
+                  value={_ctx.createForm.org_id ?? undefined}
+                  onValueChange={($event) => {
+                    _ctx.createForm.org_id = Number($event);
+                  }}
+                  type={"number"}
+                  placeholder={"留空则不自动加入"}
+                />
+                <div
+                  data-r15f3ecf1={""}
+                  className={classes("text-xs text-muted mt-1")}
+                >
+                  {" 填写组织 ID，注册后自动加入该组织。 "}
+                </div>
+              </FormField>
+              {_ctx.createForm.org_id ? (
+                <FormField data-r15f3ecf1={""} label={"组织角色"}>
+                  <ChoiceField
+                    data-r15f3ecf1={""}
+                    value={_ctx.createForm.role}
+                    onValueChange={($event) => {
+                      _ctx.createForm.role = $event;
+                    }}
+                    options={[
+                      { value: "visitor", label: "访客（只读）" },
+                      { value: "member", label: "成员" },
+                      { value: "admin", label: "管理员" },
+                    ]}
+                  />
+                  <div
+                    data-r15f3ecf1={""}
+                    className={classes("text-xs text-muted mt-1")}
+                  >
+                    {" 新成员加入时分配的角色 "}
+                  </div>
+                </FormField>
+              ) : null}
+              {_ctx.generatedLink ? (
+                <FormField data-r15f3ecf1={""} label={"邀请链接"}>
+                  <ModelInput
+                    data-r15f3ecf1={""}
+                    value={_ctx.generatedLink}
+                    readonly={true}
+                    className={classes("font-mono text-sm")}
+                    slots={{
+                      append: (__slot) => (
+                        <>
+                          <Button
+                            data-r15f3ecf1={""}
+                            onClick={_ctx.handleCopyLink}
+                          >
+                            <div
+                              data-r15f3ecf1={""}
+                              className={classes("i-carbon-copy")}
+                            ></div>
+                          </Button>
+                        </>
+                      ),
+                    }}
+                  />
+                  <div
+                    data-r15f3ecf1={""}
+                    className={classes("text-xs text-accent mt-1")}
+                  >
+                    {" 邀请已创建，可以分享此链接。 "}
+                  </div>
+                </FormField>
+              ) : null}
+            </ElForm>
+          </div>
+        </MinaDialog>
       </div>
     </AdminLayout>
   );

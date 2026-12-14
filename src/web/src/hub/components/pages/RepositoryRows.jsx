@@ -1,3 +1,5 @@
+import { CardAction, CardGrid, ResourceCard } from "@eacsu/mina-ui";
+import { useId } from "react";
 import { Link } from "react-router-dom";
 import { DesignIcon } from "@shared/DesignIcon";
 import dayjs from "dayjs";
@@ -9,7 +11,14 @@ import "./RepositoryRows.css";
 
 dayjs.extend(relativeTime);
 
-function RepositoryRow({ repo, kind, discovery }) {
+export function RepositoryRow({
+  repo,
+  kind,
+  discovery,
+  typeLabel,
+  note,
+  actions,
+}) {
   const [owner, ...name] = repo.id.split("/");
   const model = kind === "models";
   const metadata = repo.metadata || {};
@@ -35,6 +44,7 @@ function RepositoryRow({ repo, kind, discovery }) {
       );
   const size =
     discovery &&
+    (model || kind === "datasets") &&
     repo.size != null &&
     (model
       ? formatHumanReadable(repo.size) + " 参数"
@@ -44,88 +54,107 @@ function RepositoryRow({ repo, kind, discovery }) {
   const language = labelFor("language", first(metadata.language));
   const config = repo.dataset_config;
   const updated = date && dayjs(date);
+
+  const noteId = useId();
+  const stats = [];
+  if (repo.downloads != null)
+    stats.push({
+      icon: <DesignIcon name="resultDownload" />,
+      label: "下载",
+      value: formatCount(repo.downloads),
+      title: "下载 " + repo.downloads.toLocaleString("zh-CN"),
+      className: "repository-row-downloads",
+    });
+  if (repo.likes != null)
+    stats.push({
+      icon: <DesignIcon name="resultLike" />,
+      label: "喜欢",
+      value: formatCount(repo.likes),
+      title: "喜欢 " + repo.likes.toLocaleString("zh-CN"),
+    });
+  const path =
+    "/" + kind + "/" + repo.id.split("/").map(encodeURIComponent).join("/");
   return (
-    <Link
-      to={
-        "/" + kind + "/" + repo.id.split("/").map(encodeURIComponent).join("/")
-      }
+    <ResourceCard
+      role="listitem"
       className="repository-row"
-      title={repo.id}
-      aria-label={repo.id + (repo.private ? "，私有" : "")}
-    >
-      {discovery && (
-        <AccountAvatar namespace={repo.author || owner} loading="lazy" />
+      title={name.join("/") || owner}
+      owner={name.length ? owner : undefined}
+      leading={
+        discovery && (
+          <AccountAvatar namespace={repo.author || owner} loading="lazy" />
+        )
+      }
+      renderAction={(title) => (
+        <CardAction asChild>
+          <Link
+            to={path}
+            title={repo.id}
+            aria-label={repo.id + (repo.private ? "，私有" : "")}
+            aria-describedby={note ? noteId : undefined}
+          >
+            {title}
+          </Link>
+        </CardAction>
       )}
-      <div className="repository-row-content">
-        <div className="repository-row-name">
-          <div>
-            <span>{owner} / </span>
-            <strong>{name.join("/")}</strong>
-          </div>
-          {repo.private && <small>私有</small>}
-        </div>
-        {typeof description === "string" && description && (
-          <p className="repository-row-description" title={description}>
-            {description}
-          </p>
-        )}
-        {(task || format || size || language) && (
-          <div className="repository-row-details">
-            {task && (
-              <span className="repository-row-task" title={task}>
-                {task}
-              </span>
-            )}
-            {format && <span title={format}>{format}</span>}
-            {size && (
-              <span title={config ? config + " 配置 · " + size : size}>
-                {config && config !== "default" ? config + " · " : ""}
-                {size}
-              </span>
-            )}
-            {language && <span>{language}</span>}
-          </div>
-        )}
-        <div className="repository-row-stats">
-          {repo.downloads != null && (
-            <span
-              className="repository-row-downloads"
-              title={"下载 " + repo.downloads.toLocaleString("zh-CN")}
-            >
-              <DesignIcon name="resultDownload" />
-              {formatCount(repo.downloads)}
-            </span>
-          )}
-          {repo.likes != null && (
-            <span title={"喜欢 " + repo.likes.toLocaleString("zh-CN")}>
-              <DesignIcon name="resultLike" />
-              {formatCount(repo.likes)}
-            </span>
-          )}
-          {updated && updated.isValid() && (
-            <time
-              className="repository-row-time"
-              dateTime={updated.toISOString()}
-              title={updated.format("YYYY-MM-DD HH:mm")}
-            >
-              {updated.fromNow()}更新
-            </time>
-          )}
-        </div>
-      </div>
-    </Link>
+      actions={actions || (repo.private && <small>私有</small>)}
+      description={
+        note ? (
+          <span id={noteId}>{note}</span>
+        ) : (
+          typeof description === "string" && description
+        )
+      }
+      meta={[
+        typeLabel,
+        actions && repo.private && "私有",
+        task && (
+          <span key="task" title={task} className="repository-row-task">
+            {task}
+          </span>
+        ),
+        format,
+        size && (
+          <span key="size" title={config ? config + " 配置 · " + size : size}>
+            {config && config !== "default" ? config + " · " : ""}
+            {size}
+          </span>
+        ),
+        language,
+      ]}
+      stats={stats}
+      trailing={
+        updated &&
+        updated.isValid() && (
+          <time
+            className="repository-row-time"
+            dateTime={updated.toISOString()}
+            title={updated.format("YYYY-MM-DD HH:mm")}
+          >
+            {updated.fromNow()}更新
+          </time>
+        )
+      }
+    />
   );
 }
 
 export default function RepositoryRows({ repos, kind, discovery = false }) {
   if (!repos.length) return <p className="directory-empty">暂无资源</p>;
   return (
-    <ul className="repository-rows" role="list">
+    <CardGrid
+      className="repository-rows"
+      role="list"
+      maxColumns={discovery ? 3 : 2}
+    >
       {repos.map((repo) => (
-        <li key={repo.id}>
-          <RepositoryRow repo={repo} kind={kind} discovery={discovery} />
-        </li>
+        <RepositoryRow
+          key={repo.id}
+          repo={repo}
+          kind={kind}
+          discovery={discovery}
+        />
       ))}
-    </ul>
+    </CardGrid>
   );
 }

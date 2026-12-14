@@ -1,3 +1,4 @@
+import { Button, Loading } from "@eacsu/mina-ui";
 import {
   view,
   bindings,
@@ -8,7 +9,7 @@ import {
   display,
 } from "@shared/state";
 import * as UI from "@shared/ui";
-const { ElTag, ElButton } = UI;
+const { ElTag } = UI;
 import { EditorView, basicSetup } from "codemirror";
 import { Compartment, EditorState } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
@@ -26,7 +27,7 @@ import { json } from "@codemirror/lang-json";
 import { markdown } from "@codemirror/lang-markdown";
 import { xml } from "@codemirror/lang-xml";
 import { sql } from "@codemirror/lang-sql";
-import { ElMessage } from "@shared/ui";
+import { showMessage } from "@shared/ui";
 import "./CodeEditor.css";
 export default view(function Page_CodeEditor({
   props: __props,
@@ -157,12 +158,12 @@ export default view(function Page_CodeEditor({
         // Callback after save
         originalContent.value = currentContent.value;
         saving.value = false;
-        ElMessage.success("File saved successfully");
+        showMessage.success("File saved successfully");
       },
       (error) => {
         // Error callback
         saving.value = false;
-        ElMessage.error(error.message || "Failed to save file");
+        showMessage.error(error.message || "Failed to save file");
       },
     );
   }
@@ -337,8 +338,8 @@ export default view(function Page_CodeEditor({
       get sql() {
         return sql;
       },
-      get ElMessage() {
-        return ElMessage;
+      get showMessage() {
+        return showMessage;
       },
     },
     __props,
@@ -384,9 +385,9 @@ export default view(function Page_CodeEditor({
             className={classes("flex items-center gap-2")}
           >
             {_ctx.modified ? (
-              <ElButton
+              <Button
+                data-size={"small"}
                 data-r6e3841c2={""}
-                size={"small"}
                 onClick={_ctx.resetContent}
               >
                 <div
@@ -394,16 +395,17 @@ export default view(function Page_CodeEditor({
                   className={classes("i-carbon-reset inline-block mr-1")}
                 ></div>
                 {" 重置 "}
-              </ElButton>
+              </Button>
             ) : null}
-            <ElButton
+            <Button
+              variant="primary"
+              data-size={"small"}
+              aria-busy={!!_ctx.saving}
+              disabled={!_ctx.modified || _ctx.saving || _ctx.saving}
               data-r6e3841c2={""}
-              size={"small"}
-              type={"primary"}
-              disabled={!_ctx.modified || _ctx.saving}
-              loading={_ctx.saving}
               onClick={_ctx.saveFile}
             >
+              {_ctx.saving && <Loading label="" />}
               {!_ctx.saving ? (
                 <div
                   data-r6e3841c2={""}
@@ -412,7 +414,7 @@ export default view(function Page_CodeEditor({
               ) : null}
 
               {display(_ctx.saving ? "Saving..." : "保存")}
-            </ElButton>
+            </Button>
           </div>
         </div>
         <div

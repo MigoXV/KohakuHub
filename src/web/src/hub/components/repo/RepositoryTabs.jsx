@@ -1,3 +1,4 @@
+import { Button } from "@eacsu/mina-ui";
 export default function RepositoryTabs({
   type,
   tab,
@@ -21,7 +22,8 @@ export default function RepositoryTabs({
     >
       <div>
         {tabs.map(([id, label]) => (
-          <button
+          <Button
+            variant="ghost"
             key={id}
             type="button"
             aria-current={tab === id ? "page" : undefined}
@@ -30,17 +32,18 @@ export default function RepositoryTabs({
           >
             {label}
             {id === "files" && filesBadge}
-          </button>
+          </Button>
         ))}
         {onSettings && !external && (
-          <button
+          <Button
+            variant="ghost"
             type="button"
             className="repo-settings-tab"
             aria-current={tab === "settings" ? "page" : undefined}
             onClick={onSettings}
           >
             设置
-          </button>
+          </Button>
         )}
       </div>
       {headerAction}

@@ -3,8 +3,15 @@ import type { ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { DesignIcon } from "./DesignIcon";
-import { useThemeStore } from "./theme";
-import { ElDialog } from "./ui";
+import {
+  TopBar,
+  Drawer,
+  Button,
+  IconButton,
+  SearchInput,
+  ThemeToggle,
+} from "@eacsu/mina-ui";
+
 import "./styles/top-bar.css";
 
 type NavigationItem = {
@@ -40,7 +47,6 @@ export const PaperTopBar = observer(function PaperTopBar({
   mobileActions,
   mobileFooter,
 }: Props) {
-  const theme = useThemeStore();
   const { key, pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -106,113 +112,108 @@ export const PaperTopBar = observer(function PaperTopBar({
     });
   }
 
-  const themeLabel = theme.isDark ? "切换白垣浅色主题" : "切换苍渊深色主题";
   const submitSearch = search.submit;
 
   return (
     <>
-      <header
-        className={`paper-header${submitSearch ? " paper-header--inline-search" : ""}`}
-      >
-        {brand}
-        <nav className="paper-nav" aria-label={label}>
-          {navLinks()}
-        </nav>
-        {submitSearch && (
-          <form
-            role="search"
-            className={
-              searchOpen ? "paper-inline-search is-open" : "paper-inline-search"
-            }
-            onKeyDown={(event) => {
-              if (searchOpen && event.key === "Escape") {
-                event.preventDefault();
-                setSearchOpen(false);
-                searchButton.current?.focus();
-              }
-            }}
-            onSubmit={(event) => {
-              event.preventDefault();
-              const query = new FormData(event.currentTarget).get("search");
-              if (typeof query === "string" && query.trim()) {
-                setSearchOpen(false);
-                submitSearch(query.trim());
-              }
-            }}
-          >
-            <DesignIcon name="search" />
-            <input
-              ref={searchField}
-              type="search"
-              name="search"
-              aria-label={search.label}
-              placeholder="搜索模型和数据集"
-              enterKeyHint="search"
-            />
-          </form>
-        )}
-        <div className="paper-header-actions">
-          {submitSearch && (
-            <button
-              ref={searchButton}
-              type="button"
-              className="paper-action mobile-search-trigger"
-              aria-label={searchOpen ? "关闭搜索" : search.label}
-              aria-expanded={searchOpen}
-              onClick={() => setSearchOpen(!searchOpen)}
-            >
-              {searchOpen ? (
-                <span className="i-carbon-close" />
-              ) : (
-                <DesignIcon name="search" />
-              )}
-            </button>
-          )}
-          {!submitSearch && (
-            <button
-              type="button"
-              className="paper-action desktop-action"
-              aria-label={search.label}
-              onClick={search.run}
-            >
-              <DesignIcon name="search" />
-              {search.showLabel && <span>{search.label}</span>}
-            </button>
-          )}
-          <button
-            type="button"
-            className="paper-action paper-theme-trigger"
-            onClick={() => theme.toggle()}
-            aria-label={themeLabel}
-            title={themeLabel}
-          >
-            <DesignIcon name="theme" />
-          </button>
-          {desktopActions && (
-            <div className="desktop-action">{desktopActions}</div>
-          )}
-          <button
-            type="button"
-            className="paper-action mobile-menu-trigger"
-            aria-label="菜单"
+      <TopBar
+        brand={brand}
+        navigation={
+          <nav className="paper-nav" aria-label={label}>
+            {navLinks()}
+          </nav>
+        }
+        mobileNavigation={
+          <IconButton
+            label="菜单"
             aria-haspopup="dialog"
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? menuId : undefined}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            {submitSearch ? <span className="i-carbon-menu" /> : "菜单"}
-          </button>
-        </div>
-      </header>
-      <ElDialog
-        title="菜单"
-        className="paper-mobile-menu"
-        presentation="mobile-navigation"
-        modelValue={menuOpen}
-        onUpdateModelValue={closeMenu}
-        slots={
-          mobileFooter ? { footer: () => mobileFooter(closeMenu) } : undefined
+            <span className="i-carbon-menu" />
+          </IconButton>
         }
+        themeControl={null}
+        search={
+          submitSearch && (
+            <form
+              role="search"
+              className={
+                searchOpen
+                  ? "paper-inline-search is-open"
+                  : "paper-inline-search"
+              }
+              onKeyDown={(event) => {
+                if (searchOpen && event.key === "Escape") {
+                  event.preventDefault();
+                  setSearchOpen(false);
+                  searchButton.current?.focus();
+                }
+              }}
+              onSubmit={(event) => {
+                event.preventDefault();
+                const query = new FormData(event.currentTarget).get("search");
+                if (typeof query === "string" && query.trim()) {
+                  setSearchOpen(false);
+                  submitSearch(query.trim());
+                }
+              }}
+            >
+              <SearchInput
+                ref={searchField}
+                type="search"
+                name="search"
+                aria-label={search.label}
+                placeholder="搜索模型和数据集"
+                enterKeyHint="search"
+              />
+            </form>
+          )
+        }
+        actions={
+          <div className="paper-header-actions">
+            {submitSearch && (
+              <IconButton
+                ref={searchButton}
+                type="button"
+                className="paper-action mobile-search-trigger"
+                label={searchOpen ? "关闭搜索" : search.label}
+                aria-expanded={searchOpen}
+                onClick={() => setSearchOpen(!searchOpen)}
+              >
+                {searchOpen ? (
+                  <span className="i-carbon-close" />
+                ) : (
+                  <DesignIcon name="search" />
+                )}
+              </IconButton>
+            )}
+            {!submitSearch && (
+              <Button
+                variant="ghost"
+                type="button"
+                className="paper-action desktop-action"
+                aria-label={search.label}
+                onClick={search.run}
+              >
+                <DesignIcon name="search" />
+                {search.showLabel && <span>{search.label}</span>}
+              </Button>
+            )}
+            <ThemeToggle />
+            {desktopActions && (
+              <div className="desktop-action">{desktopActions}</div>
+            )}
+          </div>
+        }
+      />
+      <Drawer
+        title="菜单"
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
+        closeLabel="关闭菜单"
+        footer={mobileFooter?.(closeMenu)}
       >
         <nav
           id={menuId}
@@ -220,7 +221,8 @@ export const PaperTopBar = observer(function PaperTopBar({
           className="paper-mobile-links"
         >
           {!submitSearch && (
-            <button
+            <Button
+              variant="ghost"
               type="button"
               className="paper-mobile-search"
               onClick={() => {
@@ -230,18 +232,13 @@ export const PaperTopBar = observer(function PaperTopBar({
             >
               <DesignIcon name="search" />
               {search.label}
-            </button>
+            </Button>
           )}
           {navLinks(true)}
-          {submitSearch && (
-            <button type="button" onClick={() => theme.toggle()}>
-              <DesignIcon name="theme" />
-              {themeLabel}
-            </button>
-          )}
+          {submitSearch && <ThemeToggle />}
           {mobileActions?.(closeMenu)}
         </nav>
-      </ElDialog>
+      </Drawer>
     </>
   );
 });

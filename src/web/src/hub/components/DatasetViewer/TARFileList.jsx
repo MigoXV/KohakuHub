@@ -1,3 +1,4 @@
+import { Input } from "@eacsu/mina-ui";
 import {
   view,
   bindings,
@@ -119,7 +120,7 @@ export default view(function Page_TARFileList({
           >
             {"Archive Contents"}
           </h4>
-          <input
+          <Input
             data-reee56658={""}
             value={_ctx.filter ?? ""}
             onChange={($event) => {

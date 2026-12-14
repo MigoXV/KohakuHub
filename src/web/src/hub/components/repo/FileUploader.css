@@ -30,7 +30,7 @@
   line-height: 20px;
 }
 
-.upload-zone .el-button {
+.upload-zone .mi-button {
   min-width: 115px;
 }
 
@@ -64,7 +64,7 @@
   min-width: 0;
 }
 
-.file-item > .el-button {
+.file-item > .mi-button {
   flex: 0 0 auto;
 }
 

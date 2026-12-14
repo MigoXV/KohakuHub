@@ -23,16 +23,16 @@ test("collection directory keeps card titles aligned and highlights only the bor
   const cards = page.locator(".collection-directory .collection-card");
   await expect(cards).toHaveCount(items.length);
   await page.evaluate(() => document.fonts.ready);
-  await expect(cards.first()).toHaveAttribute("href", "/collections/alice/set-0");
-  await expect(cards.first().locator("strong")).toHaveAttribute(
+  await expect(cards.first().getByRole("link")).toHaveAttribute("href", "/collections/alice/set-0");
+  await expect(cards.first().locator(".mi-card-title")).toHaveAttribute(
     "title",
-    items[0].title,
+    "alice / "+items[0].title,
   );
 
   for (const [width, columns] of [
     [320, 1],
     [768, 2],
-    [1099, 2],
+    [1099, 3],
     [1100, 3],
     [1620, 3],
   ]) {
@@ -40,8 +40,8 @@ test("collection directory keeps card titles aligned and highlights only the bor
     const bounds = await cards.evaluateAll((nodes) =>
       nodes.map((node) => {
         const card = node.getBoundingClientRect();
-        const title = node.querySelector("strong")!.getBoundingClientRect();
-        const description = node.querySelector("p")?.getBoundingClientRect();
+        const title = node.querySelector(".mi-card-title")!.getBoundingClientRect();
+        const description = node.querySelector(".mi-card-description")?.getBoundingClientRect();
         return {
           y: card.y,
           titleHeight: title.height,
@@ -58,7 +58,7 @@ test("collection directory keeps card titles aligned and highlights only the bor
   }
 
   const card = cards.first();
-  const title = card.locator("strong");
+  const title = card.locator(".mi-card-title");
   const color = await title.evaluate((node) => getComputedStyle(node).color);
   await expect(card).toHaveCSS("border", "1px solid rgb(39, 55, 70)");
   await expect(card).toHaveCSS("border-radius", "3px");
@@ -124,7 +124,8 @@ test("create a private collection from the directory and return to its resource 
   await page.getByRole("button", { name: "新建合集" }).click();
   const form = page.getByRole("dialog");
   await form.getByLabel("名称").fill(c.title);
-  await form.getByLabel("可见性").selectOption("private");
+  await form.getByLabel("可见性").click();
+  await page.getByRole("option", {name: "私有", exact: true}).click();
   await form.getByRole("button", { name: "创建合集" }).click();
   await expect(page.getByRole("heading", { name: c.title })).toBeVisible();
   await expect(page.getByRole("region", { name: c.title })).toHaveCSS(
@@ -166,8 +167,8 @@ test("create a private collection from the directory and return to its resource 
   const dataset = grid.getByRole("link", { name: "alice/demo" });
   await expect(dataset).toHaveAttribute("href", "/datasets/alice/demo");
   await expect(dataset).toHaveAccessibleDescription("对话语料");
-  await expect(dataset).toContainText("26 行");
-  const cards = grid.locator(".discovery-card");
+  await expect(grid.getByRole("listitem").filter({has:page.getByRole("link",{name:"alice/demo"})})).toContainText("26 行");
+  const cards = grid.locator(".mi-resource-card");
   expect((await cards.nth(0).boundingBox())?.x).toBe(
     (await cards.nth(1).boundingBox())?.x,
   );
@@ -177,7 +178,7 @@ test("create a private collection from the directory and return to its resource 
   );
   await grid.getByRole("button", { name: "alice/asr 的管理操作" }).click();
   await page.getByRole("menuitem", { name: "上移" }).click();
-  await expect(cards.first()).toHaveAttribute("href", "/models/alice/asr");
+  await expect(cards.first().getByRole("link")).toHaveAttribute("href", "/models/alice/asr");
 });
 
 test("column sort cycles on the split and playback uses the original shard, row and column", async ({
@@ -331,7 +332,7 @@ test("合集表单在提交中阻止关闭，失败后保留输入并恢复焦�
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "新建合集" });
   await expect(dialog).toHaveCSS("border-radius", "12px");
-  await expect(page.locator(".react-modal-overlay")).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".mi-modal-mask")).toHaveCSS("animation-name", "none");
   expect((await dialog.boundingBox())!.width).toBeLessThanOrEqual(288);
   await dialog.getByLabel("名称").fill("新名称");
   const submit = dialog.getByRole("button", { name: "创建合集" });

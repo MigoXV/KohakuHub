@@ -1,8 +1,10 @@
+import { Button, Drawer, Loading, SearchInput } from "@eacsu/mina-ui";
+
+import { ChoiceField } from "@shared/ui";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import { DesignIcon } from "@shared/DesignIcon";
-import { ElDialog } from "@shared/ui";
+
 import api from "@/utils/api";
 import { useAuthStore } from "@/stores/auth";
 import { DiscoveryFilters, dimensions } from "./DiscoveryFilters";
@@ -203,63 +205,66 @@ export default observer(function DiscoveryPage({ kind }) {
         aria-labelledby="hub-discovery-title"
       >
         <div className="discovery-tools">
-          <label className="hub-discovery-search">
-            <DesignIcon name="search" />
-            <input
-              ref={searchField}
-              type="text"
-              aria-label={"搜索" + title}
-              placeholder={"按名称搜索" + title}
-              maxLength={200}
-              value={locationParams.get("search") || ""}
-              onChange={(event) => {
-                const value = event.target.value;
-                change(
-                  (next) => {
-                    if (value) next.set("search", value);
-                    else next.delete("search");
-                  },
-                  { replace: true },
-                );
-              }}
-            />
-          </label>
+          <SearchInput
+            className="hub-discovery-search"
+            ref={searchField}
+            type="text"
+            aria-label={"搜索" + title}
+            placeholder={"按名称搜索" + title}
+            maxLength={200}
+            value={locationParams.get("search") || ""}
+            onChange={(event) => {
+              const value = event.target.value;
+              change(
+                (next) => {
+                  if (value) next.set("search", value);
+                  else next.delete("search");
+                },
+                { replace: true },
+              );
+            }}
+          />
           <div className="resource-directory-actions hub-discovery-actions">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               className="hub-discovery-filter-trigger"
               onClick={() => setFilterOpen(true)}
             >
               <span className="i-carbon-filter" aria-hidden="true" />
               筛选{count ? " " + count : ""}
-            </button>
-            <span className="i-carbon-sort-descending" aria-hidden="true" />
-            <select
-              aria-label="排序方式"
+            </Button>
+
+            <ChoiceField
+              label={"排序方式"}
               value={params.get("sort") || "updated"}
-              onChange={(event) =>
-                change((next) => next.set("sort", event.target.value))
+              onValueChange={(selected) =>
+                change((next) => next.set("sort", selected))
               }
-            >
-              {sorts.map(([value, text]) => (
-                <option key={value} value={value}>
-                  {text}
-                </option>
-              ))}
-            </select>
+              options={[
+                ...sorts.map(([value, text]) => ({
+                  value: value,
+                  label: text,
+                })),
+              ]}
+            />
           </div>
         </div>
         <div className="hub-discovery-content" aria-busy={fetching}>
           {failed ? (
             <div className="resource-directory-state" role="alert">
               <p>加载{title}失败。</p>
-              <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+              <Button
+                variant="ghost"
+                type="button"
+                onClick={() => setAttempt((n) => n + 1)}
+              >
                 重试
-              </button>
+              </Button>
             </div>
           ) : !result && fetching ? (
-            <div className="resource-directory-state" role="status">
-              正在加载{title}…
+            <div className="resource-directory-state">
+              <Loading label={`正在加载${title}…`} />
             </div>
           ) : result?.items?.length ? (
             <RepositoryRows discovery repos={result.items} kind={kind} />
@@ -271,55 +276,57 @@ export default observer(function DiscoveryPage({ kind }) {
                   : "暂无" + title}
               </p>
               {count > 0 && (
-                <button type="button" onClick={clearFilters}>
+                <Button variant="ghost" type="button" onClick={clearFilters}>
                   清除筛选
-                </button>
+                </Button>
               )}
             </div>
           )}
         </div>
         {!failed && pages > 1 && (
           <nav className="hub-discovery-pagination" aria-label={title + "分页"}>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               disabled={fetching || result.page <= 1}
               onClick={() => goToPage(result.page - 1)}
             >
               上一页
-            </button>
+            </Button>
             <span>
               {result.page} / {pages}
             </span>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               disabled={fetching || result.page >= pages}
               onClick={() => goToPage(result.page + 1)}
             >
               下一页
-            </button>
+            </Button>
           </nav>
         )}
       </section>
-      <ElDialog
-        modelValue={filterOpen}
+      <Drawer
         title={title + "筛选"}
-        className="hub-discovery-filter-dialog"
-        width="420px"
-        onUpdateModelValue={setFilterOpen}
-        slots={{
-          footer: () => (
-            <button
-              className="discovery-filter-done"
-              type="button"
-              onClick={() => setFilterOpen(false)}
-            >
-              查看结果
-            </button>
-          ),
-        }}
+        size="sm"
+        open={!!filterOpen}
+        onOpenChange={setFilterOpen}
+        footer={
+          <Button
+            variant="primary"
+            className="discovery-filter-done"
+            type="button"
+            onClick={() => setFilterOpen(false)}
+          >
+            查看结果
+          </Button>
+        }
       >
-        {filterOpen && <DiscoveryFilters {...filters} />}
-      </ElDialog>
+        <div className={"hub-discovery-filter-dialog"}>
+          {filterOpen && <DiscoveryFilters {...filters} />}
+        </div>
+      </Drawer>
     </div>
   );
 });

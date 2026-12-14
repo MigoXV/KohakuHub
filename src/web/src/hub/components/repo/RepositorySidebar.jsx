@@ -1,3 +1,4 @@
+import { Button } from "@eacsu/mina-ui";
 import ArticleOutline from "@/components/repo/ArticleOutline";
 import SidebarRelationshipsCard from "@/components/repo/metadata/SidebarRelationshipsCard.jsx";
 import {
@@ -96,14 +97,15 @@ export default function RepositorySidebar({
       <section className="dataset-summary-group">
         <div className="dataset-section-heading">
           <h2>仓库信息</h2>
-          <button
+          <Button
+            variant="ghost"
             type="button"
             className="dataset-name-button"
             onClick={() => onTab(tab === "metadata" ? "card" : "metadata")}
           >
             {tab === "metadata" ? "返回概览" : "查看元数据"}{" "}
             <span className="i-carbon-arrow-right" />
-          </button>
+          </Button>
         </div>
         <dl className="repo-facts">
           {factsList.map(([label, value]) => (
