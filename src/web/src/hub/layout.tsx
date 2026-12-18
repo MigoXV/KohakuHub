@@ -1,9 +1,11 @@
 import { Loading } from "@eacsu/mina-ui";
 import { useLocation } from "react-router-dom";
-import { Suspense } from "react";
+import { createContext, Suspense, useMemo } from "react";
 import type { ReactNode } from "react";
 import TheHeader from "./components/layout/TheHeader.jsx";
 import TheFooter from "./components/layout/TheFooter.jsx";
+
+export const VersionSession = createContext<Map<string, unknown> | null>(null);
 
 export function HubLayout({
   children,
@@ -15,6 +17,10 @@ export function HubLayout({
   datasetReading?: boolean;
 }) {
   const { pathname } = useLocation();
+  const repository = pathname.match(
+    /^\/(?:models|spaces)\/[^/]+\/[^/]+(?=\/(?:tree|commits)\/)/,
+  )?.[0];
+  const versions = useMemo(() => (repository ? new Map() : null), [repository]);
   const workspace =
     /^\/organizations\/[^/]+/.test(pathname) &&
     !/^\/organizations\/new\/?$/.test(pathname);
@@ -26,11 +32,11 @@ export function HubLayout({
     /^\/(?:models|datasets|spaces)\/?$/.test(pathname);
   return (
     <div
-      className={`hub-shell${workspace ? " hub-shell--workspace" : ""}${datasetDetail ? " hub-shell--dataset-detail" : ""}${isResourceDirectory ? " hub-shell--resource-directory" : ""}`}
+      className={`hub-shell${workspace ? " hub-shell--workspace" : ""}${datasetDetail || repository ? " hub-shell--dataset-detail" : ""}${isResourceDirectory ? " hub-shell--resource-directory" : ""}`}
     >
       <TheHeader />
       <main
-        className={`hub-main${datasetDetail ? " subtle-scrollbar" : ""}${datasetReading ? " hub-main--dataset-reading" : ""}`}
+        className={`hub-main${datasetReading ? " hub-main--dataset-reading" : ""}`}
         aria-label={datasetReading ? "数据集详情内容" : undefined}
         tabIndex={datasetReading ? 0 : undefined}
       >
@@ -43,7 +49,9 @@ export function HubLayout({
             )
           }
         >
-          {children}
+          <VersionSession.Provider value={versions}>
+            {children}
+          </VersionSession.Provider>
         </Suspense>
       </main>
       <TheFooter />

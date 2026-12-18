@@ -1,4 +1,4 @@
-import { Button, Input, Loading, ScrollArea } from "@eacsu/mina-ui";
+import { Button, Input, Loading, ScrollArea, Tabs } from "@eacsu/mina-ui";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
@@ -169,6 +169,212 @@ export default observer(function Operations() {
   const rows = (data[tab === "ssh" ? "ssh_keys" : tab] ||
     data.dependencies ||
     []) as Row[];
+  const panel = (
+    <>
+      {error && (
+        <div role="alert" className="admin-notice">
+          {error}
+        </div>
+      )}
+      <div className="operations-panel" aria-busy={busy}>
+        {["sessions", "tokens", "ssh"].includes(tab) && (
+          <label className="operations-user">
+            按用户名筛选
+            <Input
+              value={user}
+              onChange={(e) => setUser(e.target.value)}
+              placeholder="全部用户"
+            />
+          </label>
+        )}
+        {busy && (
+          <p className="admin-note">
+            <Loading label="正在读取…" />
+          </p>
+        )}
+        {!!Object.keys(data).length && (
+          <>
+            {tab === "health" && (
+              <ScrollArea label="依赖健康" className="admin-table-scroll">
+                <table className="admin-table admin-compact-table">
+                  <thead>
+                    <tr>
+                      <th>依赖</th>
+                      <th>状态</th>
+                      <th>延迟</th>
+                      <th>说明</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={String(r.name)}>
+                        <td>{String(r.name)}</td>
+                        <td data-label="状态">
+                          {(
+                            {
+                              ok: "正常",
+                              healthy: "正常",
+                              down: "不可用",
+                              disabled: "未启用",
+                              degraded: "降级",
+                            } as Record<string, string>
+                          )[String(r.status)] ?? String(r.status)}
+                        </td>
+                        <td data-label="延迟">
+                          {r.latency_ms == null
+                            ? "—"
+                            : String(r.latency_ms) + " ms"}
+                        </td>
+                        <td>{String(r.detail || r.version || "")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ScrollArea>
+            )}
+            {tab === "cache" && (
+              <>
+                <div className="admin-section-heading">
+                  <h2>L2 缓存状态</h2>
+                  <Button
+                    variant="ghost"
+                    className="admin-link"
+                    disabled={
+                      busy || !(data.metrics as Row)?.client_initialized
+                    }
+                    onClick={() =>
+                      mutate("将所有缓存指标计数归零，缓存内容会保留。", () =>
+                        api.resetCacheMetrics(admin.token),
+                      )
+                    }
+                  >
+                    重置指标计数
+                  </Button>
+                </div>
+                <CacheReport data={data} />
+              </>
+            )}
+            {["sessions", "tokens", "ssh"].includes(tab) && (
+              <ScrollArea label="用户凭据" className="admin-table-scroll">
+                <table className="admin-table admin-compact-table">
+                  <thead>
+                    <tr>
+                      <th>用户</th>
+                      <th>名称 / 标识</th>
+                      <th>创建时间</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={String(r.id)}>
+                        <td>{String(r.username || r.user || "")}</td>
+                        <td data-label="标识">
+                          {String(r.name || r.title || r.id)}
+                        </td>
+                        <td data-label="创建">
+                          {r.created_at
+                            ? dayjs(String(r.created_at)).format(
+                                "YYYY-MM-DD HH:mm:ss",
+                              )
+                            : "—"}
+                        </td>
+                        <td>
+                          <Button
+                            variant="ghost"
+                            className="admin-link"
+                            disabled={busy}
+                            onClick={() =>
+                              mutate(
+                                "确定撤销这条" + labels[tab] + "记录？",
+                                () =>
+                                  tab === "sessions"
+                                    ? api.revokeAdminSession(
+                                        admin.token,
+                                        Number(r.id),
+                                      )
+                                    : tab === "tokens"
+                                      ? api.revokeAdminToken(
+                                          admin.token,
+                                          Number(r.id),
+                                        )
+                                      : api.revokeAdminSshKey(
+                                          admin.token,
+                                          Number(r.id),
+                                        ),
+                              )
+                            }
+                          >
+                            撤销
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {!rows.length && <p>没有匹配的记录。</p>}
+              </ScrollArea>
+            )}
+            {tab === "recovery" && (
+              <>
+                <div className="admin-section-heading">
+                  <h2>提交与物理清理账本</h2>
+                  <Button
+                    variant="ghost"
+                    className="admin-link"
+                    disabled={busy}
+                    onClick={() =>
+                      mutate("确定重试未完成的存储任务？", () =>
+                        axios.post("/admin/api/operations/retry", null, {
+                          headers: { "X-Admin-Token": admin.token },
+                        }),
+                      )
+                    }
+                  >
+                    重试未完成任务
+                  </Button>
+                </div>
+                {["writes", "cleanup"].map((kind) => (
+                  <div key={kind}>
+                    <h3>{kind === "writes" ? "提交发布" : "仓库清理"}</h3>
+                    <ScrollArea label="清理账本" className="admin-table-scroll">
+                      <table className="admin-table admin-compact-table">
+                        <thead>
+                          <tr>
+                            <th>仓库</th>
+                            <th>任务</th>
+                            <th>状态</th>
+                            <th>错误类别</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {((data[kind] || []) as Row[]).map((r) => (
+                            <tr key={String(r.id)}>
+                              <td>{String(r.repository)}</td>
+                              <td data-label="任务">
+                                <code>{String(r.id).slice(0, 12)}</code>
+                              </td>
+                              <td data-label="状态">{String(r.state)}</td>
+                              <td data-label="错误">
+                                {String(r.error || "—")}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {!(data[kind] as Row[])?.length && (
+                        <p className="admin-note">暂无任务</p>
+                      )}
+                    </ScrollArea>
+                  </div>
+                ))}
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </>
+  );
   return (
     <AdminLayout>
       <section className="page-container operations-page">
@@ -178,224 +384,17 @@ export default observer(function Operations() {
             刷新
           </Button>
         </header>
-        <nav className="operations-tabs" aria-label="运维功能">
-          {Object.entries(labels).map(([key, label]) => (
-            <Button
-              variant="ghost"
-              key={key}
-              disabled={busy}
-              aria-pressed={tab === key}
-              onClick={() => setTab(key)}
-            >
-              {label}
-            </Button>
-          ))}
-        </nav>
-        {error && (
-          <div role="alert" className="admin-notice">
-            {error}
-          </div>
-        )}
-        <div className="operations-panel" aria-busy={busy}>
-          {["sessions", "tokens", "ssh"].includes(tab) && (
-            <label className="operations-user">
-              按用户名筛选
-              <Input
-                value={user}
-                onChange={(e) => setUser(e.target.value)}
-                placeholder="全部用户"
-              />
-            </label>
-          )}
-          {busy && (
-            <p className="admin-note">
-              <Loading label="正在读取…" />
-            </p>
-          )}
-          {!!Object.keys(data).length && (
-            <>
-              {tab === "health" && (
-                <ScrollArea label="依赖健康" className="admin-table-scroll">
-                  <table className="admin-table admin-compact-table">
-                    <thead>
-                      <tr>
-                        <th>依赖</th>
-                        <th>状态</th>
-                        <th>延迟</th>
-                        <th>说明</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((r) => (
-                        <tr key={String(r.name)}>
-                          <td>{String(r.name)}</td>
-                          <td data-label="状态">
-                            {(
-                              {
-                                ok: "正常",
-                                healthy: "正常",
-                                down: "不可用",
-                                disabled: "未启用",
-                                degraded: "降级",
-                              } as Record<string, string>
-                            )[String(r.status)] ?? String(r.status)}
-                          </td>
-                          <td data-label="延迟">
-                            {r.latency_ms == null
-                              ? "—"
-                              : String(r.latency_ms) + " ms"}
-                          </td>
-                          <td>{String(r.detail || r.version || "")}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </ScrollArea>
-              )}
-              {tab === "cache" && (
-                <>
-                  <div className="admin-section-heading">
-                    <h2>L2 缓存状态</h2>
-                    <Button
-                      variant="ghost"
-                      className="admin-link"
-                      disabled={
-                        busy || !(data.metrics as Row)?.client_initialized
-                      }
-                      onClick={() =>
-                        mutate("将所有缓存指标计数归零，缓存内容会保留。", () =>
-                          api.resetCacheMetrics(admin.token),
-                        )
-                      }
-                    >
-                      重置指标计数
-                    </Button>
-                  </div>
-                  <CacheReport data={data} />
-                </>
-              )}
-              {["sessions", "tokens", "ssh"].includes(tab) && (
-                <ScrollArea label="用户凭据" className="admin-table-scroll">
-                  <table className="admin-table admin-compact-table">
-                    <thead>
-                      <tr>
-                        <th>用户</th>
-                        <th>名称 / 标识</th>
-                        <th>创建时间</th>
-                        <th>操作</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((r) => (
-                        <tr key={String(r.id)}>
-                          <td>{String(r.username || r.user || "")}</td>
-                          <td data-label="标识">
-                            {String(r.name || r.title || r.id)}
-                          </td>
-                          <td data-label="创建">
-                            {r.created_at
-                              ? dayjs(String(r.created_at)).format(
-                                  "YYYY-MM-DD HH:mm:ss",
-                                )
-                              : "—"}
-                          </td>
-                          <td>
-                            <Button
-                              variant="ghost"
-                              className="admin-link"
-                              disabled={busy}
-                              onClick={() =>
-                                mutate(
-                                  "确定撤销这条" + labels[tab] + "记录？",
-                                  () =>
-                                    tab === "sessions"
-                                      ? api.revokeAdminSession(
-                                          admin.token,
-                                          Number(r.id),
-                                        )
-                                      : tab === "tokens"
-                                        ? api.revokeAdminToken(
-                                            admin.token,
-                                            Number(r.id),
-                                          )
-                                        : api.revokeAdminSshKey(
-                                            admin.token,
-                                            Number(r.id),
-                                          ),
-                                )
-                              }
-                            >
-                              撤销
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {!rows.length && <p>没有匹配的记录。</p>}
-                </ScrollArea>
-              )}
-              {tab === "recovery" && (
-                <>
-                  <div className="admin-section-heading">
-                    <h2>提交与物理清理账本</h2>
-                    <Button
-                      variant="ghost"
-                      className="admin-link"
-                      disabled={busy}
-                      onClick={() =>
-                        mutate("确定重试未完成的存储任务？", () =>
-                          axios.post("/admin/api/operations/retry", null, {
-                            headers: { "X-Admin-Token": admin.token },
-                          }),
-                        )
-                      }
-                    >
-                      重试未完成任务
-                    </Button>
-                  </div>
-                  {["writes", "cleanup"].map((kind) => (
-                    <div key={kind}>
-                      <h3>{kind === "writes" ? "提交发布" : "仓库清理"}</h3>
-                      <ScrollArea
-                        label="清理账本"
-                        className="admin-table-scroll"
-                      >
-                        <table className="admin-table admin-compact-table">
-                          <thead>
-                            <tr>
-                              <th>仓库</th>
-                              <th>任务</th>
-                              <th>状态</th>
-                              <th>错误类别</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {((data[kind] || []) as Row[]).map((r) => (
-                              <tr key={String(r.id)}>
-                                <td>{String(r.repository)}</td>
-                                <td data-label="任务">
-                                  <code>{String(r.id).slice(0, 12)}</code>
-                                </td>
-                                <td data-label="状态">{String(r.state)}</td>
-                                <td data-label="错误">
-                                  {String(r.error || "—")}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                        {!(data[kind] as Row[])?.length && (
-                          <p className="admin-note">暂无任务</p>
-                        )}
-                      </ScrollArea>
-                    </div>
-                  ))}
-                </>
-              )}
-            </>
-          )}{" "}
-        </div>
+        <Tabs
+          label="运维功能"
+          value={tab}
+          onValueChange={setTab}
+          items={Object.entries(labels).map(([value, label]) => ({
+            value,
+            label,
+            disabled: busy && value !== tab,
+            content: tab === value ? panel : null,
+          }))}
+        />
       </section>
     </AdminLayout>
   );

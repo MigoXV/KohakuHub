@@ -532,7 +532,9 @@ export default view(function Page_DataGridEnhanced({
         ) : null}
         <MinaDialog
           title={_ctx.modalMediaType === "image" ? "图片预览" : "视频预览"}
-          size="lg"
+          width="90vw"
+          scroll="body"
+          mobileFullscreen
           open={!!_ctx.showMediaModal}
           onOpenChange={($event) => {
             _ctx.showMediaModal = $event;
@@ -542,7 +544,6 @@ export default view(function Page_DataGridEnhanced({
           <div
             data-re8be4873={""}
             className={classes("media-container")}
-            style={styleObject("max-height: 70vh; overflow: auto")}
           >
             {_ctx.modalMediaType === "image" ? (
               <div data-re8be4873={""} className={classes("text-center")}>

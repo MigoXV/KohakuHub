@@ -42,15 +42,16 @@ test("仓库说明中的代码复制、图表工具和提示跟随当前主题",
     /const value = 42;/,
   );
   await expect(copy).toHaveText("已复制");
-  const toolbar = page.getByRole("group", { name: "图表工具" });
+  const toolbar = page.locator(".mc-mermaid");
+  await expect(toolbar.locator("img")).toBeVisible({ timeout: 15000 });
   const zoom = toolbar.getByRole("button", { name: "放大" });
   await zoom.hover();
-  await expect(page.getByRole("tooltip")).toHaveText("放大");
+  await expect(zoom).toHaveClass(/mi-button/);
   await zoom.click();
   await page.getByRole("button", { name: /点击切换到深色/ }).click();
   await expect(toolbar).toHaveCount(1);
   await expect(copy).toHaveCount(1);
-  await expect(toolbar.getByRole("button", { name: "重置缩放" })).toBeVisible();
+  await expect(toolbar.getByRole("button", { name: "适应视口" })).toBeVisible();
 });
 
 test("二次确认通过 Mina 弹窗验证输入，取消后不发删除请求", async ({
@@ -79,4 +80,25 @@ test("二次确认通过 Mina 弹窗验证输入，取消后不发删除请求",
   await prompt.getByRole("button", { name: "取消" }).click();
   await expect(prompt).toHaveCount(0);
   expect(deletes).toBe(0);
+});
+
+test("含样式指令的 Mermaid 显示限制原因并允许阅读原文", async ({
+  page,
+  errors,
+  authenticate,
+}) => {
+  void errors;
+  authenticate();
+  const source = "graph TD\n  A --> B\n  classDef blocked fill:red";
+  await page.route("**/api/datasets/alice/demo/readme?*", (route) =>
+    route.fulfill({
+      contentType: "text/plain",
+      body: "\x60\x60\x60mermaid\n" + source + "\n\x60\x60\x60",
+    }),
+  );
+  await page.goto("/datasets/alice/demo");
+  const diagram = page.locator(".repository-diagram");
+  await expect(diagram.getByText(/为保证安全/)).toBeVisible();
+  await diagram.locator("summary").click();
+  await expect(diagram.locator("details code")).toHaveText(source);
 });

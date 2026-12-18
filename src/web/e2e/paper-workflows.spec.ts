@@ -1,3 +1,4 @@
+import { adminNavigate } from "./admin-navigation";
 import { test, expect } from "./fixtures";
 
 test("窄屏登录校验在文档流中，主题可刷新恢复", async ({
@@ -161,10 +162,7 @@ test("后台仓库筛选可重置，单行与列表级所有者缺失各自可�
   await page.goto("/admin/login");
   await page.getByPlaceholder("管理员令牌").fill("fixture");
   await page.getByRole("button", { name: "登录", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "管理导航" })
-    .getByRole("link", { name: "仓库", exact: true })
-    .click();
+  await adminNavigate(page, "仓库");
   await expect(
     page.getByText("所有者详情暂不可用", { exact: true }),
   ).toBeVisible();
@@ -194,4 +192,22 @@ test("后台仓库筛选可重置，单行与列表级所有者缺失各自可�
   await expect(
     page.getByText("所有者详情暂不可用", { exact: true }),
   ).toBeVisible();
+  await page.route("**/admin/api/repositories/model/alice/demo", (route) =>
+    route.fulfill({ json: { ...base, id: 2, full_id: "alice/demo", name: "demo", namespace: "alice" } }),
+  );
+  await page.getByRole("button", { name: "查看详情" }).first().click();
+  const dialog = page.getByRole("dialog", { name: "alice/demo" });
+  await expect(dialog).toHaveCSS("width", "960px");
+  await expect(dialog).toHaveCSS("height", "600px");
+  const tabs = dialog.getByRole("tablist");
+  const before = await tabs.boundingBox();
+  await tabs.getByRole("tab", { name: "操作" }).click();
+  await expect(dialog.getByRole("tabpanel")).toHaveCSS("overflow-y", "auto");
+  await dialog.getByRole("button", { name: "删除仓库" }).scrollIntoViewIfNeeded();
+  expect(await tabs.boundingBox()).toEqual(before);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(dialog).toHaveCSS("width", "390px");
+  await expect(dialog).toHaveCSS("height", "844px");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
 });

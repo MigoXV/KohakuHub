@@ -1,12 +1,39 @@
-import { Button } from "@eacsu/mina-ui";
+import { TabNav } from "@eacsu/mina-ui";
+import { Link } from "react-router-dom";
+
+export function repositoryTabPath(
+  base,
+  tab,
+  revision,
+  filePath = "",
+  historyRevision = revision,
+) {
+  if (tab === "commits")
+    return base + "/commits/" + encodeURIComponent(historyRevision);
+  if (tab === "files") {
+    const path = filePath
+      ? "/" + filePath.split("/").map(encodeURIComponent).join("/")
+      : "";
+    return base + "/tree/" + encodeURIComponent(revision) + path;
+  }
+  if (tab === "settings") return base + "/settings";
+  const params = new URLSearchParams();
+  if (tab !== "card") params.set("tab", tab);
+  if (revision !== "main") params.set("revision", revision);
+  return base + (params.size ? "?" + params : "");
+}
+
 export default function RepositoryTabs({
   type,
   tab,
   external,
-  onTab,
+  base,
+  revision,
+  historyRevision,
+  filePath,
   filesBadge,
   headerAction,
-  onSettings,
+  canWrite,
 }) {
   const tabs = [
     ["card", "概览"],
@@ -14,39 +41,33 @@ export default function RepositoryTabs({
     ["commits", "提交记录"],
     ["metadata", "元数据"],
     ...(type === "dataset" && !external ? [["viewer", "数据工作台"]] : []),
+    ...(canWrite && !external ? [["settings", "设置"]] : []),
   ];
   return (
-    <nav
+    <TabNav
       className="repo-tabs"
-      aria-label={type === "dataset" ? "数据集详情" : "仓库页签"}
-    >
-      <div>
-        {tabs.map(([id, label]) => (
-          <Button
-            variant="ghost"
-            key={id}
-            type="button"
-            aria-current={tab === id ? "page" : undefined}
-            disabled={id === "commits" && external}
-            onClick={() => onTab(id)}
-          >
-            {label}
-            {id === "files" && filesBadge}
-          </Button>
-        ))}
-        {onSettings && !external && (
-          <Button
-            variant="ghost"
-            type="button"
-            className="repo-settings-tab"
-            aria-current={tab === "settings" ? "page" : undefined}
-            onClick={onSettings}
-          >
-            设置
-          </Button>
-        )}
-      </div>
-      {headerAction}
-    </nav>
+      label={type === "dataset" ? "数据集详情" : "仓库页签"}
+      value={tab}
+      items={tabs.map(([value, label]) => {
+        if (value === "commits" && external)
+          return { value, label, disabled: true };
+        const to = repositoryTabPath(
+          base,
+          value,
+          revision,
+          filePath,
+          historyRevision,
+        );
+        return {
+          value,
+          label,
+          badge: value === "files" && filesBadge,
+          end: value === "settings",
+          asChild: true,
+          children: <Link to={to} />,
+        };
+      })}
+      actions={headerAction}
+    />
   );
 }

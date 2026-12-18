@@ -33,17 +33,33 @@ pnpm run start
 
 ### 优先使用 Mina UI
 
-公开页和管理后台固定使用 `@eacsu/mina-ui@0.2.0-alpha.1`。[主稿中的 Mina UI 组件](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=603-3803)展示白垣、苍渊两种主题。新增界面先查组件库的导出与类型。库里有对应控件时，直接引用它，页面负责数据、权限、路由和布局。升级后先核对下表中的保留项。
+公开页和管理后台共用 npm 发布的 `@eacsu/mina-ui@0.4.0`，包括工作台使用的 Sidebar 和 SidebarToggle。升级组件库时，精确锁定版本，并验证 `pnpm install --frozen-lockfile`。
+
+[主稿中的 Mina UI 组件](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=603-3803)展示白垣、苍渊两种主题。新增界面先查组件库的导出与类型。库里有对应控件时，直接引用它，页面负责数据、权限、路由和布局。升级后先核对下表中的保留项。
 
 | 场景 | 组件与接入点 |
 | --- | --- |
-| 主题与导航 | 两个入口共用 `HubProviders`，顶栏由 `PaperTopBar` 组合 `TopBar`、`ThemeToggle` 和 `Drawer`。面板切换用 `Tabs`，跨路由导航保留链接。 |
+| 主题与导航 | 两个入口共用 `HubProviders`，公开页用 `PaperTopBar` 保留直达导航。后台用 `TopBar.sections` 与 `links`，宽度小于 960px 时折叠。分组链接与组织列表通过 `RouterLinks` 保持站内路由跳转和后台内存会话。面板切换用 `Tabs`，跨路由用 `TabNav` 和 React Router 的 `Link`，切换范围或现有视图用 `ViewSwitcher`。 |
 | 资源目录 | `CardGrid`、`ResourceCard` 和 `CardAction` 负责卡片结构与主操作。`AccountAvatar` 负责图片懒加载及用户、组织回退。 |
+| 内容列表 | 组织目录使用 `ContentListItem` 展示简介。组织仓库和后台搜索使用 `ContentList` 配合 `ListRow`，按操作密度控制行高。 |
+| 数据工作台 | 用 `SidebarToggle` 控制 `Sidebar`，窄屏改用 `Drawer`。双击分隔条或按 Enter 恢复默认宽度，方向键调宽，Home 和 End 跳到边界，Esc 关闭并恢复焦点。 |
+| 仓库文件 | 用 `FileBrowser` 管理版本、当前路径、目录搜索与文件表。文件预览和合集路径使用 `Breadcrumb`，存储桶路径保留同级目录弹出选择。 |
+| 提交 | 桌面使用 `VersionGraph`，窄屏使用 `VersionHistory`。详情页组合 `VersionDetails`、`FileChanges` 和现有文本、图片、二进制差异预览。 |
 | 表单 | 使用 `Field`、`TextField`、`Input`、`SearchInput`、`Select`、`Checkbox`、`Slider`、`RangeSlider`。`shared/ui.tsx` 处理原有字段校验、模型绑定和选项类型转换。 |
-| 浮层与反馈 | 用 `Dropdown` 展示操作菜单，`Popover` 承载路径选择。对话框用 `Dialog`、`ConfirmDialog`。异步回调通过 `shared/feedback.tsx` 使用队列和 `useToast`。 |
-| 暂时保留 | 表格、分页、单选、开关、多行输入、文件选择、面包屑、折叠区、标签、行内告警、空状态、结果、描述、统计、进度、骨架及专用编辑器和预览器。保留控件的样式许可见 `src/shared/styles/ELEMENT-LICENSE`。 |
+| 浮层与反馈 | 用 `Dropdown` 展示操作菜单，`Popover` 承载路径选择。对话框用 `Dialog`、`ConfirmDialog`。全局搜索和仓库详情直接设置宽高，媒体行详情用 `DialogSplit`，点击预览后加载媒体。异步回调通过 `shared/feedback.tsx` 使用队列和 `useToast`。 |
+| 暂时保留 | 表格、分页、单选、开关、多行输入、文件选择、折叠区、标签、行内告警、空状态、结果、描述、统计、进度、骨架及专用编辑器和预览器。保留控件的样式许可见 `src/shared/styles/ELEMENT-LICENSE`。 |
 
-`pnpm test` 包含控件复用检查。`e2e/mina-controls.spec.ts` 覆盖 Markdown 复制、图表、提示和二次确认。切换主题、键盘操作、关闭后焦点、错误与卸载清理也要验证。
+### Mina Charts
+
+前后台共用 npm 发布的 `@eacsu/mina-charts@0.4.0`。升级时在 `src/web` 执行 `pnpm add --save-exact @eacsu/mina-charts@<版本号>`，核对与 Mina UI、Mermaid 的版本兼容性。开发环境和 Docker 均通过 `pnpm-lock.yaml` 锁定相同的依赖。
+
+- 公开端的下载量和后台活动使用 `TimeSeriesChart`。列统计使用紧凑的 `Histogram` 和 `CompactBars`，类别分布使用 `HorizontalBarChart`，占比以样本总数为分母。
+- 仓库历史按页请求 `expand[]=parents`，父节点使用公开提交编号。空数组表示根提交，缺失字段表示关系未知。默认 API 响应维持原有字段。
+- Markdown 按需加载 `MermaidRenderer` 和 Mermaid 13。遇到外部链接、初始化指令或自定义样式时，显示限制原因，并提供可展开的原始代码。
+
+两个 HTML 入口在根元素上启用 `mina-ui`，让页面滚动条和内部滚动区使用同一套主题规则。菜单、滑块和滚动条跟随库默认值。
+
+`pnpm test` 包含控件复用检查。`e2e/navigation.spec.ts` 覆盖 320px 到 1440px 的仓库链接和页签指示线。`e2e/mina-controls.spec.ts` 覆盖 Markdown 复制、图表、提示和二次确认。切换主题、键盘操作、关闭后焦点、错误与卸载清理也要验证。
 
 用户页与管理页使用各自的 HTML 入口，共用一份构建产物和依赖；首页和管理登录页直接加载，其他路由延迟加载。管理页路由基址为 `/admin`。用户文档地址是 `/docs`，Swagger 地址是 `/api/docs`。
 

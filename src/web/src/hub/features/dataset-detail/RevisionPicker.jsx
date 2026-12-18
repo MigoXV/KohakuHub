@@ -1,4 +1,4 @@
-import { Button } from "@eacsu/mina-ui";
+import { Button, IconButton } from "@eacsu/mina-ui";
 import { ChoiceField } from "@shared/ui";
 import { useEffect, useState } from "react";
 import api from "@/utils/api";
@@ -10,6 +10,7 @@ export default function RevisionPicker({
   revision,
   onChange,
   onRefresh,
+  compact = false,
 }) {
   const [refs, setRefs] = useState([]);
   useEffect(() => {
@@ -43,16 +44,21 @@ export default function RevisionPicker({
           })),
         ]}
       />
-      {onRefresh && (
-        <Button
-          variant="ghost"
-          type="button"
-          className="dataset-quiet-button"
-          onClick={onRefresh}
-        >
-          刷新版本
-        </Button>
-      )}
+      {onRefresh &&
+        (compact ? (
+          <IconButton label="刷新版本" variant="ghost" onClick={onRefresh}>
+            <span className="i-carbon-renew" aria-hidden="true" />
+          </IconButton>
+        ) : (
+          <Button
+            variant="ghost"
+            type="button"
+            className="dataset-quiet-button"
+            onClick={onRefresh}
+          >
+            刷新版本
+          </Button>
+        ))}
     </div>
   );
 }

@@ -47,23 +47,31 @@ test("三种趋势切换复用当前周期，切换日期时忽略过期响应",
   const tabs = page.getByRole("tablist", { name: "活动类型" });
   const range = (n: number) =>
     page.getByRole("button", { name: "近 " + n + " 天", exact: true });
-  await expect(page.locator("canvas")).toHaveAccessibleName(/30 次提交/);
+  await expect(page.locator(".mc-time-series")).toHaveAccessibleName(
+    /30 次提交/,
+  );
   await range(7).click();
   await expect.poll(() => requested.length).toBe(2);
   await range(90).click();
-  await expect(page.locator("canvas")).toHaveAccessibleName(/90 次提交/);
+  await expect(page.locator(".mc-time-series")).toHaveAccessibleName(
+    /90 次提交/,
+  );
   const late = page.waitForResponse(/timeseries\?days=7/);
   release();
   await late;
   for (const n of [90, 7, 30]) {
     await range(n).click();
-    await expect(page.locator("canvas")).toHaveAccessibleName(
+    await expect(page.locator(".mc-time-series")).toHaveAccessibleName(
       new RegExp(n + " 次提交"),
     );
     await tabs.getByRole("tab", { name: "仓库创建" }).click();
-    await expect(page.locator("canvas")).toHaveAccessibleName(/8 个新仓库/);
+    await expect(page.locator(".mc-time-series")).toHaveAccessibleName(
+      /8 个新仓库/,
+    );
     await page.keyboard.press("ArrowRight");
-    await expect(page.locator("canvas")).toHaveAccessibleName(/1 名新增用户/);
+    await expect(page.locator(".mc-time-series")).toHaveAccessibleName(
+      /1 名新增用户/,
+    );
     await page.keyboard.press("Home");
     await expect(tabs.getByRole("tab", { name: "提交活动" })).toBeFocused();
   }
@@ -98,7 +106,7 @@ test("超额提醒前置，统计失败可以单独重试，空趋势不绘制�
   await openDashboard(page);
   await expect(page.getByText("1 个用户超出配额")).toBeVisible();
   await expect(page.getByText(/没有提交活动记录/)).toBeVisible();
-  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator(".mc-time-series")).toHaveCount(0);
   await expect(page.locator(".admin-stat")).toHaveCount(0);
   await page.getByRole("button", { name: "重试站点统计" }).click();
   await expect(page.locator(".admin-stat")).toHaveCount(3);

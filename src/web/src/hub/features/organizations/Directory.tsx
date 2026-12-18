@@ -1,4 +1,12 @@
-import { Button, Input, SearchInput, Loading } from "@eacsu/mina-ui";
+import { RouterLinks } from "@shared/RouterLinks";
+import {
+  Button,
+  ContentList,
+  ContentListItem,
+  Input,
+  SearchInput,
+  Loading,
+} from "@eacsu/mina-ui";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
@@ -62,26 +70,26 @@ export const Directory = observer(function Directory() {
             没有匹配的组织。调整搜索，或创建一个协作空间。
           </p>
         )}
-        {rows.map((org) => (
-          <Link
-            key={org.name}
-            className="org-directory-row"
-            to={`/organizations/${org.name}`}
-          >
-            <div>
-              <strong>{org.fullname}</strong>
-              <small>
-                {org.name} · {org.description || "尚未填写简介"}
-              </small>
-            </div>
-            <span>
-              {org.numUsers} 成员 ·{" "}
-              {org.numModels + org.numDatasets + org.numSpaces} 仓库
-              {org.role ? ` · ${roleLabel[org.role]}` : ""}
-            </span>
-            <span aria-hidden>→</span>
-          </Link>
-        ))}
+        <RouterLinks>
+          <ContentList aria-label="组织目录">
+            {rows.map((org) => (
+              <ContentListItem
+                key={org.name}
+                href={"/organizations/" + encodeURIComponent(org.name)}
+                title={org.fullname || org.name}
+                category={org.name}
+                meta={
+                  <>
+                    {org.numUsers} 成员 ·{" "}
+                    {org.numModels + org.numDatasets + org.numSpaces} 仓库
+                  </>
+                }
+                description={org.description || "尚未填写简介"}
+                actions={org.role && roleLabel[org.role]}
+              />
+            ))}
+          </ContentList>
+        </RouterLinks>
       </div>
     </section>
   );

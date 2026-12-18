@@ -26,15 +26,6 @@
   font-size: 12px;
 }
 
-/* Search bar styling */
-[data-r28cf7d42] .hub-control .mi-input {
-  background-color: var(--surface);
-  border-color: var(--border-default);
-  transition: all 0.2s ease;
-}
-[data-r28cf7d42] .hub-control .mi-input:hover {
-  border-color: var(--color-info);
-}
 [data-r28cf7d42] .el-table__body tr:hover > td {
   background-color: var(--bg-hover) !important;
 }

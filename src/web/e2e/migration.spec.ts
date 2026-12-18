@@ -1,3 +1,4 @@
+import { adminNavigate } from "./admin-navigation";
 import { test, expect } from "./fixtures";
 
 for (const path of ["/", "/admin/login"]) {
@@ -138,6 +139,19 @@ test("organization discovery stays public outside the primary navigation", async
   await expect(
     page.getByRole("heading", { name: "组织", exact: true }),
   ).toBeVisible();
+  const list = page.getByRole("list", { name: "组织目录" });
+  await expect(list).toHaveClass(/mi-content-list/);
+  await list.getByRole("link", { name: "team" }).click();
+  await expect(page).toHaveURL(/\/organizations\/team$/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/models?*", (route) =>
+    route.fulfill({ json: [{ id: "team/sample", private: false, downloads: 0 }] }),
+  );
+  await page.getByRole("navigation", { name: "组织功能" }).getByRole("link", { name: "模型" }).click();
+  const repos = page.getByRole("list", { name: "组织仓库" });
+  await expect(repos.getByText("0 次下载")).toBeVisible();
+  await expect(repos.locator(".mi-row").first()).toHaveCSS("height", "52px");
+  await expect(repos.getByRole("link", { name: "team/sample" })).toHaveAttribute("href", "/models/team/sample");
 });
 
 test("account menu groups documentation and creation, with public docs and a mobile bucket icon", async ({
@@ -267,9 +281,8 @@ test("account avatar follows profile uploads and the dropdown uses the page surf
   const menu = page.getByRole("menu");
   const popup = menu;
   await expect(menu.locator(".paper-account-avatar img")).toBeVisible();
-  await expect(popup).toHaveCSS("background-color", /color\(srgb 0\.972549 .* \/ 0\.75\)/);
-  await expect(popup).toHaveCSS("border-top-width", "1px");
-  await expect(popup).toHaveCSS("border-top-color", "rgb(199, 205, 200)");
+  await expect(popup).toHaveCSS("background-color", /color\(srgb 0\.98823\d+ .* \/ 0\.8\)/);
+  await expect(popup).toHaveCSS("border-top-width", "0px");
   await expect(popup).toHaveCSS("border-radius", "6px");
   await expect(popup).toHaveCSS("backdrop-filter", "blur(24px)");
   await expect(page.locator(".mi-modal-mask")).toHaveCount(0);
@@ -277,8 +290,8 @@ test("account avatar follows profile uploads and the dropdown uses the page surf
   await expect(account).toBeFocused();
   await page.getByRole("button", { name: /点击切换到深色/ }).click();
   await account.click();
-  await expect(popup).toHaveCSS("background-color", /color\(srgb 0\.031372[56] .* \/ 0\.75\)/);
-  await expect(popup).toHaveCSS("border-top-color", "rgb(58, 82, 104)");
+  await expect(popup).toHaveCSS("background-color", /color\(srgb 0\.10196\d+ .* \/ 0\.8\)/);
+  await expect(popup).toHaveCSS("border-top-width", "0px");
   await expect(popup).toHaveCSS("backdrop-filter", "blur(24px)");
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -437,11 +450,15 @@ test("repository type keeps its selected state and submits its API value", async
   await expect(dataset).toBeChecked();
   const label = types.getByText("数据集", { exact: true });
   await expect(label).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(label).toHaveCSS("border-bottom-width", "2px");
+  await expect(label).toHaveCSS("border-bottom-width", "0px");
+  await expect(types).toHaveCSS("border-bottom-width", "0px");
+  const underline = () => label.evaluate((el) => getComputedStyle(el, "::after").height);
+  expect(await underline()).toBe("1px");
   await dataset.focus();
   await page.keyboard.press("ArrowRight");
   await expect(types.getByRole("radio", { name: "应用空间" })).toBeChecked();
   await expect(dataset).not.toBeChecked();
+  expect(await underline()).not.toBe("1px");
   await page.getByPlaceholder("my-awesome-space").fill("demo");
 
   const [request] = await Promise.all([
@@ -531,26 +548,54 @@ test("admin login, table cells and top navigation work", async ({
   await page.getByPlaceholder("管理员令牌").fill("test-admin-token");
   await page.getByRole("button", { name: "登录", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/?$/);
-  await page.getByRole("link", { name: "用户", exact: true }).click();
-  await expect(page.getByText("alice", { exact: true }).first()).toBeVisible();
-  for (const name of [
-    "仓库",
-    "提交",
-    "存储",
-    "回退源",
-    "数据库",
-    "配额",
-    "邀请",
-    "总览",
+  for (const [label, path] of [
+    ["用户", "users"], ["仓库", "repositories"], ["提交", "commits"],
+    ["存储", "storage"], ["配额", "QuotaOverview"], ["邀请", "invitations"],
+    ["运行与凭据", "operations"], ["回退源", "fallback-sources"],
+    ["数据库", "DatabaseViewer"], ["总览", ""],
   ]) {
-    const menu = page
-      .getByRole("navigation", { name: "管理导航" })
-      .getByRole("link", { name, exact: true });
-    if (await menu.count()) {
-      await menu.first().click();
-      await page.waitForTimeout(200);
-    }
+    await adminNavigate(page, label);
+    await expect(page).toHaveURL(path ? new RegExp("/admin/" + path + "$") : /\/admin\/?$/);
+    await expect(page.getByRole("heading", { level: 1, name: label })).toBeVisible();
+    if (label === "用户") await expect(page.getByText("alice", { exact: true }).first()).toBeVisible();
   }
+  await page.goBack();
+  await expect(page).toHaveURL(/\/admin\/DatabaseViewer$/);
+  await expect(page.getByRole("main")).toBeVisible();
+});
+
+test("后台分组导航在断点两侧均支持键盘、返回和焦点恢复", async ({page, authenticate, errors}) => {
+  void errors;
+  void authenticate;
+  await page.goto("/admin/login");
+  await page.getByPlaceholder("管理员令牌").fill("fixture");
+  await page.getByRole("button", { name: "登录", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "总览" })).toBeVisible();
+  const open = page.getByRole("button", { name: "打开导航" });
+  for (const width of [1024, 960, 959, 390, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+    const resource = page.getByRole("button", {name: "资源", exact: true});
+    if (width >= 960) {
+      await expect(open).toBeHidden();
+      await resource.press("ArrowDown");
+      await expect(page.getByRole("link", {name: "提交", exact: true})).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(resource).toBeFocused();
+    } else {
+      await open.click();
+      await resource.click();
+      const back = page.getByRole("button", {name: "返回主导航"});
+      await expect(back).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(resource).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(open).toBeFocused();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await adminNavigate(page, "配额");
+  await expect(page).toHaveURL(/\/admin\/QuotaOverview$/);
+  await expect(page.getByRole("heading", { name: /配额/ }).first()).toBeVisible();
 });
 
 test("mobile navigation opens and closes", async ({
@@ -690,4 +735,49 @@ test("editing warns before navigating away from unsaved content", async ({
   await link.click();
   await dialog.getByRole("button", { name: "放弃修改" }).click();
   await expect(page).toHaveURL(/\/models$/);
+});
+
+test("后台顶栏快速划过不展开，进入面板不误切换，点击立即响应", async ({
+  page,
+  authenticate,
+  errors,
+}) => {
+  void errors;
+  void authenticate;
+  await page.clock.install();
+  await page.goto("/admin/login");
+  await page.getByPlaceholder("管理员令牌").fill("fixture");
+  await page.getByRole("button", { name: "登录", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "总览" })).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "主导航" });
+  const resource = nav.getByRole("button", { name: "资源", exact: true });
+  const system = nav.getByRole("button", { name: "系统", exact: true });
+  await resource.waitFor();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  const active = () =>
+    nav.locator('button[aria-expanded="true"]').allTextContents();
+  await resource.hover();
+  await page.clock.runFor(120);
+  await system.hover();
+  await page.clock.runFor(120);
+  await page.mouse.move(15, 400);
+  await page.clock.runFor(300);
+  expect(await active()).toEqual([]);
+  await resource.hover();
+  await page.clock.runFor(249);
+  expect(await active()).toEqual([]);
+  await page.clock.runFor(1);
+  expect(await active()).toEqual(["资源"]);
+  await system.hover();
+  await page.clock.runFor(120);
+  await nav.getByRole("link", { name: "提交", exact: true }).hover();
+  await page.clock.runFor(300);
+  expect(await active()).toEqual(["资源"]);
+  await system.hover();
+  await page.clock.runFor(249);
+  expect(await active()).toEqual(["资源"]);
+  await page.clock.runFor(1);
+  expect(await active()).toEqual(["系统"]);
+  await resource.click();
+  expect(await active()).toEqual(["资源"]);
 });

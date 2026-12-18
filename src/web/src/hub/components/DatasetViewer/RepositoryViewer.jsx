@@ -1,7 +1,15 @@
-import { Button, Dialog as MinaDialog, Loading } from "@eacsu/mina-ui";
+import {
+  Button,
+  Dialog as MinaDialog,
+  DialogSplit,
+  Loading,
+  Drawer,
+  Sidebar,
+  SidebarToggle,
+} from "@eacsu/mina-ui";
 
 import { ChoiceField } from "@shared/ui";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import hubApi from "@/utils/api";
 import DatasetRevisionPicker from "@/features/dataset-detail/RevisionPicker.jsx";
@@ -270,65 +278,95 @@ function RowDialog({
   onPlayAudio,
   onClose,
 }) {
-  const [previewColumn, setPreviewColumn] = useState(null);
-  return (
-    <MinaDialog title={`第 ${number} 行`} size="lg" open onOpenChange={onClose}>
-      <div className={"data-row-dialog"}>
-        <dl>
-          {columns.map((column, index) => {
-            const value = row[index];
-            const audio = audioLink(value, !task.query);
-            const media = audio ? "audio" : mediaType(value);
-            return (
-              <div key={column}>
-                <dt>{column}</dt>
-                <dd>
-                  {cellText(value)}
-                  {media && previewColumn !== index && (
-                    <Button
-                      data-size={"small"}
-                      onClick={() => {
-                        if (audio) onPlayAudio();
-                        setPreviewColumn(index);
-                      }}
-                    >
-                      {media === "audio" && "播放音频"}
-                      {media === "image" && "查看图片"}
-                      {media === "video" && "查看视频"}
-                    </Button>
-                  )}
-                  {previewColumn === index && audio && (
-                    <AudioPreview
-                      directUrl={audio.directUrl}
-                      location={location}
-                      api={api}
-                      task={task}
-                      rowIndex={rowIndex}
-                      column={index}
-                      label={column}
-                    />
-                  )}
-                  {previewColumn === index && media === "image" && (
-                    <img
-                      src={value}
-                      alt={column}
-                      referrerPolicy="no-referrer"
-                    />
-                  )}
-                  {previewColumn === index && media === "video" && (
-                    <video
-                      src={value}
-                      controls
-                      preload="none"
-                      aria-label={column}
-                    />
-                  )}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
+  const [selected, setSelected] = useState(null);
+  const media = columns.flatMap((label, index) => {
+    const value = row[index];
+    const audio = audioLink(value, !task.query);
+    const type = audio ? "audio" : mediaType(value);
+    return type ? [{ label, index, value, audio, type }] : [];
+  });
+  const current = media.find((item) => item.index === selected);
+  const fields = (
+    <div className="data-row-dialog">
+      <dl>
+        {columns.map((column, index) => (
+          <div key={column}>
+            <dt>{column}</dt>
+            <dd>{cellText(row[index])}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+  const preview = (
+    <div className="data-row-media">
+      <div className="data-row-actions">
+        {media.map(({ index, label, audio, type }) => (
+          <Button
+            key={index}
+            selected={selected === index}
+            aria-pressed={selected === index}
+            onClick={() => {
+              if (audio) onPlayAudio();
+              setSelected(index);
+            }}
+          >
+            {type === "audio"
+              ? "播放音频"
+              : type === "image"
+                ? "查看图片"
+                : "查看视频"}
+            {media.length > 1 && " · " + label}
+          </Button>
+        ))}
       </div>
+      {current?.audio && (
+        <AudioPreview
+          key={current.index}
+          directUrl={current.audio.directUrl}
+          location={location}
+          api={api}
+          task={task}
+          rowIndex={rowIndex}
+          column={current.index}
+          label={current.label}
+        />
+      )}
+      {current?.type === "image" && (
+        <img
+          src={current.value}
+          alt={current.label}
+          referrerPolicy="no-referrer"
+        />
+      )}
+      {current?.type === "video" && (
+        <video
+          src={current.value}
+          controls
+          preload="none"
+          aria-label={current.label}
+        />
+      )}
+    </div>
+  );
+  return (
+    <MinaDialog
+      title={"第 " + number + " 行"}
+      size={media.length ? "xl" : "lg"}
+      open
+      onOpenChange={onClose}
+    >
+      {media.length ? (
+        <DialogSplit
+          primaryLabel="媒体预览"
+          primary={preview}
+          secondaryLabel="字段详情"
+          secondary={fields}
+          ratio="3:2"
+        />
+      ) : (
+        fields
+      )}
     </MinaDialog>
   );
 }
@@ -405,7 +443,57 @@ function DatasetLicense() {
   );
 }
 
-function SampleSql({ api, file, snapshot, draft, onDraft, enabled }) {
+const WIDTH_KEY = "kohaku:sql-width";
+
+function SampleSql({
+  api,
+  file,
+  snapshot,
+  enabled,
+  viewState,
+  open,
+  onOpenChange,
+  trigger,
+  layout,
+  id,
+}) {
+  const scope = JSON.stringify([snapshot, file?.path]);
+  const [draft, setDraft] = useState(
+    () => viewState?.drafts?.get(scope) ?? DEFAULT_QUERY,
+  );
+  function onDraft(value) {
+    setDraft(value);
+    if (viewState) (viewState.drafts ??= new Map()).set(scope, value);
+  }
+  const [width, setWidth] = useState(() => {
+    try {
+      return Number(localStorage.getItem(WIDTH_KEY)) || 360;
+    } catch {
+      return 360;
+    }
+  });
+  const [space, setSpace] = useState(null);
+  useEffect(() => {
+    const element = layout.current;
+    const update = () =>
+      setSpace(
+        matchMedia("(min-width: 900px)").matches ? element.clientWidth : 0,
+      );
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    update();
+    return () => observer.disconnect();
+  }, [layout]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(WIDTH_KEY, String(width));
+      } catch {
+        /* Storage unavailable */
+      }
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [width]);
   const [submitted, setSubmitted] = useState(null);
   const [response, setResponse] = useState(null);
   const [failure, setFailure] = useState("");
@@ -442,12 +530,8 @@ function SampleSql({ api, file, snapshot, draft, onDraft, enabled }) {
     });
   }
 
-  return (
-    <aside className="dataset-sql-panel" aria-label="样本 SQL">
-      <h2>
-        <span>SQL 查询</span>
-        <small>只读</small>
-      </h2>
+  const content = (
+    <div className="dataset-sql-panel">
       {enabled ? (
         <div className="dataset-sql-content">
           <form className="dataset-sql-form" onSubmit={execute}>
@@ -490,7 +574,7 @@ function SampleSql({ api, file, snapshot, draft, onDraft, enabled }) {
                 <p>查询没有匹配的结果</p>
               ) : (
                 <div
-                  className="dataset-sql-results dataset-scrollbar subtle-scrollbar"
+                  className="dataset-sql-results dataset-scrollbar"
                   tabIndex={0}
                   aria-label="SQL 查询结果"
                 >
@@ -540,7 +624,34 @@ function SampleSql({ api, file, snapshot, draft, onDraft, enabled }) {
         <p className="dataset-sql-content">样本 SQL 适用于单个表格文件。</p>
       )}
       <DatasetLicense />
-    </aside>
+    </div>
+  );
+  if (space === null) return null;
+  if (space < 800)
+    return (
+      <Drawer
+        title="SQL 查询"
+        side="right"
+        open={open}
+        onOpenChange={onOpenChange}
+        returnFocusTo={trigger.current}
+      >
+        <div id={id}>{content}</div>
+      </Drawer>
+    );
+  return (
+    <Sidebar
+      id={id}
+      title="SQL 查询"
+      open={open}
+      onOpenChange={onOpenChange}
+      returnFocusTo={trigger}
+      width={width}
+      onWidthChange={setWidth}
+      maxWidth={Math.min(600, space - 520)}
+    >
+      {content}
+    </Sidebar>
   );
 }
 
@@ -554,10 +665,14 @@ export default function RepositoryViewer({
   onRevisionChange,
   onPreview,
   viewState,
+  sqlOpen,
+  setSqlOpen,
 }) {
   const root = [namespace, name].map(encodeURIComponent).join("/");
   const api = `/api/dataset-viewer/${root}`;
-  const [mobilePane, setMobilePane] = useState("data");
+  const layout = useRef(null);
+  const sqlTrigger = useRef(null);
+  const panelId = useId();
   const [showProfiles, setShowProfiles] = useState(false);
   const [generation, refresh] = useState(0);
   const [catalog, setCatalog] = useState(null);
@@ -578,7 +693,6 @@ export default function RepositoryViewer({
   const [collapsed, setCollapsed] = useState(
     () => viewState?.collapsed ?? false,
   );
-  const [sql, setSql] = useState(() => viewState?.sql ?? DEFAULT_QUERY);
   const table = useRef(null);
   const restoreScroll = useRef(0);
   const focusAfterPaging = useRef(false);
@@ -776,7 +890,7 @@ export default function RepositoryViewer({
 
   useEffect(() => {
     if (!viewState) return;
-    Object.assign(viewState, { collapsed, sql });
+    viewState.collapsed = collapsed;
     if (catalog) {
       Object.assign(viewState, {
         commit: snapshot,
@@ -786,16 +900,7 @@ export default function RepositoryViewer({
         split: selection?.split.name,
       });
     }
-  }, [
-    viewState,
-    collapsed,
-    sql,
-    catalog,
-    snapshot,
-    task,
-    previousPages,
-    selection,
-  ]);
+  }, [viewState, collapsed, catalog, snapshot, task, previousPages, selection]);
 
   useEffect(() => {
     if (!result || !table.current) return;
@@ -1002,32 +1107,9 @@ export default function RepositoryViewer({
           </Button>
         </header>
       )}
-      {!compact && (
-        <nav className="dataset-pane-switch" aria-label="工作台视图">
-          <Button
-            variant="ghost"
-            type="button"
-            aria-pressed={mobilePane === "data"}
-            onClick={() => setMobilePane("data")}
-          >
-            浏览数据
-          </Button>
-          <Button
-            variant="ghost"
-            type="button"
-            aria-pressed={mobilePane === "sql"}
-            onClick={() => {
-              setActiveAudio(null);
-              setMobilePane("sql");
-            }}
-          >
-            SQL 查询
-          </Button>
-        </nav>
-      )}
       {!collapsed && (
         <div
-          data-pane={mobilePane}
+          ref={layout}
           id={compact ? "dataset-preview-content" : undefined}
           className="dataset-standard-layout"
         >
@@ -1048,12 +1130,25 @@ export default function RepositoryViewer({
                   />
                 )}
                 <DatasetRevisionPicker
+                  compact
                   namespace={namespace}
                   name={name}
                   revision={branch}
                   onChange={onRevisionChange}
                   onRefresh={refreshVersion}
                 />
+                <SidebarToggle
+                  ref={sqlTrigger}
+                  controls={panelId}
+                  open={sqlOpen}
+                  aria-label="SQL 查询"
+                  onOpenChange={(next) => {
+                    if (next && window.innerWidth < 900) setActiveAudio(null);
+                    setSqlOpen(next);
+                  }}
+                >
+                  <span className="i-carbon-query" aria-hidden="true" /> SQL
+                </SidebarToggle>
               </div>
             )}
             {file || (compact && waitingForFiles) ? (
@@ -1073,7 +1168,7 @@ export default function RepositoryViewer({
                   </p>
                 )}
                 <div
-                  className={`dataset-table-scroll dataset-scrollbar subtle-scrollbar${reservePreview ? " dataset-table-loading" : ""}`}
+                  className={`dataset-table-scroll dataset-scrollbar${reservePreview ? " dataset-table-loading" : ""}`}
                   tabIndex={0}
                   aria-label="数据预览"
                   aria-busy={isPaging}
@@ -1432,8 +1527,12 @@ export default function RepositoryViewer({
               api={api}
               file={file}
               snapshot={snapshot}
-              draft={sql}
-              onDraft={setSql}
+              viewState={viewState}
+              open={sqlOpen}
+              onOpenChange={setSqlOpen}
+              trigger={sqlTrigger}
+              layout={layout}
+              id={panelId}
               enabled={Boolean(file && shards.length <= 1)}
             />
           )}

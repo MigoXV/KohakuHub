@@ -77,6 +77,8 @@ api = HfApi(endpoint="http://localhost:28080")
 
 `KOHAKU_HUB_BASE_URL` 是客户端实际访问的应用地址。`KOHAKU_HUB_INTERNAL_BASE_URL` 用于 API 的内部文件读取，Compose 默认为 `http://127.0.0.1:48888`。`KOHAKU_HUB_S3_PUBLIC_ENDPOINT` 是客户端可访问的对象存储地址。大文件下载和 LFS 可能直接使用 S3 的预签名地址。
 
+更换 S3 协议时，一起核对 Hub 的 `KOHAKU_HUB_S3_ENDPOINT`、`KOHAKU_HUB_S3_PUBLIC_ENDPOINT`、lakeFS 的 `LAKEFS_BLOCKSTORE_S3_ENDPOINT` 和 Shardline 的 `SHARDLINE_S3_ENDPOINT`。各服务可使用不同主机名，协议和端口须与各自实际访问的存储入口一致。Shardline 2.1.0 访问 HTTP 存储时还需 `SHARDLINE_S3_ALLOW_HTTP=true`。HTTP 传输明文，只在可信网络内使用。保留原有桶、数据卷、索引和访问凭据。
+
 `KOHAKU_WEB_API_UPSTREAM` 是 Fastify 转发使用的 HTTP 地址。`KOHAKU_WEB_HOST` 和 `KOHAKU_WEB_PORT` 默认分别为 `0.0.0.0` 和 `8080`。设置自定义 `KOHAKU_HUB_API_BASE` 时，两个服务使用相同的值。若前面还有 TLS 代理，用 `KOHAKU_WEB_TRUST_PROXY` 指定可信代理的 IP 或 CIDR，多个地址用逗号分隔。
 
 ## 路由与缓存
@@ -86,6 +88,18 @@ api = HfApi(endpoint="http://localhost:28080")
 `/docs` 供用户文档使用，Swagger 与 ReDoc 分别位于 `/api/docs`、`/api/redoc`，OpenAPI 位于 `/openapi.json`。
 
 ## 验证与排查
+
+如果浏览器能打开仓库，但 `hf download` 提示 `CERTIFICATE_VERIFY_FAILED`，检查文件下载重定向的目标主机，并在实际客户端核对其证书信任链。避免将含签名参数的下载地址写入公开日志。切换存储后，可在设置了 `HF_ENDPOINT` 的终端分别下载普通文件、原生 Xet 文件和同一文件的兼容副本。以下命令使用仓库中实际存在的文件路径。
+
+```bash
+check_dir=$(mktemp -d)
+hf download "$REPO_ID" "$TEXT_FILE" --local-dir "$check_dir/plain" --force-download
+hf download "$REPO_ID" "$WEIGHT_FILE" --local-dir "$check_dir/native" --force-download
+HF_HUB_DISABLE_XET=1 hf download "$REPO_ID" "$WEIGHT_FILE" --local-dir "$check_dir/lfs" --force-download
+sha256sum "$check_dir/native/$WEIGHT_FILE" "$check_dir/lfs/$WEIGHT_FILE"
+```
+
+两个摘要都应与文件树中的 LFS SHA-256 一致。通过原生客户端日志确认实际发出了 Xet 重建和分段下载请求。单看下载成功无法判断是否走了兼容路径。
 
 ```bash
 poetry check --lock

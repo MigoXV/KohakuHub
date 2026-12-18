@@ -1,3 +1,4 @@
+import { PaperBreadcrumb } from "@shared/PaperBreadcrumb";
 import {
   Button,
   CardAction,
@@ -7,6 +8,7 @@ import {
   IconButton,
   Input,
   ResourceCard,
+  ViewSwitcher,
 } from "@eacsu/mina-ui";
 
 import { ChoiceField, dialogs } from "@shared/ui";
@@ -273,22 +275,18 @@ export const Directory = observer(function Directory() {
           }}
         />
         {auth.isAuthenticated && (
-          <nav className="collection-tabs" aria-label="合集范围">
-            {["全部合集", "我管理的"].map((name, i) => (
-              <Button
-                variant="ghost"
-                type="button"
-                key={name}
-                aria-pressed={mine === !!i}
-                onClick={() => {
-                  setMine(!!i);
-                  setPage(0);
-                }}
-              >
-                {name}
-              </Button>
-            ))}
-          </nav>
+          <ViewSwitcher
+            label="合集范围"
+            value={mine ? "mine" : "all"}
+            items={[
+              { value: "all", label: "全部合集" },
+              { value: "mine", label: "我管理的" },
+            ]}
+            onValueChange={(value) => {
+              setMine(value === "mine");
+              setPage(0);
+            }}
+          />
         )}
       </div>
       {list.error ? (
@@ -581,12 +579,17 @@ export function Detail() {
       className="container-main resource-directory collections"
       aria-labelledby="collection-title"
     >
-      <nav className="collection-breadcrumb" aria-label="合集路径">
-        <Link to="/collections">合集</Link> /{" "}
-        <Link to={"/collections?owner=" + encodeURIComponent(c.owner)}>
-          {c.owner}
-        </Link>
-      </nav>
+      <PaperBreadcrumb
+        label="合集路径"
+        items={[
+          { label: "合集", to: "/collections" },
+          {
+            label: c.owner,
+            to: "/collections?owner=" + encodeURIComponent(c.owner),
+          },
+          { label: c.title },
+        ]}
+      />
       <header className="collection-heading">
         <h1 id="collection-title">{c.title}</h1>
         {c.canWrite && (

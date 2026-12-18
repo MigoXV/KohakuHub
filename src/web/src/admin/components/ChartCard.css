@@ -30,28 +30,6 @@
 .activity-period {
   gap: 4px;
 }
-.activity-period button {
-  font: inherit;
-  font-size: 14px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  height: 36px;
-  cursor: pointer;
-  color: var(--text-secondary);
-}
-.activity-period button {
-  font-size: 13px;
-  padding-inline: 12px;
-  border-radius: var(--control-radius);
-}
-.activity-period button:hover {
-  color: var(--text-primary);
-}
-.activity-period button[aria-pressed="true"] {
-  background: var(--selected);
-  color: var(--text-primary);
-}
 .activity-plot {
   height: clamp(210px, 24vh, 320px);
   position: relative;
@@ -59,13 +37,8 @@
 @media (max-width: 767px) {
   .activity-period button {
     padding-inline: 7px;
-    height: 40px;
   }
   .activity-summary {
     font-size: 12px;
   }
-}
-
-.activity-plot canvas {
-  max-width: 100%;
 }

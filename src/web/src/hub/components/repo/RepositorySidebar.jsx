@@ -4,12 +4,10 @@ import SidebarRelationshipsCard from "@/components/repo/metadata/SidebarRelation
 import {
   ModelWeights,
   RepositoryDownloadTrend,
-  useRepositorySummary,
 } from "@/components/repo/RepositorySummary";
 import RepositoryStorage from "@/components/repo/RepositoryStorage";
 
-import { labelFor } from "@/utils/repository-labels";
-import { repositoryTags } from "./RepositoryTags";
+import { useRepositoryFacts } from "./useRepositoryFacts";
 import RevisionPicker from "@/features/dataset-detail/RevisionPicker";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -32,64 +30,17 @@ export default function RepositorySidebar({
   tab,
   onTab,
 }) {
-  const summary = useRepositorySummary(
-    external ? null : type,
+  const { factsList, summary, sha } = useRepositoryFacts({
+    type,
     namespace,
     name,
+    external,
     revision,
-  );
-  const defaults = summary?.default_row_count;
-  const preview =
-    facts && (!summary?.revision || facts.revision === summary.revision)
-      ? facts
-      : null;
-  const matchesDefault =
-    preview?.split != null || defaults?.split != null
-      ? preview?.split === defaults?.split &&
-        preview?.subset === defaults?.subset
-      : preview?.file?.path === defaults?.file;
-  const rowCount = preview
-    ? ((matchesDefault ? defaults?.rows : null) ?? preview.totalRows)
-    : defaults?.rows;
-  const scope = preview
-    ? [preview.subset, preview.split].filter(Boolean).join(" / ") ||
-      preview.file?.path
-    : [defaults?.subset, defaults?.split].filter(Boolean).join(" / ") ||
-      defaults?.file;
-  const sha =
-    summary?.revision ??
-    preview?.revision ??
-    (revision === "main" ? info.sha : undefined);
-  const tags = Array.from(
-    repositoryTags({
-      metadata,
-      info: revision === "main" ? info : null,
-      hasSafetensors,
-    }).values(),
-  );
-  const labels = (kind) =>
-    tags
-      .filter((tag) => tag.kind === kind)
-      .map((tag) => tag.label)
-      .join("、");
-  const format = labels("format") || labelFor("format", preview?.file?.format);
-  const factsList = [
-    ["任务", labels("task")],
-    ["框架", labels("library")],
-    ["样本模态", preview?.modalities?.join("、")],
-    [
-      "文件格式",
-      summary?.safetensors && format === "Safetensors" ? null : format,
-    ],
-    [
-      "数据集总大小",
-      summary?.dataset_size_bytes != null
-        ? formatDatasetSize(summary.dataset_size_bytes)
-        : null,
-    ],
-    ["许可证", labels("license")],
-    [scope ? "行数 · " + scope : "行数", rowCount?.toLocaleString("zh-CN")],
-  ].filter(([, value]) => value);
+    facts,
+    metadata,
+    info,
+    hasSafetensors,
+  });
   return (
     <aside
       className={`repo-sidebar ${type === "dataset" ? "dataset-overview-sidebar" : "repo-" + type + "-sidebar"}`}
@@ -179,16 +130,4 @@ export default function RepositorySidebar({
       <RepositoryStorage storage={info.storage} namespace={namespace} />
     </aside>
   );
-}
-
-function formatDatasetSize(bytes) {
-  if (bytes == null) return "—";
-  let size = bytes;
-  const units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
-  let unit = 0;
-  while (size >= 1024 && unit < units.length - 1) {
-    size /= 1024;
-    unit += 1;
-  }
-  return `${size.toLocaleString("zh-CN", { maximumFractionDigits: 1 })} ${units[unit]}`;
 }

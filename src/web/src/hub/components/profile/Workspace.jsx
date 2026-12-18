@@ -1,5 +1,5 @@
-import { Button } from "@eacsu/mina-ui";
-import { RouterLink } from "@shared/router";
+import { Button, TabNav } from "@eacsu/mina-ui";
+import { Link } from "react-router-dom";
 
 import AccountAvatar from "./AccountAvatar";
 import { useBucketsEnabled } from "@/features/buckets/useBucketsEnabled";
@@ -11,37 +11,40 @@ const types = [
 ];
 export function ProfileTabs({ base, current = "", counts }) {
   const bucketsEnabled = useBucketsEnabled();
+  const owner = encodeURIComponent(base.split("/").filter(Boolean).at(-1));
   return (
-    <nav className="profile-tabs" aria-label="资源导航">
-      <RouterLink to={base} aria-current={!current ? "page" : undefined}>
-        概览
-      </RouterLink>
-      {types.map(([type, label]) => (
-        <RouterLink
-          key={type}
-          to={`${base}/${type}s`}
-          aria-current={current === `${type}s` ? "page" : undefined}
-        >
-          {label}
-          {counts && <span> · {counts[type] || 0}</span>}
-        </RouterLink>
-      ))}
-      <RouterLink
-        to={
-          "/collections?owner=" +
-          encodeURIComponent(base.split("/").filter(Boolean).at(-1))
-        }
-      >
-        合集
-      </RouterLink>
-      {bucketsEnabled && (
-        <RouterLink
-          to={`/buckets?namespace=${encodeURIComponent(base.split("/").filter(Boolean).at(-1))}`}
-        >
-          存储桶
-        </RouterLink>
-      )}
-    </nav>
+    <TabNav
+      className="profile-tabs"
+      label="资源导航"
+      value={current || "overview"}
+      items={[
+        { value: "overview", label: "概览", to: base },
+        ...types.map(([type, label]) => ({
+          value: type + "s",
+          label,
+          badge: counts && <span>· {counts[type] || 0}</span>,
+          to: base + "/" + type + "s",
+        })),
+        {
+          value: "collections",
+          label: "合集",
+          to: "/collections?owner=" + owner,
+        },
+        ...(bucketsEnabled
+          ? [
+              {
+                value: "buckets",
+                label: "存储桶",
+                to: "/buckets?namespace=" + owner,
+              },
+            ]
+          : []),
+      ].map(({ to, ...item }) => ({
+        ...item,
+        asChild: true,
+        children: <Link to={to} />,
+      }))}
+    />
   );
 }
 export function ProfileIdentity({

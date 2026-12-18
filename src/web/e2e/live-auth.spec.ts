@@ -1,3 +1,4 @@
+import { adminNavigate } from "./admin-navigation";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
@@ -140,10 +141,7 @@ test("真实会话、令牌、上传与后台仓库查询", async ({ page, reque
     .getByPlaceholder("管理员令牌")
     .fill(settings.KOHAKU_HUB_ADMIN_SECRET_TOKEN);
   await page.getByRole("button", { name: "登录", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "管理导航" })
-    .getByRole("link", { name: "仓库", exact: true })
-    .click();
+  await adminNavigate(page, "仓库");
   await page.getByLabel("命名空间", { exact: true }).fill(username);
   await page.getByRole("combobox", { name: "仓库类型" }).click();
   await page.getByRole("option", { name: "模型", exact: true }).click();

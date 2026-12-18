@@ -167,10 +167,10 @@
       "theme": "vallum",
       "viewport": {
         "width": 1440,
-        "height": 1070
+        "height": 900
       },
       "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
-      "state": "数据集表格与 SQL 预览",
+      "state": "数据工作台 · SQL 已展开",
       "authority": "review-overview"
     },
     {
@@ -180,10 +180,10 @@
       "theme": "abyssus",
       "viewport": {
         "width": 1440,
-        "height": 1070
+        "height": 900
       },
       "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
-      "state": "数据集表格与 SQL 预览",
+      "state": "数据工作台 · SQL 已展开",
       "authority": "review-overview"
     },
     {
@@ -1409,7 +1409,7 @@
       "authority": "functional-page"
     },
     {
-      "node": "11:9771",
+      "node": "666:8623",
       "name": "模型元数据 / 浅色 / 1440",
       "page": "1:7",
       "theme": "vallum",
@@ -1417,21 +1417,73 @@
         "width": 1440,
         "height": 900
       },
-      "route": "/models/kohaku/Kohaku-7B?tab=metadata",
+      "route": "/models/ulang/mnist-mlp-bf16?tab=metadata",
       "state": "模型元数据",
       "authority": "functional-page"
     },
     {
-      "node": "11:10010",
+      "node": "666:8916",
       "name": "模型元数据 / 深色 / 1440",
       "page": "1:7",
       "theme": "abyssus",
       "viewport": {
         "width": 1440,
-        "height": 899
+        "height": 900
       },
-      "route": "/models/kohaku/Kohaku-7B?tab=metadata",
+      "route": "/models/ulang/mnist-mlp-bf16?tab=metadata",
       "state": "模型元数据",
+      "authority": "functional-page"
+    },
+    {
+      "node": "299:4330",
+      "name": "数据集仓库 · 文件列表 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus/tree/main",
+      "state": "数据集仓库 · 文件列表 · FileBrowser",
+      "authority": "functional-page"
+    },
+    {
+      "node": "299:4378",
+      "name": "数据集仓库 · 文件列表 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus/tree/main",
+      "state": "数据集仓库 · 文件列表 · FileBrowser",
+      "authority": "functional-page"
+    },
+    {
+      "node": "299:4426",
+      "name": "数据集仓库 · 提交记录 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus/commits/main",
+      "state": "数据集仓库 · 提交记录 · VersionGraph",
+      "authority": "functional-page"
+    },
+    {
+      "node": "299:4469",
+      "name": "数据集仓库 · 提交记录 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus/commits/main",
+      "state": "数据集仓库 · 提交记录 · VersionGraph",
       "authority": "functional-page"
     },
     {
@@ -1444,7 +1496,7 @@
         "height": 900
       },
       "route": "/models/kohaku/Kohaku-7B/tree/main",
-      "state": "文件列表",
+      "state": "文件列表 · FileBrowser",
       "authority": "functional-page"
     },
     {
@@ -1457,7 +1509,7 @@
         "height": 899
       },
       "route": "/models/kohaku/Kohaku-7B/tree/main",
-      "state": "文件列表",
+      "state": "文件列表 · FileBrowser",
       "authority": "functional-page"
     },
     {
@@ -1470,7 +1522,7 @@
         "height": 900
       },
       "route": "/models/kohaku/Kohaku-7B/tree/main/assets",
-      "state": "子目录",
+      "state": "子目录 · FileBrowser",
       "authority": "functional-page"
     },
     {
@@ -1483,7 +1535,7 @@
         "height": 899
       },
       "route": "/models/kohaku/Kohaku-7B/tree/main/assets",
-      "state": "子目录",
+      "state": "子目录 · FileBrowser",
       "authority": "functional-page"
     },
     {
@@ -1643,6 +1695,58 @@
       "authority": "functional-page"
     },
     {
+      "node": "418:5262",
+      "name": "数据集 · 文件 / 浅色 / 390",
+      "page": "1:8",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus/tree/main",
+      "state": "数据集 · 文件 · FileBrowser",
+      "authority": "functional-page"
+    },
+    {
+      "node": "418:5369",
+      "name": "数据集 · 文件 / 深色 / 390",
+      "page": "1:8",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus/tree/main",
+      "state": "数据集 · 文件 · FileBrowser",
+      "authority": "functional-page"
+    },
+    {
+      "node": "647:10938",
+      "name": "模型 · 文件 / 浅色 / 390",
+      "page": "1:8",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/models/kohaku/Kohaku-7B/tree/main",
+      "state": "模型 · 文件 · FileBrowser",
+      "authority": "functional-page"
+    },
+    {
+      "node": "647:11304",
+      "name": "模型 · 文件 / 深色 / 390",
+      "page": "1:8",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/models/kohaku/Kohaku-7B/tree/main",
+      "state": "模型 · 文件 · FileBrowser",
+      "authority": "functional-page"
+    },
+    {
       "node": "11:14491",
       "name": "提交记录 / 浅色 / 1440",
       "page": "1:9",
@@ -1652,7 +1756,7 @@
         "height": 900
       },
       "route": "/models/kohaku/Kohaku-7B/commits/main",
-      "state": "提交记录",
+      "state": "提交记录 · VersionGraph",
       "authority": "functional-page"
     },
     {
@@ -1665,7 +1769,7 @@
         "height": 899
       },
       "route": "/models/kohaku/Kohaku-7B/commits/main",
-      "state": "提交记录",
+      "state": "提交记录 · VersionGraph",
       "authority": "functional-page"
     },
     {
@@ -1678,7 +1782,7 @@
         "height": 900
       },
       "route": "/models/kohaku/Kohaku-7B/commit/a1b2c3d",
-      "state": "提交详情与差异",
+      "state": "VersionDetails · FileChanges · 收起差异",
       "authority": "functional-page"
     },
     {
@@ -1691,7 +1795,7 @@
         "height": 899
       },
       "route": "/models/kohaku/Kohaku-7B/commit/a1b2c3d",
-      "state": "提交详情与差异",
+      "state": "VersionDetails · FileChanges · 收起差异",
       "authority": "functional-page"
     },
     {
@@ -1704,7 +1808,7 @@
         "height": 900
       },
       "route": "/models/kohaku/Kohaku-7B/commit/a1b2c3d",
-      "state": "展开文件差异",
+      "state": "VersionDetails · FileChanges · 展开差异",
       "authority": "functional-page"
     },
     {
@@ -1717,7 +1821,59 @@
         "height": 899
       },
       "route": "/models/kohaku/Kohaku-7B/commit/a1b2c3d",
-      "state": "展开文件差异",
+      "state": "VersionDetails · FileChanges · 展开差异",
+      "authority": "functional-page"
+    },
+    {
+      "node": "646:2086",
+      "name": "数据集 · 提交记录 / 浅色 / 390",
+      "page": "1:9",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus/commits/main",
+      "state": "数据集 · 提交记录 · VersionHistory",
+      "authority": "functional-page"
+    },
+    {
+      "node": "646:2943",
+      "name": "数据集 · 提交记录 / 深色 / 390",
+      "page": "1:9",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus/commits/main",
+      "state": "数据集 · 提交记录 · VersionHistory",
+      "authority": "functional-page"
+    },
+    {
+      "node": "646:2453",
+      "name": "模型 · 提交记录 / 浅色 / 390",
+      "page": "1:9",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/models/kohaku/Kohaku-7B/commits/main",
+      "state": "模型 · 提交记录 · VersionHistory",
+      "authority": "functional-page"
+    },
+    {
+      "node": "646:3310",
+      "name": "模型 · 提交记录 / 深色 / 390",
+      "page": "1:9",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/models/kohaku/Kohaku-7B/commits/main",
+      "state": "模型 · 提交记录 · VersionHistory",
       "authority": "functional-page"
     },
     {
@@ -1840,53 +1996,53 @@
     {
       "node": "11:17433",
       "name": "数据集查看器 / 浅色 / 1440",
-      "page": "1:11",
+      "page": "1:7",
       "theme": "vallum",
       "viewport": {
         "width": 1440,
         "height": 1070
       },
       "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
-      "state": "数据集查看器",
+      "state": "数据工作台 · Agent",
       "authority": "functional-page"
     },
     {
       "node": "11:17615",
       "name": "数据集查看器 / 深色 / 1440",
-      "page": "1:11",
+      "page": "1:7",
       "theme": "abyssus",
       "viewport": {
         "width": 1440,
         "height": 1070
       },
       "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
-      "state": "数据集查看器",
+      "state": "数据工作台 · Agent",
       "authority": "functional-page"
     },
     {
       "node": "11:17797",
-      "name": "数据集表格与 SQL 预览 / 浅色 / 1440",
-      "page": "1:11",
+      "name": "数据工作台 · 样本 SQL / 浅色 / 1440",
+      "page": "1:7",
       "theme": "vallum",
       "viewport": {
         "width": 1440,
-        "height": 1070
+        "height": 900
       },
       "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
-      "state": "数据集表格与 SQL 预览",
+      "state": "数据工作台 · 样本 SQL",
       "authority": "functional-page"
     },
     {
       "node": "11:18027",
-      "name": "数据集表格与 SQL 预览 / 深色 / 1440",
-      "page": "1:11",
+      "name": "数据工作台 · 样本 SQL / 深色 / 1440",
+      "page": "1:7",
       "theme": "abyssus",
       "viewport": {
         "width": 1440,
-        "height": 1070
+        "height": 900
       },
       "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
-      "state": "数据集表格与 SQL 预览",
+      "state": "数据工作台 · 样本 SQL",
       "authority": "functional-page"
     },
     {
@@ -2341,7 +2497,7 @@
         "height": 1219
       },
       "route": "/admin",
-      "state": "后台总览",
+      "state": "后台总览 · TimeSeriesChart",
       "authority": "functional-page"
     },
     {
@@ -2354,7 +2510,111 @@
         "height": 1219
       },
       "route": "/admin",
-      "state": "后台总览",
+      "state": "后台总览 · TimeSeriesChart",
+      "authority": "functional-page"
+    },
+    {
+      "node": "633:15650",
+      "name": "分组导航 · 资源 / 浅色 / 1440",
+      "page": "1:15",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin",
+      "state": "分组导航 · 资源",
+      "authority": "functional-page"
+    },
+    {
+      "node": "633:15849",
+      "name": "分组导航 · 主菜单 / 浅色 / 390",
+      "page": "1:15",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin",
+      "state": "分组导航 · 主菜单",
+      "authority": "functional-page"
+    },
+    {
+      "node": "633:15906",
+      "name": "分组导航 · 资源 / 深色 / 1440",
+      "page": "1:15",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin",
+      "state": "分组导航 · 资源",
+      "authority": "functional-page"
+    },
+    {
+      "node": "633:16105",
+      "name": "分组导航 · 主菜单 / 深色 / 390",
+      "page": "1:15",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin",
+      "state": "分组导航 · 主菜单",
+      "authority": "functional-page"
+    },
+    {
+      "node": "633:16162",
+      "name": "分组导航 · 系统 / 浅色 / 1440",
+      "page": "1:15",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin",
+      "state": "分组导航 · 系统",
+      "authority": "functional-page"
+    },
+    {
+      "node": "633:16362",
+      "name": "分组导航 · 系统子菜单 / 浅色 / 390",
+      "page": "1:15",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin",
+      "state": "分组导航 · 系统子菜单",
+      "authority": "functional-page"
+    },
+    {
+      "node": "633:16416",
+      "name": "分组导航 · 系统 / 深色 / 1440",
+      "page": "1:15",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin",
+      "state": "分组导航 · 系统",
+      "authority": "functional-page"
+    },
+    {
+      "node": "633:16616",
+      "name": "分组导航 · 系统子菜单 / 深色 / 390",
+      "page": "1:15",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin",
+      "state": "分组导航 · 系统子菜单",
       "authority": "functional-page"
     },
     {
@@ -3108,7 +3368,7 @@
         "height": 1566
       },
       "route": "/admin",
-      "state": "后台总览",
+      "state": "后台总览 · TimeSeriesChart",
       "authority": "functional-page"
     },
     {
@@ -3121,7 +3381,7 @@
         "height": 1566
       },
       "route": "/admin",
-      "state": "后台总览",
+      "state": "后台总览 · TimeSeriesChart",
       "authority": "functional-page"
     },
     {
@@ -3134,7 +3394,7 @@
         "height": 1219
       },
       "route": "/admin",
-      "state": "仓库创建 · 近 7 天",
+      "state": "仓库创建 · 近 7 天 · TimeSeriesChart",
       "authority": "functional-page"
     },
     {
@@ -3147,7 +3407,7 @@
         "height": 1219
       },
       "route": "/admin",
-      "state": "仓库创建 · 近 7 天",
+      "state": "仓库创建 · 近 7 天 · TimeSeriesChart",
       "authority": "functional-page"
     },
     {
@@ -3160,7 +3420,7 @@
         "height": 1219
       },
       "route": "/admin",
-      "state": "用户增长 · 近 90 天",
+      "state": "用户增长 · 近 90 天 · TimeSeriesChart",
       "authority": "functional-page"
     },
     {
@@ -3173,7 +3433,7 @@
         "height": 1219
       },
       "route": "/admin",
-      "state": "用户增长 · 近 90 天",
+      "state": "用户增长 · 近 90 天 · TimeSeriesChart",
       "authority": "functional-page"
     },
     {
@@ -3186,7 +3446,7 @@
         "height": 1271
       },
       "route": "/admin",
-      "state": "总览 · 超额提醒",
+      "state": "总览 · 超额提醒 · TimeSeriesChart",
       "authority": "functional-page"
     },
     {
@@ -3199,7 +3459,7 @@
         "height": 1271
       },
       "route": "/admin",
-      "state": "总览 · 超额提醒",
+      "state": "总览 · 超额提醒 · TimeSeriesChart",
       "authority": "functional-page"
     },
     {
@@ -3954,6 +4214,370 @@
       },
       "route": "/admin/operations",
       "state": "存储恢复",
+      "authority": "functional-page"
+    },
+    {
+      "node": "562:25428",
+      "name": "数据集 · 提交详情与差异 / 浅色 / 1440",
+      "page": "1:9",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 972
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus/commit/a1b2c3d",
+      "state": "VersionDetails · FileChanges · 展开差异",
+      "authority": "functional-page"
+    },
+    {
+      "node": "562:25590",
+      "name": "数据集 · 提交详情与差异 / 深色 / 1440",
+      "page": "1:9",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 972
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus/commit/a1b2c3d",
+      "state": "VersionDetails · FileChanges · 展开差异",
+      "authority": "functional-page"
+    },
+    {
+      "node": "488:4478",
+      "name": "数据集工作台",
+      "page": "485:4415",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 800
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "统计表头 · Histogram 和 CompactBars",
+      "authority": "functional-page"
+    },
+    {
+      "node": "488:4863",
+      "name": "数据集工作台",
+      "page": "485:4415",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 800
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "统计表头 · Histogram 和 CompactBars",
+      "authority": "functional-page"
+    },
+    {
+      "node": "488:5154",
+      "name": "数据集工作台",
+      "page": "485:4415",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 880
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "统计表头 · Histogram 和 CompactBars",
+      "authority": "functional-page"
+    },
+    {
+      "node": "488:5397",
+      "name": "数据集工作台",
+      "page": "485:4415",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 880
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "统计表头 · Histogram 和 CompactBars",
+      "authority": "functional-page"
+    },
+    {
+      "node": "666:8697",
+      "name": "模型元数据 / 浅色 / 390",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "route": "/models/ulang/mnist-mlp-bf16?tab=metadata",
+      "state": "模型元数据",
+      "authority": "functional-page"
+    },
+    {
+      "node": "666:8756",
+      "name": "数据集元数据 · 行内统计 / 浅色 / 390",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 1070
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=metadata",
+      "state": "数据集元数据 · 行内统计",
+      "authority": "functional-page"
+    },
+    {
+      "node": "359:15392",
+      "name": "数据集仓库 · 完整元数据 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=metadata",
+      "state": "数据集仓库 · 完整元数据",
+      "authority": "functional-page"
+    },
+    {
+      "node": "667:8654",
+      "name": "工作台 · 默认 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "工作台 · 默认",
+      "authority": "functional-page"
+    },
+    {
+      "node": "667:8655",
+      "name": "工作台 · 页头展开 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "工作台 · 页头展开",
+      "authority": "functional-page"
+    },
+    {
+      "node": "667:8656",
+      "name": "工作台 · 调宽 SQL / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "工作台 · 调宽 SQL",
+      "authority": "functional-page"
+    },
+    {
+      "node": "667:9235",
+      "name": "工作台 · 默认 / 浅色 / 390",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "工作台 · 默认",
+      "authority": "functional-page"
+    },
+    {
+      "node": "667:9342",
+      "name": "工作台 · SQL 抽屉 / 浅色 / 390",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "工作台 · SQL 抽屉",
+      "authority": "functional-page"
+    },
+    {
+      "node": "372:15674",
+      "name": "MNIST · 数据工作台 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 883
+      },
+      "route": "/datasets/ulang/mnist?tab=viewer",
+      "state": "MNIST · 数据工作台",
+      "authority": "functional-page"
+    },
+    {
+      "node": "314:9736",
+      "name": "图像数据集 · 数据工作台 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 815
+      },
+      "route": "/datasets/kohaku/Kohaku-Images?tab=viewer",
+      "state": "图像数据集 · 数据工作台",
+      "authority": "functional-page"
+    },
+    {
+      "node": "314:9883",
+      "name": "音频数据集 · 数据工作台 / 浅色 / 1440",
+      "page": "1:7",
+      "theme": "vallum",
+      "viewport": {
+        "width": 1440,
+        "height": 815
+      },
+      "route": "/datasets/ulang/ma-speaker-diarization-tmp?tab=viewer",
+      "state": "音频数据集 · 数据工作台",
+      "authority": "functional-page"
+    },
+    {
+      "node": "666:8990",
+      "name": "模型元数据 / 深色 / 390",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "route": "/models/ulang/mnist-mlp-bf16?tab=metadata",
+      "state": "模型元数据",
+      "authority": "functional-page"
+    },
+    {
+      "node": "666:9049",
+      "name": "数据集元数据 · 行内统计 / 深色 / 390",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 1070
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=metadata",
+      "state": "数据集元数据 · 行内统计",
+      "authority": "functional-page"
+    },
+    {
+      "node": "359:15423",
+      "name": "数据集仓库 · 完整元数据 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=metadata",
+      "state": "数据集仓库 · 完整元数据",
+      "authority": "functional-page"
+    },
+    {
+      "node": "667:9478",
+      "name": "工作台 · 默认 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "工作台 · 默认",
+      "authority": "functional-page"
+    },
+    {
+      "node": "667:9479",
+      "name": "工作台 · 页头展开 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "工作台 · 页头展开",
+      "authority": "functional-page"
+    },
+    {
+      "node": "667:9480",
+      "name": "工作台 · 调宽 SQL / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "工作台 · 调宽 SQL",
+      "authority": "functional-page"
+    },
+    {
+      "node": "667:10059",
+      "name": "工作台 · 默认 / 深色 / 390",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "工作台 · 默认",
+      "authority": "functional-page"
+    },
+    {
+      "node": "667:10166",
+      "name": "工作台 · SQL 抽屉 / 深色 / 390",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/datasets/kohaku/Kohaku-Corpus?tab=viewer",
+      "state": "工作台 · SQL 抽屉",
+      "authority": "functional-page"
+    },
+    {
+      "node": "372:15710",
+      "name": "MNIST · 数据工作台 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 883
+      },
+      "route": "/datasets/ulang/mnist?tab=viewer",
+      "state": "MNIST · 数据工作台",
+      "authority": "functional-page"
+    },
+    {
+      "node": "314:9768",
+      "name": "图像数据集 · 数据工作台 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 815
+      },
+      "route": "/datasets/kohaku/Kohaku-Images?tab=viewer",
+      "state": "图像数据集 · 数据工作台",
+      "authority": "functional-page"
+    },
+    {
+      "node": "314:9915",
+      "name": "音频数据集 · 数据工作台 / 深色 / 1440",
+      "page": "1:7",
+      "theme": "abyssus",
+      "viewport": {
+        "width": 1440,
+        "height": 815
+      },
+      "route": "/datasets/ulang/ma-speaker-diarization-tmp?tab=viewer",
+      "state": "音频数据集 · 数据工作台",
       "authority": "functional-page"
     }
   ]

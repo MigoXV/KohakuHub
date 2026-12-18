@@ -167,9 +167,11 @@ test("desktop discovery grid, metadata filters and pagination share the URL", as
   await expect(page).toHaveURL(
     /task=text-generation&task=image-classification$/,
   );
-  await page
-    .getByRole("slider", { name: "参数量下限" })
-    .press("ArrowRight");
+  const lower = page.getByRole("slider", { name: "参数量下限" });
+  await expect(lower).toHaveCSS("width", "12px");
+  await expect(lower).toHaveCSS("border-top-width", "1px");
+  await expect(page.locator(".mi-range-rail").first()).toHaveCSS("height", "2px");
+  await lower.press("ArrowRight");
   await expect
     .poll(() => Number(requests.at(-1)?.get("min_size")))
     .toBeGreaterThan(300);
@@ -234,6 +236,9 @@ test("发现页在单列、双列、三列间切换，个人仓库最多两列",
       await page.setViewportSize({ width, height: 900 });
       const columns =
         width < 664 ? 1 : !path.startsWith("/alice") && (width >= 1296 || (width >= 1008 && width < 1100)) ? 3 : 2;
+      await expect.poll(() => grid.evaluate((element) =>
+        getComputedStyle(element).gridTemplateColumns.split(" ").length,
+      )).toBe(columns);
       const rects = await links.evaluateAll((nodes) =>
         nodes.map((node) => {
           const { x, y, height } = node.getBoundingClientRect();

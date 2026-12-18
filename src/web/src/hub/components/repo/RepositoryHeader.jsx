@@ -1,6 +1,5 @@
 import { Button } from "@eacsu/mina-ui";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { showMessage } from "@shared/ui";
 import { useAuthStore } from "@/stores/auth";
@@ -160,7 +159,6 @@ export const RepositorySubpageHeader = observer(
     historyRevision = "main",
   }) {
     const auth = useAuthStore();
-    const navigate = useNavigate();
     const [result, setResult] = useState(null);
     const base =
       "/" + type + "s/" + [namespace, name].map(encodeURIComponent).join("/");
@@ -178,18 +176,6 @@ export const RepositorySubpageHeader = observer(
         active = false;
       };
     }, [base, type, namespace, name, tab]);
-    function select(id) {
-      if (id === "commits")
-        return navigate(
-          base + "/commits/" + encodeURIComponent(historyRevision),
-        );
-      if (id === "files")
-        return navigate(base + "/tree/" + encodeURIComponent(revision));
-      const params = new URLSearchParams();
-      if (id !== "card") params.set("tab", id);
-      if (revision !== "main") params.set("revision", revision);
-      navigate(base + (params.size ? "?" + params : ""));
-    }
     return (
       <>
         <RepositoryHeader
@@ -203,13 +189,11 @@ export const RepositorySubpageHeader = observer(
         <RepositoryTabs
           type={type}
           tab={tab}
-          onTab={select}
+          base={base}
+          revision={revision}
+          historyRevision={historyRevision}
           external={repo?._source && repo._source !== "local"}
-          onSettings={
-            auth.canWriteToNamespace(namespace)
-              ? () => navigate(base + "/settings")
-              : undefined
-          }
+          canWrite={auth.canWriteToNamespace(namespace)}
           filesBadge={
             <RepositoryXetBadge
               type={type}

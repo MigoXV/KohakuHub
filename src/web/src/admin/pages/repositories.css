@@ -53,15 +53,15 @@
   margin-inline-start: 8px;
 }
 
-.repo-detail-dialog .el-table__body-wrapper {
+.mi-dialog .mi-tab-panel .el-table__body-wrapper {
   overflow-x: auto;
 }
 
-.repo-detail-dialog .react-table {
+.mi-dialog .mi-tab-panel .react-table {
   min-width: 640px;
 }
 
-.repo-detail-dialog .react-description {
+.mi-dialog .mi-tab-panel .react-description {
   display: grid;
   grid-template-columns: minmax(88px, 108px) minmax(0, 1fr);
   gap: 12px;
@@ -121,7 +121,7 @@
   color: var(--text-primary);
 }
 
-.repo-detail-dialog .mi-tab-panel > .repo-detail-status {
+.mi-tab-panel > .repo-detail-status {
   margin-block: 16px 0;
 }
 
@@ -135,7 +135,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .repo-detail-dialog .react-descriptions {
+  .mi-dialog .mi-tab-panel .react-descriptions {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }

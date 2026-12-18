@@ -66,3 +66,17 @@ async def test_internal_staging_revision_is_never_public():
 
     with pytest.raises(ValueError, match="Internal staging"):
         await resolve_revision(None, "repo", "hf-txn-" + "a" * 32)
+
+
+def test_optional_graph_links_preserve_unknown_root_and_merge():
+    from kohakuhub.api.commit.routers.history import _to_hf_commit_response
+
+    commit = {"id": "1" * 40, "message": "Merge", "parents": ["2" * 40, "3" * 40]}
+    assert "parents" not in _to_hf_commit_response(commit, False)
+    expanded = _to_hf_commit_response(commit, True, include_parents=True)
+    assert expanded["parents"] == commit["parents"]
+    assert "formatted" in expanded
+    commit["parents"] = []
+    assert _to_hf_commit_response(commit, False, include_parents=True)["parents"] == []
+    del commit["parents"]
+    assert "parents" not in _to_hf_commit_response(commit, False, include_parents=True)

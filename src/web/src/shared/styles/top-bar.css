@@ -1,8 +1,5 @@
-.mi-topbar-inner {
-  flex-wrap: nowrap;
-  gap: 20px;
-}
 .hub-shell .mi-topbar-inner {
+  flex-wrap: nowrap;
   gap: 12px;
   padding-inline: max(var(--page-gutter), (100% - var(--content-width)) / 2);
 }
@@ -175,14 +172,14 @@
 }
 
 @media (max-width: 1099px) {
-  .mi-topbar .mi-desktop-nav,
+  .hub-shell .mi-topbar .mi-desktop-nav,
   .paper-header-actions .desktop-action,
   .hub-shell .paper-header-actions > .mi-icon:not(.mobile-search-trigger),
-  .mi-topbar:not(:has(.is-open)) .mi-bar-search,
-  .mi-topbar:has(.is-open) .mi-brand {
+  .hub-shell .mi-topbar:not(:has(.is-open)) .mi-bar-search,
+  .hub-shell .mi-topbar:has(.is-open) .mi-brand {
     display: none;
   }
-  .mi-topbar .mi-mobile-nav,
+  .hub-shell .mi-topbar .mi-mobile-nav,
   .hub-shell .paper-action.mobile-search-trigger {
     display: inline-flex;
   }

@@ -1,10 +1,11 @@
+import { useContext } from "react";
 import { Button } from "@eacsu/mina-ui";
 import { RepositoryHeader } from "./RepositoryHeader";
-import RepositoryTabs from "./RepositoryTabs";
+import RepositoryTabs, { repositoryTabPath } from "./RepositoryTabs";
 import RepositoryTags from "./RepositoryTags";
 import ModelCardMetadata from "./ModelCardMetadata";
 import RepositorySidebar from "./RepositorySidebar";
-import { DatasetMetadata } from "@/features/dataset-detail/OverviewPanels";
+import RepositoryMetadata from "./RepositoryMetadata";
 import RepositoryVersions from "./RepositoryVersions";
 import DatasetReadingSurface from "@/features/dataset-detail/ReadingSurface";
 import {
@@ -27,7 +28,29 @@ import MarkdownViewer from "@/components/common/MarkdownViewer.jsx";
 import DetailedMetadataPanel from "@/components/repo/metadata/DetailedMetadataPanel.jsx";
 import DatasetViewerTab from "@/components/repo/DatasetViewerTab.jsx";
 import { RepositoryXetBadge } from "./XetBadge";
-export default view(function Page_RepoViewer({
+import { VersionSession } from "@/layout";
+
+export default function RepoViewer(props) {
+  const session = useContext(VersionSession);
+  const branch = props.branch || "main";
+  const auth = useAuthStore();
+  const key = JSON.stringify([auth.username, branch]);
+  if (session && !session.has(key)) {
+    session.set(key, { folders: new Map() });
+    if (session.size > 12) session.delete(session.keys().next().value);
+  }
+  const state = props.datasetState ?? session?.get(key);
+  if (state && props.tab === "files") state.filePath = props.currentPath || "";
+  return (
+    <RepositoryView
+      {...props}
+      versionState={state}
+      versionSession={session}
+    />
+  );
+}
+
+const RepositoryView = view(function Page_RepoViewer({
   props: __props,
   lifecycle: __life,
   router: $router,
@@ -94,10 +117,10 @@ export default view(function Page_RepoViewer({
   let readmeRequest = 0;
   let commitsRequest = 0;
   const readmeContent = cell("");
+  const readmePath = cell(null);
   const readmeLoading = cell(true);
   const readmeError = cell("");
   const readmeMetadata = cell({});
-  const versionState = { folders: new Map() };
   const deletingFolder = cell(false);
 
   // Computed
@@ -106,7 +129,7 @@ export default view(function Page_RepoViewer({
   const datasetWorkbench = derived(
     () => datasetDetail.value && activeTab.value === "viewer",
   );
-  const workbenchHeaderExpanded = cell(true);
+  const workbenchHeaderExpanded = cell(false);
   const repoHeaderHidden = derived(
     () => datasetWorkbench.value && !workbenchHeaderExpanded.value,
   );
@@ -115,7 +138,7 @@ export default view(function Page_RepoViewer({
   const encodePath = (path) =>
     path.split("/").map(encodeURIComponent).join("/");
   const datasetTree = (path = "", revision = currentBranch.value) =>
-    `${repositoryBase()}/tree/${encodeURIComponent(revision)}${path ? "/" + encodePath(path) : ""}`;
+    repositoryTabPath(repositoryBase(), "files", revision, path);
   const openDatasetFolder = (path) => router.push(datasetTree(path));
 
   function previewReporter(state) {
@@ -128,24 +151,6 @@ export default view(function Page_RepoViewer({
     previewFacts.value = facts;
   }
 
-  function navigateDataset(tab) {
-    const state = props.datasetState;
-    if (activeTab.value === "files") state.filePath = props.currentPath;
-    if (tab === "files") return router.push(datasetTree(state.filePath));
-    if (tab === "commits")
-      return router.push(
-        `${repositoryBase()}/commits/${encodeURIComponent(currentBranch.value)}`,
-      );
-    return router.push({
-      path: repositoryBase(),
-      query: {
-        tab: tab === "card" ? undefined : tab,
-        revision:
-          currentBranch.value === "main" ? undefined : currentBranch.value,
-      },
-    });
-  }
-
   function openDatasetRow(target) {
     if (props.datasetState) props.datasetState.viewer.rowTarget = target;
     return navigateToTab("viewer");
@@ -155,9 +160,9 @@ export default view(function Page_RepoViewer({
     if (revision === currentBranch.value) return;
     const tab = activeTab.value;
     if (tab === "files") {
-      return router.push(
-        datasetTree(props.datasetSession?.get(revision)?.filePath, revision),
-      );
+      const state = props.datasetSession?.get(revision) ??
+        props.versionSession?.get(JSON.stringify([authStore.username, revision]));
+      return router.push(datasetTree(state?.filePath, revision));
     }
     if (tab === "commits") {
       return router.push(
@@ -221,24 +226,8 @@ export default view(function Page_RepoViewer({
     return (bytes / (1000 * 1000 * 1000)).toFixed(1) + " GB";
   }
   function navigateToTab(tab) {
-    if (datasetDetail.value) return navigateDataset(tab);
-    if (tab === "files") return router.push(datasetTree());
-    if (tab === "commits")
-      return router.push(
-        `${repositoryBase()}/commits/${encodeURIComponent(currentBranch.value)}`,
-      );
-    router.push({
-      path: repositoryBase(),
-      query: {
-        tab: tab === "card" ? undefined : tab,
-        revision:
-          currentBranch.value === "main" ? undefined : currentBranch.value,
-      },
-    });
-  }
-  function navigateToSettings() {
-    router.push(
-      `/${props.repoType}s/${props.namespace}/${props.name}/settings`,
+    return router.push(
+      repositoryTabPath(repositoryBase(), tab, currentBranch.value, props.versionState?.filePath),
     );
   }
   function navigateToUpload() {
@@ -252,7 +241,6 @@ export default view(function Page_RepoViewer({
       ? url
       : url + "?revision=" + encodeURIComponent(currentBranch.value);
   };
-  const viewCommit = (commitId) => router.push(commitUrl(commitId));
   async function checkIfNamespaceIsOrg() {
     try {
       // Check namespace type (works with fallback sources)
@@ -287,7 +275,7 @@ export default view(function Page_RepoViewer({
     const path = props.currentPath;
     const paginated =
       activeTab.value === "files" && (dataset || props.repoType === "model");
-    const folders = paginated && dataset ? props.datasetState.folders : null;
+    const folders = activeTab.value === "files" ? props.versionState?.folders : null;
     const folder = folders ? (folders.get(path) ?? {}) : null;
     if (folder) folders.set(path, folder);
     if (folder?.entries && !cursor && !force) {
@@ -366,6 +354,7 @@ export default view(function Page_RepoViewer({
             ? f.path.toLowerCase() === "readme.md"
             : f.path.toLowerCase().endsWith("readme.md")),
       )?.path;
+      readmePath.value = filename;
       if (!filename) {
         readmeContent.value = "";
         readmeMetadata.value = {};
@@ -411,61 +400,54 @@ export default view(function Page_RepoViewer({
       if (request === readmeRequest) readmeLoading.value = false;
     }
   }
-  async function loadCommits() {
+  async function loadCommits(force = false, append = false) {
     const request = ++commitsRequest;
-    commitsLoading.value = true;
+    const state = props.versionState;
     commitsError.value = "";
+    if (!force && !append && state?.historyPage) {
+      commits.value = state.historyPage.commits;
+      commitsHasMore.value = state.historyPage.hasMore;
+      commitsNextCursor.value = state.historyPage.nextCursor;
+      commitsLoading.value = false;
+      return;
+    }
+    commitsLoading.value = true;
+    if (force) delete state.historyPage;
     try {
       const { data } = await repoAPI.listCommits(
         props.repoType,
         props.namespace,
         props.name,
         encodeURIComponent(currentBranch.value),
-        {
-          limit: 20,
-        },
+        { limit: 20, "expand[]": "parents", after: append ? commitsNextCursor.value : undefined },
       );
       if (request !== commitsRequest) return;
-      commits.value = data.commits || [];
+      const page = data.commits || [];
+      commits.value = append ? [...commits.value, ...page] : page;
       commitsHasMore.value = data.hasMore || false;
       commitsNextCursor.value = data.nextCursor || null;
+      state.historyPage = {
+        commits: commits.value,
+        nextCursor: commitsNextCursor.value,
+        hasMore: commitsHasMore.value,
+      };
     } catch (err) {
       if (request !== commitsRequest) return;
       console.error("Failed to load commits:", err);
-      commits.value = [];
-      commitsHasMore.value = false;
-      commitsError.value = "无法读取这个版本的提交。";
+      if (!append) {
+        commits.value = [];
+        commitsHasMore.value = false;
+      }
+      commitsError.value = append
+        ? "无法加载更多提交。"
+        : "无法读取这个版本的提交。";
     } finally {
       if (request === commitsRequest) commitsLoading.value = false;
     }
   }
-  async function loadMoreCommits() {
-    if (!commitsHasMore.value || commitsLoading.value) return;
-    const request = ++commitsRequest;
-    commitsLoading.value = true;
-    commitsError.value = "";
-    try {
-      const { data } = await repoAPI.listCommits(
-        props.repoType,
-        props.namespace,
-        props.name,
-        encodeURIComponent(currentBranch.value),
-        {
-          limit: 20,
-          after: commitsNextCursor.value,
-        },
-      );
-      if (request !== commitsRequest) return;
-      commits.value.push(...(data.commits || []));
-      commitsHasMore.value = data.hasMore || false;
-      commitsNextCursor.value = data.nextCursor || null;
-    } catch (err) {
-      if (request !== commitsRequest) return;
-      console.error("Failed to load more commits:", err);
-      commitsError.value = "无法加载更多提交。";
-    } finally {
-      if (request === commitsRequest) commitsLoading.value = false;
-    }
+  function loadMoreCommits() {
+    if (commitsHasMore.value && !commitsLoading.value)
+      return loadCommits(false, true);
   }
   function repositoryEntryUrl(file, action) {
     const path = resolveRepoTreeEntryPath(props.currentPath, file.path);
@@ -520,7 +502,7 @@ export default view(function Page_RepoViewer({
     const folderName = pathSegments.value[pathSegments.value.length - 1];
     try {
       await dialogs.confirm(
-        `Are you sure you want to delete the folder "${folderName}" and all its contents? This action cannot be undone.`,
+        `确定删除文件夹“${folderName}”及其中的所有内容吗？此操作无法撤销。`,
         "删除文件夹",
         {
           confirmButtonText: "删除",
@@ -555,8 +537,11 @@ export default view(function Page_RepoViewer({
         },
       );
       const folderName = pathSegments.value[pathSegments.value.length - 1];
-      showMessage.success(`Folder "${folderName}" deleted successfully`);
+      showMessage.success(`文件夹“${folderName}”已删除`);
 
+      props.versionState.folders.clear();
+      delete props.versionState.historyPage;
+      loadedHistoryBranch = null;
       if (datasetDetail.value) {
         return openDatasetFolder(pathSegments.value.slice(0, -1).join("/"));
       }
@@ -575,7 +560,7 @@ export default view(function Page_RepoViewer({
     } catch (err) {
       console.error("Failed to delete folder:", err);
       const errorMsg =
-        err.response?.data?.detail?.error || "Failed to delete folder";
+        err.response?.data?.detail?.error || "删除文件夹失败";
       showMessage.error(errorMsg);
     } finally {
       deletingFolder.value = false;
@@ -616,13 +601,12 @@ export default view(function Page_RepoViewer({
       await loadReadme();
       if (request === datasetViewRequest) loadedReadmeBranch = branch;
     } else if (tab === "files" || tab === "commits") {
-      if (tab === "files") props.datasetState.filePath = props.currentPath;
       const tree = tab === "files" ? loadFileTree({ force }) : null;
       if (!isExternalRepo.value && (force || loadedHistoryBranch !== branch)) {
         loadedHistoryBranch = branch;
         commits.value = [];
         commitsHasMore.value = false;
-        await loadCommits();
+        await loadCommits(force);
       }
       await tree;
     }
@@ -664,7 +648,7 @@ export default view(function Page_RepoViewer({
     () => props.tab,
     async (newTab) => {
       if (datasetDetail.value) {
-        if (newTab !== "viewer") workbenchHeaderExpanded.value = true;
+        if (newTab !== "viewer") workbenchHeaderExpanded.value = false;
         return;
       }
       if (
@@ -765,6 +749,7 @@ export default view(function Page_RepoViewer({
       get readmeError() {
         return readmeError;
       },
+      get readmePath() { return readmePath; },
       get readmeMetadata() {
         return readmeMetadata;
       },
@@ -852,14 +837,11 @@ export default view(function Page_RepoViewer({
       get navigateToTab() {
         return navigateToTab;
       },
-      get navigateToSettings() {
-        return navigateToSettings;
+      get repositoryBase() {
+        return repositoryBase;
       },
       get navigateToUpload() {
         return navigateToUpload;
-      },
-      get viewCommit() {
-        return viewCommit;
       },
       get commitUrl() {
         return commitUrl;
@@ -937,7 +919,8 @@ export default view(function Page_RepoViewer({
       <div
         className={classes([
           "container-main repo-page",
-          _ctx.datasetDetail && "dataset-detail",
+          (_ctx.datasetDetail || ["files", "commits"].includes(_ctx.activeTab)) && "dataset-detail",
+          _ctx.datasetWorkbench && "repo-workbench",
           "repo-page-reading",
         ])}
       >
@@ -987,23 +970,31 @@ export default view(function Page_RepoViewer({
             )}
             <div
               id={_ctx.datasetDetail ? "dataset-repository-header" : undefined}
-              hidden={_ctx.repoHeaderHidden}
+              className={_ctx.datasetDetail ? "dataset-header-motion" : undefined}
+              inert={_ctx.repoHeaderHidden || undefined}
+              aria-hidden={_ctx.repoHeaderHidden || undefined}
             >
-              <RepositoryHeader
-                type={_ctx.repoType}
-                namespace={_ctx.namespace}
-                name={_ctx.name}
-                namespaceLink={_ctx.namespaceLink}
-                info={_ctx.repoInfo}
-                revision={_ctx.currentBranch}
-              />
+              <div
+                className={_ctx.datasetDetail ? "dataset-header-content" : undefined}
+              >
+                <RepositoryHeader
+                  type={_ctx.repoType}
+                  namespace={_ctx.namespace}
+                  name={_ctx.name}
+                  namespaceLink={_ctx.namespaceLink}
+                  info={_ctx.repoInfo}
+                  revision={_ctx.currentBranch}
+                />
+              </div>
             </div>
             <RepositoryTabs
               type={_ctx.repoType}
               tab={_ctx.activeTab}
-              onSettings={_ctx.isOwner ? _ctx.navigateToSettings : undefined}
+              base={_ctx.repositoryBase()}
+              revision={_ctx.currentBranch}
+              filePath={_ctx.props.versionState?.filePath}
+              canWrite={_ctx.isOwner}
               external={_ctx.isExternalRepo}
-              onTab={_ctx.navigateToTab}
               headerAction={
                 _ctx.datasetWorkbench && (
                   <Button
@@ -1050,7 +1041,7 @@ export default view(function Page_RepoViewer({
               <div
                 className={classes([
                   "repo-body",
-                  ["card", "metadata"].includes(_ctx.activeTab)
+                  (_ctx.activeTab === "card" || (_ctx.activeTab === "metadata" && _ctx.repoType === "space"))
                     ? "repo-body-reading"
                     : "repo-body-wide",
                 ])}
@@ -1178,15 +1169,21 @@ export default view(function Page_RepoViewer({
                     !_ctx.readmeLoading && (
                       <ModelCardMetadata metadata={_ctx.repositoryMetadata} />
                     )}
-                  {_ctx.activeTab === "metadata" && (
+                  {_ctx.activeTab === "metadata" && _ctx.repoType === "space" && (
                     <RepositoryTags
                       metadata={_ctx.repositoryMetadata}
                       info={_ctx.mainRepoInfo}
                       hasSafetensors={_ctx.hasSafetensors}
                     />
                   )}
-                  {_ctx.activeTab === "metadata" && _ctx.datasetDetail ? (
-                    <DatasetMetadata
+                  {_ctx.activeTab === "metadata" && _ctx.repoType !== "space" ? (
+                    <RepositoryMetadata
+                      readmePath={_ctx.readmeLoading ? null : _ctx.readmePath}
+                      type={_ctx.repoType}
+                      info={_ctx.mainRepoInfo}
+                      onRevision={_ctx.changeDatasetRevision}
+                      namespaceLink={_ctx.namespaceLink}
+                      hasSafetensors={_ctx.hasSafetensors}
                       key={_ctx.currentBranch}
                       namespace={_ctx.namespace}
                       name={_ctx.name}
@@ -1261,7 +1258,7 @@ export default view(function Page_RepoViewer({
                       history={_ctx.activeTab === "commits"}
                       external={_ctx.isExternalRepo}
                       isOwner={_ctx.isOwner}
-                      state={_ctx.datasetState ?? versionState}
+                      state={_ctx.props.versionState}
                       files={_ctx.fileTree}
                       filesLoading={_ctx.filesLoading}
                       filesError={_ctx.filesError}
@@ -1275,17 +1272,17 @@ export default view(function Page_RepoViewer({
                       onRefresh={
                         _ctx.datasetDetail
                           ? () => _ctx.loadDatasetView(true)
-                          : undefined
+                          : () => {
+                              if (_ctx.activeTab === "files") _ctx.loadFileTree({force:true});
+                              if (!_ctx.isExternalRepo) _ctx.loadCommits(true);
+                            }
                       }
-                      onHistory={() => _ctx.navigateToTab("commits")}
-                      onReturn={() => _ctx.navigateToTab("files")}
                       folderHref={_ctx.folderHref}
                       onFile={_ctx.handleFileClick}
                       downloadHref={_ctx.downloadFileUrl}
                       commitHref={
                         _ctx.isExternalRepo ? undefined : _ctx.commitUrl
                       }
-                      onCommit={_ctx.viewCommit}
                       onMore={_ctx.loadMoreCommits}
                       onUpload={_ctx.navigateToUpload}
                       onDelete={_ctx.confirmDeleteFolder}
@@ -1294,7 +1291,7 @@ export default view(function Page_RepoViewer({
                     />
                   )}
                 </DatasetReadingSurface>
-                {["card", "metadata"].includes(_ctx.activeTab) && (
+                {(_ctx.activeTab === "card" || (_ctx.activeTab === "metadata" && _ctx.repoType === "space")) && (
                   <RepositorySidebar
                     type={_ctx.repoType}
                     external={_ctx.isExternalRepo}

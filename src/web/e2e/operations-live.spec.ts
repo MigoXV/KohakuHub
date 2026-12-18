@@ -1,3 +1,4 @@
+import { adminNavigate } from "./admin-navigation";
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 const file = process.env.HF_VERIFY_SERVER_ENV;
@@ -12,14 +13,11 @@ test("运维工作空间保持顶栏，并读取当前服务状态", async ({ pa
     .getByPlaceholder("管理员令牌")
     .fill(settings.KOHAKU_HUB_ADMIN_SECRET_TOKEN);
   await page.getByRole("button", { name: "登录", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "管理导航" })
-    .getByRole("link", { name: "运行与凭据" })
-    .click();
+  await adminNavigate(page, "运行与凭据");
   await expect(
     page.getByRole("heading", { name: "运行与凭据", exact: true }),
   ).toBeVisible();
-  const nav = page.getByRole("navigation", { name: "运维功能" });
+  const nav = page.getByRole("tablist", { name: "运维功能" });
   for (const label of [
     "L2 缓存",
     "会话",
@@ -28,10 +26,10 @@ test("运维工作空间保持顶栏，并读取当前服务状态", async ({ pa
     "存储恢复",
     "依赖健康",
   ]) {
-    const button = nav.getByRole("button", { name: label, exact: true });
+    const button = nav.getByRole("tab", { name: label, exact: true });
     await expect(button).toBeEnabled();
     await button.click();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(button).toHaveAttribute("aria-selected", "true");
     await expect(
       page.getByRole("button", { name: "刷新", exact: true }),
     ).toBeEnabled();

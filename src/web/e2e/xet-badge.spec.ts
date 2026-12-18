@@ -95,7 +95,7 @@ test("Xet badges describe the active version and its stored files", async ({
 
   await page.goto(`${dataset}/tree/main`);
   const tabs = page.getByRole("navigation", { name: "数据集详情" });
-  const filesTab = tabs.getByRole("button", { name: "文件" });
+  const filesTab = tabs.getByRole("link", { name: "文件" });
   const table = page.getByRole("table");
   const row = (name: string) =>
     table
@@ -110,7 +110,7 @@ test("Xet badges describe the active version and its stored files", async ({
     "提交时间",
   ]);
   await expect(
-    row("weights.bin").locator(".repository-file-size").locator(badge),
+    row("weights.bin").locator(".mi-file-size").locator(badge),
   ).toHaveText("Xet");
   const commit = (file: string, name: string) =>
     row(file).getByRole("link", { name, exact: true });
@@ -125,14 +125,14 @@ test("Xet badges describe the active version and its stored files", async ({
     "href",
     `${dataset}/commit/${folderCommit.id}`,
   );
-  await expect(row("data").locator(".repository-file-size")).toBeEmpty();
+  await expect(row("data").locator(".mi-file-size")).toHaveText("");
   await expect(row("README.md").getByRole("cell").first()).toHaveText("—");
   await expect(row("README.md").getByRole("cell").last()).toHaveText("—");
   for (const name of ["README.md", "legacy.bin", "data"]) {
     await expect(row(name)).toBeVisible();
     await expect(row(name).locator(badge)).toHaveCount(0);
   }
-  await page.getByRole("button", { name: "加载更多文件" }).click();
+  await page.getByRole("button", { name: "加载更多" }).click();
   await expect(row("notes.md")).toBeVisible();
   await row("data").getByRole("button", { name: "data", exact: true }).click();
   await expect(row(nestedName).locator(badge)).toHaveText("Xet");
@@ -183,10 +183,10 @@ test("Xet badges describe the active version and its stored files", async ({
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${model}/tree/main`);
   await expect(
-    page.locator(".repo-tabs").getByRole("button", { name: /文件.*Xet/ }),
+    page.locator(".repo-tabs").getByRole("link", { name: /文件.*Xet/ }),
   ).toBeVisible();
   await expect(row("weights.bin").locator(badge)).toHaveText("Xet");
-  await page.getByRole("button", { name: "加载更多文件" }).click();
+  await page.getByRole("button", { name: "加载更多" }).click();
   await expect(row("notes.md")).toBeVisible();
   await revision.click();
   await page.getByRole("option", {name: "native", exact: true}).click();
@@ -199,6 +199,12 @@ test("Xet badges describe the active version and its stored files", async ({
   await expect(page).toHaveURL(`${model}/blob/native/${encodedPath}`);
 
   enabled = false;
+  await page.route(`**/api${model}`, (route) =>
+    route.fulfill({ json: { ...repo, xetEnabled: true, hasXetFiles: false } }),
+  );
+  await page.goto(`${model}/tree/main`);
+  await expect(row("legacy.bin")).toBeVisible();
+  await expect(page.locator(badge)).toHaveCount(0);
   await page.goto(`${dataset}/tree/main`);
   await expect(row("weights.bin")).toBeVisible();
   await expect(page.locator(badge)).toHaveCount(0);

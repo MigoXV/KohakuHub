@@ -1,5 +1,50 @@
 # Figma 界面同步验证记录
 
+## 2026-12-18 · 仓库元数据与 SQL 工作台
+
+[主稿交互状态](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=666-8622)覆盖浅深主题、页头展开与收起、边栏默认宽度与调宽、手机抽屉和字段行内统计。[通用边栏](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=663-4849)位于 Mina UI 组件区。同步前版本为 `2434205065801850318`，同步后为 `2434202247741396900`。
+
+- 49888 使用 Web 提交 `36f5f8b`，Mina UI 对应 `a3120d6`。已验证冻结依赖安装、发布构建及 Docker 镜像构建。Mina UI 展厅通过 123 项，跳过 1 项。Web 单元测试通过 8 项，服务端测试通过 4 项。发布构建浏览器回归通过 107 项，跳过 12 项需要隔离环境的测试。
+- 公开模型的元数据读出 235.15K 参数和 BF16。公开图像数据集默认显示标签的抽样类别分布。登录后在私有数据集核对 11 个字段、按名称过滤、窄屏行内统计和只读 SQL。设计稿使用示例数据。
+- 1440 × 900 下，表格可视区由 898 × 513 增至 1242 × 667。实测从其他页签进入时，仓库页头同时改变高度、位移和透明度。直接打开工作台时页头高度为零。边栏从 360px 拖至 470px，双击恢复默认宽度。900px 视口下表格保留 520px。320px 和 390px 下抽屉关闭后恢复表格视图。
+- Figma 路由清单将模型元数据指向独立的模型属性画板。原量化专题保留。审阅总览与仓库页的 SQL 示例均已更新。
+
+## 2026-12-18 · Mina UI 0.4 和 Mina Charts 0.3 预览版
+
+[主稿组件区](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=603-3803)保留可编辑组件、变更前版本 `2434198722116918164` 和同步后版本 `2434210991767993414`。对应 Web 构建为 `17de62b`，Charts 源码为 `a798c8c`。
+
+- [文件浏览器](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=11-10250)桌面行高 44px，手机 64px。[提交关系图](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=11-14491)行高 36px，宽度低于 900px 时切换为[两行历史](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=646-3310)。模型、数据集和应用空间覆盖 320 至 1440px 的八种宽度。
+- 在 49888 的 `ulang/mnist-mlp-bf16` 和 `ulang/mnist` 复核文件、Xet、父提交与后退。默认提交列表不增加父编号，按需请求保留分页关系。差异测试覆盖文件切换、折叠、分段行号和按原版本返回。
+- [后台趋势](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=590-8332)在运行实例切换提交、仓库、用户和 7、30、90 天周期。检查 390px 下文档宽度。工作台的[统计表头](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=488-4478)与 Markdown 的[受限图形](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=654-4871)保留原始数据和源码入口。
+- Docker 镜像内的发布文件通过 106 项浏览器测试。另有 12 项依赖隔离账号、专用服务或写入场景，未在运行实例执行。前端单元测试 8 项、Web 服务与 Nginx 测试 4 项、提交接口测试 12 项通过。类型检查通过，ESLint 仅报告 `tar-thumbnail.js` 中原有的未使用禁用指令。
+- Charts 单元测试 16 项、展厅浏览器测试 79 项通过，手机端跳过鼠标悬停用例。归档与前端依赖逐字节一致。
+
+## 2026-12-18 · 仓库工作条与紧凑列表
+
+[模型文件](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=11-10562)、[手机文件](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=647-11304)、[数据集文件](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=299-4330)、[提交记录](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=11-14491)和[手机提交记录](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=646-3310)复用局部工作条与紧凑行。保留原有画板链接，新增模型手机文件、模型和数据集手机提交记录的明暗两组示例。
+
+- 1440、1280、1024、900、899、768、390、320 像素下检查列表与文档的滚动范围。模型、数据集、应用空间均覆盖搜索、目录、加载下一页、页签切换和位置恢复。900 像素高的桌面首屏在记录充足时至少完整显示 10 条提交。
+- 当前版本的 Xet 标记与具体文件分别验证。仓库开启 Xet、当前版本仅有传统 LFS 文件时，页签不显示标记。
+- [组织仓库](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=10-8523)和[全局搜索](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=592-14449)复核仓库链接、下载次数、键盘移动、输入焦点和回车打开。保留有简介的组织目录、发现页卡片及原有紧凑的对象表格。
+- 发布构建完整复测通过 105 项，另有 12 项需要专用服务或账号。单元测试 8 项、服务端测试 4 项通过。类型检查通过，ESLint 保留一条原有的未使用禁用指令警告。
+
+## 2026-12-18 · Mina UI 0.3.0
+
+公开页保留直达导航，后台采用分组顶栏。主稿共用组件区提供[白垣](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=630-4638)和[苍渊](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=630-4816)示例。原画板节点不变，路由映射补充了 8 张展开态画板。
+
+- 后台总览展示[资源](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=633-15650)、[系统](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=633-16416)、[手机主菜单](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=633-15849)与[手机子菜单](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=633-16616)。十个入口共用同一组路由。测试覆盖悬停、键盘、返回、焦点恢复及切换时保留内存登录状态。
+- 复核[提交历史](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=11-14775)、[组织仓库](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=10-8523)、[全局搜索](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=597-3235)、[仓库详情](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=592-5566)及[行详情](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=579-16980)。窄屏检查搜索结果独立滚动与预览按需加载。
+- 发布构建通过 102 项 Playwright 测试。另有 12 项依赖隔离账号、Shardline 或专用服务配置，未在运行中的实例上执行。单元测试通过 8 项，含 Nginx 的服务端测试通过 4 项。类型检查通过，ESLint 保留 tar-thumbnail.js 的一条已有警告。
+
+## 2026-12-14 · 横向导航与 Mina UI 0.2.0-alpha.2
+
+公开页与管理后台使用同一版组件库。Mina UI 的构建和类型检查通过，组件展厅浏览器测试通过 81 项，跳过 1 项仅适用于桌面的目录检查。该版本发布到 npm 后，已逐字节核对发布包与原仓库安装包，两者完全一致。项目现通过 pnpm 锁定 npm 版本。
+
+- [共用组件](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=603-3803)提供 TabItem、Tabs、TabNav 和 ViewSwitcher。14 个页面中共核对 207 组横向导航，检查文字样式、颜色变量、间距、选中项数量和指示线宽度。另抽查[仓库文件列表](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=11-10562)、[运行与凭据](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=590-10454)和仓库详情弹窗的渲染效果。
+- 在 `src/web` 执行 `pnpm run lint`、`pnpm test`、`pnpm run test:server`、`pnpm run build:release`。8 项单元测试通过。服务端通过 3 项，未指定 Nginx 可执行文件，跳过 1 项。ESLint 保留 tar-thumbnail.js 已有的无效禁用注释警告。
+- 对发布构建执行 Playwright 回归，通过 101 项，跳过 12 项需要独立环境的联调用例。覆盖路由历史、权限、分支、Xet 徽标、工作台、键盘焦点及选中线。Docker 镜像构建通过，构建和运行阶段均使用冻结锁文件安装依赖。
+- 49888 实例的仓库文件页在 1440、1024、390、320px 和两套主题下均显示 28×1px 的「文件」指示线。实测后台首尾页签可见，390px 下数据工作台可切换 SQL 查询，页面无横向溢出。
+
 ## 2026-12-14 · Mina UI 0.2.0-alpha.1
 
 公开页和管理后台使用同一版本的 `@eacsu/mina-ui`。接入边界和保留控件见[前端维护说明](../../src/web/README.md#优先使用-mina-ui)。[主稿共用组件区](https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=603-3803) 提供浅色与深色实例，沿用主稿的语义变量。

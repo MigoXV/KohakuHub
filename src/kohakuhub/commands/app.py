@@ -86,6 +86,45 @@ def xet_migration_status(
         typer.echo(json.dumps(migration_status(limit), default=str, ensure_ascii=False))
 
 
+@app.command("xet-migrate-weights")
+def xet_migrate_weights(
+    manifest: Path = typer.Argument(..., exists=True, dir_okay=False, readable=True),
+    apply: bool = typer.Option(False, "--apply", help="执行迁移，默认仅核对清单"),
+) -> None:
+    """按 JSON 清单校验并迁移已发布的模型权重，逐行输出结果。"""
+    import asyncio
+    import json
+
+    from pydantic import TypeAdapter
+    from kohakuhub.application.xet_migration import (
+        InvalidLfsObject,
+        WeightTarget,
+        migrate_weights,
+    )
+    from kohakuhub.db import db
+    from kohakuhub.infrastructure.xet import close_client
+
+    async def run():
+        failed = False
+        try:
+            async for result in migrate_weights(targets, apply=apply):
+                typer.echo(json.dumps(result, ensure_ascii=False))
+                failed |= result["status"] == "failed"
+        finally:
+            await close_client()
+        if failed:
+            raise typer.Exit(1)
+
+    try:
+        targets = TypeAdapter(list[WeightTarget]).validate_json(manifest.read_bytes())
+        if not targets or len({(t.repo, t.path) for t in targets}) != len(targets):
+            raise ValueError("清单不能为空或包含重复的仓库文件")
+        with db.connection_context():
+            asyncio.run(run())
+    except (ValueError, InvalidLfsObject) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
 @app.command("reindex-discovery")
 def reindex_discovery(
     batch_size: int = typer.Option(12, min=1, max=100, help="本轮最多处理的仓库数"),

@@ -141,38 +141,34 @@
 }
 .creation-kind-tabs {
   display: flex;
-  gap: clamp(12px, 4vw, 32px);
+  flex-wrap: nowrap;
+  gap: 20px;
   width: 100%;
-  border-bottom: 1px solid var(--border);
-}
-.creation-kind-tabs .el-radio-button {
-  --el-radio-button-checked-bg-color: transparent;
-  --el-radio-button-checked-text-color: var(--text-primary);
-  --el-radio-button-checked-border-color: var(--accent-strong);
 }
 .creation-kind-tabs .el-radio-button__inner {
-  display: inline-flex;
-  align-items: center;
-  height: 48px;
-  padding: 0 8px;
-  background: transparent;
-  border: 0 !important;
-  border-bottom: 2px solid transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  color: var(--text-secondary);
+  padding: 8px 0;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 400;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--text-secondary);
 }
-.creation-kind-tabs .el-radio-button__inner:hover {
+.creation-kind-tabs .el-radio-button__inner:hover,
+.creation-kind-tabs .el-radio-button.is-active .el-radio-button__inner {
   color: var(--text-primary);
 }
-.creation-kind-tabs .el-radio-button.is-active .el-radio-button__inner {
-  border-bottom-color: var(--accent-strong) !important;
-  font-weight: 500;
+.creation-kind-tabs .el-radio-button.is-active .el-radio-button__inner::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1px;
+  height: 1px;
+  background: currentColor;
 }
-.creation-kind-tabs
-  .el-radio-button:has(input:focus-visible)
-  .el-radio-button__inner {
+.creation-kind-tabs .el-radio-button:has(input:focus-visible) .el-radio-button__inner {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -345,23 +341,7 @@
   font-size: 14px;
 }
 .profile-tabs {
-  display: flex;
-  gap: 32px;
   margin: 16px 0 32px;
-  min-height: 48px;
-  border-bottom: 1px solid var(--border);
-  overflow-x: auto;
-}
-.profile-tabs a {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  height: 48px;
-  color: var(--text-secondary);
-}
-.profile-tabs a[aria-current="page"] {
-  color: var(--text-primary);
-  border-bottom: 1px solid var(--accent-strong);
 }
 .profile-directory-toolbar {
   display: flex;
@@ -502,9 +482,6 @@
   }
   .organization-workspace {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .profile-tabs {
-    gap: 24px;
   }
 }
 .account-profile-aside .avatar-preview-empty {

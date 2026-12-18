@@ -1,3 +1,4 @@
+import { adminNavigate } from "./admin-navigation";
 import { designFixture } from "./design-fixtures";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
@@ -6,10 +7,7 @@ async function openAdmin(page: Page, name: string) {
   await page.goto("/admin/login");
   await page.getByPlaceholder("管理员令牌").fill("fixture");
   await page.getByRole("button", { name: "登录", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "管理导航" })
-    .getByRole("link", { name, exact: true })
-    .click();
+  await adminNavigate(page, name);
 }
 
 test("用户行保留常用操作，更多菜单可用键盘关闭，取消删除不发请求", async ({
@@ -118,7 +116,10 @@ test("运行与凭据的六个视图共用导航，缓存和凭据操作须确�
   await openAdmin(page, "运行与凭据");
   await expect(page.getByText("Valkey")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  const tabs = page.getByRole("navigation", { name: "运维功能" });
+  const tabs = page.getByRole("tablist", { name: "运维功能" });
+  await expect(tabs).toHaveCSS("border-bottom-width", "0px");
+  await expect(tabs.locator(".mi-button")).toHaveCount(0);
+  await expect(tabs.getByRole("tab")).toHaveCount(6);
   for (const [name, label] of [
     ["L2 缓存", "models"],
     ["会话", "alice"],
@@ -126,7 +127,7 @@ test("运行与凭据的六个视图共用导航，缓存和凭据操作须确�
     ["SSH 公钥", "没有匹配的记录。"],
     ["存储恢复", "提交发布"],
   ]) {
-    await tabs.getByRole("button", { name }).click();
+    await tabs.getByRole("tab", { name }).click();
     await expect(page.getByText(label, { exact: true })).toBeVisible();
     for (const table of await page.locator(".admin-table-scroll").all()) {
       expect(
@@ -169,7 +170,7 @@ test("窄屏用户列表可直接操作，长邮箱不把页面撑宽", async ({
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(
-      page.getByRole("button", { name: "菜单", exact: true }),
+      page.getByRole("button", { name: "打开导航", exact: true }),
     ).toBeVisible();
     await expect(page.locator(".admin-more")).toBeInViewport();
     expect(
@@ -199,13 +200,21 @@ test("全局搜索展示完整仓库名和所有者，键盘可以进入仓库�
   await expect(page.locator(".admin-users-table")).toBeVisible();
   await page.keyboard.press("Control+k");
   const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveCSS("width", "864px");
+  await expect(dialog).toHaveCSS("height", "600px");
   const query = dialog.locator("input");
+  await expect(query).toBeFocused();
   await query.fill("kohaku");
   await expect(
     dialog.getByText("kohaku/Kohaku-7B", { exact: true }),
   ).toBeVisible();
   await expect(dialog.getByText(/model\s*•\s*kohaku/).first()).toBeVisible();
+  await expect(dialog.getByRole("list", { name: "搜索结果" })).toHaveClass(/mi-content-list/);
+  const current = dialog.locator('.global-search-row [aria-current="true"]');
+  await expect(current).toHaveCSS("height", "60px");
   await query.press("ArrowDown");
+  await expect(current).toContainText("仓库");
+  await expect(query).toBeFocused();
   await query.press("Enter");
   await expect(page).toHaveURL(/\/admin\/repositories$/);
 });

@@ -57,12 +57,6 @@
 }
 .profile-repositories .profile-tabs {
   margin: 0 0 24px;
-  gap: 26px;
-  font-size: 14px;
-}
-.profile-repositories .profile-tabs a[aria-current] {
-  border-bottom: 2px solid currentColor;
-  font-weight: 600;
 }
 .profile-repositories .profile-directory-toolbar {
   gap: 12px;

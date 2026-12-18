@@ -1,3 +1,4 @@
+import { CompactBars, Histogram } from "@eacsu/mina-charts";
 import { Button } from "@eacsu/mina-ui";
 const kindLabel = {
   classes: "类别",
@@ -11,21 +12,16 @@ function Distribution({ profile: p }) {
   if (p.kind === "classes") {
     const classes = p.frequencies ?? [];
     if (!classes.length) return null;
-    const max = Math.max(...classes.map(([, count]) => count));
-    const description = classes
-      .map(([v, n]) => String(v) + " · " + n + " 行")
-      .join("，");
     return (
       <div className="dataset-dist">
-        <div className="dataset-class-bars" role="img" aria-label={description}>
-          {classes.map(([v, n]) => (
-            <i
-              key={String(v)}
-              style={{ height: (n * 100) / max + "%" }}
-              title={String(v) + " · " + n + " 行"}
-            />
-          ))}
-        </div>
+        <CompactBars
+          data={classes.map(([v, n], i) => ({
+            id: String(i),
+            label: String(v),
+            value: n,
+          }))}
+          formatValue={(n) => n + " 行"}
+        />{" "}
         <small>
           {p.unique > classes.length
             ? `${p.unique} 类 · 前 ${classes.length} 类`
@@ -40,28 +36,18 @@ function Distribution({ profile: p }) {
         {p.type === "audio" ? "时长未提供" : "暂无分布"}
       </small>
     );
-  const max = Math.max(...p.bins);
+
   return (
     <div
       className={"dataset-dist " + (p.kind === "numeric" ? "" : "derived")}
       aria-label={kindLabel[p.kind] + "分布"}
     >
-      <div className="dataset-hist">
-        {p.bins.map((n, i) => (
-          <i
-            key={i}
-            style={{ height: (n * 100) / max + "%" }}
-            title={
-              number.format(p.edges[i]) +
-              " – " +
-              number.format(p.edges[i + 1]) +
-              " · " +
-              n +
-              " 行"
-            }
-          />
-        ))}
-      </div>
+      <Histogram
+        compact
+        label={kindLabel[p.kind] + "分布"}
+        value={{ bins: p.edges, values: p.bins }}
+        formatValue={(n) => n + " 行"}
+      />{" "}
       <small>
         <span>{number.format(p.min)}</span>
         {p.max !== p.min && <span>{number.format(p.max)}</span>}

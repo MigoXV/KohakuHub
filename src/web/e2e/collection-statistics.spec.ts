@@ -37,6 +37,9 @@ test("collection directory keeps card titles aligned and highlights only the bor
     [1620, 3],
   ]) {
     await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => cards.first().evaluate((card) =>
+      getComputedStyle(card.parentElement!).gridTemplateColumns.split(" ").length,
+    )).toBe(columns);
     const bounds = await cards.evaluateAll((nodes) =>
       nodes.map((node) => {
         const card = node.getBoundingClientRect();

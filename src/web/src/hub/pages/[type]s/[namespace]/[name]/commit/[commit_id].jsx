@@ -14,19 +14,90 @@ import {
   classes,
   styleObject,
   display,
-  each,
 } from "@shared/state";
 import { RouterLink } from "@shared/router";
 import { RepositorySubpageHeader } from "@/components/repo/RepositoryHeader";
 import { copyToClipboard } from "@/utils/clipboard";
 import { useAuthStore } from "@/stores/auth";
 import * as UI from "@shared/ui";
-const { ElIcon, ElAlert, ElTag, ElCollapse, ElCollapseItem } = UI;
+const { ElIcon, ElAlert, ElTag } = UI;
 import axios from "axios";
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
+import { useState } from "react";
+import { FileChanges, VersionDetails } from "@eacsu/mina-charts/versions";
 
 import "./[commit_id].css";
+function CommitFiles({ files, children }) {
+  const [selected, setSelected] = useState(files[0]?.path);
+  const active = files.find((file) => file.path === selected);
+  return (
+    <>
+      <FileChanges
+        files={files.map((file) => ({
+          path: file.path,
+          kind:
+            {
+              removed: "deleted",
+              changed: "modified",
+              added: "added",
+              renamed: "renamed",
+              deleted: "deleted",
+            }[file.type] ?? "modified",
+          previousPath: file.previous_path,
+          size: file.size_bytes,
+        }))}
+        selectedPath={selected}
+        onSelect={(file) =>
+          setSelected(selected === file.path ? null : file.path)
+        }
+      />
+      {active && children(active)}
+    </>
+  );
+}
+
+function CommitSummary({ commit, onLocate, children }) {
+  const time =
+    typeof commit.date === "number"
+      ? commit.date * 1000
+      : Date.parse(commit.date);
+  const version = {
+    id: commit.commit_id,
+    title: (
+      <h1 className="commit-title">
+        {commit.title || commit.message || "提交"}
+      </h1>
+    ),
+    author: commit.author && (
+      <RouterLink to={"/" + encodeURIComponent(commit.author)}>
+        {commit.author}
+      </RouterLink>
+    ),
+    description: commit.description,
+    timestamp: Number.isFinite(time) ? time : undefined,
+    parentIds:
+      commit.parents ??
+      (commit.parent_commit ? [commit.parent_commit] : undefined),
+  };
+  return (
+    <VersionDetails version={version} onLocate={onLocate}>
+      <div className="commit-actions">
+        <Button
+          variant="ghost"
+          onClick={async () => {
+            if (await copyToClipboard(version.id))
+              showMessage.success("提交编号已复制");
+            else showMessage.error("复制失败");
+          }}
+        >
+          <span className="i-carbon-copy" aria-hidden="true" />
+          复制提交编号
+        </Button>
+        {children}
+      </div>
+    </VersionDetails>
+  );
+}
+
 export default view(function Page__commit_id_({
   props: __props,
   lifecycle: __life,
@@ -37,7 +108,6 @@ export default view(function Page__commit_id_({
   expose: ___expose,
   refs: $refs,
 }) {
-  dayjs.extend(relativeTime);
   const auth = useAuthStore();
   const route = $route;
   const router = $router;
@@ -67,29 +137,35 @@ export default view(function Page__commit_id_({
 
   // Selected branch for operations
   const selectedBranch = cell("main");
-  async function loadCommitDetails() {
+  let request;
+  async function loadCommitDetails(path) {
+    request?.abort();
+    request = new AbortController();
+    const { signal } = request;
+    const id = commitId.value;
     loading.value = true;
     error.value = null;
+    commitData.value = null;
+    revertDialogVisible.value = false;
+    resetDialogVisible.value = false;
     try {
-      // Fetch commit detail
-      const detailResponse = await axios.get(
-        `/api/${type.value}s/${namespace.value}/${name.value}/commit/${commitId.value}`,
-      );
-
-      // Fetch commit diff
-      const diffResponse = await axios.get(
-        `/api/${type.value}s/${namespace.value}/${name.value}/commit/${commitId.value}/diff`,
-      );
+      const { data: detail } = await axios.get(path, { signal });
+      const { data: diff } = await axios.get(path + "/diff", { signal });
+      if (signal.aborted) return;
       commitData.value = {
-        ...detailResponse.data,
-        ...diffResponse.data,
+        ...diff,
+        ...detail,
+        commit_id: detail.id ?? id,
+        parent_commit: Array.isArray(detail.parents)
+          ? detail.parents[0]
+          : diff.parent_commit,
       };
     } catch (err) {
+      if (signal.aborted) return;
       console.error("Failed to load commit:", err);
-      error.value =
-        err.response?.data?.detail?.error || "Failed to load commit details";
+      error.value = err.response?.data?.detail?.error || "提交详情加载失败";
     } finally {
-      loading.value = false;
+      if (!signal.aborted) loading.value = false;
     }
   }
   function showRevertDialog() {
@@ -171,10 +247,6 @@ export default view(function Page__commit_id_({
       resetting.value = false;
     }
   }
-  function formatDate(timestamp) {
-    if (!timestamp) return "未知";
-    return dayjs.unix(timestamp).format("YYYY-MM-DD HH:mm:ss");
-  }
   function formatBytes(bytes) {
     if (!bytes) return "0 B";
     const k = 1000;
@@ -182,33 +254,9 @@ export default view(function Page__commit_id_({
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   }
-  function getChangeType(type) {
-    switch (type) {
-      case "added":
-        return {
-          label: "新增",
-          type: "success",
-        };
-      case "removed":
-        return {
-          label: "删除",
-          type: "danger",
-        };
-      case "changed":
-        return {
-          label: "修改",
-          type: "warning",
-        };
-      default:
-        return {
-          label: type,
-          type: "info",
-        };
-    }
-  }
   function viewFile(path) {
     router.push(
-      `/${type.value}s/${namespace.value}/${name.value}/blob/main/${path}`,
+      `/${type.value}s/${namespace.value}/${name.value}/blob/${encodeURIComponent(commitId.value)}/${path.split("/").map(encodeURIComponent).join("/")}`,
     );
   }
   function isBinaryFile(path) {
@@ -372,9 +420,16 @@ export default view(function Page__commit_id_({
         );
       });
   }
-  __life.onMount(() => {
-    loadCommitDetails();
-  });
+  __life.observe(
+    () =>
+      "/api" +
+      repositoryLink.value +
+      "/commit/" +
+      encodeURIComponent(commitId.value),
+    loadCommitDetails,
+    { immediate: true },
+  );
+  __life.onDispose(() => request?.abort());
   const _ctx = bindings(
     {
       get route() {
@@ -449,14 +504,8 @@ export default view(function Page__commit_id_({
       get doReset() {
         return doReset;
       },
-      get formatDate() {
-        return formatDate;
-      },
       get formatBytes() {
         return formatBytes;
-      },
-      get getChangeType() {
-        return getChangeType;
       },
       get viewFile() {
         return viewFile;
@@ -478,12 +527,6 @@ export default view(function Page__commit_id_({
       },
       get axios() {
         return axios;
-      },
-      get dayjs() {
-        return dayjs;
-      },
-      get relativeTime() {
-        return relativeTime;
       },
       get showMessage() {
         return showMessage;
@@ -577,93 +620,21 @@ export default view(function Page__commit_id_({
           </div>
         ) : _ctx.commitData ? (
           <div data-r9445fc62={""}>
-            <div data-r9445fc62={""} className={classes("card mb-6")}>
-              <div
-                data-r9445fc62={""}
-                className={classes("flex items-start gap-4 mb-4")}
-              >
-                <div data-r9445fc62={""} className={classes("flex-1 min-w-0")}>
-                  <h1 data-r9445fc62={""} className="commit-title">
-                    {display(_ctx.commitData.message)}
-                  </h1>
-                  <div
-                    data-r9445fc62={""}
-                    className={classes(
-                      "flex flex-wrap gap-4 text-sm text-muted dark:text-muted",
-                    )}
-                  >
-                    <div
-                      data-r9445fc62={""}
-                      className={classes("flex items-center gap-2")}
-                    >
-                      <div
-                        data-r9445fc62={""}
-                        className={classes("i-carbon-user-avatar")}
-                      ></div>
-                      <RouterLink
-                        data-r9445fc62={""}
-                        to={`/${_ctx.commitData.author}`}
-                        className={classes(
-                          "text-accent dark:text-accent hover:underline",
-                        )}
-                      >
-                        {display(_ctx.commitData.author)}
-                      </RouterLink>
-                    </div>
-                    <div
-                      data-r9445fc62={""}
-                      className={classes("flex items-center gap-2")}
-                    >
-                      <div
-                        data-r9445fc62={""}
-                        className={classes("i-carbon-time")}
-                      ></div>
-
-                      {display(_ctx.formatDate(_ctx.commitData.date))}
-                    </div>
-                    <div
-                      data-r9445fc62={""}
-                      className={classes("flex items-center gap-2")}
-                    >
-                      <div
-                        data-r9445fc62={""}
-                        className={classes("i-carbon-id")}
-                      ></div>
-                      <code
-                        data-r9445fc62={""}
-                        className={classes(
-                          "bg-subtle dark:bg-page px-2 py-1 rounded text-xs",
-                        )}
-                      >
-                        {display(_ctx.commitData.commit_id?.substring(0, 8))}
-                      </code>
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        aria-label="复制提交编号"
-                        className="dataset-name-button"
-                        onClick={async () => {
-                          if (await copyToClipboard(_ctx.commitId))
-                            showMessage.success("提交编号已复制");
-                          else showMessage.error("复制失败");
-                        }}
-                      >
-                        <span className="i-carbon-copy" />
-                      </Button>
-                    </div>
-                  </div>
-                  {_ctx.commitData.description ? (
-                    <div
-                      data-r9445fc62={""}
-                      className={classes("mt-3 text-ink dark:text-muted")}
-                    >
-                      {display(_ctx.commitData.description)}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
+            <CommitSummary
+              commit={_ctx.commitData}
+              onLocate={(id) =>
+                _ctx.router.push(
+                  _ctx.repositoryLink +
+                    "/commit/" +
+                    encodeURIComponent(id) +
+                    (route.query.revision
+                      ? "?revision=" + encodeURIComponent(route.query.revision)
+                      : ""),
+                )
+              }
+            >
               {auth.canWriteToNamespace(_ctx.namespace) && (
-                <div data-r9445fc62={""} className={classes("flex gap-3 mb-4")}>
+                <div data-r9445fc62={""} className={classes("flex gap-3")}>
                   <Button
                     data-tone="danger"
                     data-size={"small"}
@@ -690,35 +661,7 @@ export default view(function Page__commit_id_({
                   </Button>
                 </div>
               )}
-              {_ctx.commitData.parent_commit ? (
-                <div
-                  data-r9445fc62={""}
-                  className={classes(
-                    "pt-3 border-t border-line dark:border-line",
-                  )}
-                >
-                  <div
-                    data-r9445fc62={""}
-                    className={classes("flex items-center gap-2 text-sm")}
-                  >
-                    <span
-                      data-r9445fc62={""}
-                      className={classes("text-muted dark:text-muted")}
-                    >
-                      {"父提交"}
-                    </span>
-                    <code
-                      data-r9445fc62={""}
-                      className={classes(
-                        "bg-subtle dark:bg-page px-2 py-1 rounded text-xs",
-                      )}
-                    >
-                      {display(_ctx.commitData.parent_commit?.substring(0, 8))}
-                    </code>
-                  </div>
-                </div>
-              ) : null}
-            </div>
+            </CommitSummary>
             <MinaDialog
               title={"撤销提交"}
               size="md"
@@ -919,581 +862,438 @@ export default view(function Page__commit_id_({
                 </div>
               </div>
             </MinaDialog>
-            <div data-r9445fc62={""} className={classes("card")}>
-              <h2
-                data-r9445fc62={""}
-                className={classes(
-                  "text-lg font-medium mb-4 flex items-center gap-2",
-                )}
+            <section className="commit-changes">
+              <h2>更改的文件</h2>
+              <CommitFiles
+                key={_ctx.commitId}
+                files={_ctx.commitData.files ?? []}
               >
-                更改的文件
-                <span className="text-sm text-muted">
-                  {_ctx.commitData.files?.length || 0} 个
-                </span>
-              </h2>
-              {!_ctx.commitData.files || _ctx.commitData.files.length === 0 ? (
-                <div
-                  data-r9445fc62={""}
-                  className={classes(
-                    "text-center py-12 text-muted dark:text-muted",
-                  )}
-                >
+                {(file) => (
                   <div
                     data-r9445fc62={""}
-                    className={classes(
-                      "i-carbon-document-blank text-6xl mb-4 inline-block",
-                    )}
-                  ></div>
-                  <p data-r9445fc62={""}>{"此次提交没有文件变更"}</p>
-                </div>
-              ) : (
-                <ElCollapse
-                  data-r9445fc62={""}
-                  className={classes("commit-diff-collapse")}
-                >
-                  <>
-                    {each(
-                      _ctx.commitData.files,
-                      (file, ___index) => (
-                        <ElCollapseItem
+                    className="commit-file-preview"
+                    key={file.path}
+                  >
+                    <div className="commit-file-label">
+                      <code>{file.path}</code>
+                      {file.is_lfs && <span>LFS</span>}
+                      {file.previous_size != null &&
+                        file.previous_size !== file.size_bytes && (
+                          <span>
+                            {_ctx.formatBytes(file.previous_size)} →{" "}
+                            {_ctx.formatBytes(file.size_bytes)}
+                          </span>
+                        )}
+                    </div>
+                    {_ctx.isImageFile(file.path) ? (
+                      <div data-r9445fc62={""} className={classes("space-y-4")}>
+                        <div
                           data-r9445fc62={""}
-                          defaultOpen={___index === 0}
-                          key={file.path}
-                          name={file.path}
-                          slots={{
-                            title: (__slot) => (
-                              <>
-                                <div
+                          className={classes(
+                            "text-sm font-semibold text-ink dark:text-muted mb-3",
+                          )}
+                        >
+                          {" Image Comparison "}
+                        </div>
+                        <div
+                          data-r9445fc62={""}
+                          className={classes(
+                            "grid grid-cols-1 md:grid-cols-2 gap-4",
+                          )}
+                        >
+                          {(file.type === "changed" ||
+                            file.type === "removed") &&
+                          _ctx.commitData.parent_commit ? (
+                            <div
+                              data-r9445fc62={""}
+                              className={classes("space-y-2")}
+                            >
+                              <div
+                                data-r9445fc62={""}
+                                className={classes(
+                                  "text-xs font-semibold text-accent dark:text-accent",
+                                )}
+                              >
+                                {display(
+                                  file.type === "removed"
+                                    ? "Removed"
+                                    : "Before",
+                                )}
+
+                                {file.previous_size ? (
+                                  <span
+                                    data-r9445fc62={""}
+                                    className={classes("ml-2 text-muted")}
+                                  >
+                                    {" ("}
+                                    {display(
+                                      _ctx.formatBytes(file.previous_size),
+                                    )}
+                                    {") "}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <div
+                                data-r9445fc62={""}
+                                className={classes(
+                                  "border-2 border-emphasis dark:border-emphasis rounded p-2 bg-surface dark:bg-page",
+                                )}
+                              >
+                                <img
+                                  data-r9445fc62={""}
+                                  src={_ctx.getImageUrl(
+                                    file.path,
+                                    _ctx.commitData.parent_commit,
+                                  )}
+                                  alt={`${file.path} (before)`}
+                                  className={classes(
+                                    "max-w-full h-auto mx-auto",
+                                  )}
+                                  style={styleObject("max-height: 400px")}
+                                />
+                              </div>
+                            </div>
+                          ) : null}
+                          {file.type !== "removed" ? (
+                            <div
+                              data-r9445fc62={""}
+                              className={classes("space-y-2")}
+                            >
+                              <div
+                                data-r9445fc62={""}
+                                className={classes(
+                                  "text-xs font-semibold text-accent dark:text-accent",
+                                )}
+                              >
+                                {display(
+                                  file.type === "added" ? "Added" : "After",
+                                )}
+
+                                {file.size_bytes ? (
+                                  <span
+                                    data-r9445fc62={""}
+                                    className={classes("ml-2 text-muted")}
+                                  >
+                                    {" ("}
+                                    {display(_ctx.formatBytes(file.size_bytes))}
+                                    {") "}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <div
+                                data-r9445fc62={""}
+                                className={classes(
+                                  "border-2 border-emphasis dark:border-emphasis rounded p-2 bg-surface dark:bg-page",
+                                )}
+                              >
+                                <img
+                                  data-r9445fc62={""}
+                                  src={_ctx.getImageUrl(
+                                    file.path,
+                                    _ctx.commitData.commit_id,
+                                  )}
+                                  alt={`${file.path} (after)`}
+                                  className={classes(
+                                    "max-w-full h-auto mx-auto",
+                                  )}
+                                  style={styleObject("max-height: 400px")}
+                                />
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                        {file.is_lfs ? (
+                          <div
+                            data-r9445fc62={""}
+                            className={classes(
+                              "mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded border border-amber-200 dark:border-amber-800",
+                            )}
+                          >
+                            <div
+                              data-r9445fc62={""}
+                              className={classes(
+                                "flex items-center gap-2 text-sm",
+                              )}
+                            >
+                              <ElTag
+                                data-r9445fc62={""}
+                                type={"warning"}
+                                size={"small"}
+                              >
+                                {"LFS"}
+                              </ElTag>
+                              <span
+                                data-r9445fc62={""}
+                                className={classes("text-ink dark:text-muted")}
+                              >
+                                {"This image is stored using Git LFS"}
+                              </span>
+                            </div>
+                            {file.sha256 ? (
+                              <div
+                                data-r9445fc62={""}
+                                className={classes(
+                                  "mt-2 text-xs text-muted dark:text-muted",
+                                )}
+                              >
+                                <span
+                                  data-r9445fc62={""}
+                                  className={classes("font-semibold")}
+                                >
+                                  {"SHA256:"}
+                                </span>
+                                <code
                                   data-r9445fc62={""}
                                   className={classes(
-                                    "flex items-center gap-3 flex-1 min-w-0 py-1",
+                                    "ml-2 font-mono break-all",
                                   )}
                                 >
-                                  <ElTag
-                                    data-r9445fc62={""}
-                                    type={_ctx.getChangeType(file.type).type}
-                                    size={"small"}
-                                    className={classes("flex-shrink-0")}
-                                  >
-                                    {display(
-                                      _ctx.getChangeType(file.type).label,
-                                    )}
-                                  </ElTag>
-                                  <code
-                                    data-r9445fc62={""}
-                                    className={classes(
-                                      "text-sm font-mono flex-1 truncate",
-                                    )}
-                                  >
-                                    {display(file.path)}
-                                  </code>
-                                  <div
-                                    data-r9445fc62={""}
-                                    className={classes(
-                                      "flex items-center gap-2 flex-shrink-0",
-                                    )}
-                                  >
-                                    {file.is_lfs ? (
-                                      <ElTag
-                                        data-r9445fc62={""}
-                                        type={"warning"}
-                                        size={"small"}
-                                      >
-                                        {"LFS"}
-                                      </ElTag>
-                                    ) : null}
-                                    {file.diff ? (
-                                      <ElTag
-                                        data-r9445fc62={""}
-                                        type={"info"}
-                                        size={"small"}
-                                      >
-                                        {"差异"}
-                                      </ElTag>
-                                    ) : null}
-                                  </div>
+                                  {display(file.sha256)}
+                                </code>
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : file.diff &&
+                      _ctx.isTextRenderable(file.diff, file.path) ? (
+                      <div
+                        data-r9445fc62={""}
+                        className={classes("diff-viewer")}
+                      >
+                        <pre
+                          data-r9445fc62={""}
+                          className={classes("overflow-x-auto")}
+                        >
+                          <code>{_ctx.renderDiff(file.diff)}</code>
+                        </pre>
+                      </div>
+                    ) : file.is_lfs ||
+                      _ctx.isBinaryFile(file.path) ||
+                      !file.diff ? (
+                      <div data-r9445fc62={""} className={classes("space-y-3")}>
+                        <div
+                          data-r9445fc62={""}
+                          className={classes(
+                            "text-sm font-semibold text-ink dark:text-muted mb-3",
+                          )}
+                        >
+                          {display(
+                            file.is_lfs ? "Large File (LFS)" : "二进制文件",
+                          )}
+                        </div>
+                        {file.previous_sha256 || file.previous_size ? (
+                          <div
+                            data-r9445fc62={""}
+                            className={classes("space-y-2")}
+                          >
+                            <div
+                              data-r9445fc62={""}
+                              className={classes(
+                                "text-xs font-semibold text-muted dark:text-muted",
+                              )}
+                            >
+                              {" Before: "}
+                            </div>
+                            <div
+                              data-r9445fc62={""}
+                              className={classes(
+                                "bg-page dark:bg-page p-3 rounded border border-emphasis dark:border-emphasis",
+                              )}
+                            >
+                              {file.previous_size ? (
+                                <div
+                                  data-r9445fc62={""}
+                                  className={classes("text-sm mb-2")}
+                                >
                                   <span
                                     data-r9445fc62={""}
                                     className={classes(
-                                      "text-xs text-muted flex-shrink-0",
+                                      "text-muted dark:text-muted",
                                     )}
                                   >
-                                    {file.previous_size &&
-                                    file.size_bytes !== file.previous_size ? (
-                                      <span data-r9445fc62={""}>
-                                        {display(
-                                          _ctx.formatBytes(file.previous_size),
-                                        )}
-                                        {" → "}
-                                        {display(
-                                          _ctx.formatBytes(file.size_bytes),
-                                        )}
-                                      </span>
-                                    ) : (
-                                      <span data-r9445fc62={""}>
-                                        {display(
-                                          _ctx.formatBytes(file.size_bytes),
-                                        )}
-                                      </span>
-                                    )}
+                                    {"大小"}
                                   </span>
-                                </div>
-                              </>
-                            ),
-                          }}
-                        >
-                          <div
-                            data-r9445fc62={""}
-                            className={classes("p-4 bg-page dark:bg-page")}
-                          >
-                            {_ctx.isImageFile(file.path) ? (
-                              <div
-                                data-r9445fc62={""}
-                                className={classes("space-y-4")}
-                              >
-                                <div
-                                  data-r9445fc62={""}
-                                  className={classes(
-                                    "text-sm font-semibold text-ink dark:text-muted mb-3",
-                                  )}
-                                >
-                                  {" Image Comparison "}
-                                </div>
-                                <div
-                                  data-r9445fc62={""}
-                                  className={classes(
-                                    "grid grid-cols-1 md:grid-cols-2 gap-4",
-                                  )}
-                                >
-                                  {(file.type === "changed" ||
-                                    file.type === "removed") &&
-                                  _ctx.commitData.parent_commit ? (
-                                    <div
-                                      data-r9445fc62={""}
-                                      className={classes("space-y-2")}
-                                    >
-                                      <div
-                                        data-r9445fc62={""}
-                                        className={classes(
-                                          "text-xs font-semibold text-accent dark:text-accent",
-                                        )}
-                                      >
-                                        {display(
-                                          file.type === "removed"
-                                            ? "Removed"
-                                            : "Before",
-                                        )}
-
-                                        {file.previous_size ? (
-                                          <span
-                                            data-r9445fc62={""}
-                                            className={classes(
-                                              "ml-2 text-muted",
-                                            )}
-                                          >
-                                            {" ("}
-                                            {display(
-                                              _ctx.formatBytes(
-                                                file.previous_size,
-                                              ),
-                                            )}
-                                            {") "}
-                                          </span>
-                                        ) : null}
-                                      </div>
-                                      <div
-                                        data-r9445fc62={""}
-                                        className={classes(
-                                          "border-2 border-emphasis dark:border-emphasis rounded p-2 bg-surface dark:bg-page",
-                                        )}
-                                      >
-                                        <img
-                                          data-r9445fc62={""}
-                                          src={_ctx.getImageUrl(
-                                            file.path,
-                                            _ctx.commitData.parent_commit,
-                                          )}
-                                          alt={`${file.path} (before)`}
-                                          className={classes(
-                                            "max-w-full h-auto mx-auto",
-                                          )}
-                                          style={styleObject(
-                                            "max-height: 400px",
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
-                                  ) : null}
-                                  {file.type !== "removed" ? (
-                                    <div
-                                      data-r9445fc62={""}
-                                      className={classes("space-y-2")}
-                                    >
-                                      <div
-                                        data-r9445fc62={""}
-                                        className={classes(
-                                          "text-xs font-semibold text-accent dark:text-accent",
-                                        )}
-                                      >
-                                        {display(
-                                          file.type === "added"
-                                            ? "Added"
-                                            : "After",
-                                        )}
-
-                                        {file.size_bytes ? (
-                                          <span
-                                            data-r9445fc62={""}
-                                            className={classes(
-                                              "ml-2 text-muted",
-                                            )}
-                                          >
-                                            {" ("}
-                                            {display(
-                                              _ctx.formatBytes(file.size_bytes),
-                                            )}
-                                            {") "}
-                                          </span>
-                                        ) : null}
-                                      </div>
-                                      <div
-                                        data-r9445fc62={""}
-                                        className={classes(
-                                          "border-2 border-emphasis dark:border-emphasis rounded p-2 bg-surface dark:bg-page",
-                                        )}
-                                      >
-                                        <img
-                                          data-r9445fc62={""}
-                                          src={_ctx.getImageUrl(
-                                            file.path,
-                                            _ctx.commitData.commit_id,
-                                          )}
-                                          alt={`${file.path} (after)`}
-                                          className={classes(
-                                            "max-w-full h-auto mx-auto",
-                                          )}
-                                          style={styleObject(
-                                            "max-height: 400px",
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
-                                  ) : null}
-                                </div>
-                                {file.is_lfs ? (
-                                  <div
+                                  <code
                                     data-r9445fc62={""}
                                     className={classes(
-                                      "mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded border border-amber-200 dark:border-amber-800",
+                                      "ml-2 text-accent dark:text-accent",
                                     )}
                                   >
-                                    <div
-                                      data-r9445fc62={""}
-                                      className={classes(
-                                        "flex items-center gap-2 text-sm",
-                                      )}
-                                    >
-                                      <ElTag
-                                        data-r9445fc62={""}
-                                        type={"warning"}
-                                        size={"small"}
-                                      >
-                                        {"LFS"}
-                                      </ElTag>
-                                      <span
-                                        data-r9445fc62={""}
-                                        className={classes(
-                                          "text-ink dark:text-muted",
-                                        )}
-                                      >
-                                        {"This image is stored using Git LFS"}
-                                      </span>
-                                    </div>
-                                    {file.sha256 ? (
-                                      <div
-                                        data-r9445fc62={""}
-                                        className={classes(
-                                          "mt-2 text-xs text-muted dark:text-muted",
-                                        )}
-                                      >
-                                        <span
-                                          data-r9445fc62={""}
-                                          className={classes("font-semibold")}
-                                        >
-                                          {"SHA256:"}
-                                        </span>
-                                        <code
-                                          data-r9445fc62={""}
-                                          className={classes(
-                                            "ml-2 font-mono break-all",
-                                          )}
-                                        >
-                                          {display(file.sha256)}
-                                        </code>
-                                      </div>
-                                    ) : null}
-                                  </div>
-                                ) : null}
-                              </div>
-                            ) : file.diff &&
-                              _ctx.isTextRenderable(file.diff, file.path) ? (
-                              <div
-                                data-r9445fc62={""}
-                                className={classes("diff-viewer")}
-                              >
-                                <pre
-                                  data-r9445fc62={""}
-                                  className={classes("overflow-x-auto")}
-                                >
-                                  <code>{_ctx.renderDiff(file.diff)}</code>
-                                </pre>
-                              </div>
-                            ) : file.is_lfs ||
-                              _ctx.isBinaryFile(file.path) ||
-                              !file.diff ? (
-                              <div
-                                data-r9445fc62={""}
-                                className={classes("space-y-3")}
-                              >
+                                    {display(
+                                      _ctx.formatBytes(file.previous_size),
+                                    )}
+                                  </code>
+                                </div>
+                              ) : null}
+                              {file.previous_sha256 ? (
                                 <div
                                   data-r9445fc62={""}
-                                  className={classes(
-                                    "text-sm font-semibold text-ink dark:text-muted mb-3",
-                                  )}
+                                  className={classes("text-sm")}
                                 >
-                                  {display(
-                                    file.is_lfs
-                                      ? "Large File (LFS)"
-                                      : "二进制文件",
-                                  )}
-                                </div>
-                                {file.previous_sha256 || file.previous_size ? (
-                                  <div
+                                  <span
                                     data-r9445fc62={""}
-                                    className={classes("space-y-2")}
+                                    className={classes(
+                                      "text-muted dark:text-muted",
+                                    )}
                                   >
-                                    <div
-                                      data-r9445fc62={""}
-                                      className={classes(
-                                        "text-xs font-semibold text-muted dark:text-muted",
-                                      )}
-                                    >
-                                      {" Before: "}
-                                    </div>
-                                    <div
-                                      data-r9445fc62={""}
-                                      className={classes(
-                                        "bg-page dark:bg-page p-3 rounded border border-emphasis dark:border-emphasis",
-                                      )}
-                                    >
-                                      {file.previous_size ? (
-                                        <div
-                                          data-r9445fc62={""}
-                                          className={classes("text-sm mb-2")}
-                                        >
-                                          <span
-                                            data-r9445fc62={""}
-                                            className={classes(
-                                              "text-muted dark:text-muted",
-                                            )}
-                                          >
-                                            {"大小"}
-                                          </span>
-                                          <code
-                                            data-r9445fc62={""}
-                                            className={classes(
-                                              "ml-2 text-accent dark:text-accent",
-                                            )}
-                                          >
-                                            {display(
-                                              _ctx.formatBytes(
-                                                file.previous_size,
-                                              ),
-                                            )}
-                                          </code>
-                                        </div>
-                                      ) : null}
-                                      {file.previous_sha256 ? (
-                                        <div
-                                          data-r9445fc62={""}
-                                          className={classes("text-sm")}
-                                        >
-                                          <span
-                                            data-r9445fc62={""}
-                                            className={classes(
-                                              "text-muted dark:text-muted",
-                                            )}
-                                          >
-                                            {"SHA256:"}
-                                          </span>
-                                          <code
-                                            data-r9445fc62={""}
-                                            className={classes(
-                                              "ml-2 font-mono text-xs text-accent dark:text-accent break-all",
-                                            )}
-                                          >
-                                            {display(file.previous_sha256)}
-                                          </code>
-                                        </div>
-                                      ) : null}
-                                    </div>
-                                  </div>
-                                ) : null}
-                                {file.sha256 || file.size_bytes ? (
-                                  <div
+                                    {"SHA256:"}
+                                  </span>
+                                  <code
                                     data-r9445fc62={""}
-                                    className={classes("space-y-2")}
+                                    className={classes(
+                                      "ml-2 font-mono text-xs text-accent dark:text-accent break-all",
+                                    )}
                                   >
-                                    <div
-                                      data-r9445fc62={""}
-                                      className={classes(
-                                        "text-xs font-semibold text-muted dark:text-muted",
-                                      )}
-                                    >
-                                      {" After: "}
-                                    </div>
-                                    <div
-                                      data-r9445fc62={""}
-                                      className={classes(
-                                        "bg-page dark:bg-page p-3 rounded border border-emphasis dark:border-emphasis",
-                                      )}
-                                    >
-                                      {file.size_bytes ? (
-                                        <div
-                                          data-r9445fc62={""}
-                                          className={classes("text-sm mb-2")}
-                                        >
-                                          <span
-                                            data-r9445fc62={""}
-                                            className={classes(
-                                              "text-muted dark:text-muted",
-                                            )}
-                                          >
-                                            {"大小"}
-                                          </span>
-                                          <code
-                                            data-r9445fc62={""}
-                                            className={classes(
-                                              "ml-2 text-accent dark:text-accent",
-                                            )}
-                                          >
-                                            {display(
-                                              _ctx.formatBytes(file.size_bytes),
-                                            )}
-                                          </code>
-                                        </div>
-                                      ) : null}
-                                      {file.sha256 ? (
-                                        <div
-                                          data-r9445fc62={""}
-                                          className={classes("text-sm")}
-                                        >
-                                          <span
-                                            data-r9445fc62={""}
-                                            className={classes(
-                                              "text-muted dark:text-muted",
-                                            )}
-                                          >
-                                            {"SHA256:"}
-                                          </span>
-                                          <code
-                                            data-r9445fc62={""}
-                                            className={classes(
-                                              "ml-2 font-mono text-xs text-accent dark:text-accent break-all",
-                                            )}
-                                          >
-                                            {display(file.sha256)}
-                                          </code>
-                                        </div>
-                                      ) : null}
-                                    </div>
-                                  </div>
-                                ) : null}
-                                {file.type !== "removed" ? (
-                                  <div
-                                    data-r9445fc62={""}
-                                    className={classes("mt-3")}
-                                  >
-                                    <Button
-                                      data-size={"small"}
-                                      data-r9445fc62={""}
-                                      onClick={(_$event) => {
-                                        _ctx.viewFile(file.path);
-                                      }}
-                                    >
-                                      {" View File "}
-                                    </Button>
-                                  </div>
-                                ) : null}
-                              </div>
-                            ) : file.type === "added" ? (
-                              <div data-r9445fc62={""}>
-                                <div
-                                  data-r9445fc62={""}
-                                  className={classes(
-                                    "text-xs text-accent dark:text-accent mb-2",
-                                  )}
-                                >
-                                  {" New file created "}
+                                    {display(file.previous_sha256)}
+                                  </code>
                                 </div>
-                                <Button
-                                  data-size={"small"}
-                                  data-r9445fc62={""}
-                                  onClick={(_$event) => {
-                                    _ctx.viewFile(file.path);
-                                  }}
-                                >
-                                  {" View File "}
-                                </Button>
-                              </div>
-                            ) : file.type === "removed" ? (
-                              <div data-r9445fc62={""}>
-                                <div
-                                  data-r9445fc62={""}
-                                  className={classes(
-                                    "text-xs text-accent dark:text-accent",
-                                  )}
-                                >
-                                  {" File deleted "}
-                                </div>
-                              </div>
-                            ) : (
-                              <div
-                                data-r9445fc62={""}
-                                className={classes("text-xs text-muted")}
-                              >
-                                <div
-                                  data-r9445fc62={""}
-                                  className={classes("mb-2")}
-                                >
-                                  {display(
-                                    file.size_bytes > 1000000
-                                      ? "File too large to show diff (>1MB)"
-                                      : "Diff not available",
-                                  )}
-                                </div>
-                                {file.type !== "removed" ? (
-                                  <Button
-                                    data-size={"small"}
-                                    data-r9445fc62={""}
-                                    onClick={(_$event) => {
-                                      _ctx.viewFile(file.path);
-                                    }}
-                                  >
-                                    {" View File "}
-                                  </Button>
-                                ) : null}
-                              </div>
-                            )}
+                              ) : null}
+                            </div>
                           </div>
-                        </ElCollapseItem>
-                      ),
-                      undefined,
+                        ) : null}
+                        {file.sha256 || file.size_bytes ? (
+                          <div
+                            data-r9445fc62={""}
+                            className={classes("space-y-2")}
+                          >
+                            <div
+                              data-r9445fc62={""}
+                              className={classes(
+                                "text-xs font-semibold text-muted dark:text-muted",
+                              )}
+                            >
+                              {" After: "}
+                            </div>
+                            <div
+                              data-r9445fc62={""}
+                              className={classes(
+                                "bg-page dark:bg-page p-3 rounded border border-emphasis dark:border-emphasis",
+                              )}
+                            >
+                              {file.size_bytes ? (
+                                <div
+                                  data-r9445fc62={""}
+                                  className={classes("text-sm mb-2")}
+                                >
+                                  <span
+                                    data-r9445fc62={""}
+                                    className={classes(
+                                      "text-muted dark:text-muted",
+                                    )}
+                                  >
+                                    {"大小"}
+                                  </span>
+                                  <code
+                                    data-r9445fc62={""}
+                                    className={classes(
+                                      "ml-2 text-accent dark:text-accent",
+                                    )}
+                                  >
+                                    {display(_ctx.formatBytes(file.size_bytes))}
+                                  </code>
+                                </div>
+                              ) : null}
+                              {file.sha256 ? (
+                                <div
+                                  data-r9445fc62={""}
+                                  className={classes("text-sm")}
+                                >
+                                  <span
+                                    data-r9445fc62={""}
+                                    className={classes(
+                                      "text-muted dark:text-muted",
+                                    )}
+                                  >
+                                    {"SHA256:"}
+                                  </span>
+                                  <code
+                                    data-r9445fc62={""}
+                                    className={classes(
+                                      "ml-2 font-mono text-xs text-accent dark:text-accent break-all",
+                                    )}
+                                  >
+                                    {display(file.sha256)}
+                                  </code>
+                                </div>
+                              ) : null}
+                            </div>
+                          </div>
+                        ) : null}
+                        {file.type !== "removed" ? (
+                          <div data-r9445fc62={""} className={classes("mt-3")}>
+                            <Button
+                              data-size={"small"}
+                              data-r9445fc62={""}
+                              onClick={(_$event) => {
+                                _ctx.viewFile(file.path);
+                              }}
+                            >
+                              {" 查看文件 "}
+                            </Button>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : file.type === "added" ? (
+                      <div data-r9445fc62={""}>
+                        <div
+                          data-r9445fc62={""}
+                          className={classes(
+                            "text-xs text-accent dark:text-accent mb-2",
+                          )}
+                        >
+                          {" New file created "}
+                        </div>
+                        <Button
+                          data-size={"small"}
+                          data-r9445fc62={""}
+                          onClick={(_$event) => {
+                            _ctx.viewFile(file.path);
+                          }}
+                        >
+                          {" 查看文件 "}
+                        </Button>
+                      </div>
+                    ) : file.type === "removed" ? (
+                      <div data-r9445fc62={""}>
+                        <div
+                          data-r9445fc62={""}
+                          className={classes(
+                            "text-xs text-accent dark:text-accent",
+                          )}
+                        >
+                          {" File deleted "}
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        data-r9445fc62={""}
+                        className={classes("text-xs text-muted")}
+                      >
+                        <div data-r9445fc62={""} className={classes("mb-2")}>
+                          {display(
+                            file.size_bytes > 1000000
+                              ? "File too large to show diff (>1MB)"
+                              : "Diff not available",
+                          )}
+                        </div>
+                        {file.type !== "removed" ? (
+                          <Button
+                            data-size={"small"}
+                            data-r9445fc62={""}
+                            onClick={(_$event) => {
+                              _ctx.viewFile(file.path);
+                            }}
+                          >
+                            {" 查看文件 "}
+                          </Button>
+                        ) : null}
+                      </div>
                     )}
-                  </>
-                </ElCollapse>
-              )}
-            </div>
+                  </div>
+                )}
+              </CommitFiles>
+            </section>
           </div>
         ) : null}
       </div>

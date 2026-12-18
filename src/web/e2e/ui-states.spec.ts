@@ -1,3 +1,4 @@
+import { adminNavigate } from "./admin-navigation";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 
@@ -32,12 +33,6 @@ async function loginAdmin(page: Page) {
   await page.getByRole("button", { name: "登录", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/?$/);
 }
-async function adminNavigate(page: Page, label: string) {
-  await page
-    .getByRole("navigation", { name: "管理导航" })
-    .getByRole("link", { name: label, exact: true })
-    .click();
-}
 for (const theme of ["light", "dark"]) {
   test(`${theme}: repository tabs keep their content and file navigation`, async ({
     page,
@@ -57,11 +52,11 @@ for (const theme of ["light", "dark"]) {
     });
     await page.goto("/models/alice/demo");
     await expect(
-      page.getByRole("button", { name: "概览", exact: true }),
+      page.getByRole("link", { name: "概览", exact: true }),
     ).toBeVisible();
     await expect(page.locator(".markdown-body")).toContainText("A test model.");
     const cardReadmeRequests = readmeRequests.length;
-    await page.getByRole("button", { name: "文件", exact: true }).click();
+    await page.getByRole("link", { name: "文件", exact: true }).click();
     await expect(page).toHaveURL(/\/tree\/main$/);
     await expect(
       page.getByText("README.md", { exact: true }).first(),
@@ -72,12 +67,12 @@ for (const theme of ["light", "dark"]) {
     await page.goto("/models/alice/demo?tab=metadata");
     await expect(page).toHaveURL(/\/models\/alice\/demo\?tab=metadata$/);
     await expect(page.locator('.repo-tabs [aria-current="page"]')).toHaveText("元数据");
-    await expect(page.locator(".repo-tabs button")).toHaveText(["概览", "文件", "提交记录", "元数据", "设置"]);
+    await expect(page.locator(".repo-tabs a")).toHaveText(["概览", "文件", "提交记录", "元数据", "设置"]);
     await expect(page.locator(".markdown-body")).toHaveCount(0);
     const redirectedReadmeRequests = readmeRequests.length;
-    await page.getByRole("button", { name: "提交记录", exact: true }).click();
+    await page.getByRole("link", { name: "提交记录", exact: true }).click();
     await expect(page).toHaveURL(/\/commits\/main$/);
-    await expect(page.locator("main").first()).toContainText("暂无提交");
+    await expect(page.locator(".mc-history")).toContainText("暂无版本");
     expect(readmeRequests).toHaveLength(redirectedReadmeRequests);
   });
 }
@@ -341,10 +336,10 @@ test("model metadata links keep query, hash and details", async ({
   );
   await page.goto("/models/alice/demo?tab=metadata&source=old#demo");
   await expect(page).toHaveURL(/\/models\/alice\/demo\?tab=metadata&source=old#demo$/);
-  const tags = page.getByRole("list", { name: "仓库标签" });
+  const tags = page.locator(".repository-metadata");
   await expect(tags.getByText("MIT License", { exact: true })).toBeVisible();
   await expect(page.getByText("accuracy", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "概览", exact: true }).click();
+  await page.getByRole("link", { name: "概览", exact: true }).click();
   await expect(page.locator(".markdown-body")).toContainText("A test model.");
 });
 test("organization creation follows the two-column design and keeps keyboard focus visible", async ({

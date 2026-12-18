@@ -324,11 +324,15 @@
       {
         "name": "desktop-header-min",
         "value": "1100px"
+      },
+      {
+        "name": "admin-desktop-header-min",
+        "value": "960px"
       }
     ],
     "minaUI": {
       "package": "@eacsu/mina-ui",
-      "version": "0.2.0-alpha.1",
+      "version": "0.3.0",
       "figma": "https://www.figma.com/design/rEf8Cq1VOGDWwBfYflOspn/KohakuHub?node-id=603-3803",
       "preference": "kohaku:theme"
     }
@@ -370,9 +374,9 @@
       "name": "标签导航",
       "kind": "nav",
       "refersTo": "navigation-tabs",
-      "description": "常规内容标签。仓库页签按内容定宽，选中项使用 2px 下划线。",
-      "html": "<nav class=\"ds-tabs\" aria-label=\"仓库内容\"><a class=\"ds-tab\" href=\"#readme\" aria-current=\"page\">模型卡</a><a class=\"ds-tab\" href=\"#files\">文件</a><a class=\"ds-tab\" href=\"#metadata\">元数据</a></nav>",
-      "css": ".ds-tabs{display:flex;gap:32px;border-bottom:1px solid var(--border);overflow-x:auto;font-family:var(--font-sans);font-size:14px}.ds-tab{display:inline-flex;align-items:center;flex-shrink:0;height:48px;padding:0;color:var(--text-secondary);font-weight:400;text-decoration:none}.ds-tab:hover{color:var(--text-primary)}.ds-tab[aria-current=\"page\"]{color:var(--text-primary);border-bottom:2px solid var(--accent-strong)}.ds-tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}"
+      "description": "横向页签按内容定宽，选中项使用与文字等宽的 1px 直线。",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"仓库内容\"><a class=\"ds-tab\" href=\"#readme\" aria-current=\"page\">概览</a><a class=\"ds-tab\" href=\"#files\">文件</a><a class=\"ds-tab\" href=\"#metadata\">元数据</a></nav>",
+      "css": ".ds-tabs{display:flex;gap:20px;padding:4px;overflow-x:auto;font-family:var(--font-sans);font-size:14px}.ds-tab{display:inline-flex;position:relative;align-items:center;flex-shrink:0;height:36px;padding:0;color:var(--text-secondary);font-weight:400;text-decoration:none}.ds-tab:hover{color:var(--text-primary)}.ds-tab[aria-current=\"page\"]{color:var(--text-primary)}.ds-tab[aria-current]::after{content:'';height:1px;position:absolute;inset-inline:0;bottom:1px;background:currentColor}.ds-tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}"
     },
     {
       "name": "仓库任务标签",
@@ -410,9 +414,9 @@
       "name": "全局搜索弹窗",
       "kind": "custom",
       "refersTo": "dialog-search",
-      "description": "全局搜索沿用共享弹窗，桌面宽度 864px。",
+      "description": "全局搜索使用共享弹窗，桌面尺寸 864×600px，手机全屏。",
       "html": "<section class=\"ds-search-dialog\" role=\"dialog\" aria-labelledby=\"ds-search-dialog-title\"><h2 id=\"ds-search-dialog-title\" class=\"ds-search-dialog-title\">全局搜索</h2><input class=\"ds-search-dialog-input\" type=\"search\" aria-label=\"全局搜索\" placeholder=\"搜索\"></section>",
-      "css": ".ds-search-dialog{width:864px;max-width:calc(100vw - 32px);margin:auto;padding:24px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-primary);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-search-dialog-title{margin:0;padding:0 0 24px;font-size:24px;line-height:28px;font-weight:500}.ds-search-dialog-input{height:40px;width:100%;padding:0 15px;border:0;border-radius:12px;background:var(--bg-primary);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;box-shadow:0 0 0 1px var(--border) inset}.ds-search-dialog-input::placeholder{color:var(--text-secondary)}.ds-search-dialog-input:hover{box-shadow:0 0 0 1px var(--el-border-color-hover) inset}.ds-search-dialog-input:focus{box-shadow:0 0 0 1px var(--focus) inset}.ds-search-dialog-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media(max-width:767px){.ds-search-dialog{padding:24px;margin-top:24px}}"
+      "css": ".ds-search-dialog{box-sizing:border-box;width:864px;height:600px;max-height:calc(100dvh - 32px);max-width:calc(100vw - 32px);margin:auto;padding:24px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-primary);color:var(--text-primary);box-shadow:none;font-family:var(--font-sans);font-size:14px;line-height:1.5}.ds-search-dialog-title{margin:0;padding:0 0 24px;font-size:24px;line-height:28px;font-weight:500}.ds-search-dialog-input{height:40px;width:100%;padding:0 15px;border:0;border-radius:12px;background:var(--bg-primary);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;box-shadow:0 0 0 1px var(--border) inset}.ds-search-dialog-input::placeholder{color:var(--text-secondary)}.ds-search-dialog-input:hover{box-shadow:0 0 0 1px var(--el-border-color-hover) inset}.ds-search-dialog-input:focus{box-shadow:0 0 0 1px var(--focus) inset}.ds-search-dialog-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media(max-width:767px){.ds-search-dialog{width:100%;max-width:none;height:100dvh;max-height:none;padding:16px;border:0;border-radius:0}}"
     }
   ],
   "narrative": {

@@ -39,7 +39,7 @@ it("业务页复用 Mina UI 已有控件", () => {
             value && ts.isJsxExpression(value) ? value.expression : value;
           return literal && ts.isStringLiteral(literal) ? literal.text : "";
         };
-        // Mina UI alpha.1 has no file picker, radio group or switch.
+        // Mina UI 0.3.0 has no file picker, radio group or switch.
         if (
           tag === "select" ||
           (tag === "input" && !["radio", "file"].includes(attr("type"))) ||
@@ -50,6 +50,35 @@ it("业务页复用 Mina UI 已有控件", () => {
       ts.forEachChild(node, inspect);
     }
     inspect(source);
+  }
+  expect(issues).toEqual([]);
+});
+
+it("横向导航的选中线由 Mina UI 绘制", () => {
+  const issues: string[] = [];
+  for (const file of readdirSync("src", {
+    recursive: true,
+    encoding: "utf8",
+  })) {
+    if (!file.endsWith(".css") || file.includes("styles/element")) continue;
+    const css = readFileSync(join("src", file), "utf8");
+    for (const [, selector, rules] of css.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
+      if (
+        !/\.(?:mi-tab-(?:list|item|label)|[\w-]+-tabs|dataset-pane-switch)\b/.test(
+          selector,
+        )
+      )
+        continue;
+      // The repository kind is a radio group and keeps native form semantics.
+      if (selector.includes(".creation-kind-tabs")) continue;
+      if (
+        /\b(?:border-(?:bottom|block-end)(?:-[\w-]+)?|box-shadow|text-decoration|font-weight)\s*:/.test(
+          rules,
+        )
+      ) {
+        issues.push(file + " " + selector.trim());
+      }
+    }
   }
   expect(issues).toEqual([]);
 });

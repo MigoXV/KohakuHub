@@ -11,6 +11,7 @@ const dependencies = Object.keys(
 ).filter((name) => name !== "fastify" && !name.startsWith("@fastify/"));
 
 export default defineConfig({
+  worker: { format: "es" },
   plugins: [
     react(),
     UnoCSS(),
@@ -49,6 +50,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
+    exclude: ["@eacsu/mina-charts/mermaid", "@eacsu/mina-charts/versions"],
     entries: ["index.html", "admin/index.html"],
     include: [
       ...dependencies,
@@ -85,7 +87,8 @@ export default defineConfig({
       backendRoutes(process.env.KOHAKU_HUB_API_BASE).map((route) => [
         route.source,
         {
-          target: process.env.KOHAKU_WEB_API_UPSTREAM ?? "http://127.0.0.1:48888",
+          target:
+            process.env.KOHAKU_WEB_API_UPSTREAM ?? "http://127.0.0.1:48888",
           changeOrigin: true,
         },
       ]),

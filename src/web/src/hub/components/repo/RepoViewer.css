@@ -1,7 +1,5 @@
 .repo-identity,
-.repo-name-line,
-.repo-tabs,
-.repo-tabs > div {
+.repo-name-line {
   display: flex;
   align-items: center;
   min-width: 0;
@@ -81,47 +79,12 @@
 }
 .repo-tabs {
   flex: none;
-  gap: 12px;
-  border-bottom: 1px solid var(--border);
 }
-.repo-tabs > div {
-  flex: 1;
-  gap: 32px;
-  overflow-x: auto;
-  scrollbar-width: none;
+.repo-tabs .repo-xet-badge {
+  margin-inline-start: 0;
 }
-.repo-tabs button {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 45px;
-  padding: 2px 0 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  font-size: 14px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-.repo-tabs .repo-settings-tab {
-  margin-left: auto;
-}
-.repo-tabs button:enabled:hover {
-  color: var(--accent-strong);
-}
-.repo-tabs button:focus-visible {
-  outline-offset: -2px;
-}
-.repo-tabs button[aria-current="page"] {
-  color: var(--text-primary);
-  border-color: currentColor;
-  font-weight: 600;
-}
-.repo-tabs button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.repo-header-toggle {
+  flex-shrink: 0;
 }
 .repo-workspace {
   padding-top: 28px;
@@ -168,9 +131,6 @@
   }
   .repo-identity > .mi-button {
     margin-left: auto;
-  }
-  .repo-tabs > div {
-    gap: 20px;
   }
   .repo-header-toggle-label {
     display: none;

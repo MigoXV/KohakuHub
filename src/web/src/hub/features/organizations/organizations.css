@@ -80,29 +80,49 @@
   margin: 0;
 }
 .org-tabs {
-  display: flex;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--border);
-  overflow: auto;
-  gap: 24px;
-  scrollbar-width: thin;
-}
-.org-tabs a {
-  padding: 13px 0 12px;
-  white-space: nowrap;
-  color: var(--text-secondary);
-  border-bottom: 2px solid transparent;
-}
-.org-tabs a[aria-current] {
-  color: var(--text-primary);
-  border-color: var(--accent-strong);
-  font-weight: 550;
 }
 .org-status {
   min-height: 20px;
   font-size: 12px;
   color: var(--text-secondary);
   flex-shrink: 0;
+}
+.org-repository-tools {
+  position: sticky;
+  top: -8px;
+  background: var(--bg-primary);
+  z-index: 1;
+}
+.org-repository-tools .mi-toolbar {
+  min-height: 44px;
+  justify-content: space-between;
+}
+.org-repository-row {
+  height: 52px;
+  padding: 0;
+  gap: 16px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.org-repository-row a {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 36px;
+}
+.org-repository-row span:last-child {
+  min-width: 6em;
+  text-align: end;
+}
+.org-repository-row:is(:hover, :focus-within) {
+  background: var(--hover);
 }
 .org-panel {
   min-height: 0;
@@ -175,8 +195,7 @@
   outline-offset: 3px;
 }
 .org-workspace
-  :where(button:not(.mi-button, [role="tab"])):hover:not(:disabled),
-.org-directory-row:hover {
+  :where(button:not(.mi-button, [role="tab"])):hover:not(:disabled) {
   background: var(--hover);
   color: var(--text-primary);
 }
@@ -355,29 +374,6 @@
   border-left: 1px solid var(--av-danger);
   padding-left: 12px;
 }
-.org-directory-row {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 20px 12px;
-  border-bottom: 1px solid var(--border);
-}
-.org-directory-row > div {
-  flex: 1;
-  min-width: 0;
-}
-.org-directory-row small {
-  display: block;
-  margin-top: 4px;
-}
-.org-directory-row > strong {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.org-directory-row > span {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
 .org-overview {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -454,9 +450,6 @@
     justify-content: flex-end;
     gap: 8px;
   }
-  .org-tabs {
-    gap: 20px;
-  }
   .org-overview,
   .org-settings {
     grid-template-columns: 1fr;
@@ -467,10 +460,6 @@
     border-left: 0;
     border-top: 1px solid var(--border);
     padding: 24px 0;
-  }
-  .org-directory-row {
-    gap: 12px;
-    flex-wrap: wrap;
   }
   .org-inline label:first-child {
     width: 100%;

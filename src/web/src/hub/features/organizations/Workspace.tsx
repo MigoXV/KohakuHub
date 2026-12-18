@@ -1,9 +1,13 @@
 import {
   Button,
+  ContentList,
+  ListRow,
+  Toolbar,
   Dialog as MinaDialog,
   Input,
   Loading,
   Tabs,
+  TabNav,
 } from "@eacsu/mina-ui";
 
 import { ChoiceField, showMessage } from "@shared/ui";
@@ -181,25 +185,39 @@ export const OrganizationWorkspace = observer(function OrganizationWorkspace() {
           )}
         </div>
       </header>
-      <nav className="org-tabs" aria-label="组织功能">
-        {tabs.map(([key, label]) => (
-          <Link
-            key={key}
-            aria-current={tab === key ? "page" : undefined}
-            to={`/organizations/${orgname}${key === "overview" ? "" : "/" + key}`}
-          >
-            {label}
-          </Link>
-        ))}
-        <Link to={"/collections?owner=" + encodeURIComponent(orgname)}>
-          合集
-        </Link>
-        {bucketsEnabled && (
-          <Link to={`/buckets?namespace=${encodeURIComponent(orgname)}`}>
-            存储桶
-          </Link>
-        )}
-      </nav>
+      <TabNav
+        className="org-tabs"
+        label="组织功能"
+        value={tab}
+        items={[
+          ...tabs.map(([value, label]) => ({
+            value,
+            label,
+            to:
+              "/organizations/" +
+              encodeURIComponent(orgname) +
+              (value === "overview" ? "" : "/" + value),
+          })),
+          {
+            value: "collections",
+            label: "合集",
+            to: "/collections?owner=" + encodeURIComponent(orgname),
+          },
+          ...(bucketsEnabled
+            ? [
+                {
+                  value: "buckets",
+                  label: "存储桶",
+                  to: "/buckets?namespace=" + encodeURIComponent(orgname),
+                },
+              ]
+            : []),
+        ].map(({ to, ...item }) => ({
+          ...item,
+          asChild: true,
+          children: <Link to={to} />,
+        }))}
+      />
       {(loading || status || (error && memberDialog !== "add")) && (
         <div className="org-status" role={error ? "alert" : "status"}>
           {error || status || "正在加载组织…"}
@@ -516,24 +534,30 @@ function RepositoryList({ name, kind }: { name: string; kind: string }) {
   }, [name, kind]);
   return (
     <>
-      <div className="org-section-title">
-        <h2>{tabs.find(([k]) => k === kind)?.[1]}</h2>
-        <Link
-          to={`/new?organization=${encodeURIComponent(name)}&type=${kind.slice(0, -1)}`}
-        >
-          新建仓库 ↗
-        </Link>
+      <div className="org-repository-tools">
+        <Toolbar label="组织仓库工具栏">
+          <h2>{tabs.find(([k]) => k === kind)?.[1]}</h2>
+          <Link
+            to={`/new?organization=${encodeURIComponent(name)}&type=${kind.slice(0, -1)}`}
+          >
+            新建仓库 ↗
+          </Link>
+        </Toolbar>
       </div>
       {state && <p role="status">{state}</p>}
-      {rows.map((r) => (
-        <Link className="org-directory-row" key={r.id} to={`/${kind}/${r.id}`}>
-          <strong>{r.id}</strong>
-          <span>
-            {r.private ? "私有" : "公开"} · {r.downloads || 0} 次下载
-          </span>
-          <span>→</span>
-        </Link>
-      ))}
+      <ContentList aria-label="组织仓库">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <ListRow className="org-repository-row">
+              <Link to={"/" + kind + "/" + r.id} title={r.id}>
+                {r.id}
+              </Link>
+              <span>{r.private ? "私有" : "公开"}</span>
+              <span>{r.downloads || 0} 次下载</span>
+            </ListRow>
+          </li>
+        ))}
+      </ContentList>
     </>
   );
 }

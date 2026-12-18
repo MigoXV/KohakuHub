@@ -38,16 +38,15 @@ test("model summary works across layouts and themes", async ({
   await expect(weights.getByText("权重详情", { exact: true })).toHaveCount(0);
   await expect(trend.getByText("14", { exact: true })).toBeVisible();
   await trend.locator("summary").click();
-  const plot = trend.locator("canvas");
+  const plot = trend.locator(".mc-time-series");
   await expect(plot).toHaveAttribute("aria-label", /2026-10-31 至 2026-11-29/);
   const content = page.locator(".repo-reading-surface");
   expect((await weights.boundingBox())!.x).toBeGreaterThan(
     (await content.boundingBox())!.x,
   );
-  expect((await page.locator(".repo-model-sidebar").boundingBox())!.y).toBeCloseTo(
-    (await content.boundingBox())!.y,
-    0,
-  );
+  expect(
+    (await page.locator(".repo-model-sidebar").boundingBox())!.y,
+  ).toBeCloseTo((await content.boundingBox())!.y, 0);
 
   if ((await page.locator("html").getAttribute("data-theme")) !== "abyssus") {
     await page.getByRole("button", { name: /点击切换到深色/ }).click();
@@ -131,16 +130,12 @@ test("dataset metadata uses the version-wide size and keeps one download total",
     percentage_used: 52.4288,
     is_inheriting: true,
   };
-  await page.goto("/datasets/alice/demo?tab=metadata");
+  await page.reload();
   const details = sidebar.locator(".repo-details");
   await expect(details.getByRole("link", { name: /alice/ })).toHaveAttribute(
     "href",
     "/alice",
   );
-  await expect(page.getByRole("list", { name: "仓库标签" }).getByText("MIT License")).toBeVisible();
-  await expect(sidebar.getByText("许可证", { exact: true })).toHaveCount(1);
-  await expect(sidebar.getByText("test-re", { exact: true })).toBeVisible();
-  await expect(outline).toHaveCount(0);
   const quota = sidebar.getByRole("region", { name: "仓库存储" });
   await expect(quota.getByText("4.2 MB", { exact: true })).toBeVisible();
   await expect(quota.getByText("8.0 MB", { exact: true })).toBeVisible();
@@ -149,28 +144,35 @@ test("dataset metadata uses the version-wide size and keeps one download total",
     "52.43",
   );
   await expect(quota.getByText("继承 alice 的配额")).toBeVisible();
-  await expect(sidebar.getByText("60,000", { exact: true })).toBeVisible();
-  await expect(sidebar.getByText("行数 · default / train")).toBeVisible();
-  await expect(sidebar.getByText("数据集总大小")).toBeVisible();
-  await expect(sidebar.getByText("3 MiB")).toBeVisible();
-  await expect(sidebar.getByText("预览文件大小")).toHaveCount(0);
-  await expect(sidebar.getByText("存储用量", { exact: true })).toHaveCount(0);
-  await expect(sidebar.getByText("语言", { exact: true })).toHaveCount(0);
-  await expect(sidebar.getByText("最近更新", { exact: true })).toHaveCount(0);
-  await expect(sidebar.getByText("下载量", { exact: true })).toHaveCount(0);
   await expect(sidebar.locator(".repo-download-trend strong")).toHaveText("0");
+  await page.goto("/datasets/alice/demo?tab=metadata");
+  const metadata=page.locator(".repository-metadata");
+  await expect(sidebar).toHaveCount(0);
+  await expect(metadata.getByText("MIT License")).toBeVisible();
+  await expect(metadata.getByText("许可证", { exact: true })).toHaveCount(1);
+  await expect(metadata.getByText("test-re", { exact: true })).toBeVisible();
+  await expect(outline).toHaveCount(0);
+  await expect(metadata.getByText("60,000", { exact: true })).toBeVisible();
+  await expect(metadata.getByText("行数 · default / train")).toBeVisible();
+  await expect(metadata.getByText("数据集总大小")).toBeVisible();
+  await expect(metadata.getByText("3 MiB")).toBeVisible();
+  await expect(metadata.getByText("预览文件大小")).toHaveCount(0);
+  await expect(metadata.getByText("存储用量", { exact: true })).toHaveCount(0);
+  await expect(metadata.getByText("最近更新", { exact: true })).toHaveCount(0);
+  await expect(metadata.getByText("下载量", { exact: true })).toHaveCount(0);
   await page.goto("/datasets/alice/demo?tab=metadata&revision=v1");
-  await expect(sidebar.getByText("5 MiB")).toBeVisible();
-  await expect(sidebar.getByText("63,000", { exact: true })).toBeVisible();
-  await expect(sidebar.getByText("3 MiB")).toHaveCount(0);
-  await expect(sidebar.getByText("release", { exact: true })).toBeVisible();
-  await expect(sidebar.getByText("test-re", { exact: true })).toHaveCount(0);
+  await expect(metadata.getByText("5 MiB")).toBeVisible();
+  await expect(metadata.getByText("63,000", { exact: true })).toBeVisible();
+  await expect(metadata.getByText("3 MiB")).toHaveCount(0);
+  await expect(metadata.getByText("release", { exact: true })).toBeVisible();
+  await expect(metadata.getByText("test-re", { exact: true })).toHaveCount(0);
   await page.route(stats, (route) => route.fulfill({ status: 503, json: {} }));
-  await page.reload();
+  await page.goto("/datasets/alice/demo");
   await expect(sidebar.locator(".repo-download-trend strong")).toHaveText("—");
-  await expect(sidebar.locator(".repo-download-trend canvas")).toHaveCount(0);
+  await expect(
+    sidebar.locator(".repo-download-trend .mc-time-series"),
+  ).toHaveCount(0);
 });
-
 
 test("repository headers share circular author avatars and deduplicated metadata tags", async ({
   page,
@@ -187,7 +189,9 @@ test("repository headers share circular author avatars and deduplicated metadata
   await page.route("**/api/users/alice/type?*", (route) =>
     route.fulfill({ json: { type } }),
   );
-  await page.route("**/api/users/alice/avatar", (route) => route.fulfill(image));
+  await page.route("**/api/users/alice/avatar", (route) =>
+    route.fulfill(image),
+  );
   await page.route("**/api/organizations/alice/avatar", (route) =>
     route.fulfill({ status: 404, body: "" }),
   );
@@ -215,23 +219,39 @@ test("repository headers share circular author avatars and deduplicated metadata
 
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto("/models/alice/demo");
-  const avatars = page.locator(".repo-heading-owner .repo-avatar, .repo-author .repo-avatar");
+  const avatars = page.locator(
+    ".repo-heading-owner .repo-avatar, .repo-author .repo-avatar",
+  );
   const heading = page.getByRole("heading", { level: 1, name: "alice / demo" });
-  await expect(heading.getByRole("link", { name: "alice" })).toHaveAttribute("href", "/alice");
-  await expect(page.getByRole("navigation", { name: "仓库位置" })).toHaveCount(0);
+  await expect(heading.getByRole("link", { name: "alice" })).toHaveAttribute(
+    "href",
+    "/alice",
+  );
+  await expect(page.getByRole("navigation", { name: "仓库位置" })).toHaveCount(
+    0,
+  );
   await expect(page.getByRole("button", { name: "复制仓库 ID" })).toBeVisible();
   await expect(heading).toHaveCSS("font-size", "28px");
   await expect(avatars.locator("img:not([hidden])")).toHaveCount(1);
   await expect(avatars.first()).toHaveCSS("border-radius", "50%");
-  await page.getByRole("button", {name:"元数据",exact:true}).click();
-  const tags = page.getByRole("list", { name: "仓库标签" });
-  for (const tag of ["图像分类", "Transformers", "Safetensors", "MIT License", "vision"]) {
+  await page.getByRole("link", { name: "元数据", exact: true }).click();
+  const tags = page.locator(".repository-metadata");
+  for (const tag of [
+    "图像分类",
+    "Transformers",
+    "Safetensors",
+    "MIT License",
+    "vision",
+  ]) {
     await expect(tags.getByText(tag, { exact: true })).toHaveCount(1);
   }
   await expect(page.locator(".repo-tabs [aria-current]")).toHaveText("元数据");
   const model = await page.locator(".repo-page").boundingBox();
-  const modelReading = await page.locator(".repo-reading-surface").boundingBox();
-  const modelSidebar = await page.locator(".repo-model-sidebar").boundingBox();
+  const modelReading = await page
+    .locator(".repo-reading-surface")
+    .boundingBox();
+  await expect(page.locator(".repo-sidebar")).toHaveCount(0);
+  expect(modelReading!.width).toBe(1248);
   expect(model!.width).toBe(1312);
 
   type = "org";
@@ -240,27 +260,35 @@ test("repository headers share circular author avatars and deduplicated metadata
     "href",
     "/organizations/alice",
   );
-  await expect(page.getByRole("navigation", { name: "仓库位置" })).toHaveCount(0);
-  await expect(page.locator(".repo-author")).toHaveAttribute("href", "/organizations/alice");
+  await expect(page.getByRole("navigation", { name: "仓库位置" })).toHaveCount(
+    0,
+  );
+  await expect(page.locator(".repo-author")).toHaveAttribute(
+    "href",
+    "/organizations/alice",
+  );
   await expect(avatars.first()).toHaveText("A");
   await expect(avatars.last()).toHaveText("A");
   await expect(avatars.locator("img")).toHaveCount(0);
-  await page.getByRole("button", {name:"元数据",exact:true}).click();
-  await expect(tags.getByText("audio-classification", { exact: true })).toHaveCount(1);
+  await page.getByRole("link", { name: "元数据", exact: true }).click();
+  await expect(
+    tags.getByText("audio-classification", { exact: true }),
+  ).toHaveCount(1);
   await expect(tags.getByText("speech", { exact: true })).toBeVisible();
   await expect(page.locator(".repo-tabs [aria-current]")).toHaveText("元数据");
   const dataset = await page.locator(".repo-page").boundingBox();
-  const datasetReading = await page.locator(".repo-reading-surface").boundingBox();
-  const datasetSidebar = await page.locator(".dataset-overview-sidebar").boundingBox();
+  const datasetReading = await page
+    .locator(".repo-reading-surface")
+    .boundingBox();
+  await expect(page.locator(".repo-sidebar")).toHaveCount(0);
   expect(dataset!.width).toBe(model!.width);
   expect(dataset!.x).toBe(model!.x);
   expect(datasetReading!.x).toBe(modelReading!.x);
-  expect(datasetSidebar!.x).toBe(modelSidebar!.x);
   expect(datasetReading!.width).toBe(modelReading!.width);
-  expect(datasetSidebar!.width).toBe(modelSidebar!.width);
-  expect(datasetSidebar!.y).toBe(datasetReading!.y);
 
   await page.setViewportSize({ width: 320, height: 740 });
   await expect(tags.getByText("speech", { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
 });

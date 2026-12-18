@@ -1,28 +1,8 @@
 import { useEffect, useState } from "react";
-import { observer } from "mobx-react-lite";
-import { Line } from "react-chartjs-2";
-import {
-  CategoryScale,
-  Chart,
-  Filler,
-  LineElement,
-  LinearScale,
-  PointElement,
-  Tooltip,
-} from "chart.js";
-import { useThemeStore } from "@shared/theme";
+import { TimeSeriesChart } from "@eacsu/mina-charts";
 import { repoAPI, statsAPI } from "@/utils/api";
 import { formatHumanReadable } from "@/utils/safetensors";
 import "./RepositorySummary.css";
-
-Chart.register(
-  CategoryScale,
-  LinearScale,
-  LineElement,
-  PointElement,
-  Filler,
-  Tooltip,
-);
 
 export function useRepositorySummary(type, namespace, name, revision) {
   const key = JSON.stringify([type, namespace, name, revision]);
@@ -57,99 +37,56 @@ export function dailyDownloads({ stats, period }) {
   return { days, total: days.reduce((total, day) => total + day.downloads, 0) };
 }
 
-export const RepositoryDownloadTrend = observer(
-  function RepositoryDownloadTrend({ type, namespace, name }) {
-    const key = JSON.stringify([type, namespace, name]);
-    const [response, setResponse] = useState(null);
-    const dark = useThemeStore().isDark;
-    useEffect(() => {
-      const controller = new AbortController();
-      statsAPI
-        .getRecentStats(type, namespace, name, 30, controller.signal)
-        .then(
-          ({ data }) => {
-            if (!controller.signal.aborted)
-              setResponse({ key, data: dailyDownloads(data) });
-          },
-          () => {
-            if (!controller.signal.aborted) setResponse({ key, data: null });
-          },
-        );
-      return () => controller.abort();
-    }, [type, namespace, name, key]);
+export function RepositoryDownloadTrend({ type, namespace, name }) {
+  const key = JSON.stringify([type, namespace, name]);
+  const [response, setResponse] = useState(null);
 
-    const data = response?.key === key ? response.data : null;
-    const color = getComputedStyle(document.documentElement)
-      .getPropertyValue(dark ? "--av-first-light" : "--accent-strong")
-      .trim();
-    return (
-      <section className="repo-download-trend" aria-label="近 30 天下载量">
-        <details>
-          <summary>
-            <span>近 30 天下载量</span>
-            <strong className="repo-summary-number">
-              {data?.total.toLocaleString("zh-CN") ?? "—"}
-            </strong>
-          </summary>
-          {data && (
-            <div className="repo-download-plot">
-              <Line
-                aria-label={`${data.days[0].date} 至 ${data.days.at(-1).date}每日下载趋势`}
-                data={{
-                  labels: data.days.map(({ date }) => date),
-                  datasets: [
-                    {
-                      data: data.days.map(({ downloads }) => downloads),
-                      borderColor: color,
-                      borderWidth: 2,
-                      pointRadius: 0,
-                      pointHoverRadius: 3,
-                      fill: "origin",
-                      backgroundColor: ({ chart: { ctx, chartArea } }) => {
-                        if (!chartArea) return "transparent";
-                        const gradient = ctx.createLinearGradient(
-                          0,
-                          chartArea.top,
-                          0,
-                          chartArea.bottom,
-                        );
-                        gradient.addColorStop(
-                          0,
-                          `color-mix(in srgb, ${color} 18%, transparent)`,
-                        );
-                        gradient.addColorStop(1, "transparent");
-                        return gradient;
-                      },
-                    },
-                  ],
-                }}
-                options={{
-                  animation: false,
-                  maintainAspectRatio: false,
-                  interaction: { mode: "index", intersect: false },
-                  layout: { padding: 3 },
-                  scales: {
-                    x: { display: false },
-                    y: { display: false, min: 0, suggestedMax: 1 },
-                  },
-                  plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                      callbacks: {
-                        label: ({ parsed }) =>
-                          `${parsed.y.toLocaleString("zh-CN")} 次`,
-                      },
-                    },
-                  },
-                }}
-              />
-            </div>
-          )}
-        </details>
-      </section>
+  useEffect(() => {
+    const controller = new AbortController();
+    statsAPI.getRecentStats(type, namespace, name, 30, controller.signal).then(
+      ({ data }) => {
+        if (!controller.signal.aborted)
+          setResponse({ key, data: dailyDownloads(data) });
+      },
+      () => {
+        if (!controller.signal.aborted) setResponse({ key, data: null });
+      },
     );
-  },
-);
+    return () => controller.abort();
+  }, [type, namespace, name, key]);
+
+  const data = response?.key === key ? response.data : null;
+  return (
+    <section className="repo-download-trend" aria-label="近 30 天下载量">
+      <details>
+        <summary>
+          <span>近 30 天下载量</span>
+          <strong className="repo-summary-number">
+            {data?.total.toLocaleString("zh-CN") ?? "—"}
+          </strong>
+        </summary>
+        {data && (
+          <div className="repo-download-plot">
+            <TimeSeriesChart
+              compact
+              integers
+              label={`${data.days[0].date} 至 ${data.days.at(-1).date}每日下载趋势`}
+              dates={data.days.map((d) => d.date)}
+              series={[
+                {
+                  label: "下载",
+                  values: data.days.map((d) => d.downloads),
+                  color: "var(--accent-strong)",
+                },
+              ]}
+              formatValue={(n) => n.toLocaleString("zh-CN") + " 次"}
+            />
+          </div>
+        )}
+      </details>
+    </section>
+  );
+}
 
 const dtypeLabels = {
   F64: "FP64",

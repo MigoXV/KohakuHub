@@ -28,7 +28,7 @@ logger = get_logger("COMMITS")
 router = APIRouter()
 
 
-def _to_hf_commit_response(commit: dict, include_formatted: bool) -> dict:
+def _to_hf_commit_response(commit: dict, include_formatted: bool, *, include_parents=False) -> dict:
     """Adapt the legacy commit payload to the format expected by `huggingface_hub`."""
     message = commit.get("message") or ""
     title = (commit.get("title") or message).splitlines()[0] if message else ""
@@ -46,6 +46,8 @@ def _to_hf_commit_response(commit: dict, include_formatted: bool) -> dict:
         "date": created_at,
         "authors": [{"user": commit.get("author") or "unknown"}],
     }
+    if include_parents and commit.get("parents") is not None:
+        payload["parents"] = commit["parents"]
     if include_formatted:
         payload["formatted"] = {
             "title": title,
@@ -130,6 +132,16 @@ async def list_commits(
             )
         }
 
+        expansions = request.query_params.getlist("expand[]") if request else []
+        include_parents = "parents" in expansions
+        # Resolve each identity once per page, including parents outside this window.
+        public_ids = {}
+
+        def resolve_id(storage_id):
+            if storage_id not in public_ids:
+                public_ids[storage_id] = public_commit(repo_row, storage_id)
+            return public_ids[storage_id]
+
         for commit in log_result["results"]:
             try:
                 # Try to get user info from our database
@@ -143,14 +155,18 @@ async def list_commits(
 
                 commits.append(
                     {
-                        "id": public_commit(repo_row, commit["id"]),
-                        "oid": public_commit(repo_row, commit["id"]),
+                        "id": resolve_id(commit["id"]),
+                        "oid": resolve_id(commit["id"]),
                         "title": commit.get("message", ""),
                         "message": commit.get("message", ""),
                         "date": commit.get("creation_date"),
                         "author": author,
                         "email": commit.get("metadata", {}).get("email", ""),
-                        "parents": commit.get("parents", []),
+                        "parents": (
+                            [resolve_id(parent) for parent in commit["parents"]]
+                            if include_parents and commit.get("parents") is not None
+                            else None
+                        ),
                     }
                 )
             except Exception as ex:
@@ -169,13 +185,13 @@ async def list_commits(
             next_url = str(request.url.include_query_params(after=next_cursor))
             headers["Link"] = f'<{next_url}>; rel="next"'
 
-        include_formatted = (
-            request is not None
-            and "formatted" in request.query_params.getlist("expand[]")
-        )
+        include_formatted = "formatted" in expansions
         return JSONResponse(
             content=[
-                _to_hf_commit_response(commit, include_formatted) for commit in commits
+                _to_hf_commit_response(
+                    commit, include_formatted, include_parents=include_parents
+                )
+                for commit in commits
             ],
             headers=headers,
         )

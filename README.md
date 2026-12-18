@@ -151,6 +151,15 @@ Xet 文件通过 Shardline 登记目标仓库的存储引用并复用已有分�
 
 设置 `KOHAKU_HUB_XET_AUTO_MIGRATE_LFS=true` 后，后台逐个校验并迁移已发布的 Git LFS 对象。普通文件继续按原有规则上传。迁移保留仓库版本和 S3 原件。运行 `poetry run kohaku-hub xet-migration-status` 可查看已映射、待迁移、重试及因源对象缺失或校验失败而阻塞的对象。
 
+定向迁移已发布的模型权重时，在服务端准备 JSON 数组清单。每项填写 `repo`（如 `org/model`）、`path`（仓库内的 `.safetensors` 路径）、`sha256`（64 位小写十六进制）和 `size`（字节数）。先在与服务相同的环境中核对完整清单，再执行迁移。
+
+```bash
+poetry run kohaku-hub xet-migrate-weights weights.json
+poetry run kohaku-hub xet-migrate-weights weights.json --apply
+```
+
+执行时按仓库和对象逐项核对，完整回读 Xet 内容并验证长度和 SHA-256 后才登记映射。已登记的对象会重新校验，失败项可重试。命令保留原始 LFS 对象和提交记录，清单外的对象继续由后台队列处理。大型文件需在临时目录预留单个最大文件的空间，且 Shardline 的分片限制应能容纳该文件。
+
 使用有权限的 KohakuHub 令牌登录后，可以用官方 `hf` 客户端操作存储桶。
 
 ```bash
@@ -160,7 +169,7 @@ poetry run hf sync ./artifacts hf://buckets/my-name/artifacts
 poetry run hf sync hf://buckets/my-name/artifacts ./downloaded
 ```
 
-`scripts/migrate_dataset_xet.py backup` 下载数据集当前版本并保存 SHA-256 清单。`migrate` 在临时分支验证原生 Xet 下载和校验和，再带原始提交 ID 发布到 `main`。源提交仍可用于回退。两个命令均接收 `--endpoint`、`--repo` 和 `--directory`。迁移需要有仓库写权限的令牌，可用 `HF_TOKEN` 或 `--token-file` 提供。
+`scripts/migrate_dataset_xet.py backup` 下载数据集当前版本并保存 SHA-256 清单。备份使用 `--endpoint`、`--repo` 和 `--directory`，可通过 `HF_TOKEN` 或 `--token-file` 提供令牌。旧版 `migrate` 命令已停用，已发布的数据集对象由服务端后台队列迁移。
 
 ## 模型与数据集发现
 

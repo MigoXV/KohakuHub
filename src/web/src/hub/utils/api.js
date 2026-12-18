@@ -90,7 +90,7 @@ function normalizeCommitListResponse(response) {
           commit.authors?.[0] ||
           "unknown",
         email: commit.email || commit.authors?.[0]?.email || "",
-        parents: commit.parents || [],
+        parents: Array.isArray(commit.parents) ? commit.parents : undefined,
       })),
       hasMore: Boolean(nextCursor),
       nextCursor,

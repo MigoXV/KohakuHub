@@ -36,6 +36,6 @@ test("repository settings share navigation and preserve the four sections", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
-  await page.getByRole("button", { name: "概览", exact: true }).click();
+  await page.getByRole("link", { name: "概览", exact: true }).click();
   await expect(page).toHaveURL(/\/models\/alice\/demo$/);
 });

@@ -1,23 +1,113 @@
-import { Button, Loading, SearchInput } from "@eacsu/mina-ui";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Button,
+  Dropdown,
+  IconButton,
+  ListRow,
+  Toolbar,
+  FileBrowser,
+} from "@eacsu/mina-ui";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { VersionGraph, VersionHistory } from "@eacsu/mina-charts/versions";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { showMessage } from "@shared/ui";
 import { copyToClipboard } from "@/utils/clipboard";
-import { PaperBreadcrumb } from "@shared/PaperBreadcrumb";
-import RepositoryFileTable from "@/components/repo/RepositoryFileTable";
 import DatasetRevisionPicker from "@/features/dataset-detail/RevisionPicker";
+import dayjs from "dayjs";
+import "dayjs/locale/zh-cn";
+import relativeTime from "dayjs/plugin/relativeTime";
+import { RouterLink } from "@shared/router";
+import { FileXetBadge } from "./XetBadge";
+import { resolveRepoTreeEntryPath } from "@/utils/repo-paths";
 
-const dateFormat = new Intl.DateTimeFormat("zh-CN", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
+dayjs.extend(relativeTime);
+
+const commitDateFormat = new Intl.DateTimeFormat("zh-CN", {
+  dateStyle: "medium",
+  timeStyle: "medium",
 });
 
-function dateLabel(date) {
-  const value = new Date(typeof date === "number" ? date * 1000 : date);
-  return date && !Number.isNaN(value.getTime())
-    ? dateFormat.format(value)
-    : "未知日期";
+export function CommitTime({ date }) {
+  const time = new Date(typeof date === "number" ? date * 1000 : date);
+  if (!date || Number.isNaN(time.getTime())) return "—";
+
+  return (
+    <time dateTime={time.toISOString()} title={commitDateFormat.format(time)}>
+      {dayjs(time).locale("zh-cn").fromNow()}
+    </time>
+  );
+}
+
+function CommitTitle({ commit, commitHref }) {
+  if (!commit?.title) return "—";
+
+  const href = commit.id && commitHref?.(commit.id);
+  return href ? (
+    <RouterLink
+      to={href}
+      className="repository-file-truncate"
+      title={commit.title}
+    >
+      {commit.title}
+    </RouterLink>
+  ) : (
+    <span className="repository-file-truncate" title={commit.title}>
+      {commit.title}
+    </span>
+  );
+}
+
+function commitTitle(commit) {
+  return commit.title || commit.message || commit.id.slice(0, 8);
+}
+
+const commitColumns = [
+  { id: "title", label: "提交说明", width: 322, value: (v) => v.title },
+  { id: "author", label: "提交者", width: 124, value: (v) => v.author || "—" },
+  {
+    id: "date",
+    label: "提交时间",
+    width: 100,
+    value: (v) => v.data.date ?? "—",
+    render: (v) => <CommitTime date={v.data.date} />,
+  },
+];
+
+function CopyCommit({ id }) {
+  const shortId = id.slice(0, 8);
+  return (
+    <Button
+      variant="ghost"
+      title={id}
+      aria-label={"复制提交编号 " + shortId}
+      onClick={async () => {
+        if (await copyToClipboard(id)) showMessage.success("提交编号已复制");
+        else showMessage.error("复制失败");
+      }}
+    >
+      <code>{shortId}</code>
+      <span className="i-carbon-copy" aria-hidden="true" />
+    </Button>
+  );
+}
+
+function CommitRow({ version, href }) {
+  return (
+    <ListRow className="repository-commit">
+      <Link
+        className="repository-file-truncate"
+        to={href}
+        title={version.title}
+      >
+        {version.title}
+      </Link>
+      <span className="repository-file-truncate" title={version.author}>
+        {version.author || "—"}
+      </span>
+      <CommitTime date={version.data.date} />
+      <CopyCommit id={version.id} />
+    </ListRow>
+  );
 }
 
 function fileName(path) {
@@ -45,277 +135,209 @@ export default function RepositoryVersions({
   hasMore,
   onBranch,
   onRefresh,
-  onHistory,
-  onReturn,
   folderHref,
   onFile,
   downloadHref,
   commitHref,
-  onCommit,
   onMore,
   onUpload,
   onDelete,
   deleting,
   formatSize,
 }) {
-  const segments = path ? path.split("/") : [];
+  const navigate = useNavigate();
   const memory = history
     ? (state.history ??= {})
     : (state.folders.get(path) ?? {});
   if (!history) state.folders.set(path, memory);
   const [search, setSearch] = useState(() => memory.search ?? "");
-  const scroll = useRef(null);
-
+  const media = useMemo(() => matchMedia("(min-width: 900px)"), []);
+  const [desktop, setDesktop] = useState(media.matches);
   useLayoutEffect(() => {
-    if (scroll.current && (!history ? !filesLoading : !commitsLoading)) {
-      scroll.current.scrollTop = memory.scroll ?? 0;
-    }
-  }, [history, filesLoading, commitsLoading, memory]);
-
+    const update = () => setDesktop(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [media]);
+  const versions = useMemo(
+    () =>
+      commits.map((commit) => ({
+        id: commit.id,
+        parentIds: commit.parents,
+        title: commitTitle(commit),
+        author: commit.author,
+        data: commit,
+      })),
+    [commits],
+  );
+  const scroll = useRef(null);
+  const browser = useRef(null);
   const visibleFiles = files.filter((file) =>
     fileName(file.path).toLowerCase().includes(search.trim().toLowerCase()),
   );
-  const latest = commits[0];
+  const hasRows = visibleFiles.length > 0;
 
-  return (
-    <section
-      className="dataset-versions"
-      aria-label={history ? "提交历史" : "文件与版本"}
-    >
-      <div className="dataset-versions-toolbar">
-        <div className="dataset-versions-location">
-          {history && <h2>提交记录</h2>}
-          <DatasetRevisionPicker
-            repoType={type}
-            namespace={namespace}
-            name={name}
-            revision={branch}
-            onChange={onBranch}
-            onRefresh={onRefresh}
+  const loading = history
+    ? commitsLoading && !commits.length
+    : filesLoading && !files.length;
+  useLayoutEffect(() => {
+    const list = history
+      ? scroll.current
+      : browser.current?.querySelector(".mi-file-table-container");
+    if (!list || loading) return;
+    const restore = () => {
+      if (desktop) list.scrollTop = memory.scroll ?? 0;
+      else window.scrollTo(0, memory.pageScroll ?? 0);
+    };
+    const remember = () => {
+      if (desktop) memory.scroll = list.scrollTop;
+      else memory.pageScroll = window.scrollY;
+    };
+    restore();
+    list.addEventListener("scroll", remember);
+    window.addEventListener("scroll", remember);
+    return () => {
+      list.removeEventListener("scroll", remember);
+      window.removeEventListener("scroll", remember);
+    };
+  }, [loading, memory, history, hasRows, desktop]);
+
+  const latest = commits[0];
+  const picker = (
+    <DatasetRevisionPicker
+      compact
+      repoType={type}
+      namespace={namespace}
+      name={name}
+      revision={branch}
+      onChange={onBranch}
+      onRefresh={onRefresh}
+    />
+  );
+  if (history) {
+    const History = desktop ? VersionGraph : VersionHistory;
+    return (
+      <section
+        className="dataset-versions repository-history"
+        aria-label="提交历史"
+      >
+        {external ? (
+          <div>
+            <Toolbar label="提交记录工具栏">{picker}</Toolbar>
+            <p className="dataset-note">外部仓库的提交历史可在来源站点查看。</p>
+          </div>
+        ) : (
+          <History
+            versions={versions}
+            columns={commitColumns}
+            height={desktop ? "100%" : "auto"}
+            toolbarStart={picker}
+            viewportRef={scroll}
+            currentId={latest?.id}
+            loading={commitsLoading}
+            error={commitsError}
+            onRetry={commits.length && hasMore ? onMore : onRefresh}
+            onLoadMore={hasMore ? onMore : undefined}
+            actionWidth={132}
+            actionLabel="提交编号"
+            renderTitle={(v) => (
+              <CommitTitle commit={v} commitHref={commitHref} />
+            )}
+            renderActions={(v) => <CopyCommit id={v.id} />}
+            renderHistoryRow={(v) => (
+              <CommitRow version={v} href={commitHref(v.id)} />
+            )}
           />
-          {!history && !path && <strong>{name}</strong>}
-          {!history && path && (
-            <PaperBreadcrumb
-              label="仓库文件路径"
+        )}
+      </section>
+    );
+  }
+  const entries = visibleFiles.map((file) => ({
+    ...file,
+    path: resolveRepoTreeEntryPath(path, file.path),
+    commit: <CommitTitle commit={file.lastCommit} commitHref={commitHref} />,
+    updatedAt: <CommitTime date={file.lastCommit?.date} />,
+    downloadHref: file.type === "file" ? downloadHref(file) : undefined,
+  }));
+  return (
+    <FileBrowser
+      ref={browser}
+      className="dataset-versions repository-browser"
+      aria-label="文件与版本"
+      path={path}
+      branch={picker}
+      onPathChange={(next) => navigate(folderHref(next))}
+      entries={entries}
+      onOpenFile={onFile}
+      formatSize={(n) => (n === 0 ? "0 B" : formatSize(n))}
+      renderActions={(file) => <FileXetBadge file={file} />}
+      query={search}
+      onQueryChange={(value) => {
+        const table = browser.current?.querySelector(
+          ".mi-file-table-container",
+        );
+        if (table) table.scrollTop = 0;
+        memory.scroll = 0;
+        memory.search = value;
+        setSearch(value);
+      }}
+      toolbar={
+        <>
+          {!external && isOwner && (
+            <Button variant="primary" onClick={onUpload}>
+              <span className="i-carbon-upload" aria-hidden="true" />
+              上传文件
+            </Button>
+          )}
+          {!external && isOwner && path && (
+            <Dropdown
+              label="文件夹操作"
+              trigger={
+                <IconButton
+                  label="更多文件操作"
+                  variant="ghost"
+                  disabled={deleting}
+                >
+                  <span
+                    className="i-carbon-overflow-menu-horizontal"
+                    aria-hidden="true"
+                  />
+                </IconButton>
+              }
               items={[
-                { label: "根目录", to: folderHref("") },
-                ...segments.map((segment, index) => ({
-                  label: segment,
-                  to: folderHref(segments.slice(0, index + 1).join("/")),
-                })),
+                {
+                  id: "delete",
+                  label: "删除文件夹",
+                  disabled: deleting,
+                  onSelect: onDelete,
+                },
               ]}
             />
           )}
-          {!history && !filesLoading && !filesError && (
-            <span className="dataset-note">
-              {hasMoreFiles ? "已加载 " : ""}
-              {files.length} 项
+        </>
+      }
+      summary={
+        latest && !external ? (
+          <div className="dataset-latest-commit">
+            <span className="i-carbon-commit" aria-hidden="true" />
+            <span className="repository-file-truncate" title={latest.author}>
+              {latest.author || "最近提交"}
             </span>
-          )}
-          {history &&
-            !external &&
-            !commitsError &&
-            (!commitsLoading || commits.length > 0) && (
-              <span className="dataset-note">
-                {hasMore ? "已加载 " : ""}
-                {commits.length} 条提交
-              </span>
-            )}
-        </div>
-        <div className="dataset-versions-actions">
-          {history ? (
-            <Button
-              variant="ghost"
-              type="button"
-              className="dataset-quiet-button"
-              onClick={onReturn}
+            <Link
+              className="repository-file-truncate"
+              to={commitHref(latest.id)}
+              title={commitTitle(latest)}
             >
-              返回文件
-            </Button>
-          ) : (
-            <>
-              <SearchInput
-                aria-label="搜索文件"
-                placeholder="搜索文件"
-                value={search}
-                onChange={(event) => {
-                  memory.search = event.target.value;
-                  setSearch(memory.search);
-                }}
-              />
-              {!external && (
-                <Button
-                  variant="ghost"
-                  type="button"
-                  className="dataset-quiet-button"
-                  onClick={onHistory}
-                >
-                  提交历史
-                </Button>
-              )}
-              {!external && isOwner && path && (
-                <Button
-                  variant="ghost"
-                  type="button"
-                  className="dataset-quiet-button"
-                  disabled={deleting}
-                  onClick={onDelete}
-                >
-                  删除文件夹
-                </Button>
-              )}
-              {!external && isOwner && (
-                <Button variant="primary" onClick={onUpload}>
-                  <span className="i-carbon-upload" aria-hidden="true" />
-                  上传文件
-                </Button>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-      {history ? (
-        <div className="dataset-sheet dataset-history-panel">
-          <h2 className="sr-only">提交历史</h2>
-          <div
-            ref={scroll}
-            className="dataset-history-scroll"
-            tabIndex={0}
-            aria-label="提交时间轴"
-            onScroll={(event) => {
-              memory.scroll = event.currentTarget.scrollTop;
-            }}
-          >
-            {external ? (
-              <p className="dataset-note">
-                外部仓库的提交历史可在来源站点查看。
-              </p>
-            ) : (
-              <>
-                {commitsError && <p role="alert">{commitsError}</p>}
-                {commits.length > 0 && (
-                  <div className="dataset-commit-timeline">
-                    <div className="repository-history-head">
-                      <span>提交说明</span>
-                      <span>作者</span>
-                      <span>提交编号</span>
-                      <span>提交时间</span>
-                    </div>
-                    <ol>
-                      {commits.map((commit) => (
-                        <li key={commit.id}>
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            className="dataset-name-button"
-                            onClick={() => onCommit(commit.id)}
-                          >
-                            <span
-                              className="i-carbon-commit"
-                              aria-hidden="true"
-                            />
-                            {commit.title ||
-                              commit.message ||
-                              commit.id.slice(0, 8)}
-                          </Button>
-                          <span>{commit.author}</span>
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            className="dataset-name-button"
-                            title={commit.id}
-                            aria-label={`复制提交编号 ${commit.id.slice(0, 8)}`}
-                            onClick={async () => {
-                              if (await copyToClipboard(commit.id))
-                                showMessage.success("提交编号已复制");
-                              else showMessage.error("复制失败");
-                            }}
-                          >
-                            <code>{commit.id.slice(0, 8)}</code>
-                            <span
-                              className="i-carbon-copy"
-                              aria-hidden="true"
-                            />
-                          </Button>
-                          <time>{dateLabel(commit.date)}</time>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-                {commitsLoading && <Loading label="正在读取提交…" />}
-                {!commitsLoading && !commitsError && commits.length === 0 && (
-                  <p className="dataset-note">暂无提交</p>
-                )}
-                {hasMore && (
-                  <Button
-                    variant="ghost"
-                    type="button"
-                    className="dataset-quiet-button"
-                    disabled={commitsLoading}
-                    onClick={onMore}
-                  >
-                    加载更多
-                  </Button>
-                )}
-              </>
-            )}
+              {commitTitle(latest)}
+            </Link>
+            <code>{latest.id.slice(0, 8)}</code>
+            <CommitTime date={latest.date} />
           </div>
-        </div>
-      ) : (
-        <div className="dataset-sheet dataset-file-panel dataset-version-panel">
-          {latest && !external && (
-            <div className="dataset-latest-commit">
-              <span className="i-carbon-commit" aria-hidden="true" />
-              <span>{latest.author || "最近提交"}</span>
-              <Button
-                variant="ghost"
-                type="button"
-                className="dataset-name-button"
-                onClick={() => onCommit(latest.id)}
-              >
-                {latest.title}
-              </Button>
-              <code>{latest.id.slice(0, 8)}</code>
-              <time>{dateLabel(latest.date)}</time>
-            </div>
-          )}
-          <div
-            ref={scroll}
-            className="dataset-sheet-scroll"
-            tabIndex={0}
-            aria-label="仓库文件"
-            onScroll={(event) => {
-              memory.scroll = event.currentTarget.scrollTop;
-            }}
-          >
-            {filesError && <p role="alert">{filesError}</p>}
-            {filesLoading && files.length === 0 ? (
-              <Loading label="正在读取文件…" />
-            ) : files.length > 0 || !filesError ? (
-              <RepositoryFileTable
-                files={visibleFiles}
-                search={search}
-                onFile={onFile}
-                downloadHref={downloadHref}
-                commitHref={commitHref}
-                formatSize={formatSize}
-              />
-            ) : null}
-            {hasMoreFiles && (
-              <Button
-                variant="ghost"
-                type="button"
-                className="dataset-quiet-button dataset-more-files"
-                disabled={filesLoading}
-                onClick={onMoreFiles}
-              >
-                {filesLoading ? "正在读取文件…" : "加载更多文件"}
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-    </section>
+        ) : null
+      }
+      loading={filesLoading}
+      error={filesError}
+      onRetry={files.length && hasMoreFiles ? onMoreFiles : onRefresh}
+      onLoadMore={hasMoreFiles ? onMoreFiles : undefined}
+    />
   );
 }
